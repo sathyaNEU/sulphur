@@ -31,8 +31,7 @@ Quick index of all portfolio builds. For complete end-to-end solving skeletons, 
 | ag_task6 v2 | READY | economics-econometrics | `policy_pdf_only` | `causal_attribution_empirical+reconciliation_linkage+reconciliation_linkage` | 0 | `gate_band_go_hold_stop` | `xlsx` | - |
 | ag_task9 v3 | READY | physical-environmental-sci | `policy_pdf_only` | `other_analytical+other_analytical+reconciliation_linkage` | 0 | `set_over_threshold` | `tabular_plus_xlsx` | - |
 | dr_task1 v1 | READY | quantitative-finance | `operational_records_only` | `other_analytical+other_analytical+reconciliation_linkage` | 0 | `tier_or_dial_substitution` | `deck_pack` | - |
-| dr_task2 v7 | READY | physical-environmental-sci | `contract_and_operational_memos` | `estimator_recovery+operational_tradeoff+reconciliation_linkage` | 1 | `reconciled_bridge_or_audit` | `written_brief_pack` | - |
-| dr_task3 v4 | RUNS | general-statistics-data-sc | `contract_and_operational_memos` | `other_analytical+other_analytical+reconciliation_linkage` | 0 | `multi_period_forecast` | `py+xlsx` | - |
+| dr_task3 v6 | READY | general-statistics-data-sc | `operational_records_only` | `other_analytical+reconciliation_linkage+reconciliation_linkage` | 0 | `stopping_time_crossing_horizon` | `csv+html` | - |
 | task1 v8 | READY | product-analytics | `operational_records_only` | `other_analytical+other_analytical+other_analytical` | 0 | `gate_band_go_hold_stop` | `tabular_plus_xlsx` | supply_endogeneity_2sls_iv |
 | task11 v1 | READY | physical-environmental-sci | `operational_records_only` | `other_analytical+other_analytical+reconciliation_linkage` | 0 | `ranked_shortlist_score` | `written_brief_pack` | - |
 | task12 v1 | READY | marketing-consumer-researc | `operational_records_only` | `other_analytical+other_analytical+other_analytical` | 0 | `tier_or_dial_substitution` | `written_brief_pack` | - |

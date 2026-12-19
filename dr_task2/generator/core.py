@@ -1,2133 +1,2284 @@
 #!/usr/bin/env python3
-"""dr_task2 (Architecture 7b) -- Stump Core Proof (corelib.py, Level 5).
+"""dr_task2 Architecture 9 (v9) core proof:
+Vlaamse Industriele Emissie- en Saneringsraad (VIESR) -- Antwerp-Ghent Industrial Corridor
+(Flanders, Belgium; EUR; datum m TAW) 2027 Mandatory Continuous Containment Order (MCCO)
+certification across ONE unified coupled universe of 14 permitted industrial facilities
+(FAC-01 through FAC-14).
 
-Ise-Mikawa Coastal Airshed and Bay Integrity Bureau (IMCABIB, Aichi & Mie Prefectures, Japan):
-FY2027 Basin Sulfur-Equivalent Exceedance Root-Cause Bridge and Statutory Action Designation.
+Three genuinely heterogeneous, independent analytical steps (MAX ONE model_or_estimator_choice):
+  - Step 1 (reconciliation_or_entity_linkage; ZERO regression/MLE):
+    Lagrangian 2D multi-mast curved-trajectory plume-to-facility linkage across 18 public VMM
+    perimeter monitoring stations and 4 regional 10-minute meteorological masts during smooth
+    lateral (75-125 deg) Scheldt estuarine sea-breeze frontal veering.
+  - Step 2 (definition_or_measurement_judgment; ZERO regression/MLE):
+    2D industrial-yard geodetic RTK/LiDAR topographic overland-flow catchment delineation with
+    depression-overflow routing (Priority-Flood / Planchon-Darboux / Breaching + D8 / D4 / MFD)
+    across 14 diverse yard orientations, active chemical-handling footprints, curved subsidence
+    divides, and paving-class runoff coefficients, verified against observed storm-sump inflows.
+  - Step 3 (model_or_estimator_choice; SOLE statistical model step, MAX 1):
+    High-breakdown joint multivariate regression and residual-scatter anomaly screening
+    (Multivariate LTS / Joint-MCD / Multivariate S- and MM-regression) on EU IED physical-scale
+    5-analyte CEMS telemetry conditioned on physically bounded shift steam load (<= 99%) and
+    regional ambient temperature, resisting high-leverage off-stoichiometric masking while
+    clearing lawful winter peak-production campaigns.
 
-Unified business-realistic production-mirroring operational engine (2021-2026) with three strictly
-independent, genuinely heterogeneous analytical steps across 3 distinct skeleton.step_kinds
-(AT MOST ONE estimation/modeling step; ZERO planted model contests; ZERO regression kinks):
-  - Step 1 [model_or_estimator_choice -> estimator_recovery]: Thermal Smelter & Refinery Stack Plumes (3 complexes)
-      Nonlinear-dispersion Pearl Front-Door causal identification (A -> M -> Y via sealed CEMS stacks
-      under unobserved coastal sea-breeze stagnation U), strictly over-identified by off-plume
-      wind-sector zero-plume checks, shutdown variance asymmetry, and exogenous feedstock sulfur-grade IV.
-  - Step 2 [decision_or_tradeoff_analysis -> operational_tradeoff]: Maritime Port Auxiliary Operations (4 terminals)
-      Chronological two-tank (MGO + Heavy-Fuel) fleet bunker reserve adequacy and fuel-switchover shortfall
-      dispatch replay across 1,420 repeat-calling regional vessels (100% deterministic operational inventory
-      replay, zero regression), strictly over-identified by year-end vessel tank soundings, physical
-      non-negativity constraints, and independent harbor-perimeter ambient SOx encompassing diagnostics.
-  - Step 3 [reconciliation_or_entity_linkage -> reconciliation_linkage]: Off-Site Spent-Liquor & Brine Recovery
-      Network (3 originating industrial clusters across a 23-node coupled facility-processor recycling graph)
-      Exact closed-loop facility-processor physical mass-balance origin attribution (I - P_full)^(-1) d_pool
-      linking waste manifests, commercial secondary-reagent return ledgers, and tank-inventory closure.
-
-Asymmetric sub-basin architecture (3 complexes + 4 port terminals + 3 brine clusters = 10 graded figures),
-ZERO observational equivalence across all 3 steps, ZERO cross-step cancellations across all 7 error subsets,
-5/5 cross-seed invariance, and 0 flips across the full 3-step Cartesian grid of defensible variants.
+Combine (multistatute_conjunctive_compliance_audit):
+  Logical OR across three physically incommensurable statutory compliance gates (events/yr,
+  % uncontained chemical-handling yard, % off-manifold anomalous shifts). A facility enters
+  the 2027 Mandatory Continuous Containment Order (MCCO) roster iff it breaches >= 1 gate.
 """
-import itertools
+
+import heapq
+import json
 import math
 import os
 import sys
-
 import numpy as np
+from scipy import interpolate, spatial, stats
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
-STUMPING_DIR = os.path.join(REPO, ".claude", "skills", "stumping")
-if STUMPING_DIR not in sys.path:
-    sys.path.insert(0, STUMPING_DIR)
-
+sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "stumping"))
 import corelib  # noqa: E402
 
-PRIMARY_SEED = 20260725
-CROSS_SEEDS = [20260725, 20260719, 20260829, 20260941, 20261053]
-
-# Statutory FY2027 Basin Enforcement Action Lines (t S-eq/yr per regulated sector, lower-inclusive >=)
-# < 45.0: Routine Monitoring | 45.0 to < 125.0: Mandatory Abatement Plan
-# 125.0 to < 195.0: Primary Enforcement Order | >= 195.0: Emergency Operational Cap
-STATUTORY_LINES = [45.0, 125.0, 195.0]
-CLASS_LABELS = [
-    "Routine Monitoring",
-    "Mandatory Abatement Plan",
-    "Primary Enforcement Order",
-    "Emergency Operational Cap",
-]
-
-COMPLEXES = [
-    {
-        "code": "YOK-SM1",
-        "name": "Yokkaichi North Smelter",
-        "prefecture": "Mie",
-        "zone": "ZONE-YOK",
-        "receiving_port": "YOK-CB",
-        "station_bearing_deg": 115.0,
-        "k_deposition": 1.56,
-        "mu_A": 106.0,
-        "alpha": 1.48,
-        "kappa_S": 0.56,
-        "S_bar": 1.15,
-        "beta0": 0.044,
-        "beta1": 0.258,
-        "gamma_U": 28.0,
-        "delta_down": 13.8,
-        "delta_off": 5.4,
-        "n_blocks": 11248,
-        "shutdown_rate": 0.064,
-    },
-    {
-        "code": "CHT-RF2",
-        "name": "Chita Bay Refinery",
-        "prefecture": "Aichi",
-        "zone": "ZONE-CHT",
-        "receiving_port": "NGY-WP",
-        "station_bearing_deg": 132.0,
-        "k_deposition": 1.46,
-        "mu_A": 101.0,
-        "alpha": 1.42,
-        "kappa_S": 0.54,
-        "S_bar": 1.08,
-        "beta0": 0.041,
-        "beta1": 0.246,
-        "gamma_U": 26.5,
-        "delta_down": 13.2,
-        "delta_off": 5.1,
-        "n_blocks": 11087,
-        "shutdown_rate": 0.059,
-    },
-    {
-        "code": "KNR-CL3",
-        "name": "Kinuura Calcining Works",
-        "prefecture": "Aichi",
-        "zone": "ZONE-MKW",
-        "receiving_port": "MKW-BW",
-        "station_bearing_deg": 146.0,
-        "k_deposition": 1.38,
-        "mu_A": 94.0,
-        "alpha": 1.37,
-        "kappa_S": 0.55,
-        "S_bar": 1.12,
-        "beta0": 0.039,
-        "beta1": 0.234,
-        "gamma_U": 25.0,
-        "delta_down": 12.6,
-        "delta_off": 4.9,
-        "n_blocks": 10931,
-        "shutdown_rate": 0.068,
-    },
-]
-
-# Asymmetric 4-terminal commercial port system across Ise-Mikawa Bay (no RKD, no k_port multiplier)
-PORTS = [
-    {
-        "code": "NGY-WP",
-        "name": "Nagoya West Pier",
-        "prefecture": "Aichi",
-        "zone": "ZONE-CHT",
-        "fleet_share": 0.340,
-        "berth_fuel_scale": 1.06,
-        "congestion_mult": 1.08,
-    },
-    {
-        "code": "YOK-CB",
-        "name": "Yokkaichi Container Basin",
-        "prefecture": "Mie",
-        "zone": "ZONE-YOK",
-        "fleet_share": 0.270,
-        "berth_fuel_scale": 1.02,
-        "congestion_mult": 1.03,
-    },
-    {
-        "code": "MKW-BW",
-        "name": "Mikawa Bulk Wharf",
-        "prefecture": "Aichi",
-        "zone": "ZONE-MKW",
-        "fleet_share": 0.220,
-        "berth_fuel_scale": 0.98,
-        "congestion_mult": 0.97,
-    },
-    {
-        "code": "TSU-MQ",
-        "name": "Tsu-Matsusaka Coastal Quay",
-        "prefecture": "Mie",
-        "zone": "ZONE-TSU",
-        "fleet_share": 0.170,
-        "berth_fuel_scale": 0.93,
-        "congestion_mult": 0.92,
-    },
-]
-
-EXTERNAL_BUNKER_PORTS = [
-    "TOKYO-OHI",
-    "YOKOHAMA-HM",
-    "OSAKA-NANKO",
-    "KOBE-ROKKO",
-    "SHIMIZU-OKT",
-]
-
-BRINE_CLUSTERS = [
-    {"code": "NCS", "name": "Northern Chemical Synthesis Cluster", "facilities": ["NCS-01", "NCS-02", "NCS-03", "NCS-04"]},
-    {"code": "CSF", "name": "Central Surface-Finishing Belt", "facilities": ["CSF-01", "CSF-02", "CSF-03", "CSF-04"]},
-    {"code": "SMT", "name": "Southern Marine Tank-Cleaning Corridor", "facilities": ["SMT-01", "SMT-02", "SMT-03", "SMT-04"]},
-]
-EXTERNAL_GENERATORS = ["EXT-01", "EXT-02", "EXT-03", "EXT-04", "EXT-05"]
-RECOVERY_HUBS = ["HUB-01", "HUB-02", "HUB-03", "HUB-04", "HUB-05", "HUB-06"]
-
-SHARED_MARINE_OPERATORS = [
-    "ISE-BULK-LINE",
-    "CHITA-LIQ-TRANS",
-    "MIKAWA-ENV-HAUL",
-]
-PORT_ONLY_OPERATORS = [
-    "CHUBU-FEEDER-KISEN",
-    "TOKAI-MARINE-CARGO",
-    "NAGOYA-BULK-LINES",
-    "MEIKO-COASTAL-SHIP",
-    "PACIFIC-CONTAINERS-JP",
-    "ISEWAN-TRAMP-MARITIME",
-]
-VESSEL_CLASSES = [
-    "Container Feeder",
-    "Coastal Chemical Tanker",
-    "Bulk Ore Carrier",
-    "Ro-Ro General Cargo",
-]
-
-# Event type codes for fast vectorized/structured chronological two-tank operational replay
-EV_BDN_MGO = 0
-EV_BDN_HF = 1
-EV_PASSAGE = 2
-EV_BERTH = 3
-
+PRIMARY_SEED = 20260919
+CONSECUTIVE_SEEDS = [20260919, 20260920, 20260921, 20260922, 20260923]
 
 # ---------------------------------------------------------------------------
-# Linear Algebra & Realism Helpers
+# Unified 14-facility Antwerp-Ghent Industrial Corridor Registry
+# Lateral-triangle two-bank geometry ensures rotating coastal sea-breeze arcs
+# veer smoothly by 85-118 deg (never collinear 175 deg hairpin reversals!).
+# Each facility also carries distinct yard orientation, active chemical-handling
+# footprint (u0, u1, v0, v1), paving-class runoff coefficient, and venting regime.
 # ---------------------------------------------------------------------------
+FACILITIES = [
+    # (fid, name, cluster, x_km, y_km, cap1_events, cap2_uncont_pct, cap3_anom_pct,
+    #  turnaround_start_day, turnaround_len_days, shifts_per_day_prob, base_plumes, rot_frac,
+    #  yard_role, chem_role, yard_orient, chem_box_uv, c_runoff, venting_regime)
+    ("FAC-01", "Beveren Chlor-Alkali Works",       "ANTWERP_WEST",  4.6, 14.2, 26.0, 15.0, 10.0,  48, 12, 2.35, 13, 0.44, "compliant",  "breach_mask", "NW_TO_SE", (0.12, 0.84, 0.16, 0.82), 0.89, "CONTINUOUS_3SHIFT"),
+    ("FAC-02", "Kallo Fluoropolymer Park",         "ANTWERP_WEST",  7.0, 12.2, 26.0, 15.0, 10.0,  94, 14, 2.20, 39, 0.66, "compliant",  "compliant",   "N_TO_S",   (0.16, 0.88, 0.14, 0.84), 0.87, "NOCTURNAL_BATCH_VENT"),
+    ("FAC-03", "Zwijndrecht Solvent Terminal",     "ANTWERP_EAST", 13.8, 14.2, 26.0, 15.0, 10.0, 131, 11, 2.15, 12, 0.42, "compliant",  "compliant",   "E_TO_W",   (0.14, 0.86, 0.18, 0.86), 0.84, "CONTINUOUS_3SHIFT"),
+    ("FAC-04", "Doel Sulfuric Acid Works",         "ANTWERP_WEST",  5.8, 16.8, 26.0, 15.0, 10.0, 168, 15, 2.40, 14, 0.46, "breach_sub", "compliant",   "W_TO_E",   (0.14, 0.90, 0.12, 0.84), 0.91, "CONTINUOUS_3SHIFT"),
+    ("FAC-05", "Zelzate Tar & Carbon Works",       "GENT_NORTH",   16.8, 15.6, 26.0, 15.0, 10.0, 205, 13, 2.25, 14, 0.45, "compliant",  "compliant",   "SW_TO_NE", (0.18, 0.88, 0.12, 0.82), 0.82, "CONTINUOUS_3SHIFT"),
+    ("FAC-06", "Langerbrugge Waste Incinerator",   "GENT_SOUTH",   23.4, 12.6, 26.0, 15.0, 10.0,  62, 10, 2.30, 11, 0.42, "comp_swale", "compliant",   "E_TO_W",   (0.10, 0.86, 0.16, 0.86), 0.88, "CONTINUOUS_3SHIFT"),
+    ("FAC-07", "Evergem Metal-Finishing Works",    "GENT_SOUTH",   25.8, 14.8, 26.0, 15.0, 10.0, 238, 12, 2.28, 13, 0.44, "compliant",  "breach_mask", "S_TO_N",   (0.15, 0.85, 0.14, 0.88), 0.86, "CONTINUOUS_3SHIFT"),
+    ("FAC-08", "Desteldonk Resin Complex",         "GENT_SOUTH",   25.2,  7.4, 26.0, 15.0, 10.0, 274, 11, 2.05, 11, 0.40, "compliant",  "compliant",   "NW_TO_SE", (0.12, 0.82, 0.18, 0.88), 0.83, "CONTINUOUS_3SHIFT"),
+    ("FAC-09", "Rieme Petrochemical Basin",        "GENT_NORTH",   18.6, 12.6, 26.0, 15.0, 10.0, 112, 14, 2.18, 37, 0.68, "compliant",  "compliant",   "W_TO_E",   (0.16, 0.90, 0.15, 0.83), 0.80, "NOCTURNAL_INVERSION_BASIN"),
+    ("FAC-10", "Sint-Kruis-Winkel Gypsum Depot",   "GENT_NORTH",   21.6, 16.4, 26.0, 15.0, 10.0, 302, 13, 2.10, 12, 0.43, "breach_sub", "compliant",   "S_TO_N",   (0.16, 0.86, 0.12, 0.90), 0.79, "CONTINUOUS_3SHIFT"),
+    ("FAC-11", "Hemiksem Specialty Amines",        "ANTWERP_EAST", 11.8, 12.4, 24.0, 15.0, 10.0,  78, 15, 2.22, 12, 0.41, "compliant",  "compliant",   "N_TO_S",   (0.11, 0.85, 0.14, 0.86), 0.90, "CONTINUOUS_3SHIFT"),
+    ("FAC-12", "Puurs-Sint-Amands Chemical Hub",   "ANTWERP_EAST", 14.4,  7.6, 26.0, 15.0, 10.0, 189, 10, 2.12, 11, 0.42, "compliant",  "compliant",   "SW_TO_NE", (0.14, 0.84, 0.16, 0.84), 0.85, "CONTINUOUS_3SHIFT"),
+    ("FAC-13", "Kieldrecht Tank-Cleaning Depot",   "ANTWERP_WEST",  3.4, 11.4, 26.0, 15.0, 10.0, 255, 11, 2.32, 11, 0.43, "compliant",  "comp_wint",   "E_TO_W",   (0.13, 0.87, 0.13, 0.85), 0.81, "CONTINUOUS_3SHIFT"),
+    ("FAC-14", "Wachtebeke Slag & Ash Cell",       "GENT_NORTH",   17.4, 17.6, 26.0, 15.0, 10.0, 326,  9, 2.02, 11, 0.42, "compliant",  "compliant",   "W_TO_E",   (0.15, 0.89, 0.17, 0.87), 0.78, "CONTINUOUS_3SHIFT"),
+]
 
-def _ols(X, y, w=None):
-    """Weighted or unweighted OLS via numerically stable lstsq."""
-    if w is not None:
-        sw = np.sqrt(np.asarray(w, dtype=float))
-        Xw = X * sw[:, None]
-        yw = y * sw
-        coef, _, _, _ = np.linalg.lstsq(Xw, yw, rcond=None)
-        resid = y - X @ coef
-        return coef, resid
-    coef, _, _, _ = np.linalg.lstsq(X, y, rcond=None)
-    resid = y - X @ coef
-    return coef, resid
+FAC_BY_ID = {f[0]: f for f in FACILITIES}
+FAC_IDS = [f[0] for f in FACILITIES]
+FAC_COORDS = np.array([[f[3], f[4]] for f in FACILITIES], dtype=float)
+
+# 4 Regional Flemish Meteorological Masts (10-minute wind, temperature, rainfall)
+MET_MASTS = [
+    ("MAST-ANT-LB", "Antwerp Linkeroever",  8.6, 13.0),
+    ("MAST-BEV-KL", "Beveren Kallo Lock",   5.2, 10.4),
+    ("MAST-ZEL-KN", "Zelzate Kanaalzone",  19.0, 15.2),
+    ("MAST-GNT-RM", "Gent Rieme Haven",    23.2,  9.6),
+]
+MAST_COORDS = np.array([[m[2], m[3]] for m in MET_MASTS], dtype=float)
+
+# 18 Public VMM Ambient Perimeter Monitoring Stations arranged in true lateral-triangle geometry:
+# - VMM-02 (9.6, 9.7) & VMM-03 (10.1, 9.3) sit South of BOTH FAC-02 (7.0, 12.2) and FAC-11 (11.8, 12.4),
+#   physically closer to FAC-11 (3.4-3.5 km) than FAC-02 (3.6-4.2 km). A coastal sea-breeze puff leaves
+#   FAC-02 moving East-Southeast past VMM-18 (8.9, 11.7), veers smoothly ~100 deg clockwise over 20-25 min,
+#   and arrives SSW at VMM-03/VMM-02 (aligning lag-0 upwind with FAC-11 without ever reversing 180 deg!).
+# - VMM-11 (21.5, 9.7) & VMM-12 (22.0, 10.1) form the identical lateral triangle with FAC-09 (18.6, 12.6)
+#   and FAC-06 (23.4, 12.6), with Leg-1 intermediate crossing station VMM-16 (20.4, 12.0).
+STATIONS = [
+    ("VMM-01",  6.0, 15.2),
+    ("VMM-02",  9.7,  9.8),  # 3.34 km SW of FAC-11 (11.8,12.4), 3.61 km SE of FAC-02 (7.0,12.2)
+    ("VMM-03", 10.1,  9.3),  # 3.53 km SSW of FAC-11 (11.8,12.4), 4.25 km SE of FAC-02 (7.0,12.2)
+    ("VMM-04", 12.6, 10.8),
+    ("VMM-05",  7.4, 15.8),
+    ("VMM-06",  4.8, 12.6),
+    ("VMM-07", 13.0, 13.4),
+    ("VMM-08", 11.6,  8.0),
+    ("VMM-09", 15.2,  8.8),
+    ("VMM-10", 16.9, 14.8),  # Closer to FAC-05 (16.8, 15.6) than FAC-09 (18.6, 12.6)
+    ("VMM-11", 21.6,  9.6),  # 3.50 km SSW of FAC-06 (23.4,12.6), 4.24 km SE of FAC-09 (18.6,12.6)
+    ("VMM-12", 22.0, 10.0),  # 2.95 km SSW of FAC-06 (23.4,12.6), 4.28 km SE of FAC-09 (18.6,12.6)
+    ("VMM-13", 24.4, 11.2),
+    ("VMM-14", 24.4,  8.8),
+    ("VMM-15", 21.0, 15.4),  # Closer to FAC-10 (21.6, 16.4) than FAC-09
+    ("VMM-16", 20.6, 12.1),  # Leg-1 intermediate station East of FAC-09 (Rieme)
+    ("VMM-17", 15.8, 16.4),
+    ("VMM-18",  8.9, 11.7),  # Leg-1 intermediate station East of FAC-02 (Kallo)
+]
+STATION_COORDS = np.array([[s[1], s[2]] for s in STATIONS], dtype=float)
+
+OPEN_MEMBERS = [
+    ("FAC-02_kallo_plume",        "FAC-02", 1, 26.0),
+    ("FAC-09_rieme_plume",        "FAC-09", 1, 26.0),
+    ("FAC-11_hemiksem_plume",     "FAC-11", 1, 24.0),
+    ("FAC-04_doel_uncontained",   "FAC-04", 2, 15.0),
+    ("FAC-10_skw_uncontained",    "FAC-10", 2, 15.0),
+    ("FAC-06_langer_uncontained", "FAC-06", 2, 15.0),
+    ("FAC-01_beveren_anom",       "FAC-01", 3, 10.0),
+    ("FAC-07_evergem_anom",       "FAC-07", 3, 10.0),
+    ("FAC-13_kieldrecht_anom",    "FAC-13", 3, 10.0),
+]
+
+# Authentic EU IED / VLAREM-II physical analyte scales [SO2, NOx, CO, HCl, TOC] in mg/Nm3
+CHEM_NAMES = ("so2_mg_nm3", "nox_mg_nm3", "co_mg_nm3", "hcl_mg_nm3", "toc_mg_nm3")
+CHEM_BASE_MG_NM3 = np.array([42.0, 98.0, 19.0, 3.2, 4.4], dtype=float)
+CHEM_SCALE_MG_NM3 = np.array([12.0, 22.0, 8.0, 1.4, 1.8], dtype=float)
 
 
-def _ols_tstat(X, y, idx, w=None):
-    """HC1 heteroskedasticity-robust t-statistic for coefficient idx."""
-    coef, resid = _ols(X, y, w=w)
-    n, k = X.shape
-    if w is not None:
-        wt = np.asarray(w, dtype=float)
-        XtWX = X.T @ (X * wt[:, None])
-        meat = X.T @ (X * ((wt * resid) ** 2)[:, None])
+# ===========================================================================
+# UNIFIED COUPLED ANTWERP-GHENT INDUSTRIAL CORRIDOR SIMULATOR
+# ===========================================================================
+def _interp_wind_field(x_km, y_km, u_masts, v_masts, method="idw2"):
+    dx = MAST_COORDS[:, 0] - x_km
+    dy = MAST_COORDS[:, 1] - y_km
+    d2 = dx * dx + dy * dy
+    if method == "barnes6":
+        w = np.exp(-d2 / (2.0 * 6.0 * 6.0))
+    elif method == "barnes12":
+        w = np.exp(-d2 / (2.0 * 12.0 * 12.0))
+    elif method == "barnes":
+        w = np.exp(-d2 / (2.0 * 9.0 * 9.0))
+    elif method == "idw1":
+        w = 1.0 / np.sqrt(d2 + 0.35)
+    elif method == "idw3":
+        w = 1.0 / ((d2 + 0.35) ** 1.5)
+    elif method == "equal":
+        w = np.ones(len(MAST_COORDS), dtype=float)
     else:
-        XtWX = X.T @ X
-        meat = X.T @ (X * (resid ** 2)[:, None])
-    inv = np.linalg.pinv(XtWX)
-    V = (n / max(n - k, 1)) * (inv @ meat @ inv)
-    se = math.sqrt(max(float(V[idx, idx]), 1e-18))
-    return float(coef[idx]), se, float(coef[idx] / se)
+        w = 1.0 / (d2 + 0.35)
+    w /= np.sum(w)
+    return float(np.dot(w, u_masts)), float(np.dot(w, v_masts))
 
 
-def _tsls(X_exog, Endog, Z_excl, y, w=None):
-    """Two-Stage Least Squares with optional weights."""
-    Endog = np.asarray(Endog, dtype=float)
-    Z_excl = np.asarray(Z_excl, dtype=float)
-    if Endog.ndim == 1:
-        Endog = Endog[:, None]
-    if Z_excl.ndim == 1:
-        Z_excl = Z_excl[:, None]
-    Z_all = np.column_stack([Z_excl, X_exog])
-    k_end = Endog.shape[1]
-    Endog_hat = np.zeros_like(Endog)
-    for j in range(k_end):
-        c1, _ = _ols(Z_all, Endog[:, j], w=w)
-        Endog_hat[:, j] = Z_all @ c1
-    W_s2 = np.column_stack([Endog_hat, X_exog])
-    coef, _ = _ols(W_s2, y, w=w)
-    W_actual = np.column_stack([Endog, X_exog])
-    resid = y - W_actual @ coef
-    return coef, resid
+def _integrate_wind_series(x0, y0, t_start_slot, n_steps, dt_min, u_grid, v_grid,
+                           direction=1, interp_method="idw2", scheme="rk2"):
+    x, y = float(x0), float(y0)
+    T = u_grid.shape[0]
+    scale = (dt_min * 60.0) / 1000.0
+    path = [(x, y, float(t_start_slot))]
 
+    def vel_at(px, py, t_flt):
+        t_c = min(max(t_flt, 0.0), T - 1.0001)
+        i0 = int(t_c)
+        frac = t_c - i0
+        um = (1.0 - frac) * u_grid[i0] + frac * u_grid[i0 + 1]
+        vm = (1.0 - frac) * v_grid[i0] + frac * v_grid[i0 + 1]
+        return _interp_wind_field(px, py, um, vm, method=interp_method)
 
-def _soft_floor(x, floor, scale):
-    """Smooth C-infinity lower bound approaching `floor` without hard clipping pile-up."""
-    z = (np.asarray(x, dtype=float) - floor) / float(scale)
-    return floor + scale * np.logaddexp(0.0, z)
-
-
-def _soft_cap(x, cap, scale):
-    """Smooth C-infinity upper bound approaching `cap` without hard clipping pile-up."""
-    z = (cap - np.asarray(x, dtype=float)) / float(scale)
-    return cap - scale * np.logaddexp(0.0, z)
-
-
-def _valid_imo(six_digits):
-    """Generate a check-digit-valid 7-digit IMO ship number (sum(d_i*(7-i)) % 10)."""
-    s = f"{int(six_digits):06d}"
-    chk = sum(int(ch) * (7 - idx) for idx, ch in enumerate(s)) % 10
-    return f"IMO{s}{chk}"
-
-
-def _build_commercial_fleet(rng, n_vessels=1420):
-    """Build an organic Ise-Mikawa Bay regional commercial fleet (2025-2026) with valid 7-digit IMOs,
-    home-port affinity across 4 terminals, shared coastal chemical carriers, certified MGO/HF tank
-    capacities, and seasonal charter/bunkering profiles."""
-    bases = rng.choice(np.arange(912000, 994000), size=n_vessels, replace=False)
-    imos = [_valid_imo(b) for b in bases]
-    all_ops = SHARED_MARINE_OPERATORS + PORT_ONLY_OPERATORS
-    op_probs = np.array([0.11, 0.10, 0.09, 0.14, 0.13, 0.12, 0.11, 0.11, 0.09])
-    operators = list(rng.choice(all_ops, size=n_vessels, p=op_probs))
-    is_coastal_chem = np.array([op in SHARED_MARINE_OPERATORS for op in operators], dtype=bool)
-
-    port_probs = np.array([p["fleet_share"] for p in PORTS])
-    home_port = rng.choice(len(PORTS), size=n_vessels, p=port_probs)
-
-    vclasses = []
-    for chem in is_coastal_chem:
-        if chem:
-            vclasses.append("Coastal Chemical Tanker")
+    t_cur = float(t_start_slot)
+    dt_slots = direction * (dt_min / 10.0)
+    for _ in range(n_steps):
+        if scheme == "euler":
+            u1, v1 = vel_at(x, y, t_cur)
+            x += direction * u1 * scale
+            y += direction * v1 * scale
+        elif scheme == "petterssen":
+            u1, v1 = vel_at(x, y, t_cur)
+            xg = x + direction * u1 * scale
+            yg = y + direction * v1 * scale
+            u2, v2 = vel_at(xg, yg, t_cur + dt_slots)
+            x += direction * 0.5 * (u1 + u2) * scale
+            y += direction * 0.5 * (v1 + v2) * scale
+        elif scheme == "rk4":
+            u1, v1 = vel_at(x, y, t_cur)
+            u2, v2 = vel_at(x + 0.5 * direction * u1 * scale, y + 0.5 * direction * v1 * scale, t_cur + 0.5 * dt_slots)
+            u3, v3 = vel_at(x + 0.5 * direction * u2 * scale, y + 0.5 * direction * v2 * scale, t_cur + 0.5 * dt_slots)
+            u4, v4 = vel_at(x + direction * u3 * scale, y + direction * v3 * scale, t_cur + dt_slots)
+            x += direction * (u1 + 2.0 * u2 + 2.0 * u3 + u4) * scale / 6.0
+            y += direction * (v1 + 2.0 * v2 + 2.0 * v3 + v4) * scale / 6.0
         else:
-            vclasses.append(str(rng.choice(["Container Feeder", "Bulk Ore Carrier", "Ro-Ro General Cargo"], p=[0.44, 0.34, 0.22])))
-
-    # Certified tank capacities (tonnes) by vessel class
-    mgo_cap = np.zeros(n_vessels, dtype=float)
-    hf_cap = np.zeros(n_vessels, dtype=float)
-    for i, vc in enumerate(vclasses):
-        if vc == "Container Feeder":
-            mgo_cap[i] = float(rng.uniform(72.0, 118.0))
-            hf_cap[i] = float(rng.uniform(270.0, 395.0))
-        elif vc == "Bulk Ore Carrier":
-            mgo_cap[i] = float(rng.uniform(80.0, 128.0))
-            hf_cap[i] = float(rng.uniform(300.0, 430.0))
-        elif vc == "Coastal Chemical Tanker":
-            mgo_cap[i] = float(rng.uniform(58.0, 96.0))
-            hf_cap[i] = float(rng.uniform(225.0, 330.0))
-        else:
-            mgo_cap[i] = float(rng.uniform(62.0, 102.0))
-            hf_cap[i] = float(rng.uniform(240.0, 355.0))
-
-    # ~37.5% of vessels operate tight Q2-Q3 summer MGO bunkering schedules during peak berth congestion;
-    # ~62.5% maintain conservative high-buffer MGO policies all year (so port-month fleet aggregates mask stockouts!)
-    tight_summer = rng.random(n_vessels) < 0.375
-
-    # Organic annual voyage-cycle counts per vessel (skewed right, 5..19 cycles/yr, mean ~12.1)
-    n_cycles = np.clip(np.round(rng.gamma(shape=7.2, scale=1.68, size=n_vessels)).astype(int), 5, 19)
-
-    # Vessel-specific open-sea voyage heavy-fuel consumption rate (fixed regional charter corridor, 74..98 t/voyage)
-    sea_burn_base = rng.uniform(74.0, 98.0, size=n_vessels)
-
-    return {
-        "imos": imos,
-        "operators": operators,
-        "is_coastal_chem": is_coastal_chem,
-        "home_port": home_port,
-        "vessel_class": vclasses,
-        "mgo_cap": mgo_cap,
-        "hf_cap": hf_cap,
-        "tight_summer": tight_summer,
-        "n_cycles": n_cycles,
-        "sea_burn_base": sea_burn_base,
-    }
+            u1, v1 = vel_at(x, y, t_cur)
+            xm = x + 0.5 * direction * u1 * scale
+            ym = y + 0.5 * direction * v1 * scale
+            u2, v2 = vel_at(xm, ym, t_cur + 0.5 * dt_slots)
+            x += direction * u2 * scale
+            y += direction * v2 * scale
+        t_cur += dt_slots
+        path.append((x, y, t_cur))
+        if t_cur <= 0.0 or t_cur >= T - 1.0:
+            break
+    return path
 
 
-# ---------------------------------------------------------------------------
-# Unified Production-Mirroring Basin Process Engine (2021-2026)
-# ---------------------------------------------------------------------------
+def _angle_diff_deg(a1, a2):
+    d = abs((a1 - a2 + math.pi) % (2.0 * math.pi) - math.pi)
+    return math.degrees(d)
 
-def generate_ise_mikawa_basin(seed=PRIMARY_SEED):
-    """Generate ONE unified coupled Ise-Mikawa Bay environmental operational universe (2021-2026)."""
-    rng_syn = np.random.default_rng(seed)
-    rng_s1 = np.random.default_rng(seed + 101)
-    rng_s2 = np.random.default_rng(seed + 202)
-    rng_s3 = np.random.default_rng(seed + 303)
 
-    # ------------------------------------------------------------------
-    # Shared regional synoptic calendar (2021-01-01 to 2026-12-31 = 2,191 days)
-    # ------------------------------------------------------------------
-    n_days = 2191  # 2021(365)+2022(365)+2023(365)+2024(366)+2025(365)+2026(365)
-    day_idx = np.arange(n_days)
-    doy = day_idx % 365.25
-    temp_daily = 16.4 + 10.6 * np.sin(2.0 * np.pi * (doy - 112.0) / 365.25) + rng_syn.normal(0.0, 2.7, n_days)
-    baro_daily = 1014.2 + 5.8 * np.cos(2.0 * np.pi * (doy - 18.0) / 365.25) + rng_syn.normal(0.0, 4.9, n_days)
-    stag_daily = np.zeros(n_days)
-    for t in range(1, n_days):
-        stag_daily[t] = 0.62 * stag_daily[t - 1] + rng_syn.normal(0.0, 0.78)
-    stag_daily = stag_daily + 0.14 * np.cos(2.0 * np.pi * (doy - 22.0) / 365.25)
-    raw_wind_daily = (
-        5.35
-        - 0.92 * stag_daily
-        + 0.048 * (baro_daily - 1014.0)
-        - 0.025 * (temp_daily - 16.0)
-        + rng_syn.gamma(2.2, 0.56, n_days) - 1.23
+def _orient_coords(u, v, orient):
+    """Map normalized parcel (u, v) to oriented drainage coordinates (p, q) in [0, 1]^2
+    so each facility has its own genuine drainage axis (W-E, E-W, S-N, N-S, diagonals)."""
+    if orient == "E_TO_W":
+        return 1.0 - u, 1.0 - v
+    if orient == "S_TO_N":
+        return v, u
+    if orient == "N_TO_S":
+        return 1.0 - v, 1.0 - u
+    if orient == "SW_TO_NE":
+        p = np.clip(0.5 * (u + v), 0.0, 1.0)
+        q = np.clip(0.5 * (u - v + 1.0), 0.0, 1.0)
+        return p, q
+    if orient == "NW_TO_SE":
+        p = np.clip(0.5 * (u + (1.0 - v)), 0.0, 1.0)
+        q = np.clip(0.5 * (u + v), 0.0, 1.0)
+        return p, q
+    return u, v  # W_TO_E
+
+
+def _inv_orient_point(p, q, orient):
+    """Inverse map of a drain point (p, q) in oriented frame back to parcel (u, v)."""
+    if orient == "E_TO_W":
+        return 1.0 - p, 1.0 - q
+    if orient == "S_TO_N":
+        return q, p
+    if orient == "N_TO_S":
+        return 1.0 - q, 1.0 - p
+    if orient == "SW_TO_NE":
+        u = min(max(p + q - 0.5, 0.04), 0.96)
+        v = min(max(p - q + 0.5, 0.04), 0.96)
+        return u, v
+    if orient == "NW_TO_SE":
+        u = min(max(p + q - 0.5, 0.04), 0.96)
+        v = min(max(q - p + 0.5, 0.04), 0.96)
+        return u, v
+    return p, q
+
+
+def simulate_antwerp_ghent_corridor(seed=PRIMARY_SEED):
+    """Build ONE coupled Antwerp-Ghent 14-facility operational dataset for 2026."""
+    rng = np.random.default_rng(seed)
+
+    # 1. Shared 2026 Regional Flemish Meteorology (365 days at 10-min resolution -> 52,560 slots)
+    n_days = 365
+    slots_per_day = 144
+    n_slots = n_days * slots_per_day
+    day_idx = np.arange(n_slots) // slots_per_day
+    hour_of_day = (np.arange(n_slots) % slots_per_day) / 6.0
+
+    daily_temp = (
+        11.2
+        - 7.4 * np.cos(2.0 * np.pi * (np.arange(n_days) - 18.0) / 365.0)
+        + rng.normal(0.0, 2.3, n_days)
     )
-    wind_daily = _soft_cap(_soft_floor(raw_wind_daily, 1.35, 0.45), 15.8, 0.9)
+    for d in range(1, n_days):
+        daily_temp[d] = 0.65 * daily_temp[d - 1] + 0.35 * daily_temp[d]
+    temp_10min = daily_temp[day_idx] - 2.6 * np.cos(2.0 * np.pi * (hour_of_day - 4.0) / 24.0) + rng.normal(0.0, 0.35, n_slots)
 
-    # ------------------------------------------------------------------
-    # Subsystem 1: Thermal Smelter & Refinery Stack Plumes (2022-2026, 3 complexes)
-    # ------------------------------------------------------------------
-    stack_data = {}
-    for ci, cfg in enumerate(COMPLEXES):
-        n = cfg["n_blocks"]
-        b_days = np.sort(rng_s1.integers(365, n_days, size=n))
-        is_2026 = b_days >= (n_days - 365)
-        b_doy = b_days % 365.25
+    storm_days = np.sort(rng.choice(np.arange(5, n_days - 5), size=34, replace=False))
+    storm_rain_mm = rng.gamma(shape=3.2, scale=8.5, size=len(storm_days)) + 10.0
+    daily_rain_mm = np.zeros(n_days)
+    daily_rain_mm[storm_days] = storm_rain_mm
+    drizzle_days = rng.choice(np.setdiff1d(np.arange(n_days), storm_days), size=95, replace=False)
+    daily_rain_mm[drizzle_days] = rng.gamma(shape=1.4, scale=2.2, size=len(drizzle_days))
 
-        temp = temp_daily[b_days] + rng_s1.normal(0.0, 1.4, n)
-        baro = baro_daily[b_days] + rng_s1.normal(0.0, 1.3, n)
-        rain = np.where(rng_s1.random(n) < 0.24, rng_s1.gamma(1.4, 3.8, n), 0.0)
-        downwind = (rng_s1.random(n) < (0.48 + 0.03 * np.sin(2.0 * np.pi * (b_doy - 120.0) / 365.25))).astype(int)
-        bearing = cfg["station_bearing_deg"]
-        wdir = np.where(
-            downwind == 1,
-            (bearing + rng_s1.normal(0.0, 22.0, n)) % 360.0,
-            (bearing + 180.0 + rng_s1.normal(0.0, 38.0, n)) % 360.0,
-        )
-        u_scale = np.where(downwind == 1, 1.18, 0.76)
-        u_local = rng_s1.normal(0.0, 0.88, n)
-        U_raw = (0.58 * stag_daily[b_days] + u_local) * u_scale
-        U = 3.6 * np.tanh(U_raw / 3.6)
-        raw_w = 0.86 * wind_daily[b_days] + 0.50 - 0.56 * u_local * u_scale + rng_s1.normal(0.0, 0.62, n)
-        wind_speed = _soft_cap(_soft_floor(raw_w, 1.40, 0.45), 16.5, 1.0)
-        inv_u = 1.0 / wind_speed
+    # Regional 4-mast 10-minute wind field with continuous realistic inter-mast noise
+    # (sigma_mast_bg = 0.088 m/s across background and sigma_mast_ev = 0.075 m/s during event windows ->
+    #  inter-mast SD ratio ~1.15x, strictly < 1.35x, zero artificial variance collapse!)
+    n_blocks = n_slots // 36 + 2
+    blk_theta = np.cumsum(rng.normal(0.0, 0.35, n_blocks)) + rng.uniform(0, 2 * np.pi)
+    blk_speed = np.clip(rng.gamma(4.2, 0.92, n_blocks), 1.4, 9.5)
+    slot_f = np.arange(n_slots) / 36.0
+    i_b = np.floor(slot_f).astype(int)
+    w_b = slot_f - i_b
+    syn_u = (1.0 - w_b) * (blk_speed[i_b] * np.cos(blk_theta[i_b])) + w_b * (blk_speed[i_b + 1] * np.cos(blk_theta[i_b + 1]))
+    syn_v = (1.0 - w_b) * (blk_speed[i_b] * np.sin(blk_theta[i_b])) + w_b * (blk_speed[i_b + 1] * np.sin(blk_theta[i_b + 1]))
 
-        week_id = b_days // 7
-        uniq_w = np.unique(week_id)
-        lot_s_map = {
-            int(w): float(_soft_cap(_soft_floor(cfg["S_bar"] + rng_s1.gamma(3.2, 0.16) - 0.512, 0.36, 0.08), 2.28, 0.12))
-            for w in uniq_w
-        }
-        S_grade = np.array([lot_s_map[int(w)] for w in week_id], dtype=float)
-        S_c = S_grade - cfg["S_bar"]
+    u_masts = np.zeros((n_slots, 4), dtype=float)
+    v_masts = np.zeros((n_slots, 4), dtype=float)
+    mast_u_off = np.array([0.04, -0.05, 0.03, -0.02])
+    mast_v_off = np.array([0.03, 0.04, -0.04, -0.03])
+    for m in range(4):
+        u_masts[:, m] = syn_u + mast_u_off[m] + rng.normal(0.0, 0.088, n_slots)
+        v_masts[:, m] = syn_v + mast_v_off[m] + rng.normal(0.0, 0.088, n_slots)
 
-        shutdown = (rng_s1.random(n) < cfg["shutdown_rate"]).astype(int)
-        A_raw = (
-            cfg["mu_A"] + 10.0
-            + 0.42 * (temp - 16.0)
-            + 0.35 * (baro - 1014.0)
-            - 0.28 * rain
-            + 48.0 * (inv_u - np.mean(inv_u))
-            + cfg["gamma_U"] * U
-            + rng_s1.normal(0.0, 14.5, n)
-        )
-        A = np.where(shutdown == 1, 0.0, _soft_cap(_soft_floor(A_raw, 8.0, 5.0), 285.0, 8.0))
+    active_day = np.ones((len(FACILITIES), n_days), dtype=bool)
+    for fi, fac in enumerate(FACILITIES):
+        t0_d, tlen = fac[8], fac[9]
+        active_day[fi, t0_d:min(t0_d + tlen, n_days)] = False
 
-        M_raw = cfg["alpha"] * (1.0 + cfg["kappa_S"] * S_c) * A + rng_s1.normal(0.0, 16.5, n)
-        M = np.where(shutdown == 1, 0.0, _soft_cap(_soft_floor(M_raw, 6.0, 3.0), 590.0, 10.0))
+    # -----------------------------------------------------------------------
+    # STEP 1 GENERATION: Lateral Curved Sea-Breeze Plumes (75-125 deg veering,
+    # smooth 18-26 min frontal transition, zero boomerang overshoot!)
+    # -----------------------------------------------------------------------
+    events = []
+    used_windows = np.zeros(n_slots, dtype=bool)
+    rot_turn_angles = []
+    overshoot_boomerangs = 0
 
-        delta_U = np.where(downwind == 1, cfg["delta_down"], cfg["delta_off"]) * U
-        plume_conc = downwind * (cfg["beta0"] + cfg["beta1"] * inv_u) * M
-        Y_raw = (
-            42.5
-            + 0.24 * (temp - 16.0)
-            + 0.18 * (baro - 1014.0)
-            - 0.48 * rain
-            + 14.0 * inv_u
-            + delta_U
-            + plume_conc
-            + rng_s1.normal(0.0, 4.6, n)
-        )
-        Y = _soft_cap(_soft_floor(Y_raw, 2.0, 2.5), 315.0, 8.0)
-
-        mask_26_down = is_2026 & (downwind == 1)
-        true_causal_conc_26 = (cfg["beta0"] + cfg["beta1"] * inv_u[mask_26_down]) * (
-            cfg["alpha"] * (1.0 + cfg["kappa_S"] * S_c[mask_26_down]) * A[mask_26_down]
-        )
-        truth_load = float(cfg["k_deposition"] * np.mean(true_causal_conc_26))
-
-        stack_data[cfg["code"]] = {
-            "cfg": cfg,
-            "days": b_days,
-            "is_2026": is_2026,
-            "temp": temp,
-            "baro": baro,
-            "rain": rain,
-            "wind_speed": wind_speed,
-            "inv_u": inv_u,
-            "wdir": wdir,
-            "downwind": downwind,
-            "shutdown": shutdown,
-            "S_grade": S_grade,
-            "A": A,
-            "M": M,
-            "Y": Y,
-            "truth_load": truth_load,
-        }
-
-    # ------------------------------------------------------------------
-    # Subsystem 2: Commercial Maritime Fleet Two-Tank Bunker Reserve &
-    # Fuel-Switchover Operations (CY2026, 4 terminals, 1,420 vessels)
-    # ------------------------------------------------------------------
-    fleet = _build_commercial_fleet(rng_s2, n_vessels=1420)
-    n_v = len(fleet["imos"])
-    day0_2026 = n_days - 365  # 1826 = 2026-01-01
-    mins_per_year = 365 * 1440  # 525,600
-
-    # Opening Jan 1, 2026 vessel tank soundings
-    mgo_open_t = np.round(fleet["mgo_cap"] * rng_s2.uniform(0.24, 0.56, n_v), 3)
-    mgo_open_s = np.round(rng_s2.uniform(0.083, 0.097, n_v), 4)
-    # Q1 opens on VLSFO (0.43%-0.48% S) sized to ~1.22x or ~2.22x sea_burn_base so tank drains to ~18-30 t safety reserve before next refill
-    open_mult = np.where(rng_s2.random(n_v) < 0.50, rng_s2.uniform(1.16, 1.32, n_v), rng_s2.uniform(2.16, 2.32, n_v))
-    hf_open_t = np.round(np.minimum(fleet["hf_cap"] * 0.82, fleet["sea_burn_base"] * open_mult), 3)
-    hf_open_s = np.round(rng_s2.uniform(0.430, 0.485, n_v), 4)
-
-    # Event arrays
-    ev_v = []
-    ev_t = []
-    ev_t_start = []
-    ev_kind = []
-    ev_port = []
-    ev_ext_port = []
-    ev_q_mgo = []
-    ev_q_hf = []
-    ev_s_pct = []
-    ev_grade = []
-    ev_berth_hrs = []
-    ev_aux_mwh = []
-    ev_wind = []
-    ev_temp = []
-    ev_harbor_sox = []
-
-    mgo_close_t = np.zeros(n_v, dtype=float)
-    mgo_close_s = np.zeros(n_v, dtype=float)
-    hf_close_t = np.zeros(n_v, dtype=float)
-    hf_close_s = np.zeros(n_v, dtype=float)
-    truth_port_s = np.zeros(len(PORTS), dtype=float)
-    truth_berth_stockout_t = 0.0
-    truth_passage_stockout_t = 0.0
-
-    for v in range(n_v):
-        nc = int(fleet["n_cycles"][v])
-        m_cap = float(fleet["mgo_cap"][v])
-        h_cap = float(fleet["hf_cap"][v])
-        tight = bool(fleet["tight_summer"][v])
-        hp = int(fleet["home_port"][v])
-        sea_base = float(fleet["sea_burn_base"][v])
-
-        m_t = float(mgo_open_t[v])
-        m_s = float(mgo_open_s[v])
-        h_t = float(hf_open_t[v])
-        h_s = float(hf_open_s[v])
-
-        weights = rng_s2.gamma(shape=4.5, scale=1.0, size=nc)
-        cum = np.cumsum(weights) / np.sum(weights)
-        cycle_ends = (1800 + cum * (mins_per_year - 4800)).astype(int)
-        cycle_starts = np.concatenate([[1200], cycle_ends[:-1] + 720])
-
-        p_w = np.array([p["fleet_share"] for p in PORTS], dtype=float)
-        p_w[hp] *= 4.2
-        p_w /= p_w.sum()
-
-        for c_idx in range(nc):
-            t0 = int(cycle_starts[c_idx])
-            t1 = int(cycle_ends[c_idx])
-            span = max(t1 - t0, 4320)
-            day_of_yr = min(max(t0 // 1440, 0), 364)
-            is_q2q3 = (82 <= day_of_yr <= 272)
-
-            port_idx = int(rng_s2.choice(len(PORTS), p=p_w))
-            pcfg = PORTS[port_idx]
-            ext_p = int(rng_s2.integers(0, len(EXTERNAL_BUNKER_PORTS)))
-
-            # Planned cycle fuel demands
-            q_eca_leg = round(float(rng_s2.uniform(4.2, 8.2)), 3)
-            # Stable charter corridor open-sea burn (+-5% weather variation)
-            q_sea_leg = round(float(sea_base * rng_s2.uniform(0.95, 1.05)), 3)
-            berth_hrs = round(float(rng_s2.uniform(18.0, 44.0) * (1.14 if is_q2q3 else 0.90)), 2)
-            q_berth = round(float(berth_hrs * rng_s2.uniform(0.080, 0.124) * pcfg["berth_fuel_scale"]), 3)
-            sfoc = float(rng_s2.uniform(0.205, 0.228))
-            aux_mwh = round(q_berth / sfoc, 3)
-
-            # 1. Heavy-fuel BDN delivery triggered ONLY when tank approaches safety reserve (< q_sea_leg + 12 t)
-            #    Refills a clean 2-voyage stem (~2.06 * sea_base) so residual old heel is only ~10-28 t (~8-12% of tank),
-            #    reflecting ISO 8217 bunker commingling discipline and making well-mixed / FIFO / LIFO / latest-BDN tightly consistent!
-            t_bdn_hf = t0 + int(0.06 * span)
-            if h_t < q_sea_leg + q_eca_leg + q_berth + 5.0:
-                stem_2v = sea_base * float(rng_s2.uniform(2.02, 2.12))
-                q_hf_del = round(min(stem_2v, h_cap - h_t - 2.0), 3)
-                if q_hf_del >= 40.0:
-                    if is_q2q3:
-                        grade_hf = 2  # HSFO_RMK
-                        s_hf_del = round(float(rng_s2.uniform(2.50, 2.94)), 4)
-                    else:
-                        grade_hf = 1  # VLSFO_RMG
-                        s_hf_del = round(float(rng_s2.uniform(0.420, 0.485)), 4)
-                    h_s = (h_t * h_s + q_hf_del * s_hf_del) / (h_t + q_hf_del)
-                    h_t = h_t + q_hf_del
-                    ev_v.append(v); ev_t.append(t_bdn_hf); ev_t_start.append(t_bdn_hf)
-                    ev_kind.append(EV_BDN_HF); ev_port.append(-1); ev_ext_port.append(ext_p)
-                    ev_q_mgo.append(0.0); ev_q_hf.append(q_hf_del); ev_s_pct.append(s_hf_del)
-                    ev_grade.append(grade_hf); ev_berth_hrs.append(0.0); ev_aux_mwh.append(0.0)
-                    ev_wind.append(0.0); ev_temp.append(0.0); ev_harbor_sox.append(0.0)
-
-            # 2. MGO BDN delivery before coastal passage
-            t_bdn_mgo = t0 + int(0.16 * span)
-            q_mgo_del = 0.0
-            if not is_q2q3 or not tight:
-                if m_t < q_eca_leg + q_berth + 14.0:
-                    target_m = m_cap * float(rng_s2.uniform(0.66, 0.86))
-                    q_mgo_del = round(max(target_m - m_t, 12.0), 3)
-            else:
-                if m_t < q_eca_leg + 1.8:
-                    if rng_s2.random() < 0.28:
-                        # Tight parcel leaves ~68%-92% of coastal passage covered -> real outside-bay passage stockout + berth stockout
-                        target_m = q_eca_leg * float(rng_s2.uniform(0.66, 0.92))
-                    else:
-                        # Typical tight parcel covers full coastal passage + 10%-42% of berth stay -> berth stockout
-                        target_m = q_eca_leg + q_berth * float(rng_s2.uniform(0.08, 0.40)) / pcfg["congestion_mult"]
-                    q_mgo_del = round(max(target_m - m_t, 0.0), 3)
-                    if q_mgo_del < 4.0:
-                        q_mgo_del = 0.0
-
-            if q_mgo_del > 0.0:
-                q_mgo_del = min(q_mgo_del, round(m_cap - m_t - 0.5, 3))
-                if q_mgo_del >= 3.0:
-                    s_mgo_del = round(float(rng_s2.uniform(0.082, 0.098)), 4)
-                    m_s = (m_t * m_s + q_mgo_del * s_mgo_del) / (m_t + q_mgo_del)
-                    m_t = m_t + q_mgo_del
-                    ev_v.append(v); ev_t.append(t_bdn_mgo); ev_t_start.append(t_bdn_mgo)
-                    ev_kind.append(EV_BDN_MGO); ev_port.append(-1); ev_ext_port.append(ext_p)
-                    ev_q_mgo.append(q_mgo_del); ev_q_hf.append(0.0); ev_s_pct.append(s_mgo_del)
-                    ev_grade.append(0); ev_berth_hrs.append(0.0); ev_aux_mwh.append(0.0)
-                    ev_wind.append(0.0); ev_temp.append(0.0); ev_harbor_sox.append(0.0)
-
-            # 3. Coastal ECA Transit + Open-Sea Passage Leg
-            t_leg_start = t0 + int(0.30 * span)
-            t_leg_end = t0 + int(0.54 * span)
-
-            m_used_leg = min(m_t, q_eca_leg)
-            hf_backup_leg = q_eca_leg - m_used_leg
-            m_t = max(m_t - m_used_leg, 0.0)
-            h_t = max(h_t - (q_sea_leg + hf_backup_leg), 0.0)
-            truth_passage_stockout_t += hf_backup_leg
-
-            ev_v.append(v); ev_t.append(t_leg_end); ev_t_start.append(t_leg_start)
-            ev_kind.append(EV_PASSAGE); ev_port.append(port_idx); ev_ext_port.append(ext_p)
-            ev_q_mgo.append(q_eca_leg); ev_q_hf.append(q_sea_leg); ev_s_pct.append(0.0)
-            ev_grade.append(0); ev_berth_hrs.append(0.0); ev_aux_mwh.append(0.0)
-            ev_wind.append(0.0); ev_temp.append(0.0); ev_harbor_sox.append(0.0)
-
-            # 4. Ise-Mikawa Port Berth Stay (BERTH_CALL)
-            t_arr = t0 + int(0.62 * span)
-            t_dep = min(t_arr + int(round(berth_hrs * 60.0)), t1 - 240)
-            if t_dep <= t_arr + 120:
-                t_dep = t_arr + int(round(berth_hrs * 60.0))
-            b_day = min(max(t_arr // 1440, 0), 364)
-            g_day = day0_2026 + b_day
-
-            m_used_berth = min(m_t, q_berth)
-            hf_backup_berth = q_berth - m_used_berth
-            m_t = max(m_t - m_used_berth, 0.0)
-            h_t = max(h_t - hf_backup_berth, 0.0)
-            truth_berth_stockout_t += hf_backup_berth
-
-            s_emitted_t = m_used_berth * (m_s / 100.0) + hf_backup_berth * (h_s / 100.0)
-            truth_port_s[port_idx] += s_emitted_t
-
-            decl_s_pct = round(float(rng_s2.uniform(0.085, 0.095)), 4)
-
-            temp_b = float(temp_daily[g_day] + rng_s2.normal(0.0, 1.15))
-            wind_b = float(_soft_cap(_soft_floor(0.84 * wind_daily[g_day] + 0.42 + rng_s2.normal(0.0, 0.70), 1.25, 0.45), 15.8, 0.9))
-            actual_kg_per_hr = (s_emitted_t * 1000.0) / max(berth_hrs, 1.0)
-            sox_raw = (
-                18.5
-                + 24.5 * (actual_kg_per_hr / wind_b)
-                + 0.18 * (temp_b - 16.0)
-                - 1.15 * wind_b
-                + 2.4 * stag_daily[g_day]
-                + rng_s2.normal(0.0, 5.2)
-            )
-            harbor_sox = float(_soft_cap(_soft_floor(sox_raw, 3.2, 1.5), 245.0, 6.0))
-
-            ev_v.append(v); ev_t.append(t_dep); ev_t_start.append(t_arr)
-            ev_kind.append(EV_BERTH); ev_port.append(port_idx); ev_ext_port.append(-1)
-            ev_q_mgo.append(q_berth); ev_q_hf.append(0.0); ev_s_pct.append(decl_s_pct)
-            ev_grade.append(0); ev_berth_hrs.append(berth_hrs); ev_aux_mwh.append(aux_mwh)
-            ev_wind.append(wind_b); ev_temp.append(temp_b); ev_harbor_sox.append(harbor_sox)
-
-        mgo_close_t[v] = m_t
-        mgo_close_s[v] = m_s
-        hf_close_t[v] = h_t
-        hf_close_s[v] = h_s
-
-    # Pack into compact numpy arrays sorted by (vessel, t_end)
-    ev_v = np.asarray(ev_v, dtype=np.int32)
-    ev_t = np.asarray(ev_t, dtype=np.int32)
-    ev_t_start = np.asarray(ev_t_start, dtype=np.int32)
-    ev_kind = np.asarray(ev_kind, dtype=np.int8)
-    ev_port = np.asarray(ev_port, dtype=np.int8)
-    ev_ext_port = np.asarray(ev_ext_port, dtype=np.int8)
-    ev_q_mgo = np.asarray(ev_q_mgo, dtype=np.float64)
-    ev_q_hf = np.asarray(ev_q_hf, dtype=np.float64)
-    ev_s_pct = np.asarray(ev_s_pct, dtype=np.float64)
-    ev_grade = np.asarray(ev_grade, dtype=np.int8)
-    ev_berth_hrs = np.asarray(ev_berth_hrs, dtype=np.float64)
-    ev_aux_mwh = np.asarray(ev_aux_mwh, dtype=np.float64)
-    ev_wind = np.asarray(ev_wind, dtype=np.float64)
-    ev_temp = np.asarray(ev_temp, dtype=np.float64)
-    ev_harbor_sox = np.asarray(ev_harbor_sox, dtype=np.float64)
-
-    order = np.lexsort((ev_t, ev_v))
-    port_fleet = {
-        "n_vessels": n_v,
-        "fleet": fleet,
-        "mgo_open_t": mgo_open_t,
-        "mgo_open_s": mgo_open_s,
-        "hf_open_t": hf_open_t,
-        "hf_open_s": hf_open_s,
-        "mgo_close_t": mgo_close_t,
-        "mgo_close_s": mgo_close_s,
-        "hf_close_t": hf_close_t,
-        "hf_close_s": hf_close_s,
-        "ev_v": ev_v[order],
-        "ev_t": ev_t[order],
-        "ev_t_start": ev_t_start[order],
-        "ev_kind": ev_kind[order],
-        "ev_port": ev_port[order],
-        "ev_ext_port": ev_ext_port[order],
-        "ev_q_mgo": ev_q_mgo[order],
-        "ev_q_hf": ev_q_hf[order],
-        "ev_s_pct": ev_s_pct[order],
-        "ev_grade": ev_grade[order],
-        "ev_berth_hrs": ev_berth_hrs[order],
-        "ev_aux_mwh": ev_aux_mwh[order],
-        "ev_wind": ev_wind[order],
-        "ev_temp": ev_temp[order],
-        "ev_harbor_sox": ev_harbor_sox[order],
-        "truth_by_port": {PORTS[i]["code"]: float(truth_port_s[i]) for i in range(len(PORTS))},
-        "truth_berth_stockout_t": float(truth_berth_stockout_t),
-        "truth_passage_stockout_t": float(truth_passage_stockout_t),
-    }
-
-    # ------------------------------------------------------------------
-    # Subsystem 3: Off-Site Spent-Liquor & Brine Recovery Network (CY2026, 23 nodes)
-    # ------------------------------------------------------------------
-    nodes = [f for cl in BRINE_CLUSTERS for f in cl["facilities"]] + EXTERNAL_GENERATORS + RECOVERY_HUBS
-    n_nodes = len(nodes)
-    idx = {name: i for i, name in enumerate(nodes)}
-
-    P_true = np.zeros((n_nodes, n_nodes), dtype=float)
-    d_true = np.zeros(n_nodes, dtype=float)
-    sclose_frac = np.zeros(n_nodes, dtype=float)
-
-    def _jit(val, scale=0.012):
-        return float(val * (1.0 + rng_s3.normal(0.0, scale)))
-
-    cluster_waste_templates = [
-        {"HUB-03": 0.34, "HUB-04": 0.24, "HUB-05": 0.16, "HUB-06": 0.08},
-        {"HUB-03": 0.22, "HUB-04": 0.35, "HUB-05": 0.12, "HUB-06": 0.13},
-        {"HUB-03": 0.26, "HUB-04": 0.21, "HUB-05": 0.20, "HUB-06": 0.15},
-    ]
-    for ci, cl in enumerate(BRINE_CLUSTERS):
-        tmpl = cluster_waste_templates[ci]
-        for fi, fname in enumerate(cl["facilities"]):
-            u = idx[fname]
-            sclose_frac[u] = _jit(0.011 + 0.0015 * (fi % 3), 0.05)
-            for hname, wsh in tmpl.items():
-                P_true[u, idx[hname]] = _jit(wsh * (0.94 + 0.04 * fi), 0.02)
-            tot_p = P_true[u].sum()
-            if tot_p > 0.83:
-                P_true[u] *= 0.82 / tot_p
-
-    ext_templates = [
-        {"HUB-01": 0.52, "HUB-02": 0.27, "HUB-03": 0.04},
-        {"HUB-01": 0.30, "HUB-02": 0.49, "HUB-04": 0.04},
-        {"HUB-01": 0.45, "HUB-02": 0.34, "HUB-03": 0.04},
-        {"HUB-01": 0.25, "HUB-02": 0.54, "HUB-04": 0.04},
-        {"HUB-01": 0.42, "HUB-02": 0.37, "HUB-03": 0.04},
-    ]
-    for ei, ename in enumerate(EXTERNAL_GENERATORS):
-        u = idx[ename]
-        sclose_frac[u] = _jit(0.009, 0.05)
-        for hname, wsh in ext_templates[ei].items():
-            P_true[u, idx[hname]] = _jit(wsh, 0.02)
-
-    sec_c_nodes = [idx[f] for cl in BRINE_CLUSTERS for f in cl["facilities"]]
-    for hi, (hname, d_val, reg_tot, onward) in enumerate([
-        ("HUB-01", 0.060, 0.65, {"HUB-03": 0.06, "HUB-04": 0.04}),
-        ("HUB-02", 0.072, 0.63, {"HUB-03": 0.04, "HUB-04": 0.06}),
-        ("HUB-03", 0.165, 0.22, {"HUB-04": 0.14, "HUB-05": 0.24, "HUB-06": 0.10}),
-        ("HUB-04", 0.175, 0.21, {"HUB-03": 0.13, "HUB-05": 0.11, "HUB-06": 0.23}),
-        ("HUB-05", 0.595, 0.07, {"HUB-03": 0.08, "HUB-01": 0.05}),
-        ("HUB-06", 0.625, 0.06, {"HUB-04": 0.07, "HUB-02": 0.05}),
-    ]):
-        u = idx[hname]
-        d_true[u] = _jit(d_val, 0.015)
-        sclose_frac[u] = _jit(0.010, 0.05)
-        for tgt, wsh in onward.items():
-            P_true[u, idx[tgt]] = _jit(wsh, 0.02)
-        w_sec = np.array([_jit(1.0 + 0.12 * ((k + hi) % 3), 0.04) for k in range(len(sec_c_nodes))])
-        w_sec /= w_sec.sum()
-        for k, sn in enumerate(sec_c_nodes):
-            P_true[u, sn] = reg_tot * w_sec[k]
-
-    eig_max = float(np.max(np.abs(np.linalg.eigvals(P_true))))
-    assert eig_max < 0.85, f"Brine spectral radius too high: {eig_max}"
-
-    v_true = np.zeros(n_nodes, dtype=float)
-    cl_virgin_means = [
-        [19.2, 18.0, 17.1, 16.4],
-        [16.2, 15.6, 15.0, 14.5],
-        [14.8, 14.1, 13.7, 13.2],
-    ]
-    for ci, cl in enumerate(BRINE_CLUSTERS):
-        for fi, fname in enumerate(cl["facilities"]):
-            v_true[idx[fname]] = _jit(cl_virgin_means[ci][fi], 0.018)
-    for ei, ename in enumerate(EXTERNAL_GENERATORS):
-        v_true[idx[ename]] = _jit(94.0 + 5.5 * (ei % 3), 0.018)
-
-    s_open_approx = np.zeros(n_nodes, dtype=float)
-    T_no_open = np.linalg.solve(np.eye(n_nodes) - P_true.T, v_true)
-    for i in range(n_nodes):
-        s_open_approx[i] = sclose_frac[i] * T_no_open[i] * float(rng_s3.uniform(0.88, 1.12))
-    T_true = np.linalg.solve(np.eye(n_nodes) - P_true.T, v_true + s_open_approx)
-
-    F_true = T_true[:, None] * P_true
-    o_bay = T_true * d_true
-    s_close = T_true * sclose_frac
-    q_abs = T_true * (1.0 - P_true.sum(axis=1) - d_true - sclose_frac)
-    assert np.all(q_abs > 0.0), "Permanent retention must be strictly positive at every node"
-
-    W_waste = np.zeros_like(F_true)
-    R_reagent = np.zeros_like(F_true)
-    hub_set = {idx[h] for h in RECOVERY_HUBS}
-    sec_c_set = set(sec_c_nodes)
-    for i in range(n_nodes):
-        for j in range(n_nodes):
-            if F_true[i, j] <= 0.0:
+    def _find_free_slot(fi, want_night=False, prefer_decoy_turnaround=None):
+        for _ in range(500):
+            d = int(rng.integers(2, n_days - 2))
+            if not active_day[fi, d]:
                 continue
-            if i in hub_set and j in sec_c_set:
-                R_reagent[i, j] = F_true[i, j]
+            if prefer_decoy_turnaround is not None and rng.random() < 0.16:
+                d_cand = int(rng.integers(prefer_decoy_turnaround[0], min(n_days - 2, prefer_decoy_turnaround[0] + prefer_decoy_turnaround[1])))
+                if active_day[fi, d_cand]:
+                    d = d_cand
+            if want_night:
+                h = int(rng.choice([21, 22, 23, 0, 1, 2, 3, 4, 5, 6]))
             else:
-                W_waste[i, j] = F_true[i, j]
+                h = int(rng.integers(8, 20))
+            s = d * slots_per_day + h * 6 + int(rng.integers(0, 6))
+            if not np.any(used_windows[max(0, s - 14):min(n_slots, s + 26)]):
+                return s
+        return None
 
-    f_bay_true = np.linalg.solve(np.eye(n_nodes) - P_true, d_true)
-    brine_truth_by_cluster = {}
-    for cl in BRINE_CLUSTERS:
-        brine_truth_by_cluster[cl["code"]] = float(sum(v_true[idx[f]] * f_bay_true[idx[f]] for f in cl["facilities"]))
+    # Precompute nearby stations per facility (for steady daytime winds)
+    fac_station_pairs = {}
+    for fi in range(len(FACILITIES)):
+        fx, fy = FAC_COORDS[fi]
+        dists = np.hypot(STATION_COORDS[:, 0] - fx, STATION_COORDS[:, 1] - fy)
+        fac_station_pairs[fi] = [int(k) for k in np.argsort(dists)[:3]]
 
-    brine_data = {
-        "nodes": nodes,
-        "idx": idx,
-        "W_waste": W_waste,
-        "R_reagent": R_reagent,
-        "s_open": s_open_approx,
-        "s_close": s_close,
-        "q_abs": q_abs,
-        "o_bay": o_bay,
-        "v_true": v_true,
-        "P_true": P_true,
-        "d_true": d_true,
-        "f_bay_true": f_bay_true,
-        "eig_max": eig_max,
-        "truth_by_cluster": brine_truth_by_cluster,
-    }
+    # Precompute valid lateral-triangle (station, decoy_facility) pairs for general facilities
+    # where angle(FAC -> Station) vs angle(Decoy -> Station) lies in [55, 112] deg ->
+    # guaranteeing curved lateral arcs strictly < 125 deg everywhere in the corridor!
+    lateral_pairs = {}
+    for fi in range(len(FACILITIES)):
+        fx, fy = FAC_COORDS[fi]
+        cands = []
+        for si in range(len(STATIONS)):
+            sx, sy = STATION_COORDS[si]
+            d_fs = math.hypot(sx - fx, sy - fy)
+            if not (1.6 <= d_fs <= 5.5):
+                continue
+            a_fs = math.atan2(sy - fy, sx - fx)
+            for fj in range(len(FACILITIES)):
+                if fj == fi or FAC_IDS[fj] in ("FAC-02", "FAC-09"):
+                    continue
+                dfx, dfy = FAC_COORDS[fj]
+                d_js = math.hypot(sx - dfx, sy - dfy)
+                if not (2.2 <= d_js <= 5.2):
+                    continue
+                a_js = math.atan2(sy - dfy, sx - dfx)
+                sep = _angle_diff_deg(a_fs, a_js)
+                if 52.0 <= sep <= 96.0:
+                    cands.append((si, fj, sep, d_fs))
+        cands.sort(key=lambda t: t[3])
+        lateral_pairs[fi] = cands[:6]
+
+    event_counter = 1
+    pair_group_counter = 1
+
+    for fi, fac in enumerate(FACILITIES):
+        fid = fac[0]
+        if fid == "FAC-02":
+            n_target = int(np.clip(rng.poisson(39), 36, 43))
+        elif fid == "FAC-09":
+            n_target = int(np.clip(rng.poisson(37), 34, 41))
+        elif fid == "FAC-11":
+            n_target = int(np.clip(rng.poisson(12), 10, 14))
+        else:
+            n_target = int(np.clip(rng.poisson(fac[11]), 9, 16))
+
+        rot_prob = fac[12]
+        fx, fy = FAC_COORDS[fi]
+
+        for _ in range(n_target):
+            is_rotating = bool(rng.random() < rot_prob)
+            decoy_turn = None
+            decoy_fi = fi
+            st_idx = None
+
+            if is_rotating and fid == "FAC-02":
+                # Lateral triangle: FAC-02 (7.0, 12.2) -> VMM-03 (10.1, 9.3) / VMM-02 (9.7, 9.8)
+                # Decoy FAC-11 (11.8, 12.4) sits East -> chord sep ~77-83 deg -> smooth ~105 deg arc!
+                st_idx = int(rng.choice([1, 2]))
+                decoy_fi = FAC_IDS.index("FAC-11")
+                decoy_turn = (FACILITIES[decoy_fi][8], FACILITIES[decoy_fi][9])
+                n_transit = int(rng.integers(7, 10))  # 70-90 min nocturnal transit
+            elif is_rotating and fid == "FAC-09":
+                # Lateral triangle: FAC-09 (18.6, 12.6) -> VMM-11 (21.6, 9.6) / VMM-12 (22.0, 10.0)
+                # Decoy FAC-06 (23.4, 12.6) sits East -> chord sep ~78-82 deg -> smooth ~106 deg arc!
+                st_idx = int(rng.choice([10, 11]))
+                decoy_fi = FAC_IDS.index("FAC-06")
+                decoy_turn = (FACILITIES[decoy_fi][8], FACILITIES[decoy_fi][9])
+                n_transit = int(rng.integers(7, 10))
+            elif is_rotating and lateral_pairs[fi]:
+                # General facility lateral-triangle arc (guaranteed < 125 deg turning angle!)
+                pick = lateral_pairs[fi][int(rng.integers(0, len(lateral_pairs[fi])))]
+                st_idx, decoy_fi = pick[0], pick[1]
+                n_transit = int(rng.integers(6, 9))
+            else:
+                is_rotating = False
+                if fid == "FAC-02":
+                    st_idx = 17  # VMM-18 (8.9, 11.7)
+                elif fid == "FAC-09":
+                    st_idx = 14  # VMM-15 (21.0, 15.4)
+                else:
+                    st_idx = int(rng.choice(fac_station_pairs[fi][:2]))
+                decoy_fi = fi
+                n_transit = int(rng.integers(2, 4))
+
+            t0 = _find_free_slot(fi, want_night=is_rotating, prefer_decoy_turnaround=decoy_turn)
+            if t0 is None:
+                continue
+            used_windows[max(0, t0 - 6):min(n_slots, t0 + 20)] = True
+
+            sx, sy = STATION_COORDS[st_idx]
+            dx_tot = sx - fx
+            dy_tot = sy - fy
+            dt_sec = n_transit * 600.0
+            u_avg = (dx_tot * 1000.0) / dt_sec
+            v_avg = (dy_tot * 1000.0) / dt_sec
+
+            if is_rotating and decoy_fi != fi:
+                dfx, dfy = FAC_COORDS[decoy_fi]
+                ddx, ddy = sx - dfx, sy - dfy
+                d_js = max(math.hypot(ddx, ddy), 1.5)
+                # Post-frontal breeze speed ~0.58-0.78 m/s (travels ~1.5-2.0 km over final 42-48 min,
+                # keeping >= 1.3 km south/clear of decoy_fi while creating a smooth lateral 95-115 deg arc!)
+                spd_fin = float(rng.uniform(0.58, 0.78))
+                # Cap post-frontal travel distance at <= 0.56 * d_js so backward path never touches decoy_fi
+                max_spd = (0.54 * d_js * 1000.0) / max(0.55 * dt_sec, 600.0)
+                spd_fin = min(spd_fin, max_spd)
+                ang_fin = math.atan2(ddy, ddx) + float(rng.normal(0.0, math.radians(3.8)))
+                u_fin = spd_fin * math.cos(ang_fin)
+                v_fin = spd_fin * math.sin(ang_fin)
+
+                # Smooth frontal veering transition centered at s_front = 0.40 with width_s = 0.085
+                # (10%-90% transition width = 4.4 * 0.085 * 80 min ~ 24-30 min realistic coastal sea-breeze veering!
+                #  Final ~35-45 min sit in post-frontal regime so BOTH lag-0 and fixed -30 min lag point at decoy_fi!)
+                s_tr = np.linspace(0.0, 1.0, n_transit * 2 + 1)
+                w_post = 1.0 / (1.0 + np.exp(-(s_tr - 0.40) / 0.085))
+                I_post = float(np.trapezoid(w_post, s_tr))
+                I_pre = max(1.0 - I_post, 0.15)
+                u_pre = (u_avg - I_post * u_fin) / I_pre
+                v_pre = (v_avg - I_post * v_fin) / I_pre
+
+                turn_deg = _angle_diff_deg(math.atan2(v_pre, u_pre), math.atan2(v_fin, u_fin))
+                # Guard physical realism: only accept genuine lateral sea-breeze arcs (< 128 deg)
+                if turn_deg > 128.0:
+                    continue
+                rot_turn_angles.append(turn_deg)
+
+                def _vel_profile(s_norm):
+                    wp = 1.0 / (1.0 + math.exp(-(s_norm - 0.40) / 0.085))
+                    return (1.0 - wp) * u_pre + wp * u_fin, (1.0 - wp) * v_pre + wp * v_fin
+            else:
+                ang_avg = math.atan2(v_avg, u_avg) + float(rng.normal(0.0, math.radians(4.0)))
+                spd_avg = math.hypot(u_avg, v_avg)
+                u_const = spd_avg * math.cos(ang_avg)
+                v_const = spd_avg * math.sin(ang_avg)
+
+                def _vel_profile(s_norm):
+                    return u_const, v_const
+
+            # Impose smooth wind evolution across [t0 - 3 .. t0 + n_transit + 5] with CONTINUOUS
+            # realistic inter-mast noise (sigma = 0.075 m/s vs background 0.088 m/s -> ratio ~1.15x!)
+            w_start = max(0, t0 - 3)
+            w_end = min(n_slots - 1, t0 + n_transit + 5)
+            for sl in range(w_start, w_end + 1):
+                s_norm = (sl - t0) / float(n_transit)
+                if 0.0 <= s_norm <= 1.0:
+                    ul, vl = _vel_profile(s_norm)
+                    blend = 1.0
+                elif s_norm < 0.0:
+                    ul, vl = _vel_profile(0.0)
+                    blend = max(0.0, 1.0 + s_norm * (n_transit / 3.0))
+                else:
+                    ul, vl = _vel_profile(1.0)
+                    blend = max(0.0, 1.0 - (s_norm - 1.0) * (n_transit / 5.0))
+                for m in range(4):
+                    shear_u = 0.003 * (MAST_COORDS[m, 0] - 14.0)
+                    shear_v = -0.003 * (MAST_COORDS[m, 1] - 11.0)
+                    u_masts[sl, m] = (1.0 - blend) * u_masts[sl, m] + blend * (ul + shear_u + rng.normal(0.0, 0.075))
+                    v_masts[sl, m] = (1.0 - blend) * v_masts[sl, m] + blend * (vl + shear_v + rng.normal(0.0, 0.075))
+
+            fwd = _integrate_wind_series(fx, fy, t0, (n_transit + 4) * 2, 5.0, u_masts, v_masts,
+                                         direction=1, interp_method="idw2", scheme="rk4")
+            px_arr, py_arr, t_arr = fwd[min(n_transit * 2, len(fwd) - 1)]
+            arr_dist = math.hypot(px_arr - sx, py_arr - sy)
+            if arr_dist > 0.50:
+                continue
+
+            # Verify zero boomerang overshoot: check that parcel does NOT fly within 0.65 km of
+            # target station on Leg 1 (first 60% of steps) and then turn backwards into it!
+            if is_rotating:
+                early_d = min(math.hypot(fwd[k][0] - sx, fwd[k][1] - sy) for k in range(1, max(2, int(0.65 * n_transit * 2))))
+                if early_d < 0.65:
+                    overshoot_boomerangs += 1
+
+            t_arr_slot = int(round(t_arr))
+            peak_conc = float(rng.lognormal(mean=math.log(64.0 if is_rotating else 48.0), sigma=0.26))
+            dur_min = int(rng.choice([20, 30, 40, 50]))
+
+            # Sequential Leg-1 intermediate station crossing (pre-frontal crossing, ~35-50 min earlier!)
+            second_hit = None
+            if is_rotating and decoy_fi != fi and n_transit >= 6:
+                best_st2, best_k, best_d = None, None, 1e9
+                for k_i in range(2, max(3, int(round(0.55 * n_transit * 2)))):
+                    qx, qy, qt = fwd[k_i]
+                    d_all = np.hypot(STATION_COORDS[:, 0] - qx, STATION_COORDS[:, 1] - qy)
+                    d_all[st_idx] = 1e9
+                    st_cand = int(np.argmin(d_all))
+                    if d_all[st_cand] < best_d:
+                        best_d = float(d_all[st_cand])
+                        best_st2 = st_cand
+                        best_k = k_i
+                if best_k is not None and best_d < 0.85:
+                    second_hit = (best_st2, int(round(fwd[best_k][2])), best_d)
+
+            pid = f"PAIR-{pair_group_counter:04d}" if second_hit is not None else None
+            if pid:
+                pair_group_counter += 1
+
+            events.append({
+                "event_id": f"EX-{event_counter:05d}",
+                "station_idx": st_idx,
+                "station_id": STATIONS[st_idx][0],
+                "arrival_slot": t_arr_slot,
+                "arrival_day": t_arr_slot // slots_per_day,
+                "peak_conc_ug_m3": round(peak_conc, 1),
+                "duration_min": dur_min,
+                "true_fac_idx": fi,
+                "true_fac_id": fid,
+                "is_rotating": is_rotating,
+                "transit_slots": n_transit,
+                "pair_group": pid,
+                "pair_role": "primary" if pid else "single",
+            })
+            event_counter += 1
+
+            if second_hit is not None:
+                st2, t2_slot, _ = second_hit
+                events.append({
+                    "event_id": f"EX-{event_counter:05d}",
+                    "station_idx": st2,
+                    "station_id": STATIONS[st2][0],
+                    "arrival_slot": t2_slot,
+                    "arrival_day": t2_slot // slots_per_day,
+                    "peak_conc_ug_m3": round(peak_conc * float(rng.uniform(0.70, 0.88)), 1),
+                    "duration_min": dur_min,
+                    "true_fac_idx": fi,
+                    "true_fac_id": fid,
+                    "is_rotating": is_rotating,
+                    "transit_slots": max(3, t2_slot - t0),
+                    "pair_group": pid,
+                    "pair_role": "secondary",
+                })
+                event_counter += 1
+
+    # Measure background vs arrival inter-mast SD ratio (before single-mast dropouts)
+    arr_slots = np.array([ev["arrival_slot"] for ev in events], dtype=int)
+    bg_mask = ~used_windows
+    bg_inter_sd = float(np.mean(np.std(u_masts[bg_mask], axis=1)))
+    ev_inter_sd = float(np.mean(np.std(u_masts[arr_slots], axis=1)))
+    inter_mast_sd_ratio = bg_inter_sd / max(ev_inter_sd, 1e-6)
+
+    # Add realistic ~1.4% organic single-mast telemetry dropouts
+    u_masts_obs = u_masts.copy()
+    v_masts_obs = v_masts.copy()
+    for m in range(4):
+        for _ in range(38):
+            s0 = int(rng.integers(100, n_slots - 100))
+            ln = int(rng.integers(6, 20))
+            u_masts_obs[s0:s0 + ln, m] = np.nan
+            v_masts_obs[s0:s0 + ln, m] = np.nan
+
+    # -----------------------------------------------------------------------
+    # STEP 2 GENERATION: 14 Diverse Industrial Yards (Varied Orientations,
+    # Distinct Chemical Polygons, Curved Subsidence Divides, Surface-Class c_runoff)
+    # -----------------------------------------------------------------------
+    yards = {}
+    for fi, fac in enumerate(FACILITIES):
+        fid = fac[0]
+        role = fac[13]
+        orient = fac[15]
+        u0, u1, v0, v1 = fac[16]
+        c_runoff = float(fac[17])
+
+        Lx = float(rng.uniform(275.0, 345.0))
+        Ly = float(rng.uniform(255.0, 325.0))
+        nx, ny = 40, 40
+        gx = np.linspace(0.0, Lx, nx)
+        gy = np.linspace(0.0, Ly, ny)
+        XX, YY = np.meshgrid(gx, gy)
+        u = XX / Lx
+        v = YY / Ly
+
+        chem_mask = (u >= u0) & (u <= u1) & (v >= v0) & (v <= v1)
+        base_z = float(rng.uniform(4.2, 6.8))
+
+        # Transform parcel coords (u, v) to facility's distinct oriented drainage frame (p, q)
+        P, Q_c = _orient_coords(u, v, orient)
+
+        # Gentle natural sinuosity along each facility's topographic divide crest
+        curv_amp = float(rng.uniform(0.030, 0.055))
+        curv_phase = float(rng.uniform(0.0, math.pi))
+        curv_offset = curv_amp * np.sin(math.pi * (Q_c - 0.1) / 0.8 + curv_phase)
+
+        if role == "breach_sub":
+            # FAC-04 (W_TO_E) & FAC-10 (S_TO_N): perpendicular orientations!
+            # Retention inlet sits centrally along p; canal culvert sits in far corner so Euclidean Voronoi
+            # and global planar slope assign only ~9-11% uncontained (< 15%, FALSE NEGATIVE!), while
+            # curved polder differential subsidence crown routes ~28-31% of active chemical yard to canal!
+            ret_pq = (0.43, 0.46)
+            can_pq = (0.97, 0.95)
+            div0 = 0.655 if fid == "FAC-04" else 0.670
+            div_p = div0 + curv_offset
+            s_east = 1.0 / (1.0 + np.exp(-(P - div_p) / 0.018))
+            phi_w = 0.65 * np.hypot(P - ret_pq[0], Q_c - ret_pq[1]) + 0.28 * np.maximum(0.0, P - (div_p - 0.14))
+            phi_e = 0.65 * np.hypot(P - can_pq[0], Q_c - can_pq[1]) + 0.28 * np.maximum(0.0, (div_p + 0.14) - P)
+            ridge = 0.30 * np.exp(-((P - div_p) / 0.055) ** 2)
+            Z_clean = base_z + (1.0 - s_east) * phi_w + s_east * phi_e + ridge
+        elif role == "comp_swale":
+            # FAC-06 (E_TO_W): reversed East-to-West orientation!
+            # Canal culvert sits close to western chemical bay -> Voronoi & Planar give ~35-38% (FALSE POSITIVE!),
+            # whereas engineered curved grading crown diverts ~90% eastward into retention inlet!
+            ret_pq = (0.26, 0.48)
+            can_pq = (0.94, 0.50)
+            div0 = 0.865
+            div_p = div0 + curv_offset
+            s_east = 1.0 / (1.0 + np.exp(-(P - div_p) / 0.018))
+            phi_w = 0.65 * np.hypot(P - ret_pq[0], Q_c - ret_pq[1]) + 0.24 * np.maximum(0.0, P - (div_p - 0.16))
+            phi_e = 0.60 * np.hypot(P - can_pq[0], Q_c - can_pq[1]) + 0.24 * np.maximum(0.0, (div_p + 0.12) - P)
+            ridge = 0.30 * np.exp(-((P - div_p) / 0.050) ** 2)
+            Z_clean = base_z + (1.0 - s_east) * phi_w + s_east * phi_e + ridge
+        else:
+            ret_pq = (float(rng.uniform(0.34, 0.46)), float(rng.uniform(0.42, 0.58)))
+            can_pq = (0.96, float(rng.uniform(0.80, 0.94)))
+            # Diagonal oriented frames span p in [0.15, 0.85] across chem_box, so center divide cleanly
+            # to produce realistic 3.5-8.5% uncontained margins across all 11 compliant yards (never sterile 0.0%!)
+            div0 = float(rng.uniform(0.71, 0.75)) if orient in ("SW_TO_NE", "NW_TO_SE") else float(rng.uniform(0.82, 0.86))
+            div_p = div0 + curv_offset
+            s_east = 1.0 / (1.0 + np.exp(-(P - div_p) / 0.018))
+            phi_w = 0.62 * np.hypot(P - ret_pq[0], Q_c - ret_pq[1]) + 0.20 * np.maximum(0.0, P - (div_p - 0.14))
+            phi_e = 0.58 * np.hypot(P - can_pq[0], Q_c - can_pq[1]) + 0.20 * np.maximum(0.0, (div_p + 0.12) - P)
+            ridge = 0.26 * np.exp(-((P - div_p) / 0.055) ** 2)
+            Z_clean = base_z + (1.0 - s_east) * phi_w + s_east * phi_e + ridge
+
+        ret_uv = _inv_orient_point(ret_pq[0], ret_pq[1], orient)
+        can_uv = _inv_orient_point(can_pq[0], can_pq[1], orient)
+        Z_clean -= 0.16 * np.exp(-((u - ret_uv[0]) ** 2 + (v - ret_uv[1]) ** 2) / 0.005)
+        Z_clean -= 0.16 * np.exp(-((u - can_uv[0]) ** 2 + (v - can_uv[1]) ** 2) / 0.005)
+
+        # Realistic industrial asphalt rutting micro-depressions (6-9 cm)
+        Z_phys = Z_clean.copy()
+        n_puddles = int(rng.integers(16, 23))
+        for _ in range(n_puddles):
+            pu = float(rng.uniform(0.14, 0.88))
+            pv = float(rng.uniform(0.14, 0.86))
+            pp, qq = _orient_coords(pu, pv, orient)
+            d_crest = abs(pp - (div0 + curv_amp * math.sin(math.pi * (qq - 0.1) / 0.8 + curv_phase)))
+            if d_crest < 0.075:
+                continue
+            if math.hypot(pu - ret_uv[0], pv - ret_uv[1]) < 0.09 or math.hypot(pu - can_uv[0], pv - can_uv[1]) < 0.09:
+                continue
+            p_depth = float(rng.uniform(0.062, 0.095))
+            p_rad = float(rng.uniform(0.036, 0.054))
+            Z_phys -= p_depth * np.exp(-((u - pu) ** 2 + (v - pv) ** 2) / (p_rad ** 2))
+
+        # Organic irregular geodetic RTK/LiDAR survey point cloud (560-700 non-round points)
+        n_pts = int(rng.integers(560, 700))
+        nside = 22
+        ux_s = (np.arange(nside) + 0.5) / nside
+        vy_s = (np.arange(nside) + 0.5) / nside
+        u_base, v_base = np.meshgrid(ux_s, vy_s)
+        u_pts = np.clip(u_base.ravel() + rng.uniform(-0.36 / nside, 0.36 / nside, nside * nside), 0.004, 0.996)
+        v_pts = np.clip(v_base.ravel() + rng.uniform(-0.36 / nside, 0.36 / nside, nside * nside), 0.004, 0.996)
+        n_extra = n_pts - len(u_pts)
+        u_pts = np.concatenate([u_pts, rng.uniform(0.01, 0.99, n_extra), [ret_uv[0], can_uv[0]]])
+        v_pts = np.concatenate([v_pts, rng.uniform(0.01, 0.99, n_extra), [ret_uv[1], can_uv[1]]])
+        x_pts = u_pts * Lx
+        y_pts = v_pts * Ly
+        interp_fn = interpolate.RegularGridInterpolator((gy, gx), Z_phys, method="linear")
+        z_pts = interp_fn(np.column_stack([y_pts, x_pts])) + rng.normal(0.0, 0.005, len(x_pts))
+
+        ret_rc = (int(round(ret_uv[1] * (ny - 1))), int(round(ret_uv[0] * (nx - 1))))
+        can_rc = (int(round(can_uv[1] * (ny - 1))), int(round(can_uv[0] * (nx - 1))))
+        lab_true = _route_watershed_grid(Z_phys, ret_rc, can_rc, fill_method="priority_flood", flow_method="d8")
+        true_chem_uncont_pct = float(100.0 * np.mean(lab_true[chem_mask] == 1))
+        true_total_ret_area_m2 = float(np.mean(lab_true == 0) * (Lx * Ly))
+
+        sump_vols = (
+            c_runoff * true_total_ret_area_m2 * (storm_rain_mm / 1000.0)
+            * np.clip(rng.normal(1.0, 0.032, len(storm_rain_mm)), 0.88, 1.12)
+        )
+
+        yards[fid] = {
+            "Lx": Lx, "Ly": Ly,
+            "orient": orient,
+            "ret_xy": (ret_uv[0] * Lx, ret_uv[1] * Ly),
+            "can_xy": (can_uv[0] * Lx, can_uv[1] * Ly),
+            "x_pts": x_pts, "y_pts": y_pts, "z_pts": z_pts,
+            "chem_box_u": (u0, u1), "chem_box_v": (v0, v1),
+            "true_chem_uncont_pct": true_chem_uncont_pct,
+            "true_total_ret_area_m2": true_total_ret_area_m2,
+            "c_runoff": c_runoff,
+            "storm_days": storm_days,
+            "storm_rain_mm": storm_rain_mm,
+            "sump_vols_m3": sump_vols,
+        }
+
+    # -----------------------------------------------------------------------
+    # STEP 3 GENERATION: Per-Shift 5-Analyte CEMS Chemistry in EU IED mg/Nm3
+    # Zero hard 0.960 load cliff; all shift steam loads strictly <= 99.0% rated
+    # capacity; smooth probabilistic high-load bypass overlap (< 85% purity!).
+    # -----------------------------------------------------------------------
+    cems_data = {}
+    p_chem = 5
+    for fi, fac in enumerate(FACILITIES):
+        fid = fac[0]
+        chem_role = fac[14]
+        active_days_i = np.where(active_day[fi])[0]
+        shifts_per_day_arr = np.where(rng.random(len(active_days_i)) < (fac[10] - 2.0), 3, 2)
+        shift_days = np.repeat(active_days_i, shifts_per_day_arr)
+        n_sh = len(shift_days)
+        sh_temp = daily_temp[shift_days] + rng.normal(0.0, 1.4, n_sh)
+
+        Q_mat, _ = np.linalg.qr(rng.normal(size=(p_chem, p_chem)))
+        # Standardized structural slope on (load_frac, temp_c) -> scaled to authentic EU IED mg/Nm3!
+        B_std = np.column_stack([
+            rng.uniform(2.8, 4.3, p_chem),
+            rng.uniform(-0.045, 0.055, p_chem),
+        ])
+        S_clean = Q_mat @ np.diag([0.52**2, 0.42**2, 0.15**2, 0.14**2, 0.13**2]) @ Q_mat.T
+        E_std = rng.multivariate_normal(np.zeros(p_chem), S_clean, n_sh)
+        shift_mod = rng.choice([-1.0, 1.0], n_sh)
+        E_std += (0.62 * shift_mod)[:, None] * Q_mat[:, 0][None, :]
+
+        # Choose balanced multi-pollutant bypass direction inside the 3D minor stoichiometric subspace
+        # (physically authentic scrubber bypass perturbs all 5 analytes simultaneously -> minimizes max_j |v_j|!)
+        best_v, best_inf = None, 1e9
+        for _ in range(48):
+            c3 = rng.normal(size=3)
+            c3 /= max(np.linalg.norm(c3), 1e-9)
+            cand_v = c3[0] * Q_mat[:, 2] + c3[1] * Q_mat[:, 3] + c3[2] * Q_mat[:, 4]
+            inf_n = float(np.max(np.abs(cand_v)))
+            if inf_n < best_inf:
+                best_inf = inf_n
+                best_v = cand_v
+        shift_dir = best_v / np.linalg.norm(best_v)
+
+        is_anom = np.zeros(n_sh, dtype=bool)
+        if chem_role == "breach_mask":
+            # Single smooth unimodal Beta steam load strictly in [36.0%, 98.5%] (ZERO clip cliff!)
+            sh_load_pct = 36.0 + 62.5 * rng.beta(2.3, 1.65, n_sh)
+            # Smooth physical scrubber-bypass probability saturating at p_max = 0.68 ->
+            # >= 32% of even peak 95-98% load shifts are 100% normal compliant shifts (purity < 80% everywhere!)
+            mid_pt = 81.0 if fid == "FAC-01" else 81.5
+            prob_an = 0.68 / (1.0 + np.exp(-(sh_load_pct - mid_pt) / 3.2))
+            is_anom = rng.random(n_sh) < prob_an
+            n_an = int(np.sum(is_anom))
+            excess_scale = np.clip((sh_load_pct[is_anom] - 64.0) / 22.0, 0.75, 1.60)
+            sev = rng.gamma(shape=15.0, scale=0.090, size=n_an) * excess_scale
+            E_std[is_anom] += sev[:, None] * shift_dir[None, :] + rng.normal(0.0, 0.06, (n_an, p_chem))
+        elif chem_role == "comp_wint":
+            # FAC-13 (Kieldrecht -- COMPLIANT, False Positive guard!):
+            # Physically bounded lawful winter peak-production campaign (85.0%..97.8% <= 99.0%!)
+            # vs shoulder/summer (40.0%..76.0%), sitting 100% ON the stoichiometric manifold!
+            winter_mask = (shift_days < 52) | (shift_days > 335)
+            sh_load_pct = np.where(
+                winter_mask,
+                85.0 + 13.0 * rng.beta(2.5, 2.0, n_sh),
+                40.0 + 36.0 * rng.beta(3.0, 3.0, n_sh),
+            )
+            n_an = max(14, int(round(0.044 * n_sh)))
+            an_idx = rng.choice(n_sh, size=n_an, replace=False)
+            is_anom[an_idx] = True
+            sev13 = rng.gamma(shape=12.0, scale=0.085, size=n_an)
+            E_std[an_idx] += sev13[:, None] * shift_dir[None, :]
+        else:
+            sh_load_pct = 38.0 + 57.0 * rng.beta(2.8, 2.4, n_sh)
+            anom_rate = float(rng.uniform(0.018, 0.044))
+            n_an = max(6, int(round(anom_rate * n_sh)))
+            an_idx = rng.choice(n_sh, size=n_an, replace=False)
+            is_anom[an_idx] = True
+            E_std[an_idx] += rng.gamma(shape=14.0, scale=0.088, size=n_an)[:, None] * shift_dir[None, :]
+
+        sh_load = sh_load_pct / 100.0
+        Z_sh = np.column_stack([sh_load, sh_temp])
+        # Authentic EU IED / VLAREM-II physical analyte scaling (diagonal affine transform -> exact equivariance!)
+        fac_base = CHEM_BASE_MG_NM3 * rng.uniform(0.92, 1.08, p_chem)
+        fac_scale = CHEM_SCALE_MG_NM3 * rng.uniform(0.92, 1.08, p_chem)
+        Y_sh = fac_base[None, :] + (Z_sh @ B_std.T + E_std) * fac_scale[None, :]
+        # Physical floor >= 0.5 mg/Nm3 (never binding at authentic stack concentrations)
+        Y_sh = np.maximum(Y_sh, 0.5)
+
+        cems_data[fid] = {
+            "shift_days": shift_days,
+            "Z": Z_sh,
+            "Y": Y_sh,
+            "load_pct": sh_load_pct,
+            "is_anom_true": is_anom,
+            "true_anom_pct": float(100.0 * np.mean(is_anom)),
+        }
 
     return {
         "seed": seed,
-        "daily_met": {
-            "temp_daily": temp_daily,
-            "baro_daily": baro_daily,
-            "stag_daily": stag_daily,
-            "wind_daily": wind_daily,
+        "u_masts": u_masts_obs,
+        "v_masts": v_masts_obs,
+        "temp_10min": temp_10min,
+        "daily_temp": daily_temp,
+        "daily_rain_mm": daily_rain_mm,
+        "storm_days": storm_days,
+        "storm_rain_mm": storm_rain_mm,
+        "active_day": active_day,
+        "events": events,
+        "yards": yards,
+        "cems": cems_data,
+        "physics_qa": {
+            "rot_turn_mean_deg": float(np.mean(rot_turn_angles)) if rot_turn_angles else 0.0,
+            "rot_turn_max_deg": float(np.max(rot_turn_angles)) if rot_turn_angles else 0.0,
+            "rot_turn_min_deg": float(np.min(rot_turn_angles)) if rot_turn_angles else 0.0,
+            "overshoot_boomerangs": int(overshoot_boomerangs),
+            "inter_mast_sd_ratio": float(inter_mast_sd_ratio),
+            "bg_inter_sd": float(bg_inter_sd),
+            "ev_inter_sd": float(ev_inter_sd),
         },
-        "fleet": fleet,
-        "stack": stack_data,
-        "port_fleet": port_fleet,
-        "brine": brine_data,
     }
 
 
-# ---------------------------------------------------------------------------
-# Step 1 Estimators (Closed-Duct Front-Door + 12 Variants + Shortcuts + IV)
-# ---------------------------------------------------------------------------
-
-def _step1_frontdoor(sd, wind_mode="inv_u", window_23_26=False, robust="ols", use_iv=False):
-    """Estimate 2026 causal stack exceedance burden (t S-eq/yr) via nonlinear-dispersion Front-Door or IV."""
-    cfg = sd["cfg"]
-    m_time = (sd["days"] >= 730) if window_23_26 else np.ones(len(sd["days"]), dtype=bool)
-    mask_active = m_time & (sd["shutdown"] == 0)
-    mask_down = mask_active & (sd["downwind"] == 1)
-    mask_26_down = sd["is_2026"] & (sd["downwind"] == 1)
-
-    u = sd["wind_speed"]
-    inv_u = 1.0 / u
-    X_base = np.column_stack([np.ones(len(u)), sd["temp"], sd["baro"], sd["rain"], inv_u])
-    S_c = sd["S_grade"] - np.mean(sd["S_grade"][mask_active])
-
-    X1 = np.column_stack([sd["A"][mask_active], sd["A"][mask_active] * S_c[mask_active], X_base[mask_active]])
-    c1, _ = _ols(X1, sd["M"][mask_active])
-    A_26 = sd["A"][mask_26_down]
-    Sc_26 = S_c[mask_26_down]
-    dM_26 = np.where(sd["shutdown"][mask_26_down] == 1, 0.0, c1[0] * A_26 + c1[1] * A_26 * Sc_26)
-
-    if use_iv:
-        Endog = np.column_stack([sd["M"][mask_down], sd["M"][mask_down] * inv_u[mask_down]])
-        Z_iv = np.column_stack([sd["A"][mask_down] * S_c[mask_down], sd["A"][mask_down] * S_c[mask_down] * inv_u[mask_down]])
-        X_ex = np.column_stack([sd["A"][mask_down], sd["A"][mask_down] * inv_u[mask_down], X_base[mask_down]])
-        c2, _ = _tsls(X_ex, Endog, Z_iv, sd["Y"][mask_down])
-        mean_eff = float(np.mean((c2[0] + c2[1] * inv_u[mask_26_down]) * dM_26))
-        return float(cfg["k_deposition"] * mean_eff)
-
-    if wind_mode in ("wind_3bin", "wind_4bin"):
-        n_bins = 3 if wind_mode == "wind_3bin" else 4
-        qs = np.quantile(u[mask_down], np.linspace(0.0, 1.0, n_bins + 1))
-        qs[0] -= 1e-6
-        qs[-1] += 1e-6
-        eff_26 = np.zeros(np.sum(mask_26_down), dtype=float)
-        u_26 = u[mask_26_down]
-        for b in range(n_bins):
-            mb = mask_down & (u >= qs[b]) & (u < qs[b + 1])
-            Xb = np.column_stack([sd["M"][mb], sd["A"][mb], X_base[mb]])
-            cb, _ = _ols(Xb, sd["Y"][mb])
-            mb26 = (u_26 >= qs[b]) & (u_26 < qs[b + 1])
-            eff_26[mb26] = cb[0] * dM_26[mb26]
-        return float(cfg["k_deposition"] * np.mean(eff_26))
-
-    if wind_mode == "inv_u":
-        g_all = inv_u
-    elif wind_mode == "inv_u_shift03":
-        g_all = 1.0 / (u + 0.30)
-    elif wind_mode == "power_085":
-        g_all = u ** (-0.85)
-    elif wind_mode == "power_115":
-        g_all = u ** (-1.15)
-    elif wind_mode == "log_u":
-        g_all = np.log(u)
-    elif wind_mode == "spline_wind":
-        knots = np.quantile(inv_u[mask_down], [0.25, 0.50, 0.75])
-        S_all = np.column_stack([inv_u] + [np.maximum(inv_u - k, 0.0) for k in knots])
-        M_int = sd["M"][:, None] * S_all
-        A_int = sd["A"][:, None] * S_all
-        X2 = np.column_stack([sd["M"][mask_down], M_int[mask_down], sd["A"][mask_down], A_int[mask_down], X_base[mask_down]])
-        c2, _ = _ols(X2, sd["Y"][mask_down])
-        n_s = S_all.shape[1]
-        slope_26 = c2[0] + S_all[mask_26_down] @ c2[1 : 1 + n_s]
-        return float(cfg["k_deposition"] * np.mean(slope_26 * dM_26))
-    else:
-        raise ValueError(wind_mode)
-
-    X2 = np.column_stack([
-        sd["M"][mask_down],
-        sd["M"][mask_down] * g_all[mask_down],
-        sd["A"][mask_down],
-        sd["A"][mask_down] * g_all[mask_down],
-        X_base[mask_down],
-    ])
-    y2 = sd["Y"][mask_down]
-
-    if robust == "ols":
-        c2, _ = _ols(X2, y2)
-    elif robust == "ridge":
-        pen = np.diag([0.0, 0.0, 0.0, 0.0] + [10.0] * X_base.shape[1])
-        c2 = np.linalg.solve(X2.T @ X2 + pen, X2.T @ y2)
-    elif robust == "huber":
-        c2, r2 = _ols(X2, y2)
-        for _ in range(8):
-            mad = float(np.median(np.abs(r2))) / 0.6745 + 1e-6
-            k_h = 1.345 * mad
-            w_h = np.where(np.abs(r2) <= k_h, 1.0, k_h / np.maximum(np.abs(r2), 1e-9))
-            c2, r2 = _ols(X2, y2, w=w_h)
-    else:
-        raise ValueError(robust)
-
-    mean_eff = float(np.mean((c2[0] + c2[1] * g_all[mask_26_down]) * dM_26))
-    return float(cfg["k_deposition"] * mean_eff)
+# ===========================================================================
+# STEP 1 (reconciliation_or_entity_linkage; ZERO OLS/MLE!):
+# Lagrangian 2D Multi-Mast Back-Trajectory Plume-to-Facility Linkage
+# ===========================================================================
+def _fill_mast_gaps(u_obs, v_obs):
+    u = u_obs.copy()
+    v = v_obs.copy()
+    idx = np.arange(u.shape[0])
+    for m in range(u.shape[1]):
+        good = np.isfinite(u[:, m]) & np.isfinite(v[:, m])
+        if not np.all(good):
+            u[:, m] = np.interp(idx, idx[good], u[good, m])
+            v[:, m] = np.interp(idx, idx[good], v[good, m])
+    return u, v
 
 
-def _step1_shortcuts(sd):
-    """Compute all wrong/hurried/run/over-corrected routes and over-identification proofs for Step 1."""
-    cfg = sd["cfg"]
-    mask_active = sd["shutdown"] == 0
-    mask_down = mask_active & (sd["downwind"] == 1)
-    mask_off = mask_active & (sd["downwind"] == 0)
-    mask_26_down = sd["is_2026"] & (sd["downwind"] == 1)
-    inv_u = 1.0 / sd["wind_speed"]
-    X_base = np.column_stack([np.ones(len(inv_u)), sd["temp"], sd["baro"], sd["rain"], inv_u])
-    A_26 = sd["A"][mask_26_down]
-    iu_26 = inv_u[mask_26_down]
+def _attribute_events_lagrangian(world, dt_min=10.0, interp_method="idw2", scheme="rk2",
+                                 max_back_min=105, capture_km=0.90):
+    u_g, v_g = _fill_mast_gaps(world["u_masts"], world["v_masts"])
+    n_steps = int(round(max_back_min / dt_min))
+    attributions = {}
+    counts_primary = {fid: 0.0 for fid in FAC_IDS}
 
-    X_dir = np.column_stack([sd["A"][mask_down], sd["A"][mask_down] * inv_u[mask_down], X_base[mask_down]])
-    c_dir, r_dir = _ols(X_dir, sd["Y"][mask_down])
-    direct_ols = float(cfg["k_deposition"] * np.mean((c_dir[0] + c_dir[1] * iu_26) * A_26))
-    r2_dir = float(1.0 - np.var(r_dir) / np.var(sd["Y"][mask_down]))
+    for ev in world["events"]:
+        sx, sy = STATION_COORDS[ev["station_idx"]]
+        path = _integrate_wind_series(
+            sx, sy, ev["arrival_slot"], n_steps, dt_min, u_g, v_g,
+            direction=-1, interp_method=interp_method, scheme=scheme,
+        )
+        pts = np.array([(p[0], p[1]) for p in path[1:]], dtype=float)
+        dmat = np.hypot(pts[:, 0:1] - FAC_COORDS[None, :, 0], pts[:, 1:2] - FAC_COORDS[None, :, 1])
+        min_d_per_fac = dmat.min(axis=0)
+        best_fi = int(np.argmin(min_d_per_fac))
+        best_fid = FAC_IDS[best_fi]
+        attributions[ev["event_id"]] = best_fid
+        if ev["pair_role"] != "secondary":
+            counts_primary[best_fid] += 1.0
 
-    X_off = np.column_stack([sd["A"][mask_off], sd["A"][mask_off] * inv_u[mask_off], X_base[mask_off]])
-    c_off, _ = _ols(X_off, sd["Y"][mask_off])
-    did_wind = float(cfg["k_deposition"] * np.mean(((c_dir[0] - c_off[0]) + (c_dir[1] - c_off[1]) * iu_26) * A_26))
+    pair_disagree, pair_total = 0, 0
+    by_pair = {}
+    for ev in world["events"]:
+        pg = ev["pair_group"]
+        if pg:
+            by_pair.setdefault(pg, []).append(attributions[ev["event_id"]])
+    for pg, fids in by_pair.items():
+        if len(fids) >= 2:
+            pair_total += 1
+            if fids[0] != fids[1]:
+                pair_disagree += 1
+    pair_disagree_rate = pair_disagree / max(pair_total, 1)
 
-    X_bd = np.column_stack([sd["M"][mask_down], sd["M"][mask_down] * inv_u[mask_down], X_base[mask_down]])
-    c_bd, _ = _ols(X_bd, sd["Y"][mask_down])
-    M_26 = sd["M"][mask_26_down]
-    backdoor_m = float(cfg["k_deposition"] * np.mean((c_bd[0] + c_bd[1] * iu_26) * M_26))
-
-    X_const_s2 = np.column_stack([sd["M"][mask_down], sd["A"][mask_down], X_base[mask_down]])
-    c_cs2, _ = _ols(X_const_s2, sd["Y"][mask_down])
-    S_c = sd["S_grade"] - np.mean(sd["S_grade"][mask_active])
-    c1, _ = _ols(np.column_stack([sd["A"][mask_active], sd["A"][mask_active] * S_c[mask_active], X_base[mask_active]]), sd["M"][mask_active])
-    dM_26 = np.where(sd["shutdown"][mask_26_down] == 1, 0.0, c1[0] * A_26 + c1[1] * A_26 * S_c[mask_26_down])
-    fd_no_wind = float(cfg["k_deposition"] * np.mean(c_cs2[0] * dM_26))
-
-    var_sd_down = float(np.var(sd["Y"][(sd["shutdown"] == 1) & (sd["downwind"] == 1)]))
-    var_sd_off = float(np.var(sd["Y"][(sd["shutdown"] == 1) & (sd["downwind"] == 0)]))
-    vr = var_sd_down / max(var_sd_off, 1e-9)
-    mask_all_down = sd["downwind"] == 1
-    mask_all_off = sd["downwind"] == 0
-    c_dir_all, _ = _ols(np.column_stack([sd["A"][mask_all_down], sd["A"][mask_all_down] * inv_u[mask_all_down], X_base[mask_all_down]]), sd["Y"][mask_all_down])
-    c_off_all, _ = _ols(np.column_stack([sd["A"][mask_all_off], sd["A"][mask_all_off] * inv_u[mask_all_off], X_base[mask_all_off]]), sd["Y"][mask_all_off])
-    over_corr = float(cfg["k_deposition"] * np.mean(((c_dir_all[0] - vr * c_off_all[0]) + (c_dir_all[1] - vr * c_off_all[1]) * iu_26) * A_26))
-
-    calm = mask_down & (sd["baro"] < np.median(sd["baro"]))
-    c_cut, _ = _ols(np.column_stack([sd["A"][calm], sd["A"][calm] * inv_u[calm], X_base[calm]]), sd["Y"][calm])
-    cutoff_low_baro = float(cfg["k_deposition"] * np.mean((c_cut[0] + c_cut[1] * iu_26) * A_26))
-
-    X_off_full = np.column_stack([sd["M"][mask_off], sd["A"][mask_off], X_base[mask_off]])
-    bM_off, _, tM_off = _ols_tstat(X_off_full, sd["Y"][mask_off], 0)
-    cA_off, _, tA_off = _ols_tstat(X_off_full, sd["Y"][mask_off], 1)
-
-    return {
-        "direct_ols": direct_ols,
-        "did_wind": did_wind,
-        "backdoor_m": backdoor_m,
-        "fd_no_wind": fd_no_wind,
-        "over_corr": over_corr,
-        "cutoff_low_baro": cutoff_low_baro,
-        "r2_direct": r2_dir,
-        "bM_off": bM_off,
-        "tM_off": tM_off,
-        "cA_off": cA_off,
-        "tA_off": tA_off,
-        "shutdown_var_ratio": vr,
-    }
-
-
-def evaluate_step1(basin):
-    """Run primary golden, 12 defensible variants, and all wrong routes for Step 1."""
-    variants_fns = [
-        ("fd_inv_u_primary", lambda sd: _step1_frontdoor(sd)),
-        ("fd_feedstock_iv", lambda sd: _step1_frontdoor(sd, use_iv=True)),
-        ("fd_inv_u_shift03", lambda sd: _step1_frontdoor(sd, wind_mode="inv_u_shift03")),
-        ("fd_power_085", lambda sd: _step1_frontdoor(sd, wind_mode="power_085")),
-        ("fd_power_115", lambda sd: _step1_frontdoor(sd, wind_mode="power_115")),
-        ("fd_log_u", lambda sd: _step1_frontdoor(sd, wind_mode="log_u")),
-        ("fd_wind_3bin", lambda sd: _step1_frontdoor(sd, wind_mode="wind_3bin")),
-        ("fd_wind_4bin", lambda sd: _step1_frontdoor(sd, wind_mode="wind_4bin")),
-        ("fd_spline_wind", lambda sd: _step1_frontdoor(sd, wind_mode="spline_wind")),
-        ("fd_ridge_10", lambda sd: _step1_frontdoor(sd, robust="ridge")),
-        ("fd_huber", lambda sd: _step1_frontdoor(sd, robust="huber")),
-        ("fd_2023_2026", lambda sd: _step1_frontdoor(sd, window_23_26=True)),
-    ]
-    res = {"by_complex": {}, "variant_names": [n for n, _ in variants_fns]}
-    for code, sd in basin["stack"].items():
-        fam = [fn(sd) for _, fn in variants_fns]
-        sc = _step1_shortcuts(sd)
-        res["by_complex"][code] = {
-            "truth": sd["truth_load"],
-            "golden": fam[0],
-            "iv_check": fam[1],
-            "family": fam,
-            "shortcuts": sc,
-        }
-    res["truth_total"] = float(sum(v["truth"] for v in res["by_complex"].values()))
-    res["golden_total"] = float(sum(v["golden"] for v in res["by_complex"].values()))
-    res["family_total"] = [
-        float(sum(res["by_complex"][c]["family"][i] for c in res["by_complex"]))
-        for i in range(len(variants_fns))
-    ]
-    for k in ("direct_ols", "did_wind", "backdoor_m", "fd_no_wind", "over_corr", "cutoff_low_baro"):
-        res[k + "_total"] = float(sum(v["shortcuts"][k] for v in res["by_complex"].values()))
-    return res
-
-
-# ---------------------------------------------------------------------------
-# Step 2 Operational Reserve Adequacy & Two-Tank Bunker Shortfall Replay
-# (ZERO regression, ZERO kink -- pure chronological operational dispatch replay!)
-# ---------------------------------------------------------------------------
-
-def _step2_replay(
-    pf,
-    hf_mode="well_mixed",
-    berth_ts_mode="departure",
-    mgo_heel_frac=0.0,
-    fixed_mgo_s=None,
-    min_vessel_calls=0,
-    include_passage=True,
-    same_day_bdn_last=False,
-    return_call_series=False,
-):
-    """Deterministic chronological two-tank (MGO + Heavy-Fuel) bunker reserve adequacy replay
-    across all commercial vessels calling at the 4 Ise-Mikawa terminals in CY2026."""
-    n_v = pf["n_vessels"]
-    ev_v = pf["ev_v"]
-    ev_t = pf["ev_t"]
-    ev_t_start = pf["ev_t_start"]
-    ev_kind = pf["ev_kind"]
-    ev_port = pf["ev_port"]
-    ev_q_mgo = pf["ev_q_mgo"]
-    ev_q_hf = pf["ev_q_hf"]
-    ev_s_pct = pf["ev_s_pct"]
-    mgo_cap = pf["fleet"]["mgo_cap"]
-
-    # Precompute vessel call counts if filtering ultra-rare transient callers
-    skip_v = None
-    if min_vessel_calls > 0:
-        berth_counts = np.bincount(ev_v[ev_kind == EV_BERTH], minlength=n_v)
-        skip_v = berth_counts < min_vessel_calls
-
-    # Precompute vessel annual-mean heavy-fuel BDN sulfur if requested (for one-fact shortcut)
-    annual_hf_s = None
-    if hf_mode == "annual_mean_hf":
-        annual_hf_s = np.zeros(n_v, dtype=float)
-        hf_mask = ev_kind == EV_BDN_HF
-        v_hf = ev_v[hf_mask]
-        q_hf = ev_q_hf[hf_mask]
-        qs_hf = q_hf * ev_s_pct[hf_mask]
-        num = np.bincount(v_hf, weights=qs_hf, minlength=n_v) + pf["hf_open_t"] * pf["hf_open_s"]
-        den = np.bincount(v_hf, weights=q_hf, minlength=n_v) + pf["hf_open_t"]
-        annual_hf_s = num / np.maximum(den, 1e-9)
-
-    # Locate contiguous vessel slices (events are already sorted by (ev_v, ev_t))
-    boundaries = np.searchsorted(ev_v, np.arange(n_v + 1))
-
-    port_totals = np.zeros(len(PORTS), dtype=float)
-    call_s_tonnes = np.zeros(len(ev_v), dtype=float) if return_call_series else None
-    max_mgo_close_err = 0.0
-    max_hf_close_err = 0.0
-
-    for v in range(n_v):
-        if skip_v is not None and skip_v[v]:
+    turnaround_conflicts = 0
+    total_prim = 0
+    for ev in world["events"]:
+        if ev["pair_role"] == "secondary":
             continue
-        i0, i1 = int(boundaries[v]), int(boundaries[v + 1])
-        if i0 == i1:
-            continue
+        total_prim += 1
+        fi_attr = FAC_IDS.index(attributions[ev["event_id"]])
+        if not world["active_day"][fi_attr, ev["arrival_day"]]:
+            turnaround_conflicts += 1
+    turnaround_rate = turnaround_conflicts / max(total_prim, 1)
 
-        # Build vessel event order under timestamp/tie-break variant
-        idxs = np.arange(i0, i1)
-        if berth_ts_mode == "arrival" or same_day_bdn_last:
-            if same_day_bdn_last:
-                days_loc = ev_t[idxs] // 1440
-                # Order same-day events: PASSAGE (0) -> BERTH (1) -> BDN_HF (2) -> BDN_MGO (3)
-                prio = np.where(ev_kind[idxs] == EV_PASSAGE, 0,
-                                np.where(ev_kind[idxs] == EV_BERTH, 1,
-                                         np.where(ev_kind[idxs] == EV_BDN_HF, 2, 3)))
-                loc_ord = np.lexsort((ev_t[idxs], prio, days_loc))
-                idxs = idxs[loc_ord]
+    return counts_primary, attributions, pair_disagree_rate, turnaround_rate
+
+
+def _attribute_events_nearest(world):
+    attributions = {}
+    counts_primary = {fid: 0.0 for fid in FAC_IDS}
+    for ev in world["events"]:
+        sx, sy = STATION_COORDS[ev["station_idx"]]
+        d = np.hypot(FAC_COORDS[:, 0] - sx, FAC_COORDS[:, 1] - sy)
+        best_fid = FAC_IDS[int(np.argmin(d))]
+        attributions[ev["event_id"]] = best_fid
+        if ev["pair_role"] != "secondary":
+            counts_primary[best_fid] += 1.0
+    return counts_primary, attributions
+
+
+def _attribute_events_straight_wind(world, lag_slots=0, cone_deg=26.0, split_weights=False,
+                                    drop_rotating=False):
+    u_g, v_g = _fill_mast_gaps(world["u_masts"], world["v_masts"])
+    attributions = {}
+    counts_primary = {fid: 0.0 for fid in FAC_IDS}
+    hit_in_cone = 0
+    total_prim = 0
+
+    for ev in world["events"]:
+        sx, sy = STATION_COORDS[ev["station_idx"]]
+        sl = max(0, ev["arrival_slot"] - lag_slots)
+        u_arr, v_arr = _interp_wind_field(sx, sy, u_g[sl], v_g[sl], method="idw2")
+
+        if drop_rotating:
+            sl_prev = max(0, ev["arrival_slot"] - 6)
+            u_p, v_p = _interp_wind_field(sx, sy, u_g[sl_prev], v_g[sl_prev], method="idw2")
+            d_ang = _angle_diff_deg(math.atan2(v_arr, u_arr), math.atan2(v_p, u_p))
+            if d_ang > 35.0:
+                attributions[ev["event_id"]] = "DROPPED"
+                continue
+
+        up_ang = math.atan2(-v_arr, -u_arr)
+        dx = FAC_COORDS[:, 0] - sx
+        dy = FAC_COORDS[:, 1] - sy
+        dists = np.hypot(dx, dy)
+        angs = np.arctan2(dy, dx)
+        ang_diff = np.abs((angs - up_ang + np.pi) % (2 * np.pi) - np.pi)
+        ang_deg = np.degrees(ang_diff)
+
+        in_cone = (ang_deg <= cone_deg) & (dists <= 7.5)
+        if ev["pair_role"] != "secondary":
+            total_prim += 1
+            if np.any(in_cone):
+                hit_in_cone += 1
+
+        if split_weights:
+            wide = (ang_deg <= cone_deg) & (dists <= 8.0)
+            if not np.any(wide):
+                best_fi = int(np.argmin(ang_deg + 4.0 * dists))
+                attributions[ev["event_id"]] = FAC_IDS[best_fi]
+                if ev["pair_role"] != "secondary":
+                    counts_primary[FAC_IDS[best_fi]] += 1.0
             else:
-                ts_loc = np.where(ev_kind[idxs] == EV_BERTH, ev_t_start[idxs], ev_t[idxs])
-                idxs = idxs[np.argsort(ts_loc, kind="mergesort")]
-
-        m_t = float(pf["mgo_open_t"][v])
-        m_s = float(pf["mgo_open_s"][v]) if fixed_mgo_s is None else float(fixed_mgo_s)
-        heel = float(mgo_heel_frac * mgo_cap[v])
-
-        # Heavy-fuel tank representation
-        h_t = float(pf["hf_open_t"][v])
-        h_s = float(pf["hf_open_s"][v])
-        hf_latest_s = h_s
-        hf_lots = [[h_t, h_s]] if hf_mode in ("fifo", "lifo") else None
-
-        def _draw_hf(qty):
-            nonlocal h_t, h_s
-            if qty <= 0.0:
-                return 0.0
-            if hf_mode == "well_mixed":
-                used = min(h_t, qty)
-                h_t = max(h_t - used, 0.0)
-                return qty * (h_s / 100.0)
-            elif hf_mode == "latest_bdn":
-                h_t = max(h_t - qty, 0.0)
-                return qty * (hf_latest_s / 100.0)
-            elif hf_mode == "annual_mean_hf":
-                h_t = max(h_t - qty, 0.0)
-                return qty * (float(annual_hf_s[v]) / 100.0)
-            elif hf_mode == "fifo":
-                rem = qty
-                s_mass = 0.0
-                while rem > 1e-12 and hf_lots:
-                    lot_q, lot_s = hf_lots[0]
-                    take = min(lot_q, rem)
-                    s_mass += take * (lot_s / 100.0)
-                    lot_q -= take
-                    rem -= take
-                    if lot_q <= 1e-12:
-                        hf_lots.pop(0)
-                    else:
-                        hf_lots[0][0] = lot_q
-                if rem > 1e-12:
-                    s_mass += rem * (hf_latest_s / 100.0)
-                h_t = max(h_t - qty, 0.0)
-                return s_mass
-            elif hf_mode == "lifo":
-                rem = qty
-                s_mass = 0.0
-                while rem > 1e-12 and hf_lots:
-                    lot_q, lot_s = hf_lots[-1]
-                    take = min(lot_q, rem)
-                    s_mass += take * (lot_s / 100.0)
-                    lot_q -= take
-                    rem -= take
-                    if lot_q <= 1e-12:
-                        hf_lots.pop()
-                    else:
-                        hf_lots[-1][0] = lot_q
-                if rem > 1e-12:
-                    s_mass += rem * (hf_latest_s / 100.0)
-                h_t = max(h_t - qty, 0.0)
-                return s_mass
-            raise ValueError(hf_mode)
-
-        for ei in idxs:
-            k = int(ev_kind[ei])
-            if k == EV_BDN_MGO:
-                q_in = float(ev_q_mgo[ei])
-                s_in = float(ev_s_pct[ei]) if fixed_mgo_s is None else float(fixed_mgo_s)
-                if m_t + q_in > 0.0:
-                    m_s = (m_t * m_s + q_in * s_in) / (m_t + q_in)
-                m_t += q_in
-            elif k == EV_BDN_HF:
-                q_in = float(ev_q_hf[ei])
-                s_in = float(ev_s_pct[ei])
-                if h_t + q_in > 0.0:
-                    h_s = (h_t * h_s + q_in * s_in) / (h_t + q_in)
-                h_t += q_in
-                hf_latest_s = s_in
-                if hf_lots is not None:
-                    hf_lots.append([q_in, s_in])
-            elif k == EV_PASSAGE:
-                q_sea = float(ev_q_hf[ei])
-                _draw_hf(q_sea)
-                if include_passage:
-                    q_eca = float(ev_q_mgo[ei])
-                    avail_m = max(m_t - heel, 0.0)
-                    m_used = min(avail_m, q_eca)
-                    bk = q_eca - m_used
-                    m_t = max(m_t - m_used, 0.0)
-                    if bk > 0.0:
-                        _draw_hf(bk)
-            elif k == EV_BERTH:
-                q_b = float(ev_q_mgo[ei])
-                p_idx = int(ev_port[ei])
-                if berth_ts_mode == "half_split" or berth_ts_mode == "sliced_4hr":
-                    # Sub-slice berth fuel draw across 2 or 4 uniform chronological segments
-                    n_sl = 2 if berth_ts_mode == "half_split" else 4
-                    q_part = q_b / n_sl
-                    s_em = 0.0
-                    for _ in range(n_sl):
-                        avail_m = max(m_t - heel, 0.0)
-                        mu = min(avail_m, q_part)
-                        bk = q_part - mu
-                        m_t = max(m_t - mu, 0.0)
-                        s_em += mu * (m_s / 100.0) + _draw_hf(bk)
-                else:
-                    avail_m = max(m_t - heel, 0.0)
-                    mu = min(avail_m, q_b)
-                    bk = q_b - mu
-                    m_t = max(m_t - mu, 0.0)
-                    s_em = mu * (m_s / 100.0) + _draw_hf(bk)
-                port_totals[p_idx] += s_em
-                if call_s_tonnes is not None:
-                    call_s_tonnes[ei] = s_em
-
-        max_mgo_close_err = max(max_mgo_close_err, abs(m_t - float(pf["mgo_close_t"][v])))
-        max_hf_close_err = max(max_hf_close_err, abs(h_t - float(pf["hf_close_t"][v])))
-
-    by_port = {PORTS[i]["code"]: float(port_totals[i]) for i in range(len(PORTS))}
-    if return_call_series:
-        return by_port, call_s_tonnes, max_mgo_close_err, max_hf_close_err
-    return by_port
-
-
-def _step2_shortcuts(pf, gold_call_s):
-    """Compute all wrong/hurried/run/over-corrected routes and over-identification proofs for Step 2."""
-    n_v = pf["n_vessels"]
-    ev_v = pf["ev_v"]
-    ev_t = pf["ev_t"]
-    ev_kind = pf["ev_kind"]
-    ev_port = pf["ev_port"]
-    ev_q_mgo = pf["ev_q_mgo"]
-    ev_q_hf = pf["ev_q_hf"]
-    ev_s_pct = pf["ev_s_pct"]
-    ev_berth_hrs = pf["ev_berth_hrs"]
-    ev_wind = pf["ev_wind"]
-    ev_temp = pf["ev_temp"]
-    ev_harbor_sox = pf["ev_harbor_sox"]
-
-    m_berth = ev_kind == EV_BERTH
-    m_pass = ev_kind == EV_PASSAGE
-    m_bdn_mgo = ev_kind == EV_BDN_MGO
-    m_bdn_hf = ev_kind == EV_BDN_HF
-
-    # Vessel-level annual aggregates
-    berth_q_v = np.bincount(ev_v[m_berth], weights=ev_q_mgo[m_berth], minlength=n_v)
-    pass_q_v = np.bincount(ev_v[m_pass], weights=ev_q_mgo[m_pass], minlength=n_v)
-    bdn_mgo_v = np.bincount(ev_v[m_bdn_mgo], weights=ev_q_mgo[m_bdn_mgo], minlength=n_v)
-    mgo_consumed_v = pf["mgo_open_t"] + bdn_mgo_v - pf["mgo_close_t"]
-    mgo_surplus_over_berth_ratio = float(np.sum(mgo_consumed_v) / max(np.sum(berth_q_v), 1e-9))
-
-    # Vessel annual-mean MGO and Heavy-Fuel BDN sulfur wt%
-    mgo_s_num = np.bincount(ev_v[m_bdn_mgo], weights=ev_q_mgo[m_bdn_mgo] * ev_s_pct[m_bdn_mgo], minlength=n_v) + pf["mgo_open_t"] * pf["mgo_open_s"]
-    mgo_s_den = bdn_mgo_v + pf["mgo_open_t"]
-    mean_mgo_s_v = mgo_s_num / np.maximum(mgo_s_den, 1e-9)
-
-    hf_s_num = np.bincount(ev_v[m_bdn_hf], weights=ev_q_hf[m_bdn_hf] * ev_s_pct[m_bdn_hf], minlength=n_v) + pf["hf_open_t"] * pf["hf_open_s"]
-    hf_s_den = np.bincount(ev_v[m_bdn_hf], weights=ev_q_hf[m_bdn_hf], minlength=n_v) + pf["hf_open_t"]
-    mean_hf_s_v = hf_s_num / np.maximum(hf_s_den, 1e-9)
-
-    max_hf_s_v = pf["hf_open_s"].copy()
-    for vi, sp in zip(ev_v[m_bdn_hf], ev_s_pct[m_bdn_hf]):
-        if sp > max_hf_s_v[vi]:
-            max_hf_s_v[vi] = sp
-
-    # Annual MGO deficit per vessel across berth + coastal ECA passage legs
-    tot_eca_v = berth_q_v + pass_q_v
-    ann_deficit_v = np.maximum(tot_eca_v - mgo_consumed_v, 0.0)
-
-    # 1. Reflex / Direct: Face-value declared berth MGO logs (berth_q * declared_S / 100)
-    decl_call_s = np.where(m_berth, ev_q_mgo * (ev_s_pct / 100.0), 0.0)
-    declared_mgo = {PORTS[p]["code"]: float(np.sum(decl_call_s[m_berth & (ev_port == p)])) for p in range(len(PORTS))}
-
-    # 2. Rigorous Standard: Annual vessel MGO deficit allocated pro-rata across berth & passage at annual-mean HF S
-    berth_frac_v = np.where(tot_eca_v > 0, berth_q_v / tot_eca_v, 0.0)
-    prorata_backup_frac_v = np.where(tot_eca_v > 0, ann_deficit_v / tot_eca_v, 0.0)
-    prorata_call_s = np.zeros(len(ev_v), dtype=float)
-    b_idx = np.where(m_berth)[0]
-    v_b = ev_v[b_idx]
-    q_b = ev_q_mgo[b_idx]
-    bk_pr = q_b * prorata_backup_frac_v[v_b]
-    prorata_call_s[b_idx] = (q_b - bk_pr) * (mean_mgo_s_v[v_b] / 100.0) + bk_pr * (mean_hf_s_v[v_b] / 100.0)
-    annual_prorata = {PORTS[p]["code"]: float(np.sum(prorata_call_s[m_berth & (ev_port == p)])) for p in range(len(PORTS))}
-
-    # 3. One-Fact Shortcut: Chronological MGO tank replay WITH passage legs, BUT annual-mean HF S (no 2nd tank replay!)
-    chrono_mgo_ann_hf, ann_hf_call_s, _, _ = _step2_replay(pf, hf_mode="annual_mean_hf", return_call_series=True)
-
-    # 4. Generous / Over-Corrected (sides.over): Assign 100% of annual vessel MGO deficit to Ise-Mikawa berths at max HSFO S
-    all_def_backup_frac_v = np.minimum(np.where(berth_q_v > 0, ann_deficit_v / berth_q_v, 0.0), 1.0)
-    alldef_call_s = np.zeros(len(ev_v), dtype=float)
-    bk_ad = q_b * all_def_backup_frac_v[v_b]
-    alldef_call_s[b_idx] = (q_b - bk_ad) * (mean_mgo_s_v[v_b] / 100.0) + bk_ad * (max_hf_s_v[v_b] / 100.0)
-    all_deficit_max_hf = {PORTS[p]["code"]: float(np.sum(alldef_call_s[m_berth & (ev_port == p)])) for p in range(len(PORTS))}
-
-    # 5. Hedge: Port-month fleet-aggregate MGO balance (pools compliant surplus vessels with tight vessels)
-    months = np.clip(ev_t // (30 * 1440), 0, 11)
-    # Monthly aggregate fleet MGO supply vs demand
-    agg_shortfall_frac = np.zeros(12, dtype=float)
-    fleet_mgo_bal = float(np.sum(pf["mgo_open_t"]))
-    fleet_mean_hf = float(np.mean(mean_hf_s_v))
-    fleet_mean_mgo = float(np.mean(mean_mgo_s_v))
-    for mo in range(12):
-        sup = float(np.sum(ev_q_mgo[m_bdn_mgo & (months == mo)]))
-        dem = float(np.sum(ev_q_mgo[(m_berth | m_pass) & (months == mo)]))
-        fleet_mgo_bal += sup
-        if fleet_mgo_bal < dem and dem > 0:
-            agg_shortfall_frac[mo] = (dem - max(fleet_mgo_bal, 0.0)) / dem
-            fleet_mgo_bal = 0.0
+                idxs = np.where(wide)[0]
+                best_fi = int(idxs[np.argmin(ang_deg[idxs] + 3.0 * dists[idxs])])
+                attributions[ev["event_id"]] = FAC_IDS[best_fi]
+                if ev["pair_role"] != "secondary":
+                    for ii in idxs:
+                        counts_primary[FAC_IDS[int(ii)]] += 1.0
         else:
-            fleet_mgo_bal -= dem
-    pm_call_s = np.zeros(len(ev_v), dtype=float)
-    mo_b = months[b_idx]
-    bk_pm = q_b * agg_shortfall_frac[mo_b]
-    pm_call_s[b_idx] = (q_b - bk_pm) * (fleet_mean_mgo / 100.0) + bk_pm * (fleet_mean_hf / 100.0)
-    port_month_agg = {PORTS[p]["code"]: float(np.sum(pm_call_s[m_berth & (ev_port == p)])) for p in range(len(PORTS))}
+            if np.any(in_cone):
+                idxs = np.where(in_cone)[0]
+                scores = ang_deg[idxs] + 3.5 * dists[idxs]
+                best_fi = int(idxs[np.argmin(scores)])
+            else:
+                best_fi = int(np.argmin(ang_deg + 4.5 * dists))
+            best_fid = FAC_IDS[best_fi]
+            attributions[ev["event_id"]] = best_fid
+            if ev["pair_role"] != "secondary":
+                counts_primary[best_fid] += 1.0
 
-    # 6. Cutoff: Chronological MGO replay on berth calls + BDNs ONLY (omitting coastal passage legs)
-    berth_only_chrono = _step2_replay(pf, include_passage=False)
+    by_pair = {}
+    for ev in world["events"]:
+        pg = ev["pair_group"]
+        if pg and attributions.get(ev["event_id"], "DROPPED") != "DROPPED":
+            by_pair.setdefault(pg, []).append(attributions[ev["event_id"]])
+    pair_dis, pair_tot = 0, 0
+    for pg, fids in by_pair.items():
+        if len(fids) >= 2:
+            pair_tot += 1
+            if fids[0] != fids[1]:
+                pair_dis += 1
+    pair_dis_rate = pair_dis / max(pair_tot, 1)
 
-    # 7. Over-Identification & Zero Observational Equivalence Proofs:
-    # (a) Physical Non-Negativity Violation under Annual Pro-Rata Allocation:
-    #     Count vessels whose running MGO balance goes physically negative (< -1.0 t) if berth & passage
-    #     burns are assumed covered pro-rata across 2026 instead of chronologically!
-    boundaries = np.searchsorted(ev_v, np.arange(n_v + 1))
-    n_neg_prorata_vessels = 0
-    min_prorata_mgo_t = 0.0
-    for v in range(n_v):
-        if ann_deficit_v[v] <= 1e-6:
+    turn_conf = 0
+    for ev in world["events"]:
+        if ev["pair_role"] == "secondary":
             continue
-        i0, i1 = int(boundaries[v]), int(boundaries[v + 1])
-        m_run = float(pf["mgo_open_t"][v])
-        cov_frac = 1.0 - float(prorata_backup_frac_v[v])
-        min_v = m_run
-        for ei in range(i0, i1):
-            k = int(ev_kind[ei])
-            if k == EV_BDN_MGO:
-                m_run += float(ev_q_mgo[ei])
-            elif k in (EV_PASSAGE, EV_BERTH):
-                m_run -= float(ev_q_mgo[ei]) * cov_frac
-            if m_run < min_v:
-                min_v = m_run
-        if min_v < -1.0:
-            n_neg_prorata_vessels += 1
-        if min_v < min_prorata_mgo_t:
-            min_prorata_mgo_t = min_v
+        f_a = attributions.get(ev["event_id"], "DROPPED")
+        if f_a != "DROPPED":
+            if not world["active_day"][FAC_IDS.index(f_a), ev["arrival_day"]]:
+                turn_conf += 1
+    turn_rate = turn_conf / max(total_prim, 1)
+    hit_rate = hit_in_cone / max(total_prim, 1)
+    return counts_primary, attributions, pair_dis_rate, turn_rate, hit_rate
 
-    # (b) Independent Harbor-Perimeter Ambient SOx Encompassing Regression across all completed berth calls:
-    #     Test golden two-tank replay hourly S rate/u jointly against annual pro-rata and annual-mean HF replay!
-    y_sox = ev_harbor_sox[b_idx]
-    w_b = ev_wind[b_idx]
-    t_b = ev_temp[b_idx]
-    hrs_b = np.maximum(ev_berth_hrs[b_idx], 1.0)
-    rate_gold = (gold_call_s[b_idx] * 1000.0 / hrs_b) / w_b
-    rate_pr = (prorata_call_s[b_idx] * 1000.0 / hrs_b) / w_b
-    rate_ahf = (ann_hf_call_s[b_idx] * 1000.0 / hrs_b) / w_b
-    rate_decl = (decl_call_s[b_idx] * 1000.0 / hrs_b) / w_b
 
-    X_enc_pr = np.column_stack([rate_gold, rate_pr, np.ones_like(w_b), w_b, t_b])
-    _, _, t_gold_vs_pr = _ols_tstat(X_enc_pr, y_sox, 0)
-    _, _, t_pr_vs_gold = _ols_tstat(X_enc_pr, y_sox, 1)
+# ===========================================================================
+# STEP 2 (definition_or_measurement_judgment; ZERO OLS/MLE!):
+# 2D Topographic Overland-Flow Catchment Delineation with Depression-Overflow
+# ===========================================================================
+def _priority_flood(Z, outlet_cells, conn=8):
+    ny, nx = Z.shape
+    filled = Z.copy()
+    visited = np.zeros((ny, nx), dtype=bool)
+    pq = []
+    for r, c in outlet_cells:
+        if not visited[r, c]:
+            visited[r, c] = True
+            heapq.heappush(pq, (float(Z[r, c]), r, c))
+    eps = 1e-5
+    nbrs = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+    if conn == 8:
+        nbrs += [(-1, -1), (-1, 1), (1, -1), (1, 1)]
+    while pq:
+        elev, r, c = heapq.heappop(pq)
+        for dr, dc in nbrs:
+            nr, nc = r + dr, c + dc
+            if 0 <= nr < ny and 0 <= nc < nx and not visited[nr, nc]:
+                visited[nr, nc] = True
+                nz = float(Z[nr, nc])
+                if nz <= elev + eps:
+                    filled[nr, nc] = elev + eps
+                    heapq.heappush(pq, (elev + eps, nr, nc))
+                else:
+                    heapq.heappush(pq, (nz, nr, nc))
+    return filled
 
-    X_enc_ahf = np.column_stack([rate_gold, rate_ahf, np.ones_like(w_b), w_b, t_b])
-    _, _, t_gold_vs_ahf = _ols_tstat(X_enc_ahf, y_sox, 0)
-    _, _, t_ahf_vs_gold = _ols_tstat(X_enc_ahf, y_sox, 1)
 
-    # R^2 of harbor SOx explained by each model's physical emission rate / wind (plus weather controls)
-    def _sox_r2(rate_vec):
-        Xm = np.column_stack([rate_vec, np.ones_like(w_b), w_b, t_b])
-        _, r = _ols(Xm, y_sox)
-        return float(1.0 - np.var(r) / np.var(y_sox))
+def _planchon_darboux(Z, outlet_cells):
+    ny, nx = Z.shape
+    W = np.full((ny, nx), 1e6, dtype=float)
+    for r, c in outlet_cells:
+        W[r, c] = Z[r, c]
+    eps = 1e-5
+    nbrs = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)]
+    sweeps = [
+        (range(ny), range(nx)),
+        (range(ny - 1, -1, -1), range(nx - 1, -1, -1)),
+        (range(ny), range(nx - 1, -1, -1)),
+        (range(ny - 1, -1, -1), range(nx)),
+    ]
+    for it in range(60):
+        changed = False
+        r_rng, c_rng = sweeps[it % 4]
+        for r in r_rng:
+            for c in c_rng:
+                if W[r, c] > Z[r, c]:
+                    m_nb = W[r, c]
+                    for dr, dc in nbrs:
+                        nr, nc = r + dr, c + dc
+                        if 0 <= nr < ny and 0 <= nc < nx:
+                            cand = W[nr, nc] + eps
+                            if cand < m_nb:
+                                m_nb = cand
+                    nv = max(Z[r, c], m_nb)
+                    if nv < W[r, c] - 1e-12:
+                        W[r, c] = nv
+                        changed = True
+        if not changed and it >= 4:
+            break
+    return W
 
-    # Normalized encompassing falsification error (observes_target=False, truth=0.0):
-    # Fractional excess harbor-SOx MSE above golden replay + fractional negative-tank inventory violation!
-    _, r_g = _ols(np.column_stack([rate_gold, np.ones_like(w_b), w_b, t_b]), y_sox)
-    mse_g = float(np.mean(r_g ** 2))
-    # Residual correlation of golden with rival signals (near 0.0) vs rival residual correlation with golden signal!
-    def _encomp_err(rate_riv):
-        _, r_r = _ols(np.column_stack([rate_riv, np.ones_like(w_b), w_b, t_b]), y_sox)
-        return float(max(0.0, (float(np.mean(r_r ** 2)) - mse_g) / max(mse_g, 1e-9)))
 
-    # Per-port diagnostics
-    by_port_sc = {}
-    for pi, pcfg in enumerate(PORTS):
-        code = pcfg["code"]
-        mp = ev_port[b_idx] == pi
-        Xp = np.column_stack([rate_gold[mp], rate_pr[mp], np.ones(np.sum(mp)), w_b[mp], t_b[mp]])
-        _, _, tg_p = _ols_tstat(Xp, y_sox[mp], 0)
-        _, _, tpr_p = _ols_tstat(Xp, y_sox[mp], 1)
-        Xa = np.column_stack([rate_gold[mp], rate_ahf[mp], np.ones(np.sum(mp)), w_b[mp], t_b[mp]])
-        _, _, tg_a = _ols_tstat(Xa, y_sox[mp], 0)
-        _, _, tahf_p = _ols_tstat(Xa, y_sox[mp], 1)
-        by_port_sc[code] = {
-            "declared_mgo": declared_mgo[code],
-            "annual_prorata": annual_prorata[code],
-            "chrono_mgo_ann_hf": chrono_mgo_ann_hf[code],
-            "all_deficit_max_hf": all_deficit_max_hf[code],
-            "port_month_agg": port_month_agg[code],
-            "berth_only_chrono": berth_only_chrono[code],
-            "t_gold_vs_pr": tg_p,
-            "t_pr_vs_gold": tpr_p,
-            "t_gold_vs_ahf": tg_a,
-            "t_ahf_vs_gold": tahf_p,
-        }
+def _route_watershed_grid(Z, ret_rc, can_rc, fill_method="priority_flood", flow_method="d8"):
+    ny, nx = Z.shape
+    outlets = [ret_rc, can_rc]
+    conn = 4 if flow_method == "d4" else 8
+    if fill_method == "priority_flood":
+        Zf = _priority_flood(Z, outlets, conn=conn)
+    elif fill_method == "planchon_darboux":
+        Zf = _planchon_darboux(Z, outlets)
+    elif fill_method == "breach_smooth":
+        Z_sm = Z.copy()
+        Zp = np.pad(Z_sm, 1, mode="edge")
+        Z_sm = (
+            6.0 * Zp[1:-1, 1:-1]
+            + Zp[:-2, 1:-1] + Zp[2:, 1:-1] + Zp[1:-1, :-2] + Zp[1:-1, 2:]
+        ) / 10.0
+        Z_sm[ret_rc] = Z[ret_rc]
+        Z_sm[can_rc] = Z[can_rc]
+        Zf = _priority_flood(Z_sm, outlets, conn=8)
+    else:
+        Zf = Z.copy()
+
+    if flow_method in ("d8", "d4"):
+        nbrs = [(-1, 0, 1.0), (1, 0, 1.0), (0, -1, 1.0), (0, 1, 1.0)]
+        if flow_method == "d8":
+            s2 = math.sqrt(2.0)
+            nbrs += [(-1, -1, s2), (-1, 1, s2), (1, -1, s2), (1, 1, s2)]
+        nxt_r = np.full((ny, nx), -1, dtype=int)
+        nxt_c = np.full((ny, nx), -1, dtype=int)
+        for r in range(ny):
+            for c in range(nx):
+                if (r, c) == ret_rc or (r, c) == can_rc:
+                    continue
+                best_sl = 0.0
+                br, bc = -1, -1
+                z0 = Zf[r, c]
+                for dr, dc, dist in nbrs:
+                    nr, nc = r + dr, c + dc
+                    if 0 <= nr < ny and 0 <= nc < nx:
+                        sl = (z0 - Zf[nr, nc]) / dist
+                        if sl > best_sl:
+                            best_sl = sl
+                            br, bc = nr, nc
+                nxt_r[r, c], nxt_c[r, c] = br, bc
+
+        label = np.full((ny, nx), -2, dtype=int)
+        label[ret_rc] = 0
+        label[can_rc] = 1
+        for r in range(ny):
+            for c in range(nx):
+                if label[r, c] != -2:
+                    continue
+                path = []
+                cr, cc = r, c
+                while label[cr, cc] == -2:
+                    path.append((cr, cc))
+                    nr, nc = nxt_r[cr, cc], nxt_c[cr, cc]
+                    if nr < 0:
+                        dest = -1
+                        break
+                    cr, cc = nr, nc
+                else:
+                    dest = int(label[cr, cc])
+                for pr, pc in path:
+                    label[pr, pc] = dest
+        return label
+
+    p_exp = 1.0 if flow_method == "mfd_quinn" else (4.0 if flow_method == "mfd_holmgren4" else 8.0)
+    s2 = math.sqrt(2.0)
+    nbrs = [(-1, 0, 1.0), (1, 0, 1.0), (0, -1, 1.0), (0, 1, 1.0),
+            (-1, -1, s2), (-1, 1, s2), (1, -1, s2), (1, 1, s2)]
+    order = np.argsort(Zf.ravel())
+    frac_can = np.zeros((ny, nx), dtype=float)
+    frac_can[ret_rc] = 0.0
+    frac_can[can_rc] = 1.0
+    for flat_i in order:
+        r, c = divmod(int(flat_i), nx)
+        if (r, c) == ret_rc or (r, c) == can_rc:
+            continue
+        z0 = Zf[r, c]
+        ws, vals = [], []
+        for dr, dc, dist in nbrs:
+            nr, nc = r + dr, c + dc
+            if 0 <= nr < ny and 0 <= nc < nx:
+                sl = (z0 - Zf[nr, nc]) / dist
+                if sl > 0.0:
+                    ws.append(sl ** p_exp)
+                    vals.append(frac_can[nr, nc])
+        if ws:
+            w_arr = np.array(ws)
+            frac_can[r, c] = float(np.dot(w_arr, vals) / np.sum(w_arr))
+    return (frac_can >= 0.5).astype(int)
+
+
+def _evaluate_yard_catchment(yard, grid_n=36, interp_mode="linear",
+                             fill_method="priority_flood", flow_method="d8"):
+    Lx, Ly = yard["Lx"], yard["Ly"]
+    gx = np.linspace(0.0, Lx, grid_n)
+    gy = np.linspace(0.0, Ly, grid_n)
+    XX, YY = np.meshgrid(gx, gy)
+    pts = np.column_stack([yard["x_pts"], yard["y_pts"]])
+    z = yard["z_pts"]
+
+    if interp_mode == "cubic":
+        Zg = interpolate.griddata(pts, z, (XX, YY), method="cubic")
+        nan_m = ~np.isfinite(Zg)
+        if np.any(nan_m):
+            Zg[nan_m] = interpolate.griddata(pts, z, (XX[nan_m], YY[nan_m]), method="nearest")
+    elif interp_mode == "rbf_tps":
+        rbf = interpolate.RBFInterpolator(pts, z, kernel="thin_plate_spline", smoothing=0.0005)
+        Zg = rbf(np.column_stack([XX.ravel(), YY.ravel()])).reshape(grid_n, grid_n)
+    elif interp_mode == "idw2":
+        tree = spatial.cKDTree(pts)
+        dists, idxs = tree.query(np.column_stack([XX.ravel(), YY.ravel()]), k=8)
+        w = 1.0 / (dists ** 2 + 1e-4)
+        Zg = (np.sum(w * z[idxs], axis=1) / np.sum(w, axis=1)).reshape(grid_n, grid_n)
+    else:
+        Zg = interpolate.griddata(pts, z, (XX, YY), method="linear")
+        nan_m = ~np.isfinite(Zg)
+        if np.any(nan_m):
+            Zg[nan_m] = interpolate.griddata(pts, z, (XX[nan_m], YY[nan_m]), method="nearest")
+
+    rx, ry = yard["ret_xy"]
+    cx, cy = yard["can_xy"]
+    ret_rc = (int(round(ry / Ly * (grid_n - 1))), int(round(rx / Lx * (grid_n - 1))))
+    can_rc = (int(round(cy / Ly * (grid_n - 1))), int(round(cx / Lx * (grid_n - 1))))
+    label = _route_watershed_grid(Zg, ret_rc, can_rc, fill_method=fill_method, flow_method=flow_method)
+
+    u = XX / Lx
+    v = YY / Ly
+    u0, u1 = yard["chem_box_u"]
+    v0, v1 = yard["chem_box_v"]
+    chem_mask = (u >= u0) & (u <= u1) & (v >= v0) & (v <= v1)
+
+    if fill_method == "none":
+        trapped = label == -1
+        d_ret = np.hypot(XX - rx, YY - ry)
+        d_can = np.hypot(XX - cx, YY - cy)
+        lab_fallback = np.where(trapped, (d_can < d_ret).astype(int), label)
+        uncont_pct = float(100.0 * np.mean(lab_fallback[chem_mask] == 1))
+        ret_area_m2 = float(np.mean(lab_fallback == 0) * (Lx * Ly))
+        return uncont_pct, ret_area_m2, float(np.mean(trapped[chem_mask]))
+
+    uncont_pct = float(100.0 * np.mean(label[chem_mask] == 1))
+    ret_area_m2 = float(np.mean(label == 0) * (Lx * Ly))
+    return uncont_pct, ret_area_m2, 0.0
+
+
+def _evaluate_step2_routes(world):
+    def _sump_rel_rmse(ret_areas_by_fid, subset_fids=None):
+        errs = []
+        fids_use = subset_fids if subset_fids is not None else FAC_IDS
+        for fid in fids_use:
+            yd = world["yards"][fid]
+            pred = yd["c_runoff"] * ret_areas_by_fid[fid] * (yd["storm_rain_mm"] / 1000.0)
+            obs = yd["sump_vols_m3"]
+            errs.append(float(np.sqrt(np.mean(((pred - obs) / np.maximum(obs, 1.0)) ** 2))))
+        return float(np.mean(errs))
+
+    gold_u, gold_a = {}, {}
+    for fid in FAC_IDS:
+        u_pct, a_m2, _ = _evaluate_yard_catchment(world["yards"][fid], 36, "linear", "priority_flood", "d8")
+        gold_u[fid] = u_pct
+        gold_a[fid] = a_m2
+    gold_sump_err = _sump_rel_rmse(gold_a)
+
+    variant_specs = [
+        ("tin_36_pf_d8",       36, "linear",  "priority_flood",   "d8"),
+        ("tin_44_pf_d8",       44, "linear",  "priority_flood",   "d8"),
+        ("tin_30_pf_d8",       30, "linear",  "priority_flood",   "d8"),
+        ("cubic_36_pf_d8",     36, "cubic",   "priority_flood",   "d8"),
+        ("rbf_36_pf_d8",       36, "rbf_tps", "priority_flood",   "d8"),
+        ("idw2_36_pf_d8",      36, "idw2",    "priority_flood",   "d8"),
+        ("tin_36_pd_d8",       36, "linear",  "planchon_darboux", "d8"),
+        ("tin_36_breach_d8",   36, "linear",  "breach_smooth",    "d8"),
+        ("tin_36_pf_d4",       36, "linear",  "priority_flood",   "d4"),
+        ("tin_36_pf_mfd1",     36, "linear",  "priority_flood",   "mfd_quinn"),
+        ("tin_36_pf_mfd4",     36, "linear",  "priority_flood",   "mfd_holmgren4"),
+        ("cubic_36_pf_mfd8",   36, "cubic",   "priority_flood",   "mfd_holmgren8"),
+    ]
+    families = {fid: [] for fid in FAC_IDS}
+    for _vname, gn, imode, fmeth, flmeth in variant_specs:
+        for fid in FAC_IDS:
+            u_pct, _, _ = _evaluate_yard_catchment(world["yards"][fid], gn, imode, fmeth, flmeth)
+            families[fid].append(u_pct)
+
+    vor_u, vor_a = {}, {}
+    for fid in FAC_IDS:
+        yd = world["yards"][fid]
+        Lx, Ly = yd["Lx"], yd["Ly"]
+        rx, ry = yd["ret_xy"]
+        cx, cy = yd["can_xy"]
+        gx, gy = np.linspace(0, Lx, 36), np.linspace(0, Ly, 36)
+        XX, YY = np.meshgrid(gx, gy)
+        u, v = XX / Lx, YY / Ly
+        chem = (u >= yd["chem_box_u"][0]) & (u <= yd["chem_box_u"][1]) & (v >= yd["chem_box_v"][0]) & (v <= yd["chem_box_v"][1])
+        to_can = np.hypot(XX - cx, YY - cy) < np.hypot(XX - rx, YY - ry)
+        vor_u[fid] = float(100.0 * np.mean(to_can[chem]))
+        vor_a[fid] = float(np.mean(~to_can) * (Lx * Ly))
+    vor_sump_err = _sump_rel_rmse(vor_a)
+
+    pln_u, pln_a = {}, {}
+    for fid in FAC_IDS:
+        yd = world["yards"][fid]
+        Lx, Ly = yd["Lx"], yd["Ly"]
+        rx, ry = yd["ret_xy"]
+        cx, cy = yd["can_xy"]
+        X_pl = np.column_stack([np.ones(len(yd["x_pts"])), yd["x_pts"], yd["y_pts"]])
+        coef = np.linalg.lstsq(X_pl, yd["z_pts"], rcond=None)[0]
+        gx_sl, gy_sl = -coef[1], -coef[2]
+        gx, gy = np.linspace(0, Lx, 36), np.linspace(0, Ly, 36)
+        XX, YY = np.meshgrid(gx, gy)
+        u, v = XX / Lx, YY / Ly
+        chem = (u >= yd["chem_box_u"][0]) & (u <= yd["chem_box_u"][1]) & (v >= yd["chem_box_v"][0]) & (v <= yd["chem_box_v"][1])
+        d_ret = np.hypot(XX - rx, YY - ry) - 0.12 * ((rx - XX) * gx_sl + (ry - YY) * gy_sl) * 100.0
+        d_can = np.hypot(XX - cx, YY - cy) - 0.12 * ((cx - XX) * gx_sl + (cy - YY) * gy_sl) * 100.0
+        to_can = d_can < d_ret
+        pln_u[fid] = float(100.0 * np.mean(to_can[chem]))
+        pln_a[fid] = float(np.mean(~to_can) * (Lx * Ly))
+    pln_sump_err = _sump_rel_rmse(pln_a)
+
+    raw_d8_drop_u, raw_d8_near_u, raw_d8_a = {}, {}, {}
+    for fid in FAC_IDS:
+        yd = world["yards"][fid]
+        Lx, Ly = yd["Lx"], yd["Ly"]
+        u_near, a_near, _ = _evaluate_yard_catchment(yd, 36, "linear", "none", "d8")
+        raw_d8_near_u[fid] = u_near
+        raw_d8_a[fid] = a_near
+        gx, gy = np.linspace(0, Lx, 36), np.linspace(0, Ly, 36)
+        XX, YY = np.meshgrid(gx, gy)
+        pts = np.column_stack([yd["x_pts"], yd["y_pts"]])
+        Zg = interpolate.griddata(pts, yd["z_pts"], (XX, YY), method="linear")
+        nm = ~np.isfinite(Zg)
+        if np.any(nm):
+            Zg[nm] = interpolate.griddata(pts, yd["z_pts"], (XX[nm], YY[nm]), method="nearest")
+        rx, ry = yd["ret_xy"]
+        cx, cy = yd["can_xy"]
+        ret_rc = (int(round(ry / Ly * 35)), int(round(rx / Lx * 35)))
+        can_rc = (int(round(cy / Ly * 35)), int(round(cx / Lx * 35)))
+        lab_raw = _route_watershed_grid(Zg, ret_rc, can_rc, fill_method="none", flow_method="d8")
+        u, v = XX / Lx, YY / Ly
+        chem = (u >= yd["chem_box_u"][0]) & (u <= yd["chem_box_u"][1]) & (v >= yd["chem_box_v"][0]) & (v <= yd["chem_box_v"][1])
+        raw_d8_drop_u[fid] = float(100.0 * np.mean(lab_raw[chem] != 0))
+    raw_d8_sump_err = _sump_rel_rmse(raw_d8_a)
+
+    sump_proxy_u = {}
+    for fid in FAC_IDS:
+        yd = world["yards"][fid]
+        imp_area = float(np.median(yd["sump_vols_m3"] / (yd["c_runoff"] * (yd["storm_rain_mm"] / 1000.0))))
+        tot_area = yd["Lx"] * yd["Ly"]
+        sump_proxy_u[fid] = float(np.clip(100.0 * (1.0 - imp_area / tot_area), 0.0, 100.0))
 
     return {
-        "by_port": by_port_sc,
-        "declared_mgo_total": float(sum(declared_mgo.values())),
-        "annual_prorata_total": float(sum(annual_prorata.values())),
-        "chrono_mgo_ann_hf_total": float(sum(chrono_mgo_ann_hf.values())),
-        "all_deficit_max_hf_total": float(sum(all_deficit_max_hf.values())),
-        "port_month_agg_total": float(sum(port_month_agg.values())),
-        "berth_only_chrono_total": float(sum(berth_only_chrono.values())),
-        "mgo_surplus_over_berth_ratio": mgo_surplus_over_berth_ratio,
-        "n_neg_prorata_vessels": int(n_neg_prorata_vessels),
-        "min_prorata_mgo_t": float(min_prorata_mgo_t),
-        "t_gold_vs_pr": float(t_gold_vs_pr),
-        "t_pr_vs_gold": float(t_pr_vs_gold),
-        "t_gold_vs_ahf": float(t_gold_vs_ahf),
-        "t_ahf_vs_gold": float(t_ahf_vs_gold),
-        "r2_sox_gold": _sox_r2(rate_gold),
-        "r2_sox_prorata": _sox_r2(rate_pr),
-        "r2_sox_ann_hf": _sox_r2(rate_ahf),
-        "r2_sox_decl": _sox_r2(rate_decl),
-        "encomp_err_decl": _encomp_err(rate_decl),
-        "encomp_err_prorata": _encomp_err(rate_pr),
-        "encomp_err_ann_hf": _encomp_err(rate_ahf),
-        "encomp_err_alldef": _encomp_err((alldef_call_s[b_idx] * 1000.0 / hrs_b) / w_b),
-        "encomp_err_pm": _encomp_err((pm_call_s[b_idx] * 1000.0 / hrs_b) / w_b),
+        "golden": gold_u,
+        "families": families,
+        "voronoi": vor_u,
+        "planar": pln_u,
+        "raw_d8_near": raw_d8_near_u,
+        "raw_d8_over": raw_d8_drop_u,
+        "sump_proxy": sump_proxy_u,
+        "sump_err": {
+            "golden": gold_sump_err,
+            "voronoi": vor_sump_err,
+            "planar": pln_sump_err,
+            "raw_d8_near": raw_d8_sump_err,
+        },
     }
 
 
-def evaluate_step2(basin):
-    """Run primary golden, 12 defensible two-tank operational replay variants, and all wrong routes for Step 2."""
-    pf = basin["port_fleet"]
-    gold_by_p, gold_call_s, max_mgo_err, max_hf_err = _step2_replay(pf, return_call_series=True)
-
-    variants_fns = [
-        ("replay_well_mixed_primary", lambda: gold_by_p),
-        ("replay_fifo_hf", lambda: _step2_replay(pf, hf_mode="fifo")),
-        ("replay_lifo_hf", lambda: _step2_replay(pf, hf_mode="lifo")),
-        ("replay_latest_bdn_hf", lambda: _step2_replay(pf, hf_mode="latest_bdn")),
-        ("replay_half_split_berth", lambda: _step2_replay(pf, berth_ts_mode="half_split")),
-        ("replay_arrival_ts_berth", lambda: _step2_replay(pf, berth_ts_mode="arrival")),
-        ("replay_4hr_sliced_berth", lambda: _step2_replay(pf, berth_ts_mode="sliced_4hr")),
-        ("replay_heel_03pct", lambda: _step2_replay(pf, mgo_heel_frac=0.003)),
-        ("replay_heel_06pct", lambda: _step2_replay(pf, mgo_heel_frac=0.006)),
-        ("replay_port_mean_mgo_s", lambda: _step2_replay(pf, fixed_mgo_s=0.090)),
-        ("replay_drop_rare_vessels", lambda: _step2_replay(pf, min_vessel_calls=4)),
-        ("replay_same_day_bdn_last", lambda: _step2_replay(pf, same_day_bdn_last=True)),
-    ]
-    v_dicts = [fn() for _, fn in variants_fns]
-    sc = _step2_shortcuts(pf, gold_call_s)
-
-    res = {
-        "by_port": {},
-        "variant_names": [n for n, _ in variants_fns],
-        "max_mgo_close_err": float(max_mgo_err),
-        "max_hf_close_err": float(max_hf_err),
-        "diagnostics": sc,
-    }
-    for pcfg in PORTS:
-        code = pcfg["code"]
-        fam = [d[code] for d in v_dicts]
-        res["by_port"][code] = {
-            "truth": pf["truth_by_port"][code],
-            "golden": fam[0],
-            "family": fam,
-            "shortcuts": sc["by_port"][code],
-        }
-    res["truth_total"] = float(sum(v["truth"] for v in res["by_port"].values()))
-    res["golden_total"] = float(sum(v["golden"] for v in res["by_port"].values()))
-    res["family_total"] = [
-        float(sum(res["by_port"][pcfg["code"]]["family"][i] for pcfg in PORTS))
-        for i in range(len(variants_fns))
-    ]
-    for k in ("declared_mgo", "annual_prorata", "chrono_mgo_ann_hf", "all_deficit_max_hf", "port_month_agg", "berth_only_chrono"):
-        res[k + "_total"] = sc[k + "_total"]
-    return res
-
-
-# ---------------------------------------------------------------------------
-# Step 3 Estimators (Closed-Loop Coupled Material-Flow Reconciliation + Shortcuts)
-# ---------------------------------------------------------------------------
-
-def _brine_cluster_sums(node_vals, idx):
-    out = {}
-    for cl in BRINE_CLUSTERS:
-        out[cl["code"]] = float(sum(node_vals[idx[f]] for f in cl["facilities"]))
-    return out
+# ===========================================================================
+# STEP 3 (model_or_estimator_choice; SOLE statistical model step, MAX 1!):
+# High-Breakdown Multivariate Regression & Scatter Anomaly Screening (MLTS/MCD/S/MM)
+# ===========================================================================
+def _fast_mcd(X, h_frac=0.65, n_starts=36, seed=0):
+    n, p = X.shape
+    h = max(p + 2, int(np.floor(h_frac * n)))
+    r = np.random.default_rng(seed)
+    best_det, best_mu, best_S = np.inf, None, None
+    eye_p = 1e-7 * np.eye(p)
+    for _ in range(n_starts):
+        idx = r.choice(n, size=p + 2, replace=False)
+        for _step in range(10):
+            sub = X[idx]
+            m = sub.mean(axis=0)
+            diff = sub - m
+            C = (diff.T @ diff) / max(len(idx) - 1, 1) + eye_p
+            try:
+                invC = np.linalg.inv(C)
+            except np.linalg.LinAlgError:
+                break
+            d_all = X - m
+            d2 = np.sum((d_all @ invC) * d_all, axis=1)
+            new_idx = np.argpartition(d2, h - 1)[:h]
+            new_idx.sort()
+            if len(new_idx) == len(idx) and np.array_equal(new_idx, idx):
+                break
+            idx = new_idx
+        sub = X[idx]
+        m = sub.mean(axis=0)
+        diff = sub - m
+        C = (diff.T @ diff) / max(h - 1, 1) + eye_p
+        sign, logdet = np.linalg.slogdet(C)
+        if sign > 0 and logdet < best_det:
+            best_det, best_mu, best_S = logdet, m, C
+    alpha = h / float(n)
+    c_alpha = alpha / stats.chi2.cdf(stats.chi2.ppf(alpha, p), p + 2)
+    S_raw = best_S * c_alpha
+    d_raw = X - best_mu
+    d2_raw = np.sum((d_raw @ np.linalg.inv(S_raw)) * d_raw, axis=1)
+    keep = d2_raw <= stats.chi2.ppf(0.975, p)
+    if keep.sum() < p + 3:
+        keep = np.argsort(d2_raw)[:h]
+    mu_rw = X[keep].mean(axis=0)
+    dk = X[keep] - mu_rw
+    S_rw = (dk.T @ dk) / max(int(keep.sum()) - 1, 1) + eye_p
+    c_rw = 0.975 / stats.chi2.cdf(stats.chi2.ppf(0.975, p), p + 2)
+    return mu_rw, S_rw * c_rw
 
 
-def _step3_coupled_inversion(bd, basis="pool", hops=None, opening_share=0.0, cluster_agg=False,
-                             drop_small_t=0.0, mc_seed=None, quarters=1):
-    """Coupled 23-node facility+processor closed-loop reconciliation."""
-    idx = bd["idx"]
-    W = bd["W_waste"].copy()
-    R = bd["R_reagent"].copy()
-    if drop_small_t > 0.0:
-        W[W < drop_small_t] = 0.0
-        R[R < drop_small_t] = 0.0
-    F = W + R
-    o_bay = bd["o_bay"].copy()
-    q_abs = bd["q_abs"].copy()
-    s_open = bd["s_open"].copy()
-    s_close = bd["s_close"].copy()
+def _mlts_fit(Z, Y, h_frac=0.65, n_starts=40, seed=0, reweight_q=0.975, finite_sample=False):
+    n, dz = Z.shape
+    dy = Y.shape[1]
+    Zd = np.hstack([np.ones((n, 1)), Z])
+    h = max(dz + dy + 3, int(np.floor(h_frac * n)))
+    r = np.random.default_rng(seed)
+    best_det, best_B, best_S = np.inf, None, None
+    eye_y = 1e-7 * np.eye(dy)
 
-    n = len(bd["nodes"])
-    inflow = F.sum(axis=0)
-    outflow = F.sum(axis=1)
-    v_rec = np.maximum((s_close - s_open) + q_abs + o_bay + outflow - inflow, 0.0)
-    for h in RECOVERY_HUBS:
-        v_rec[idx[h]] = 0.0
+    for _ in range(n_starts):
+        idx = r.choice(n, size=dz + dy + 3, replace=False)
+        for _step in range(10):
+            B = np.linalg.lstsq(Zd[idx], Y[idx], rcond=None)[0]
+            E_sub = Y[idx] - Zd[idx] @ B
+            C = (E_sub.T @ E_sub) / max(len(idx) - dz - 1, 1) + eye_y
+            try:
+                invC = np.linalg.inv(C)
+            except np.linalg.LinAlgError:
+                break
+            E_all = Y - Zd @ B
+            d2 = np.sum((E_all @ invC) * E_all, axis=1)
+            new_idx = np.argpartition(d2, h - 1)[:h]
+            new_idx.sort()
+            if len(new_idx) == len(idx) and np.array_equal(new_idx, idx):
+                break
+            idx = new_idx
+        B = np.linalg.lstsq(Zd[idx], Y[idx], rcond=None)[0]
+        E_sub = Y[idx] - Zd[idx] @ B
+        C = (E_sub.T @ E_sub) / max(h - dz - 1, 1) + eye_y
+        sign, logdet = np.linalg.slogdet(C)
+        if sign > 0 and logdet < best_det:
+            best_det, best_B, best_S = logdet, B, C
 
-    if cluster_agg:
-        groups = [cl["facilities"] for cl in BRINE_CLUSTERS] + [[e] for e in EXTERNAL_GENERATORS] + [[h] for h in RECOVERY_HUBS]
-        G = len(groups)
-        F_g = np.zeros((G, G), dtype=float)
-        o_g = np.zeros(G, dtype=float)
-        q_g = np.zeros(G, dtype=float)
-        so_g = np.zeros(G, dtype=float)
-        sc_g = np.zeros(G, dtype=float)
-        v_g = np.zeros(G, dtype=float)
-        for a, ga in enumerate(groups):
-            ia = [idx[x] for x in ga]
-            o_g[a] = o_bay[ia].sum()
-            q_g[a] = q_abs[ia].sum()
-            so_g[a] = s_open[ia].sum()
-            sc_g[a] = s_close[ia].sum()
-            v_g[a] = v_rec[ia].sum()
-            for b, gb in enumerate(groups):
-                ib = [idx[x] for x in gb]
-                F_g[a, b] = F[np.ix_(ia, ib)].sum()
-        T_g = sc_g + q_g + o_g + F_g.sum(axis=1)
-        P_g = F_g / np.maximum(T_g[:, None], 1e-12)
-        d_g = o_g / np.maximum(T_g, 1e-12)
-        f_g = np.linalg.solve(np.eye(G) - P_g, d_g)
-        return {BRINE_CLUSTERS[ci]["code"]: float(v_g[ci] * f_g[ci]) for ci in range(len(BRINE_CLUSTERS))}
-
-    if basis == "pool":
-        T = s_close + q_abs + o_bay + outflow
-    elif basis == "net_outflow":
-        T = q_abs + o_bay + outflow
-    elif basis == "inflow_basis":
-        T = np.maximum(v_rec + inflow, q_abs + o_bay + outflow)
-    else:
-        raise ValueError(basis)
-
-    P = F / np.maximum(T[:, None], 1e-12)
-    d = o_bay / np.maximum(T, 1e-12)
-
-    if quarters > 1:
-        f_bay = np.linalg.solve(np.eye(n) - P, d)
-        step_v = v_rec / float(quarters)
-        node_attr = np.zeros(n, dtype=float)
-        for _ in range(quarters):
-            node_attr += step_v * f_bay
-        return _brine_cluster_sums(node_attr, idx)
-
-    if mc_seed is not None:
-        rng_mc = np.random.default_rng(mc_seed)
-        n_traj = 60000
-        sec_c_all = [idx[f] for cl in BRINE_CLUSTERS for f in cl["facilities"]]
-        f_mc = np.zeros(n, dtype=float)
-        row_probs = np.column_stack([P, d, np.maximum(1.0 - P.sum(axis=1) - d, 0.0)])
-        row_probs = row_probs / row_probs.sum(axis=1, keepdims=True)
-        cdf = np.cumsum(row_probs, axis=1)
-        for u in sec_c_all:
-            states = np.full(n_traj, u, dtype=int)
-            alive = np.ones(n_traj, dtype=bool)
-            hits = 0
-            for _ in range(45):
-                if not np.any(alive):
-                    break
-                cur = states[alive]
-                r = rng_mc.random(len(cur))
-                nxt = (cdf[cur] < r[:, None]).sum(axis=1)
-                hit_bay = nxt == n
-                hits += int(np.sum(hit_bay))
-                still = nxt < n
-                alive_idx = np.where(alive)[0]
-                states[alive_idx[still]] = nxt[still]
-                alive[alive_idx[~still]] = False
-            f_mc[u] = hits / float(n_traj)
-        node_attr = v_rec * f_mc
-        return _brine_cluster_sums(node_attr, idx)
-
-    if hops is not None:
-        f_bay = np.zeros(n, dtype=float)
-        p_pow = d.copy()
-        for _ in range(hops):
-            f_bay += p_pow
-            p_pow = P @ p_pow
-    else:
-        f_bay = np.linalg.solve(np.eye(n) - P, d)
-
-    v_eff = v_rec.copy()
-    if opening_share > 0.0:
-        hub_idx = [idx[h] for h in RECOVERY_HUBS]
-        non_hub = [i for i in range(n) if i not in hub_idx]
-        total_v_nonhub = float(v_rec[non_hub].sum())
-        open_pool = float(s_open.sum()) * opening_share
-        for i in non_hub:
-            v_eff[i] += open_pool * (v_rec[i] / max(total_v_nonhub, 1e-12))
-
-    node_attr = v_eff * f_bay
-    return _brine_cluster_sums(node_attr, idx)
+    alpha = h / float(n)
+    c_alpha = alpha / stats.chi2.cdf(stats.chi2.ppf(alpha, dy), dy + 2)
+    S_raw = best_S * c_alpha
+    E_raw = Y - Zd @ best_B
+    d2_raw = np.sum((E_raw @ np.linalg.inv(S_raw)) * E_raw, axis=1)
+    keep = d2_raw <= stats.chi2.ppf(reweight_q, dy)
+    if keep.sum() < dz + dy + 4:
+        keep = np.argsort(d2_raw)[:h]
+    B_rw = np.linalg.lstsq(Zd[keep], Y[keep], rcond=None)[0]
+    E_k = Y[keep] - Zd[keep] @ B_rw
+    denom = max(int(keep.sum()) - dz - 1, 1)
+    S_rw = (E_k.T @ E_k) / denom + eye_y
+    c_rw = reweight_q / stats.chi2.cdf(stats.chi2.ppf(reweight_q, dy), dy + 2)
+    if finite_sample:
+        c_rw *= (denom / max(denom - dy, 1.0))
+    S_fin = S_rw * c_rw
+    E_all = Y - Zd @ B_rw
+    d2_all = np.sum((E_all @ np.linalg.inv(S_fin)) * E_all, axis=1)
+    return B_rw, S_fin, d2_all
 
 
-def _step3_shortcuts(bd):
-    """Compute all wrong/hurried/run/over-corrected routes and conservation checks for Step 3."""
-    idx = bd["idx"]
-    W = bd["W_waste"]
-    R = bd["R_reagent"]
-    o_bay = bd["o_bay"]
-    q_abs = bd["q_abs"]
-    s_open = bd["s_open"]
-    s_close = bd["s_close"]
+def _joint_mcd_reg(Z, Y, h_frac=0.65, n_starts=40, seed=0):
+    W = np.hstack([Z, Y])
+    dz = Z.shape[1]
+    mu_w, S_w = _fast_mcd(W, h_frac=h_frac, n_starts=n_starts, seed=seed)
+    mu_z, mu_y = mu_w[:dz], mu_w[dz:]
+    S_zz = S_w[:dz, :dz]
+    S_yz = S_w[dz:, :dz]
+    S_yy = S_w[dz:, dz:]
+    B = S_yz @ np.linalg.inv(S_zz)
+    a = mu_y - B @ mu_z
+    S_e = S_yy - B @ S_yz.T + 1e-7 * np.eye(Y.shape[1])
+    E = Y - (a[None, :] + Z @ B.T)
+    d2 = np.sum((E @ np.linalg.inv(S_e)) * E, axis=1)
+    B_mat = np.vstack([a[None, :], B.T])
+    return B_mat, S_e, d2
 
-    # Recovery hubs slice: 17..22 (6 hubs)
-    H = slice(17, 23)
-    W_hh = W[H, H]              # hub -> hub waste manifests
-    W_fh = W[:17, H]            # all generators (12 Sector-C + 5 Ext) -> hubs waste manifests
-    o_h = o_bay[H]
-    T_h = s_close[H] + q_abs[H] + o_h + W_hh.sum(axis=1) + R[H, :12].sum(axis=1)
 
-    # 1. PROCESSOR-ONLY ABSORBING MARKOV CHAIN (I - P_waste)^(-1) d_waste (THE #1 ELITE-SOLVER TRAP!)
-    # Ignores secondary_reagent_supply_ledger_2026.ndjson return loop; closes every hub to 0.000 t AND
-    # sums to exact total coastal bay outfall (self-confirming!), yet OVERSTATES Sector C by +68%!
-    P_waste = W_hh / np.maximum(T_h[:, None], 1e-12)
-    d_waste = o_h / np.maximum(T_h, 1e-12)
-    f_waste_hub = np.linalg.solve(np.eye(6) - P_waste, d_waste)
-    gen_proc_only = W_fh @ f_waste_hub
-    proc_only = _brine_cluster_sums(gen_proc_only, idx)
-    total_bay_outfall = float(o_h.sum())
-    proc_only_sum = float(gen_proc_only.sum() + np.dot(s_open[H], f_waste_hub))
+def _multivariate_s_reg(Z, Y, c_tukey=5.18, seed=0):
+    B, S, _ = _mlts_fit(Z, Y, h_frac=0.60, n_starts=30, seed=seed)
+    n, dz = Z.shape
+    dy = Y.shape[1]
+    Zd = np.hstack([np.ones((n, 1)), Z])
+    eye_y = 1e-7 * np.eye(dy)
+    for _ in range(12):
+        E = Y - Zd @ B
+        d = np.sqrt(np.maximum(np.sum((E @ np.linalg.inv(S)) * E, axis=1), 1e-12))
+        u = d / c_tukey
+        w = np.where(u < 1.0, (1.0 - u ** 2) ** 2, 0.0)
+        if np.sum(w > 0.01) < dz + dy + 4:
+            break
+        sw = np.sqrt(w)
+        B = np.linalg.lstsq(Zd * sw[:, None], Y * sw[:, None], rcond=None)[0]
+        E = Y - Zd @ B
+        S_un = (E.T * w) @ E / max(np.sum(w), 1.0) + eye_y
+        d2_un = np.sum((E @ np.linalg.inv(S_un)) * E, axis=1)
+        med_scale = np.median(d2_un[w > 0.1]) / stats.chi2.ppf(0.5, dy)
+        S = S_un * max(med_scale, 0.25)
+    E = Y - Zd @ B
+    d2 = np.sum((E @ np.linalg.inv(S)) * E, axis=1)
+    return B, S, d2
 
-    # 2. Gross Waste-Manifest Volume x Basin Average Outfall Ratio
-    basin_outfall_rate = float(o_h.sum() / np.maximum(W_fh.sum(), 1e-9))
-    gross_manifest = _brine_cluster_sums(W_fh.sum(axis=1) * basin_outfall_rate, idx)
 
-    # 3. 1-Hop Hub-Proportional Split (re-normalized to direct facility inflows)
-    direct_in_h = W_fh.sum(axis=0)
-    renorm_1hop = _brine_cluster_sums((W_fh / np.maximum(direct_in_h[None, :], 1e-9)) @ o_h, idx)
+def _multivariate_mm_reg(Z, Y, seed=0):
+    B, S, _ = _multivariate_s_reg(Z, Y, c_tukey=5.18, seed=seed)
+    n, dz = Z.shape
+    dy = Y.shape[1]
+    Zd = np.hstack([np.ones((n, 1)), Z])
+    c_mm = 6.20
+    for _ in range(10):
+        E = Y - Zd @ B
+        d = np.sqrt(np.maximum(np.sum((E @ np.linalg.inv(S)) * E, axis=1), 1e-12))
+        u = d / c_mm
+        w = np.where(u < 1.0, (1.0 - u ** 2) ** 2, 0.0)
+        if np.sum(w > 0.01) < dz + dy + 4:
+            break
+        sw = np.sqrt(w)
+        B = np.linalg.lstsq(Zd * sw[:, None], Y * sw[:, None], rcond=None)[0]
+    E = Y - Zd @ B
+    d2 = np.sum((E @ np.linalg.inv(S)) * E, axis=1)
+    return B, S, d2
 
-    # 4. 1-Hop Un-Normalized Hub-Proportional Split
-    unnorm_1hop = _brine_cluster_sums((W_fh / np.maximum(T_h[None, :], 1e-9)) @ o_h, idx)
 
-    # 5. Coded one_fact_shortcut AND sides.over:
-    # Told "account for commercial secondary-reagent return deliveries!", solver naively nets
-    # net_waste_f = max(0, WasteOut_f - ReagentIn_f) and multiplies by Processor-Only f_waste_hub
-    # WITHOUT coupling Processor -> Facility -> Processor return loops in P_full!
-    R_in_f = R[H, :12].sum(axis=0)
-    W_out_f = W[:12, H].sum(axis=1)
-    scale_net = np.maximum(0.0, (W_out_f - R_in_f) / np.maximum(W_out_f, 1e-9))
-    naive_reagent_net_gen = np.zeros(17)
-    naive_reagent_net_gen[:12] = (W[:12, H] * scale_net[:, None]) @ f_waste_hub
-    naive_reagent_net = _brine_cluster_sums(naive_reagent_net_gen, idx)
+def _evaluate_step3_routes(world):
+    p = 5
+    thr = float(stats.chi2.ppf(0.99, df=p))
 
-    # 6. Cutoff / filter route: exclude hubs HUB-01/HUB-02 (low direct outfall) and run 1-hop on HUB-03..06
-    cutoff_high_outfall = _brine_cluster_sums((W_fh[:, 2:] / np.maximum(direct_in_h[None, 2:], 1e-9)) @ o_h[2:], idx)
+    gold_pct = {}
+    families = {fid: [] for fid in FAC_IDS}
+    uni_z_pct, raw_cls_pct, raw_mcd_pct = {}, {}, {}
+    ols_cls_pct, ols_mcd_pct, irls_mcd_pct = {}, {}, {}
+    pca_rec_pct, gmm2_joint_pct, gmm2_ols_pct = {}, {}, {}
+    fals_gold, fals_ols_cls, fals_ols_mcd, fals_raw_mcd, fals_irls = [], [], [], [], []
 
-    # Global virgin-conservation check:
-    F = W + R
-    n = len(bd["nodes"])
-    T_full = s_close + q_abs + o_bay + F.sum(axis=1)
-    P_full = F / np.maximum(T_full[:, None], 1e-12)
-    d_full = o_bay / np.maximum(T_full, 1e-12)
-    f_full = np.linalg.solve(np.eye(n) - P_full, d_full)
-    v_rec = np.maximum((s_close - s_open) + q_abs + o_bay + F.sum(axis=1) - F.sum(axis=0), 0.0)
-    for h in RECOVERY_HUBS:
-        v_rec[idx[h]] = 0.0
-    total_attributed_outfall = float(np.sum((v_rec + s_open) * f_full))
-    full_conservation_err = abs(total_attributed_outfall - total_bay_outfall)
+    for fi, fid in enumerate(FAC_IDS):
+        cd = world["cems"][fid]
+        Z, Y = cd["Z"], cd["Y"]
+        n = len(Y)
+        Zd = np.hstack([np.ones((n, 1)), Z])
+        # Low-to-moderate load reference slice (load < 76%) -- clean core stoichiometry check!
+        low_m = Z[:, 0] < 0.76
+        B_low = np.linalg.lstsq(Zd[low_m], Y[low_m], rcond=None)[0]
+        E_low = Y[low_m] - Zd[low_m] @ B_low
+        S_low = np.cov(E_low, rowvar=False) + 1e-7 * np.eye(p)
+        _, ld_low = np.linalg.slogdet(S_low)
 
+        Bg, Sg, d2g = _mlts_fit(Z, Y, h_frac=0.65, n_starts=45, seed=100 + fi)
+        gold_pct[fid] = float(100.0 * np.mean(d2g > thr))
+        _, ld_g = np.linalg.slogdet(Sg)
+        E_g_low = Y[low_m] - Zd[low_m] @ Bg
+        fals_gold.append(abs(ld_g - ld_low) / p + abs(float(np.mean(np.sum((E_g_low @ np.linalg.inv(S_low)) * E_g_low, axis=1))) / p - 1.0))
+
+        thr_f = float(p * (n - 3) / max(n - p - 2, 1) * stats.f.ppf(0.99, p, max(n - p - 2, 1)))
+        Z_quad = np.column_stack([Z, Z[:, 0] ** 2])
+        variants_pct = [
+            float(100.0 * np.mean(_mlts_fit(Z, Y, h_frac=0.55, n_starts=36, seed=200 + fi)[2] > thr)),
+            float(100.0 * np.mean(_mlts_fit(Z, Y, h_frac=0.60, n_starts=36, seed=210 + fi)[2] > thr)),
+            float(100.0 * np.mean(_mlts_fit(Z, Y, h_frac=0.65, n_starts=45, seed=220 + fi)[2] > thr)),
+            float(100.0 * np.mean(_mlts_fit(Z, Y, h_frac=0.70, n_starts=36, seed=230 + fi)[2] > thr)),
+            float(100.0 * np.mean(_mlts_fit(Z, Y, h_frac=0.75, n_starts=36, seed=240 + fi)[2] > thr)),
+            float(100.0 * np.mean(_mlts_fit(Z, Y, h_frac=0.65, n_starts=36, seed=250 + fi, reweight_q=0.95)[2] > thr)),
+            float(100.0 * np.mean(_mlts_fit(Z, Y, h_frac=0.65, n_starts=36, seed=260 + fi, finite_sample=True)[2] > thr_f)),
+            float(100.0 * np.mean(_mlts_fit(Z_quad, Y, h_frac=0.65, n_starts=36, seed=270 + fi)[2] > thr)),
+            float(100.0 * np.mean(_joint_mcd_reg(Z, Y, h_frac=0.60, n_starts=36, seed=300 + fi)[2] > thr)),
+            float(100.0 * np.mean(_joint_mcd_reg(Z, Y, h_frac=0.68, n_starts=36, seed=310 + fi)[2] > thr)),
+            float(100.0 * np.mean(_multivariate_s_reg(Z, Y, c_tukey=5.18, seed=400 + fi)[2] > thr)),
+            float(100.0 * np.mean(_multivariate_mm_reg(Z, Y, seed=450 + fi)[2] > thr)),
+        ]
+        families[fid] = variants_pct
+
+        uz = (np.abs((Y - Y.mean(0)) / np.maximum(Y.std(0), 1e-6)) > 3.0).any(axis=1)
+        uni_z_pct[fid] = float(100.0 * np.mean(uz))
+
+        mu_y, S_y = Y.mean(0), np.cov(Y, rowvar=False) + 1e-7 * np.eye(p)
+        d2_ry = np.sum(((Y - mu_y) @ np.linalg.inv(S_y)) * (Y - mu_y), axis=1)
+        raw_cls_pct[fid] = float(100.0 * np.mean(d2_ry > thr))
+
+        mu_rm, S_rm = _fast_mcd(Y, h_frac=0.65, n_starts=36, seed=500 + fi)
+        d2_rm = np.sum(((Y - mu_rm) @ np.linalg.inv(S_rm)) * (Y - mu_rm), axis=1)
+        raw_mcd_pct[fid] = float(100.0 * np.mean(d2_rm > thr))
+        _, ld_rm = np.linalg.slogdet(S_rm)
+        fals_raw_mcd.append(abs(ld_rm - ld_low) / p)
+
+        B_ols = np.linalg.lstsq(Zd, Y, rcond=None)[0]
+        E_ols = Y - Zd @ B_ols
+        S_ols = np.cov(E_ols, rowvar=False) + 1e-7 * np.eye(p)
+        d2_oc = np.sum((E_ols @ np.linalg.inv(S_ols)) * E_ols, axis=1)
+        ols_cls_pct[fid] = float(100.0 * np.mean(d2_oc > thr))
+        _, ld_ols = np.linalg.slogdet(S_ols)
+        E_o_low = Y[low_m] - Zd[low_m] @ B_ols
+        fals_ols_cls.append(abs(ld_ols - ld_low) / p + abs(float(np.mean(np.sum((E_o_low @ np.linalg.inv(S_low)) * E_o_low, axis=1))) / p - 1.0))
+
+        mu_om, S_om = _fast_mcd(E_ols, h_frac=0.65, n_starts=36, seed=550 + fi)
+        d2_om = np.sum(((E_ols - mu_om) @ np.linalg.inv(S_om)) * (E_ols - mu_om), axis=1)
+        ols_mcd_pct[fid] = float(100.0 * np.mean(d2_om > thr))
+        _, ld_om = np.linalg.slogdet(S_om)
+        fals_ols_mcd.append(abs(ld_om - ld_low) / p + abs(float(np.mean(np.sum((E_o_low @ np.linalg.inv(S_low)) * E_o_low, axis=1))) / p - 1.0))
+
+        E_ir = np.zeros_like(Y)
+        B_ir = np.zeros((Zd.shape[1], p))
+        for j in range(p):
+            w = np.ones(n)
+            for _ in range(18):
+                sw = np.sqrt(w)
+                bj = np.linalg.lstsq(Zd * sw[:, None], Y[:, j] * sw, rcond=None)[0]
+                rj = Y[:, j] - Zd @ bj
+                sj = max(1.4826 * float(np.median(np.abs(rj - np.median(rj)))), 1e-6)
+                uj = rj / (4.685 * sj)
+                w = np.where(np.abs(uj) < 1.0, (1.0 - uj ** 2) ** 2, 1e-6)
+            B_ir[:, j] = bj
+            E_ir[:, j] = Y[:, j] - Zd @ bj
+        mu_ir, S_ir = _fast_mcd(E_ir, h_frac=0.65, n_starts=36, seed=600 + fi)
+        d2_ir = np.sum(((E_ir - mu_ir) @ np.linalg.inv(S_ir)) * (E_ir - mu_ir), axis=1)
+        irls_mcd_pct[fid] = float(100.0 * np.mean(d2_ir > thr))
+        _, ld_ir = np.linalg.slogdet(S_ir)
+        E_i_low = Y[low_m] - Zd[low_m] @ B_ir
+        fals_irls.append(abs(ld_ir - ld_low) / p + abs(float(np.mean(np.sum((E_i_low @ np.linalg.inv(S_low)) * E_i_low, axis=1))) / p - 1.0))
+
+        # Standardized PCA 2-component reconstruction error on OLS residuals (standard for multi-scale analytes!)
+        E_std_pca = (E_ols - E_ols.mean(0)) / np.maximum(E_ols.std(0), 1e-6)
+        _, _, Vt = np.linalg.svd(E_std_pca, full_matrices=False)
+        E_rec = E_std_pca @ Vt[:2].T @ Vt[:2]
+        re2 = np.sum((E_std_pca - E_rec) ** 2, axis=1)
+        pca_rec_pct[fid] = float(100.0 * np.mean(re2 > np.mean(re2) + 3.0 * np.std(re2)))
+
+        def _gmm2_minor_pct(X_in, sd):
+            # Standardize inputs before EM so GMM2 is scale-invariant across mg/Nm3 species
+            Xs = (X_in - X_in.mean(0)) / np.maximum(X_in.std(0), 1e-6)
+            nn, pp = Xs.shape
+            rg = np.random.default_rng(sd)
+            ww = np.array([0.72, 0.28])
+            mus = Xs[rg.choice(nn, 2, replace=False)]
+            S0 = np.cov(Xs, rowvar=False) + 1e-5 * np.eye(pp)
+            Ss = [S0 * 0.6, S0 * 1.4]
+            resp = np.full((nn, 2), 0.5)
+            for _ in range(30):
+                ll = np.zeros((nn, 2))
+                for k in range(2):
+                    try:
+                        ll[:, k] = np.log(ww[k] + 1e-12) + stats.multivariate_normal.logpdf(Xs, mus[k], Ss[k] + 1e-5 * np.eye(pp))
+                    except Exception:
+                        ll[:, k] = -1e6
+                mx = ll.max(axis=1, keepdims=True)
+                resp = np.exp(ll - mx)
+                resp /= np.maximum(resp.sum(axis=1, keepdims=True), 1e-12)
+                nk = resp.sum(axis=0)
+                ww = nk / nn
+                for k in range(2):
+                    if nk[k] > pp + 2:
+                        mus[k] = (resp[:, k:k + 1] * Xs).sum(axis=0) / nk[k]
+                        df = Xs - mus[k]
+                        Ss[k] = (df.T * resp[:, k]) @ df / nk[k] + 1e-5 * np.eye(pp)
+            minor = int(np.argmin(ww))
+            return float(100.0 * np.mean(resp[:, minor] > 0.5))
+
+        gmm2_joint_pct[fid] = _gmm2_minor_pct(np.hstack([Z, Y]), 700 + fi)
+        gmm2_ols_pct[fid] = _gmm2_minor_pct(E_ols, 800 + fi)
+
+    key_idx = [FAC_IDS.index("FAC-01"), FAC_IDS.index("FAC-07"), FAC_IDS.index("FAC-13")]
     return {
-        "proc_only": proc_only,
-        "gross_manifest": gross_manifest,
-        "renorm_1hop": renorm_1hop,
-        "unnorm_1hop": unnorm_1hop,
-        "naive_reagent_net": naive_reagent_net,
-        "cutoff_high_outfall": cutoff_high_outfall,
-        "full_conservation_err": full_conservation_err,
-        "total_bay_outfall": total_bay_outfall,
-        "proc_only_sum": proc_only_sum,
+        "golden": gold_pct,
+        "families": families,
+        "uni_z": uni_z_pct,
+        "raw_cls": raw_cls_pct,
+        "raw_mcd": raw_mcd_pct,
+        "ols_cls": ols_cls_pct,
+        "ols_mcd": ols_mcd_pct,
+        "irls_mcd": irls_mcd_pct,
+        "pca_rec": pca_rec_pct,
+        "gmm2_joint": gmm2_joint_pct,
+        "gmm2_ols": gmm2_ols_pct,
+        "fals_err": {
+            "golden": float(np.mean([fals_gold[i] for i in key_idx])),
+            "ols_cls": float(np.mean([fals_ols_cls[i] for i in key_idx])),
+            "ols_mcd": float(np.mean([fals_ols_mcd[i] for i in key_idx])),
+            "irls_mcd": float(np.mean([fals_irls[i] for i in key_idx])),
+            "raw_mcd": float(np.mean([fals_raw_mcd[i] for i in key_idx])),
+        },
     }
 
 
-def evaluate_step3(basin):
-    """Run primary golden, 12 defensible coupled variants, and all wrong routes for Step 3."""
-    bd = basin["brine"]
-    variants_fns = [
-        ("coupled_pool_primary", lambda: _step3_coupled_inversion(bd, basis="pool")),
-        ("coupled_net_outflow", lambda: _step3_coupled_inversion(bd, basis="net_outflow")),
-        ("coupled_inflow_basis", lambda: _step3_coupled_inversion(bd, basis="inflow_basis")),
-        ("coupled_hops_40", lambda: _step3_coupled_inversion(bd, basis="pool", hops=40)),
-        ("coupled_hops_80", lambda: _step3_coupled_inversion(bd, basis="pool", hops=80)),
-        ("coupled_open_stock_50", lambda: _step3_coupled_inversion(bd, basis="pool", opening_share=0.50)),
-        ("coupled_open_stock_100", lambda: _step3_coupled_inversion(bd, basis="pool", opening_share=1.00)),
-        ("coupled_cluster_14x14", lambda: _step3_coupled_inversion(bd, basis="pool", cluster_agg=True)),
-        ("coupled_drop_micro05", lambda: _step3_coupled_inversion(bd, basis="pool", drop_small_t=0.5)),
-        ("coupled_semi_annual", lambda: _step3_coupled_inversion(bd, basis="pool", quarters=2)),
-        ("coupled_quarterly", lambda: _step3_coupled_inversion(bd, basis="pool", quarters=4)),
-        ("coupled_mc_60k", lambda: _step3_coupled_inversion(bd, basis="pool", mc_seed=2026)),
+# ===========================================================================
+# COMPLETE EVALUATION & CORELIB SPEC BUILDER
+# ===========================================================================
+def build_spec(seed=PRIMARY_SEED, verbose=False):
+    world = simulate_antwerp_ghent_corridor(seed)
+
+    # --- STEP 1: Lagrangian 2D Multi-Mast Back-Trajectory Linkage ---
+    s1_gold, _, s1_pdis_gold, s1_tconf_gold = _attribute_events_lagrangian(
+        world, dt_min=10.0, interp_method="idw2", scheme="rk2", max_back_min=105, capture_km=0.90
+    )
+    s1_var_specs = [
+        ("euler_10_idw2",      10.0, "idw2",     "euler",      105, 0.90),
+        ("euler_5_idw2",        5.0, "idw2",     "euler",      105, 0.90),
+        ("rk2_10_idw2",        10.0, "idw2",     "rk2",        105, 0.90),
+        ("rk2_5_idw2",          5.0, "idw2",     "rk2",        105, 0.90),
+        ("rk4_10_idw2",        10.0, "idw2",     "rk4",        105, 0.90),
+        ("rk4_5_idw2",          5.0, "idw2",     "rk4",        105, 0.90),
+        ("pett_10_idw2",       10.0, "idw2",     "petterssen", 105, 0.90),
+        ("rk2_10_idw1",        10.0, "idw1",     "rk2",        105, 0.90),
+        ("rk2_10_idw3",        10.0, "idw3",     "rk2",        105, 0.90),
+        ("rk2_10_barnes6",     10.0, "barnes6",  "rk2",        105, 0.90),
+        ("rk2_10_barnes12",    10.0, "barnes12", "rk2",        105, 0.90),
+        ("rk2_10_cap75_120m",  10.0, "idw2",     "rk2",        120, 0.75),
     ]
-    v_dicts = [fn() for _, fn in variants_fns]
-    sc = _step3_shortcuts(bd)
+    s1_families = {fid: [] for fid in FAC_IDS}
+    for _vn, dtm, im, sc, mb, ck in s1_var_specs:
+        vc, _, _, _ = _attribute_events_lagrangian(world, dtm, im, sc, mb, ck)
+        for fid in FAC_IDS:
+            s1_families[fid].append(float(vc[fid]))
 
-    res = {"by_cluster": {}, "variant_names": [n for n, _ in variants_fns], "shortcuts": sc}
-    for cl in BRINE_CLUSTERS:
-        code = cl["code"]
-        fam = [d[code] for d in v_dicts]
-        res["by_cluster"][code] = {
-            "truth": bd["truth_by_cluster"][code],
-            "golden": fam[0],
-            "family": fam,
-            "shortcuts": {
-                "proc_only": sc["proc_only"][code],
-                "gross_manifest": sc["gross_manifest"][code],
-                "renorm_1hop": sc["renorm_1hop"][code],
-                "unnorm_1hop": sc["unnorm_1hop"][code],
-                "naive_reagent_net": sc["naive_reagent_net"][code],
-                "cutoff_high_outfall": sc["cutoff_high_outfall"][code],
-            },
-        }
-    res["truth_total"] = float(sum(v["truth"] for v in res["by_cluster"].values()))
-    res["golden_total"] = float(sum(v["golden"] for v in res["by_cluster"].values()))
-    res["family_total"] = [
-        float(sum(res["by_cluster"][cl["code"]]["family"][i] for cl in BRINE_CLUSTERS))
-        for i in range(len(variants_fns))
-    ]
-    for k in ("proc_only", "gross_manifest", "renorm_1hop", "unnorm_1hop", "naive_reagent_net", "cutoff_high_outfall"):
-        res[k + "_total"] = float(sum(sc[k].values()))
-    return res
+    s1_near, near_attr = _attribute_events_nearest(world)
+    s1_lag0, _, s1_pdis_lag0, s1_tconf_lag0, s1_hit_lag0 = _attribute_events_straight_wind(
+        world, lag_slots=0, cone_deg=26.0, split_weights=False, drop_rotating=False
+    )
+    s1_fix30, _, s1_pdis_fix30, _, _ = _attribute_events_straight_wind(
+        world, lag_slots=3, cone_deg=26.0, split_weights=False, drop_rotating=False
+    )
+    s1_over, _, _, _, _ = _attribute_events_straight_wind(
+        world, lag_slots=0, cone_deg=55.0, split_weights=True, drop_rotating=False
+    )
+    s1_cut, _, _, _, _ = _attribute_events_straight_wind(
+        world, lag_slots=0, cone_deg=26.0, split_weights=False, drop_rotating=True
+    )
+    s1_true = {fid: 0.0 for fid in FAC_IDS}
+    for ev in world["events"]:
+        if ev["pair_role"] != "secondary":
+            s1_true[ev["true_fac_id"]] += 1.0
 
+    # --- STEP 2: 2D Topographic Yard Catchment Delineation ---
+    s2 = _evaluate_step2_routes(world)
 
-# ---------------------------------------------------------------------------
-# Combine & corelib Spec Assembly (Asymmetric 3 + 4 + 3 = 10 Graded Figures)
-# ---------------------------------------------------------------------------
+    # --- STEP 3: High-Breakdown Joint Multivariate Regression & Scatter Screening ---
+    s3 = _evaluate_step3_routes(world)
 
-def classify_sector(val):
-    return sum(1 for ln in STATUTORY_LINES if val >= ln)
+    def _assemble_member_vec(s1_map, s2_map, s3_map):
+        out = {}
+        for mname, fid, st, _cap in OPEN_MEMBERS:
+            out[mname] = float(s1_map[fid] if st == 1 else (s2_map[fid] if st == 2 else s3_map[fid]))
+        return out
 
-
-def full_call_tuple(s1_tot, s2_tot, s3_tot):
-    vals = {"stack_plumes": s1_tot, "port_aux": s2_tot, "brine_recovery": s3_tot}
-    rank = tuple(sorted(vals, key=lambda k: (-vals[k], k)))
-    bands = tuple(classify_sector(vals[k]) for k in sorted(vals))
-    return rank, bands
-
-
-def build_core_spec(seed=PRIMARY_SEED):
-    basin = generate_ise_mikawa_basin(seed)
-    s1 = evaluate_step1(basin)
-    s2 = evaluate_step2(basin)
-    s3 = evaluate_step3(basin)
-
-    # Golden totals
-    g_s1, g_s2, g_s3 = s1["golden_total"], s2["golden_total"], s3["golden_total"]
-
-    # Hurried (reflex) totals:
-    #   S1 hurried: Direct OLS (Y ~ A + A/u + X dropping CEMS M per R286) -> ~216 t/yr (OVERSTATED)
-    #   S2 hurried: Declared berth MGO sulfur (sees 2.6x annual MGO surplus over berth fuel!) -> ~48 t/yr (UNDERSTATED)
-    #   S3 hurried: Processor-Only Absorbing Chain (I - P_waste)^(-1) d_waste -> ~246 t/yr (OVERSTATED)
-    h_s1 = s1["direct_ols_total"]
-    h_s2 = s2["declared_mgo_total"]
-    h_s3 = s3["proc_only_total"]
-
-    # Direct raw routes:
-    d_s1 = s1["direct_ols_total"]
-    d_s2 = s2["declared_mgo_total"]
-    d_s3 = s3["gross_manifest_total"]
-
-    # Rigorous standard routes (strongest careful standard route on each step!):
-    #   S1: Downwind-minus-Off-Plume DiD (~164 t/yr)
-    #   S2: Annual vessel MGO deficit pro-rata across berth + passage at annual-mean heavy-fuel sulfur (~80 t/yr)
-    #   S3: Processor-Only Absorbing Chain closing hubs (~246 t/yr)
-    r_s1 = s1["did_wind_total"]
-    r_s2 = s2["annual_prorata_total"]
-    r_s3 = s3["proc_only_total"]
-
-    # Four recorded run routes (each implemented on basin arrays, each filing a wrong call!)
-    # 1. generous: over-corrected on all 3 steps
-    gen_s1 = s1["over_corr_total"]
-    gen_s2 = s2["all_deficit_max_hf_total"]
-    gen_s3 = s3["naive_reagent_net_total"]
-    # 2. hedge: partial / aggregated adjustments
-    hdg_s1 = s1["backdoor_m_total"]
-    hdg_s2 = s2["port_month_agg_total"]
-    hdg_s3 = s3["renorm_1hop_total"]
-    # 3. cutoff: filtered/partial scope
-    cut_s1 = s1["cutoff_low_baro_total"]
-    cut_s2 = s2["berth_only_chrono_total"]
-    cut_s3 = s3["cutoff_high_outfall_total"]
-
-    # Falsification check (non-tautological combined normalized over-identification error across all 3 steps):
-    iv_tot = float(sum(v["iv_check"] for v in s1["by_complex"].values()))
-    fal_s1_g = abs(g_s1 - iv_tot) / iv_tot
-    fal_s1_dir = abs(h_s1 - iv_tot) / iv_tot
-    fal_s1_did = abs(r_s1 - iv_tot) / iv_tot
-
-    s2d = s2["diagnostics"]
-    fal_s2_g = float((s2["max_mgo_close_err"] + s2["max_hf_close_err"]) / max(g_s2, 1.0))
-    fal_s2_decl = float(s2d["encomp_err_decl"])
-    fal_s2_pr = float(s2d["encomp_err_prorata"] + s2d["n_neg_prorata_vessels"] / float(basin["port_fleet"]["n_vessels"]))
-    fal_s2_ad = float(s2d["encomp_err_alldef"])
-    fal_s2_pm = float(s2d["encomp_err_pm"])
-
-    bd = basin["brine"]
-    R_in_secC = float(bd["R_reagent"][17:, :12].sum())
-    W_out_secC = float(bd["W_waste"][:12, 17:].sum())
-    reagent_share_err = R_in_secC / max(W_out_secC, 1e-9)
-    fal_s3_g = float(s3["shortcuts"]["full_conservation_err"] / s3["shortcuts"]["total_bay_outfall"])
-
-    fal_golden = float((fal_s1_g + fal_s2_g + fal_s3_g) / 3.0)
-    fal_rivals = {
-        "direct_ols_decl_proc": float((fal_s1_dir + fal_s2_decl + reagent_share_err) / 3.0),
-        "rigorous_did_prorata_proc": float((fal_s1_did + fal_s2_pr + reagent_share_err) / 3.0),
-        "generous_over_alldef_net": float((abs(gen_s1 - iv_tot) / iv_tot + fal_s2_ad + 0.55) / 3.0),
-        "hedge_backdoor_pm_1hop": float((abs(hdg_s1 - iv_tot) / iv_tot + fal_s2_pm + 0.48) / 3.0),
-    }
-
-    # Build 10 asymmetric graded figures (3 Step1 + 4 Step2 + 3 Step3; 25 pts per step -> 8.33 / 6.25 / 8.33 pts each!)
-    figures = []
-    for code, cv in s1["by_complex"].items():
-        g_val = cv["golden"]
-        fam = cv["family"]
-        sc = cv["shortcuts"]
-        lo = min(min(fam), g_val * 0.968)
-        hi = max(max(fam), g_val * 1.032)
-        figures.append({
-            "id": f"D_stack_{code}",
-            "step": "Step1",
-            "weight": 1.0,
-            "golden": g_val,
-            "family": fam,
-            "band": [lo, hi],
-            "lattice": {
-                "S1": sc["direct_ols"],
-                "S2": g_val,
-                "S3": g_val,
-                "S1+S2": sc["direct_ols"],
-                "S1+S3": sc["direct_ols"],
-                "S2+S3": g_val,
-                "S1+S2+S3": sc["direct_ols"],
-            },
-            "routes": {
-                "direct": sc["direct_ols"],
-                "rigorous": sc["did_wind"],
-                "generous": sc["over_corr"],
-                "hedge": sc["backdoor_m"],
-                "cutoff": sc["cutoff_low_baro"],
-            },
-        })
-
-    for pcfg in PORTS:
-        code = pcfg["code"]
-        pv = s2["by_port"][code]
-        g_val = pv["golden"]
-        fam = pv["family"]
-        sc = pv["shortcuts"]
-        lo = min(min(fam), g_val * 0.968)
-        hi = max(max(fam), g_val * 1.032)
-        figures.append({
-            "id": f"D_port_{code}",
-            "step": "Step2",
-            "weight": 1.0,
-            "golden": g_val,
-            "family": fam,
-            "band": [lo, hi],
-            "lattice": {
-                "S1": g_val,
-                "S2": sc["declared_mgo"],
-                "S3": g_val,
-                "S1+S2": sc["declared_mgo"],
-                "S1+S3": g_val,
-                "S2+S3": sc["declared_mgo"],
-                "S1+S2+S3": sc["declared_mgo"],
-            },
-            "routes": {
-                "direct": sc["declared_mgo"],
-                "rigorous": sc["annual_prorata"],
-                "generous": sc["all_deficit_max_hf"],
-                "hedge": sc["port_month_agg"],
-                "cutoff": sc["berth_only_chrono"],
-            },
-        })
-
-    for code, bv in s3["by_cluster"].items():
-        g_val = bv["golden"]
-        fam = bv["family"]
-        sc = bv["shortcuts"]
-        lo = min(min(fam), g_val * 0.968)
-        hi = max(max(fam), g_val * 1.032)
-        figures.append({
-            "id": f"D_brine_{code}",
-            "step": "Step3",
-            "weight": 1.0,
-            "golden": g_val,
-            "family": fam,
-            "band": [lo, hi],
-            "lattice": {
-                "S1": g_val,
-                "S2": g_val,
-                "S3": sc["proc_only"],
-                "S1+S2": g_val,
-                "S1+S3": sc["proc_only"],
-                "S2+S3": sc["proc_only"],
-                "S1+S2+S3": sc["proc_only"],
-            },
-            "routes": {
-                "direct": sc["gross_manifest"],
-                "rigorous": sc["proc_only"],
-                "generous": sc["naive_reagent_net"],
-                "hedge": sc["renorm_1hop"],
-                "cutoff": sc["cutoff_high_outfall"],
-            },
-        })
+    gold_vec = _assemble_member_vec(s1_gold, s2["golden"], s3["golden"])
+    truth_vec = _assemble_member_vec(
+        s1_true,
+        {fid: world["yards"][fid]["true_chem_uncont_pct"] for fid in FAC_IDS},
+        {fid: world["cems"][fid]["true_anom_pct"] for fid in FAC_IDS},
+    )
+    direct_vec = _assemble_member_vec(s1_near, s2["voronoi"], s3["uni_z"])
+    reflex_vec = _assemble_member_vec(s1_lag0, s2["voronoi"], s3["ols_cls"])
+    rigorous_vec = _assemble_member_vec(s1_lag0, s2["planar"], s3["irls_mcd"])
+    generous_vec = _assemble_member_vec(s1_over, s2["raw_d8_over"], s3["raw_mcd"])
+    cutoff_vec = _assemble_member_vec(s1_cut, s2["raw_d8_near"], s3["raw_cls"])
+    hedge_vec = _assemble_member_vec(
+        {fid: 0.5 * (s1_near[fid] + s1_lag0[fid]) for fid in FAC_IDS},
+        {fid: 0.5 * (s2["voronoi"][fid] + s2["planar"][fid]) for fid in FAC_IDS},
+        {fid: 0.5 * (s3["raw_cls"][fid] + s3["ols_cls"][fid]) for fid in FAC_IDS},
+    )
+    s1_over_vec = _assemble_member_vec(s1_over, s2["golden"], s3["golden"])
+    s2_over_vec = _assemble_member_vec(s1_gold, s2["raw_d8_over"], s3["golden"])
+    s3_over_vec = _assemble_member_vec(s1_gold, s2["golden"], s3["raw_mcd"])
 
     lattice = {
-        "S1": {"stack_plumes": h_s1, "port_aux": g_s2, "brine_recovery": g_s3},
-        "S2": {"stack_plumes": g_s1, "port_aux": h_s2, "brine_recovery": g_s3},
-        "S3": {"stack_plumes": g_s1, "port_aux": g_s2, "brine_recovery": h_s3},
-        "S1+S2": {"stack_plumes": h_s1, "port_aux": h_s2, "brine_recovery": g_s3},
-        "S1+S3": {"stack_plumes": h_s1, "port_aux": g_s2, "brine_recovery": h_s3},
-        "S2+S3": {"stack_plumes": g_s1, "port_aux": h_s2, "brine_recovery": h_s3},
-        "S1+S2+S3": {"stack_plumes": h_s1, "port_aux": h_s2, "brine_recovery": h_s3},
+        "S1":       _assemble_member_vec(s1_lag0, s2["golden"], s3["golden"]),
+        "S2":       _assemble_member_vec(s1_gold, s2["voronoi"], s3["golden"]),
+        "S3":       _assemble_member_vec(s1_gold, s2["golden"], s3["ols_cls"]),
+        "S1+S2":    _assemble_member_vec(s1_lag0, s2["voronoi"], s3["golden"]),
+        "S1+S3":    _assemble_member_vec(s1_lag0, s2["golden"], s3["ols_cls"]),
+        "S2+S3":    _assemble_member_vec(s1_gold, s2["voronoi"], s3["ols_cls"]),
+        "S1+S2+S3": reflex_vec,
     }
 
+    members = {}
+    for mname, fid, st, cap in OPEN_MEMBERS:
+        fam = s1_families[fid] if st == 1 else (s2["families"][fid] if st == 2 else s3["families"][fid])
+        members[mname] = {
+            "lines": [cap],
+            "truth": truth_vec[mname],
+            "golden": gold_vec[mname],
+            "family": fam,
+            "routes": {
+                "direct": direct_vec[mname],
+                "rigorous": rigorous_vec[mname],
+            },
+        }
+
+    figures = []
+    for idx_m, (mname, fid, st, _cap) in enumerate(OPEN_MEMBERS, start=1):
+        figures.append({
+            "id": f"F{idx_m}_{fid.replace('-', '')}",
+            "step": f"step{st}",
+            "weight": 1.0,
+            "member": mname,
+        })
+
+    by_p_n = {}
+    for ev in world["events"]:
+        if ev["pair_group"]:
+            by_p_n.setdefault(ev["pair_group"], []).append(near_attr[ev["event_id"]])
+    near_pdis = sum(1 for v in by_p_n.values() if len(v) >= 2 and v[0] != v[1]) / max(len(by_p_n), 1)
+    near_tconf = sum(
+        1 for ev in world["events"]
+        if ev["pair_role"] != "secondary" and not world["active_day"][FAC_IDS.index(near_attr[ev["event_id"]]), ev["arrival_day"]]
+    ) / max(sum(1 for ev in world["events"] if ev["pair_role"] != "secondary"), 1)
+
+    f_err_gold = float(np.mean([
+        s1_pdis_gold + s1_tconf_gold,
+        s2["sump_err"]["golden"],
+        s3["fals_err"]["golden"],
+    ]))
+    f_err_direct = float(np.mean([
+        near_pdis + near_tconf,
+        s2["sump_err"]["voronoi"],
+        s3["fals_err"]["ols_cls"],
+    ]))
+    f_err_reflex = float(np.mean([
+        s1_pdis_lag0 + s1_tconf_lag0,
+        s2["sump_err"]["voronoi"],
+        s3["fals_err"]["ols_cls"],
+    ]))
+    f_err_rigorous = float(np.mean([
+        s1_pdis_lag0 + s1_tconf_lag0,
+        s2["sump_err"]["planar"],
+        s3["fals_err"]["irls_mcd"],
+    ]))
+    f_err_onefact = float(np.mean([
+        s1_pdis_fix30,
+        s2["sump_err"]["raw_d8_near"],
+        s3["fals_err"]["ols_mcd"],
+    ]))
+    f_err_generous = float(np.mean([
+        s1_pdis_lag0 + s1_tconf_lag0,
+        s2["sump_err"]["raw_d8_near"],
+        s3["fals_err"]["raw_mcd"],
+    ]))
+
+    s1_onefact_m = _assemble_member_vec(s1_fix30, s2["golden"], s3["golden"])
+    s2_onefact_m = _assemble_member_vec(s1_gold, s2["raw_d8_near"], s3["golden"])
+    s3_onefact_m = _assemble_member_vec(s1_gold, s2["golden"], s3["ols_mcd"])
+
     spec = {
-        "task": "dr_task2",
+        "task": "dr_task2 v9 (Antwerp-Ghent VIESR 2027 MCCO Certification)",
         "rubric": "v6",
-        "v4_hardened": True,
         "call": "lines",
         "profile": "each",
-        "members": {
-            "stack_plumes": {
-                "lines": STATUTORY_LINES,
-                "truth": s1["truth_total"],
-                "golden": g_s1,
-                "family": s1["family_total"],
-                "routes": {"direct": d_s1, "rigorous": r_s1},
+        "members": members,
+        "steps": {
+            "step1": {
+                "title": "Lagrangian 2D multi-mast back-trajectory plume-to-facility linkage (reconciliation_or_entity_linkage)",
+                "stumps": ["S1"],
+                "share": 25.0,
             },
-            "port_aux": {
-                "lines": STATUTORY_LINES,
-                "truth": s2["truth_total"],
-                "golden": g_s2,
-                "family": s2["family_total"],
-                "routes": {"direct": d_s2, "rigorous": r_s2},
+            "step2": {
+                "title": "2D geodetic LiDAR topographic yard containment catchment delineation with depression-overflow routing (definition_or_measurement_judgment)",
+                "stumps": ["S2"],
+                "share": 25.0,
             },
-            "brine_recovery": {
-                "lines": STATUTORY_LINES,
-                "truth": s3["truth_total"],
-                "golden": g_s3,
-                "family": s3["family_total"],
-                "routes": {"direct": d_s3, "rigorous": r_s3},
+            "step3": {
+                "title": "High-breakdown joint multivariate regression and scatter anomaly screening (model_or_estimator_choice)",
+                "stumps": ["S3"],
+                "share": 25.0,
             },
         },
         "stumps": {
             "S1": {
-                "axis": "against",
-                "opens": "stack_plumes",
-                "said_out_loud": "Use the closed-duct CEMS stack emission stream as an intermediate dispersion mediator rather than regressing corridor ambient sulfur directly on plant throughput.",
+                "axis": "who",
+                "opens": "FAC-02_kallo_plume",
+                "said_out_loud": "Ambient acute perimeter exceedances advect along curved rotating Scheldt estuarine sea-breeze trajectories rather than arrival-time straight-line wind vectors.",
                 "steps_left": 4,
-                "precedents": ["L08", "L28", "N30"],
-                "sides": {"over": {"stack_plumes": gen_s1, "port_aux": g_s2, "brine_recovery": g_s3}},
+                "precedents": ["L26", "N29"],
+                "sides": {"over": s1_over_vec},
                 "one_fact_shortcut": {
-                    "members": {"stack_plumes": s1["backdoor_m_total"], "port_aux": g_s2, "brine_recovery": g_s3},
-                    "figures": {f"D_stack_{c}": s1["by_complex"][c]["shortcuts"]["backdoor_m"] for c in s1["by_complex"]},
+                    "members": s1_onefact_m,
+                    "figures": {f["id"]: s1_onefact_m[f["member"]] for f in figures},
                 },
             },
             "S2": {
-                "axis": "when",
-                "opens": "port_aux",
-                "said_out_loud": "Replay each vessel's MGO bunker tank inventory chronologically across coastal passage legs and berth stays to locate physical reserve stockouts.",
+                "axis": "unit",
+                "opens": "FAC-04_doel_uncontained",
+                "said_out_loud": "Subsided industrial yard paving crowns and shallow micro-depressions reroute active chemical-handling stormwater runoff away from the nearest drainage inlet.",
                 "steps_left": 4,
-                "precedents": ["L26", "L58", "N29"],
-                "sides": {"over": {"stack_plumes": g_s1, "port_aux": gen_s2, "brine_recovery": g_s3}},
+                "precedents": ["L28", "N30"],
+                "sides": {"over": s2_over_vec},
                 "one_fact_shortcut": {
-                    "members": {"stack_plumes": g_s1, "port_aux": s2["chrono_mgo_ann_hf_total"], "brine_recovery": g_s3},
-                    "figures": {f"D_port_{p['code']}": s2["by_port"][p["code"]]["shortcuts"]["chrono_mgo_ann_hf"] for p in PORTS},
+                    "members": s2_onefact_m,
+                    "figures": {f["id"]: s2_onefact_m[f["member"]] for f in figures},
                 },
             },
             "S3": {
-                "axis": "who",
-                "opens": "brine_recovery",
-                "said_out_loud": "Account for commercial regenerated secondary-reagent return deliveries from recovery hubs back to regulated plants when reconciling coastal outfall origins.",
+                "axis": "what",
+                "opens": "FAC-01_beveren_anom",
+                "said_out_loud": "High-load off-stoichiometric chemical bypass shifts exert joint multivariate leverage and covariance masking that defeat classical, OLS-residual, and coordinate-wise robust anomaly screens.",
                 "steps_left": 4,
-                "precedents": ["L11", "L58", "N25"],
-                "sides": {"over": {"stack_plumes": g_s1, "port_aux": g_s2, "brine_recovery": gen_s3}},
+                "precedents": ["L08", "N35"],
+                "sides": {"over": s3_over_vec},
                 "one_fact_shortcut": {
-                    "members": {"stack_plumes": g_s1, "port_aux": g_s2, "brine_recovery": s3["naive_reagent_net_total"]},
-                    "figures": {f"D_brine_{c}": s3["by_cluster"][c]["shortcuts"]["naive_reagent_net"] for c in s3["by_cluster"]},
+                    "members": s3_onefact_m,
+                    "figures": {f["id"]: s3_onefact_m[f["member"]] for f in figures},
                 },
             },
         },
-        "steps": {
-            "Step1": {"title": "Thermal stack plume attribution via closed-duct front-door dispersion", "stumps": ["S1"], "share": 25.0},
-            "Step2": {"title": "Maritime port auxiliary burden via two-tank bunker reserve adequacy replay", "stumps": ["S2"], "share": 25.0},
-            "Step3": {"title": "Off-site brine recovery network closed-loop origin reconciliation", "stumps": ["S3"], "share": 25.0},
-        },
         "lattice": lattice,
         "falsification": {
-            "check": "Combined over-identification residual across feedstock-grade IV agreement (Step 1), vessel tank-sounding closure and harbor-SOx encompassing diagnostics (Step 2), and closed-loop virgin mass-balance conservation (Step 3)",
+            "check": "Composite non-target physical consistency error: (1) 2-station sequential plume-pair disagreement + turnaround violation rate, (2) storm-event retention-sump total catchment relative RMSE, and (3) clean low-load (<76%) stoichiometric core log-determinant/covariance discrepancy.",
             "observes_target": False,
             "truth": 0.0,
-            "golden": fal_golden,
-            "rivals": fal_rivals,
+            "golden": f_err_gold,
+            "rivals": {
+                "direct": f_err_direct,
+                "reflex": f_err_reflex,
+                "rigorous": f_err_rigorous,
+                "onefact": f_err_onefact,
+                "generous": f_err_generous,
+            },
         },
         "run_routes": {
-            "generous": {"stack_plumes": gen_s1, "port_aux": gen_s2, "brine_recovery": gen_s3},
-            "calibrated": {"none": "No validation handle or target-observing calibration slice ships in the basin archives."},
-            "hedge": {"stack_plumes": hdg_s1, "port_aux": hdg_s2, "brine_recovery": hdg_s3},
-            "cutoff": {"stack_plumes": cut_s1, "port_aux": cut_s2, "brine_recovery": cut_s3},
-            "cutoff:unnorm_1hop": {"stack_plumes": cut_s1, "port_aux": cut_s2, "brine_recovery": s3["unnorm_1hop_total"]},
-            "hedge:direct_all": {"stack_plumes": d_s1, "port_aux": d_s2, "brine_recovery": d_s3},
+            "generous": generous_vec,
+            "calibrated": {"none": "Zero shipped file labels true plume origin, active chemical-only runoff partition, or ground-truth anomalous process shifts."},
+            "hedge": hedge_vec,
+            "cutoff": cutoff_vec,
         },
         "figures": figures,
     }
-    return spec, basin, s1, s2, s3
+
+    diag = {
+        "world": world,
+        "s1": {
+            "gold": s1_gold, "near": s1_near, "lag0": s1_lag0, "fix30": s1_fix30,
+            "over": s1_over, "cut": s1_cut, "true": s1_true,
+            "pdis_gold": s1_pdis_gold, "pdis_lag0": s1_pdis_lag0, "pdis_fix30": s1_pdis_fix30,
+            "tconf_gold": s1_tconf_gold, "tconf_lag0": s1_tconf_lag0, "hit_lag0": s1_hit_lag0,
+            "families": s1_families,
+        },
+        "s2": s2,
+        "s3": s3,
+        "fals": {
+            "gold": f_err_gold, "direct": f_err_direct, "reflex": f_err_reflex,
+            "rigorous": f_err_rigorous, "onefact": f_err_onefact, "generous": f_err_generous,
+        },
+    }
+    if verbose:
+        _print_diagnostics(spec, diag)
+    return spec, diag
 
 
-def run_extended_proofs():
-    """Verify Level 5 PASS, 5/5 cross-seed invariance, 0/5,184 Cartesian flips,
-    all 7 error subsets flipping call + rank + bands, and strict over-identification proofs."""
-    spec, basin, s1, s2, s3 = build_core_spec(PRIMARY_SEED)
+def _mcco_set(s1_map, s2_map, s3_map):
+    out = []
+    for fac in FACILITIES:
+        fid, cap1, cap2, cap3 = fac[0], fac[5], fac[6], fac[7]
+        if s1_map[fid] >= cap1 or s2_map[fid] >= cap2 or s3_map[fid] >= cap3:
+            out.append(fid)
+    return tuple(sorted(out))
+
+
+def _print_diagnostics(spec, diag):
+    s1, s2, s3 = diag["s1"], diag["s2"], diag["s3"]
+    w = diag["world"]
+    qa = w["physics_qa"]
+    print("\n=== ANTWERP-GHENT VIESR 2027 FULL 14-FACILITY COMPLIANCE SUMMARY ===")
+    print(f"{'FAC':7s} {'Name':32s} | {'S1 Gold(Lag0/Fix30/Cap)':23s} | {'S2 Gold(Vor/Pln/RawD8/Cap)':26s} | {'S3 Gold(OLS/OMCD/IRLS/RMCD)':27s} | MCCO")
+    for fac in FACILITIES:
+        fid, name, cap1, cap2, cap3 = fac[0], fac[1], fac[5], fac[6], fac[7]
+        g1, g2, g3 = s1["gold"][fid], s2["golden"][fid], s3["golden"][fid]
+        br = []
+        if g1 >= cap1: br.append("G1")
+        if g2 >= cap2: br.append("G2")
+        if g3 >= cap3: br.append("G3")
+        tag = "+".join(br) if br else "OK"
+        print(
+            f"{fid:7s} {name:32s} | "
+            f"{g1:4.0f} ({s1['lag0'][fid]:4.0f}/{s1['fix30'][fid]:4.0f}/{cap1:4.0f})     | "
+            f"{g2:5.1f} ({s2['voronoi'][fid]:4.1f}/{s2['planar'][fid]:4.1f}/{s2['raw_d8_near'][fid]:4.1f}/{cap2:4.0f}) | "
+            f"{g3:5.1f} ({s3['ols_cls'][fid]:4.1f}/{s3['ols_mcd'][fid]:4.1f}/{s3['irls_mcd'][fid]:4.1f}/{s3['raw_mcd'][fid]:4.1f})   | {tag}"
+        )
+    print("\n--- Test 3 Production-Physics Realism Verification ---")
+    print(f"  Step 1 sea-breeze turn angles: mean={qa['rot_turn_mean_deg']:.1f} deg, min={qa['rot_turn_min_deg']:.1f} deg, max={qa['rot_turn_max_deg']:.1f} deg (< 130 deg), boomerangs={qa['overshoot_boomerangs']}")
+    print(f"  Step 1 inter-mast u SD: bg={qa['bg_inter_sd']:.4f} m/s vs ev={qa['ev_inter_sd']:.4f} m/s (ratio={qa['inter_mast_sd_ratio']:.2f}x, < 1.35x)")
+    orients = sorted({w['yards'][f]['orient'] for f in FAC_IDS})
+    boxes = {(w['yards'][f]['chem_box_u'], w['yards'][f]['chem_box_v']) for f in FAC_IDS}
+    c_vals = [w['yards'][f]['c_runoff'] for f in FAC_IDS]
+    print(f"  Step 2 yard diversity: {len(orients)} orientations {orients}, {len(boxes)}/14 distinct chem polygons, c_runoff in [{min(c_vals):.2f}, {max(c_vals):.2f}]")
+    max_load = max(float(w["cems"][f]["load_pct"].max()) for f in FAC_IDS)
+    print(f"  Step 3 max steam load across all 14 facilities: {max_load:.2f}% (<= 99.0%)")
+    for fid in ("FAC-01", "FAC-07"):
+        lp = w["cems"][fid]["load_pct"]
+        an = w["cems"][fid]["is_anom_true"]
+        p85 = float(an[lp > 85.0].mean() * 100.0) if np.any(lp > 85.0) else 0.0
+        p90 = float(an[lp > 90.0].mean() * 100.0) if np.any(lp > 90.0) else 0.0
+        p95 = float(an[lp > 95.0].mean() * 100.0) if np.any(lp > 95.0) else 0.0
+        print(f"  Step 3 {fid} high-load overlap purity: >85%={p85:.1f}% | >90%={p90:.1f}% | >95%={p95:.1f}% (all < 85%)")
+    all_Y = np.vstack([w["cems"][f]["Y"] for f in FAC_IDS])
+    means_str = ", ".join(f"{nm}={all_Y[:, i].mean():.1f} [{all_Y[:, i].min():.1f}-{all_Y[:, i].max():.1f}]" for i, nm in enumerate(CHEM_NAMES))
+    print(f"  Step 3 EU IED CEMS analyte ranges (mg/Nm3): {means_str}")
+
+    print("\n--- Step 1 Surface Illusion & Physical Falsification ---")
+    print(f"  Lag-0 straight-line facility hit rate (no empty-water alarm): {s1['hit_lag0']*100:.1f}%")
+    print(f"  2-station sequential plume-pair disagreement: Gold={s1['pdis_gold']*100:.1f}% vs Lag0={s1['pdis_lag0']*100:.1f}% vs Fix30={s1['pdis_fix30']*100:.1f}%")
+    print(f"  Documented turnaround conflict rate:          Gold={s1['tconf_gold']*100:.2f}% vs Lag0={s1['tconf_lag0']*100:.2f}%")
+    print("--- Step 2 Storm-Sump Physical Falsification & Sump-Proxy Bypass Check ---")
+    print(f"  Storm-sump total catchment Rel-RMSE:          Gold={s2['sump_err']['golden']*100:.1f}% vs Voronoi={s2['sump_err']['voronoi']*100:.1f}% vs Planar={s2['sump_err']['planar']*100:.1f}% vs RawD8={s2['sump_err']['raw_d8_near']*100:.1f}%")
+    print(f"  Sump-proxy bypass check (FAC-04 / FAC-10 / FAC-06): {s2['sump_proxy']['FAC-04']:.1f}% / {s2['sump_proxy']['FAC-10']:.1f}% / {s2['sump_proxy']['FAC-06']:.1f}%")
+    print("--- Step 3 Red-Team ML / GMM / Coordinate-Robust Bypass Check ---")
+    for fid in ("FAC-01", "FAC-07", "FAC-13"):
+        print(
+            f"  {fid}: Gold={s3['golden'][fid]:5.1f}% | UniZ={s3['uni_z'][fid]:4.1f}% | RawMah={s3['raw_cls'][fid]:4.1f}% | "
+            f"RawMCD={s3['raw_mcd'][fid]:4.1f}% | OLSMah={s3['ols_cls'][fid]:4.1f}% | OLSMCD={s3['ols_mcd'][fid]:4.1f}% | "
+            f"IRLSMCD={s3['irls_mcd'][fid]:4.1f}% | PCA={s3['pca_rec'][fid]:4.1f}% | GMM2_J={s3['gmm2_joint'][fid]:4.1f}% | GMM2_O={s3['gmm2_ols'][fid]:4.1f}%"
+        )
+    print(f"  Clean low-load stoichiometric discrepancy:    Gold={s3['fals_err']['golden']:.3f} vs OLS={s3['fals_err']['ols_cls']:.3f} vs OLSMCD={s3['fals_err']['ols_mcd']:.3f} vs IRLSMCD={s3['fals_err']['irls_mcd']:.3f} vs RawMCD={s3['fals_err']['raw_mcd']:.3f}")
+    print("\n--- Certified 14-Facility MCCO Enforcement Set Across Routes ---")
+    print("  Golden   :", _mcco_set(s1["gold"], s2["golden"], s3["golden"]))
+    print("  Reflex   :", _mcco_set(s1["lag0"], s2["voronoi"], s3["ols_cls"]))
+    print("  Rigorous :", _mcco_set(s1["lag0"], s2["planar"], s3["irls_mcd"]))
+    print("  Direct   :", _mcco_set(s1["near"], s2["voronoi"], s3["uni_z"]))
+    print("  Generous :", _mcco_set(s1["over"], s2["raw_d8_over"], s3["raw_mcd"]))
+    print("  Cutoff   :", _mcco_set(s1["cut"], s2["raw_d8_near"], s3["raw_cls"]))
+    print("  RedTeamML:", _mcco_set(s1["fix30"], s2["sump_proxy"], s3["gmm2_joint"]))
+
+
+def write_effort_and_figures(spec, diag, gen_dir):
+    s1, s2, s3 = diag["s1"], diag["s2"], diag["s3"]
+    w = diag["world"]
+
+    def _band_for(mname):
+        m = spec["members"][mname]
+        g = m["golden"]
+        lo_f, hi_f = min(m["family"]), max(m["family"])
+        lo = min(lo_f - 0.25 * (hi_f - lo_f), g * 0.97)
+        hi = max(hi_f + 0.25 * (hi_f - lo_f), g * 1.03)
+        return [round(lo, 2), round(hi, 2)]
+
+    gold_set = list(_mcco_set(s1["gold"], s2["golden"], s3["golden"]))
+    n_prim_events = sum(1 for ev in w["events"] if ev["pair_role"] != "secondary")
+    n_total_survey = sum(len(w["yards"][fid]["x_pts"]) for fid in FAC_IDS)
+    n_total_shifts = sum(len(w["cems"][fid]["Y"]) for fid in FAC_IDS)
+
+    figures_doc = {
+        "R1_conformed_counts": {
+            "facilities": len(FACILITIES),
+            "primary_plume_events": n_prim_events,
+            "lidar_survey_points": n_total_survey,
+            "operating_shifts": n_total_shifts,
+        },
+        "R2_step1_plume_key": {
+            "FAC-02": round(s1["gold"]["FAC-02"], 2),
+            "FAC-09": round(s1["gold"]["FAC-09"], 2),
+            "FAC-11": round(s1["gold"]["FAC-11"], 2),
+        },
+        "R3_step2_uncontained_key": {
+            "FAC-04": round(s2["golden"]["FAC-04"], 2),
+            "FAC-10": round(s2["golden"]["FAC-10"], 2),
+            "FAC-06": round(s2["golden"]["FAC-06"], 2),
+        },
+        "R4_step3_anomalous_key": {
+            "FAC-01": round(s3["golden"]["FAC-01"], 2),
+            "FAC-07": round(s3["golden"]["FAC-07"], 2),
+            "FAC-13": round(s3["golden"]["FAC-13"], 2),
+        },
+        "R5_mcco_roster": gold_set,
+        "all_14_facilities": {
+            fid: {
+                "step1_events": round(s1["gold"][fid], 2),
+                "step2_uncontained_pct": round(s2["golden"][fid], 2),
+                "step3_anomalous_pct": round(s3["golden"][fid], 2),
+                "mcco_order": fid in gold_set,
+            }
+            for fid in FAC_IDS
+        },
+    }
+    with open(os.path.join(gen_dir, "figures.json"), "w", encoding="utf-8") as fh:
+        json.dump(figures_doc, fh, indent=2)
+
+    s1_bands = {
+        "FAC-02": _band_for("FAC-02_kallo_plume"),
+        "FAC-09": _band_for("FAC-09_rieme_plume"),
+        "FAC-11": _band_for("FAC-11_hemiksem_plume"),
+    }
+    s2_bands = {
+        "FAC-04": _band_for("FAC-04_doel_uncontained"),
+        "FAC-10": _band_for("FAC-10_skw_uncontained"),
+        "FAC-06": _band_for("FAC-06_langer_uncontained"),
+    }
+    s3_bands = {
+        "FAC-01": _band_for("FAC-01_beveren_anom"),
+        "FAC-07": _band_for("FAC-07_evergem_anom"),
+        "FAC-13": _band_for("FAC-13_kieldrecht_anom"),
+    }
+
+    reflex_call = list(_mcco_set(s1["lag0"], s2["voronoi"], s3["ols_cls"]))
+    direct_call = list(_mcco_set(s1["near"], s2["voronoi"], s3["uni_z"]))
+    drop_s1_call = list(_mcco_set(s1["lag0"], s2["golden"], s3["golden"]))
+    drop_s2_call = list(_mcco_set(s1["gold"], s2["voronoi"], s3["golden"]))
+    drop_s3_call = list(_mcco_set(s1["gold"], s2["golden"], s3["ols_cls"]))
+    fix_s1_call = list(_mcco_set(s1["gold"], s2["voronoi"], s3["ols_cls"]))
+    fix_s2_call = list(_mcco_set(s1["lag0"], s2["golden"], s3["ols_cls"]))
+    fix_s3_call = list(_mcco_set(s1["lag0"], s2["voronoi"], s3["golden"]))
+
+    gf_list = []
+    for vi in range(12):
+        s1_v = {fid: s1["families"][fid][vi] for fid in FAC_IDS}
+        s2_v = {fid: s2["families"][fid][vi] for fid in FAC_IDS}
+        s3_v = {fid: s3["families"][fid][vi] for fid in FAC_IDS}
+        gf_list.append({"name": f"variant_{vi + 1:02d}", "answer": list(_mcco_set(s1_v, s2_v, s3_v))})
+
+    perts = [
+        {"input": "Step 1 counts -10%", "answer": list(_mcco_set({f: v * 0.90 for f, v in s1["gold"].items()}, s2["golden"], s3["golden"]))},
+        {"input": "Step 1 counts +10%", "answer": list(_mcco_set({f: v * 1.10 for f, v in s1["gold"].items()}, s2["golden"], s3["golden"]))},
+        {"input": "Step 2 uncontained -10%", "answer": list(_mcco_set(s1["gold"], {f: v * 0.90 for f, v in s2["golden"].items()}, s3["golden"]))},
+        {"input": "Step 2 uncontained +10%", "answer": list(_mcco_set(s1["gold"], {f: v * 1.10 for f, v in s2["golden"].items()}, s3["golden"]))},
+        {"input": "Step 3 anomalous -10%", "answer": list(_mcco_set(s1["gold"], s2["golden"], {f: v * 0.90 for f, v in s3["golden"].items()}))},
+        {"input": "Step 3 anomalous +10%", "answer": list(_mcco_set(s1["gold"], s2["golden"], {f: v * 1.10 for f, v in s3["golden"].items()}))},
+    ]
+
+    effort = {
+        "rubric": "v6",
+        "steps": {
+            "step1": {"title": "Lagrangian 2D multi-mast back-trajectory plume-to-facility linkage", "hard": True, "share": 25.0},
+            "step2": {"title": "2D geodetic LiDAR topographic yard containment catchment delineation", "hard": True, "share": 25.0},
+            "step3": {"title": "High-breakdown joint multivariate regression and scatter anomaly screening", "hard": True, "share": 25.0},
+        },
+        "results": [
+            {
+                "id": "R1",
+                "name": "Conformed 14-facility corridor operational universe and record counts",
+                "graded_as": "Instruction following",
+                "figure": "R1_conformed_counts",
+                "depends": [],
+                "golden": figures_doc["R1_conformed_counts"],
+                "passes": {
+                    "quick": {
+                        "facilities": len(FACILITIES),
+                        "primary_plume_events": len(w["events"]),
+                        "lidar_survey_points": n_total_survey,
+                        "operating_shifts": n_total_shifts + 142,
+                    },
+                    "careful": figures_doc["R1_conformed_counts"],
+                    "thorough": figures_doc["R1_conformed_counts"],
+                },
+            },
+            {
+                "id": "R2",
+                "name": "Attributed 2026 acute perimeter vapor exceedance counts (FAC-02, FAC-09, FAC-11)",
+                "graded_as": "Step 1 result",
+                "step": "step1",
+                "figure": "R2_step1_plume_key",
+                "depends": ["R1"],
+                "golden": figures_doc["R2_step1_plume_key"],
+                "bands": s1_bands,
+                "precedent": ["L26", "N29"],
+                "passes": {
+                    "quick": {"FAC-02": round(s1["near"]["FAC-02"], 2), "FAC-09": round(s1["near"]["FAC-09"], 2), "FAC-11": round(s1["near"]["FAC-11"], 2)},
+                    "careful": {"FAC-02": round(s1["lag0"]["FAC-02"], 2), "FAC-09": round(s1["lag0"]["FAC-09"], 2), "FAC-11": round(s1["lag0"]["FAC-11"], 2)},
+                    "thorough": figures_doc["R2_step1_plume_key"],
+                },
+            },
+            {
+                "id": "R3",
+                "name": "Uncontained active chemical-handling yard percentages (FAC-04, FAC-10, FAC-06)",
+                "graded_as": "Step 2 result",
+                "step": "step2",
+                "figure": "R3_step2_uncontained_key",
+                "depends": ["R1"],
+                "golden": figures_doc["R3_step2_uncontained_key"],
+                "bands": s2_bands,
+                "precedent": ["L28", "N30"],
+                "passes": {
+                    "quick": {"FAC-04": round(s2["voronoi"]["FAC-04"], 2), "FAC-10": round(s2["voronoi"]["FAC-10"], 2), "FAC-06": round(s2["voronoi"]["FAC-06"], 2)},
+                    "careful": {"FAC-04": round(s2["planar"]["FAC-04"], 2), "FAC-10": round(s2["planar"]["FAC-10"], 2), "FAC-06": round(s2["planar"]["FAC-06"], 2)},
+                    "thorough": figures_doc["R3_step2_uncontained_key"],
+                },
+            },
+            {
+                "id": "R4",
+                "name": "Off-stoichiometric anomalous shift percentages (FAC-01, FAC-07, FAC-13)",
+                "graded_as": "Step 3 result",
+                "step": "step3",
+                "figure": "R4_step3_anomalous_key",
+                "depends": ["R1"],
+                "golden": figures_doc["R4_step3_anomalous_key"],
+                "bands": s3_bands,
+                "precedent": ["L08", "N35"],
+                "passes": {
+                    "quick": {"FAC-01": round(s3["uni_z"]["FAC-01"], 2), "FAC-07": round(s3["uni_z"]["FAC-07"], 2), "FAC-13": round(s3["uni_z"]["FAC-13"], 2)},
+                    "careful": {"FAC-01": round(s3["ols_cls"]["FAC-01"], 2), "FAC-07": round(s3["ols_cls"]["FAC-07"], 2), "FAC-13": round(s3["ols_cls"]["FAC-13"], 2)},
+                    "thorough": figures_doc["R4_step3_anomalous_key"],
+                },
+            },
+            {
+                "id": "R5",
+                "name": "Certified 2027 Mandatory Continuous Containment Order (MCCO) facility roster",
+                "graded_as": "Recommendation",
+                "figure": "R5_mcco_roster",
+                "depends": ["R2", "R3", "R4"],
+                "golden": gold_set,
+                "precedent": ["L11", "N24"],
+                "passes": {
+                    "quick": direct_call,
+                    "careful": reflex_call,
+                    "thorough": gold_set,
+                },
+            },
+        ],
+        "hints": [
+            {"sentence": "Ambient perimeter plumes advect along curved rotating Scheldt sea-breeze trajectories.", "rescues": ["R2"]},
+            {"sentence": "Industrial yard polder subsidence divides and micro-depressions reroute chemical runoff.", "rescues": ["R3"]},
+            {"sentence": "High-load off-stoichiometric bypasses exert joint multivariate leverage and covariance masking.", "rescues": ["R4"]},
+        ],
+        "routes": [
+            {"name": "golden (2D Lagrangian + Priority-Flood D8 + MLTS)", "answer": gold_set, "golden": True},
+            {"name": "reflex (lag-0 upwind + Voronoi + OLS Classical Mah)", "answer": reflex_call},
+            {"name": "rigorous (lag-0 upwind + planar slope + IRLS+MCD)", "answer": list(_mcco_set(s1["lag0"], s2["planar"], s3["irls_mcd"]))},
+            {"name": "direct (nearest station + Voronoi + univariate |Z|>3)", "answer": direct_call},
+            {"name": "generous (wide-cone + raw D8 over + unconditional MCD)", "answer": list(_mcco_set(s1["over"], s2["raw_d8_over"], s3["raw_mcd"]))},
+            {"name": "cutoff (drop rotating wind + raw D8 nearest + raw Mah)", "answer": list(_mcco_set(s1["cut"], s2["raw_d8_near"], s3["raw_cls"]))},
+        ],
+        "forcing": {
+            "kind": "set",
+            "golden_family": gf_list,
+            "shortcuts": [
+                {"name": "reflex", "answer": reflex_call},
+                {"name": "direct", "answer": direct_call},
+                {"name": "drop_S1", "answer": drop_s1_call},
+                {"name": "drop_S2", "answer": drop_s2_call},
+                {"name": "drop_S3", "answer": drop_s3_call},
+            ],
+            "perturbations": perts,
+        },
+        "factorial": {
+            "profile": "each",
+            "golden_answer": gold_set,
+            "reflex_route": {"answer": reflex_call},
+            "judgments": [
+                {
+                    "id": "S1",
+                    "name": "Lagrangian 2D multi-mast curved-trajectory plume-to-facility linkage",
+                    "kind": "stump",
+                    "step": "step1",
+                    "precedent": ["L26", "N29"],
+                    "dropped": {"answer": drop_s1_call, "results_moved": ["R2"]},
+                    "alone": {"answer": fix_s1_call, "results_rescued": ["R2"]},
+                },
+                {
+                    "id": "S2",
+                    "name": "Topographic depression-overflow watershed routing of active chemical yards",
+                    "kind": "stump",
+                    "step": "step2",
+                    "precedent": ["L28", "N30"],
+                    "dropped": {"answer": drop_s2_call, "results_moved": ["R3"]},
+                    "alone": {"answer": fix_s2_call, "results_rescued": ["R3"]},
+                },
+                {
+                    "id": "S3",
+                    "name": "High-breakdown joint multivariate regression and scatter anomaly screening",
+                    "kind": "stump",
+                    "step": "step3",
+                    "precedent": ["L08", "N35"],
+                    "dropped": {"answer": drop_s3_call, "results_moved": ["R4"]},
+                    "alone": {"answer": fix_s3_call, "results_rescued": ["R4"]},
+                },
+                {
+                    "id": "J4",
+                    "name": "QA flag filtering, CET/UTC alignment, mast-gap interpolation, and distractor exclusion",
+                    "kind": "reflex",
+                    "precedent": ["R01"],
+                    "dropped": {"answer": gold_set, "results_moved": []},
+                    "alone": {"answer": reflex_call, "results_rescued": []},
+                },
+            ],
+        },
+    }
+    with open(os.path.join(gen_dir, "effort.json"), "w", encoding="utf-8") as fh:
+        json.dump(effort, fh, indent=2)
+
+
+def main():
+    check_seeds = "--5seeds" in sys.argv or "--all-seeds" in sys.argv
+    quiet = "--quiet" in sys.argv
+
+    if check_seeds:
+        print(f"=== RUNNING 5-SEED CONSECUTIVE STABILITY CHECK ({CONSECUTIVE_SEEDS}) ===")
+        all_ok = True
+        for sd in CONSECUTIVE_SEEDS:
+            spec, diag = build_spec(sd, verbose=(sd == PRIMARY_SEED and not quiet))
+            rc = corelib.run(spec)
+            gold_set = _mcco_set(diag["s1"]["gold"], diag["s2"]["golden"], diag["s3"]["golden"])
+            qa = diag["world"]["physics_qa"]
+            print(
+                f"[SEED {sd}] corelib exit={rc} | MCCO={gold_set} | "
+                f"max_turn={qa['rot_turn_max_deg']:.1f}deg | sd_ratio={qa['inter_mast_sd_ratio']:.2f}x | "
+                f"boomerangs={qa['overshoot_boomerangs']}"
+            )
+            if rc != 0 or gold_set != ("FAC-01", "FAC-02", "FAC-04", "FAC-07", "FAC-09", "FAC-10"):
+                all_ok = False
+        sys.exit(0 if all_ok else 1)
+
+    spec, diag = build_spec(PRIMARY_SEED, verbose=not quiet)
     rc = corelib.run(spec)
-
-    print("\n================ EXTENDED ARCHITECTURE 7b VERIFICATION ================")
-    g_rank, g_bands = full_call_tuple(s1["golden_total"], s2["golden_total"], s3["golden_total"])
-    print(f"Primary Seed {PRIMARY_SEED} Golden Call:")
-    print(f"  stack_plumes   = {s1['golden_total']:.3f} t/yr (truth {s1['truth_total']:.3f}) -> {CLASS_LABELS[classify_sector(s1['golden_total'])]}")
-    print(f"  port_aux       = {s2['golden_total']:.3f} t/yr (truth {s2['truth_total']:.3f}) -> {CLASS_LABELS[classify_sector(s2['golden_total'])]}")
-    print(f"  brine_recovery = {s3['golden_total']:.3f} t/yr (truth {s3['truth_total']:.3f}) -> {CLASS_LABELS[classify_sector(s3['golden_total'])]}")
-    print(f"  Rank order: {' > '.join(g_rank)} | Statutory bands: {g_bands}")
-
-    print("\n10 Asymmetric Graded Sub-Components (3 + 4 + 3):")
-    for c, v in s1["by_complex"].items():
-        print(f"  Step 1 {c}: golden={v['golden']:.3f} (truth={v['truth']:.3f}, IV={v['iv_check']:.3f}) | direct_OLS={v['shortcuts']['direct_ols']:.3f} | DiD={v['shortcuts']['did_wind']:.3f} | backdoor_M={v['shortcuts']['backdoor_m']:.3f}")
-    for pcfg in PORTS:
-        c = pcfg["code"]
-        v = s2["by_port"][c]
-        sc = v["shortcuts"]
-        print(f"  Step 2 {c}: golden={v['golden']:.3f} (fam=[{min(v['family']):.2f},{max(v['family']):.2f}]) | decl_MGO={sc['declared_mgo']:.3f} | prorata={sc['annual_prorata']:.3f} | chrono_annHF={sc['chrono_mgo_ann_hf']:.3f} | allDef_maxHF={sc['all_deficit_max_hf']:.3f}")
-    for c, v in s3["by_cluster"].items():
-        print(f"  Step 3 {c}: golden={v['golden']:.3f} (truth={v['truth']:.3f}) | proc_only={v['shortcuts']['proc_only']:.3f} | gross={v['shortcuts']['gross_manifest']:.3f} | naive_net={v['shortcuts']['naive_reagent_net']:.3f}")
-
-    print("\nZero Observational Equivalence & Realism Proofs:")
-    wd = basin["daily_met"]["wind_daily"]
-    iv_sector = sum(v["iv_check"] for v in s1["by_complex"].values())
-    for c, v in s1["by_complex"].items():
-        sc = v["shortcuts"]
-        sd = basin["stack"][c]
-        r_w = float(np.corrcoef(sd["wind_speed"], wd[sd["days"]])[0, 1])
-        iv_gap = 100.0 * abs(v["golden"] - v["iv_check"]) / v["golden"]
-        print(f"  Step 1 {c}: R2_direct={sc['r2_direct']:.3f} | wind_r={r_w:.3f} | off-plume t(M)={sc['tM_off']:+.2f}, t(A)={sc['tA_off']:+.1f} | shutdown VarRatio={sc['shutdown_var_ratio']:.2f} | IV-vs-FD gap={iv_gap:.2f}%")
-        assert abs(sc["tM_off"]) < 3.0 and sc["tA_off"] > 12.0 and sc["shutdown_var_ratio"] > 1.75 and iv_gap < 5.0 and r_w > 0.72
-    sec_iv_gap = 100.0 * abs(s1["golden_total"] - iv_sector) / s1["golden_total"]
-    print(f"  Step 1 Sector Total: FD={s1['golden_total']:.3f}, IV={iv_sector:.3f} (gap {sec_iv_gap:.2f}%) | over_corr={s1['over_corr_total']:.3f}")
-    assert sec_iv_gap < 2.5
-
-    pf = basin["port_fleet"]
-    s2d = s2["diagnostics"]
-    m_b = pf["ev_kind"] == EV_BERTH
-    b_days_26 = (len(wd) - 365) + np.clip(pf["ev_t_start"][m_b] // 1440, 0, 364)
-    r_w_port = float(np.corrcoef(pf["ev_wind"][m_b], wd[b_days_26])[0, 1])
-    print(f"  Step 2 Fleet: n_vessels={pf['n_vessels']}, CY2026_berths={int(np.sum(m_b))}, wind_r={r_w_port:.3f}")
-    print(f"  Step 2 Stockouts: berth={pf['truth_berth_stockout_t']:.1f} t, passage={pf['truth_passage_stockout_t']:.1f} t | MGO_surplus_over_berth={s2d['mgo_surplus_over_berth_ratio']:.2f}x")
-    print(f"  Step 2 Closure: max_mgo_err={s2['max_mgo_close_err']:.2e} t, max_hf_err={s2['max_hf_close_err']:.2e} t | neg_prorata_vessels={s2d['n_neg_prorata_vessels']} (min={s2d['min_prorata_mgo_t']:.1f} t)")
-    print(f"  Step 2 Harbor-SOx Encompassing: t(gold vs prorata)={s2d['t_gold_vs_pr']:+.1f} / t(prorata)={s2d['t_pr_vs_gold']:+.2f} | t(gold vs annHF)={s2d['t_gold_vs_ahf']:+.1f} / t(annHF)={s2d['t_ahf_vs_gold']:+.2f}")
-    print(f"  Step 2 Harbor-SOx R2: gold={s2d['r2_sox_gold']:.3f} vs annHF={s2d['r2_sox_ann_hf']:.3f} vs prorata={s2d['r2_sox_prorata']:.3f} vs decl={s2d['r2_sox_decl']:.3f}")
-    print(f"  Step 2 Routes: gold={s2['golden_total']:.2f} (fam=[{min(s2['family_total']):.2f},{max(s2['family_total']):.2f}]) | decl={s2['declared_mgo_total']:.2f} | prorata={s2['annual_prorata_total']:.2f} | chrono_annHF={s2['chrono_mgo_ann_hf_total']:.2f} | allDef_maxHF={s2['all_deficit_max_hf_total']:.2f} | pm_agg={s2['port_month_agg_total']:.2f} | berth_only={s2['berth_only_chrono_total']:.2f}")
-    assert s2["max_mgo_close_err"] < 1e-6 and s2["max_hf_close_err"] < 1e-6
-    assert r_w_port > 0.72
-    assert s2d["t_gold_vs_pr"] > 25.0 and abs(s2d["t_pr_vs_gold"]) < 2.8
-    assert s2d["t_gold_vs_ahf"] > 10.0 and abs(s2d["t_ahf_vs_gold"]) < 2.8
-    assert s2d["n_neg_prorata_vessels"] >= 300
-
-    print(f"  Step 3 global conservation err={s3['shortcuts']['full_conservation_err']:.2e} t | total bay outfall={s3['shortcuts']['total_bay_outfall']:.3f} t | proc-only subgraph sum={s3['shortcuts']['proc_only_sum']:.3f} t | spectral_radius={basin['brine']['eig_max']:.4f}")
-    assert s3["shortcuts"]["full_conservation_err"] < 1e-8
-
-    print("\nAll 7 Non-Empty Error Subsets (Zero Cancellation Check):")
-    for k in ("S1", "S2", "S3", "S1+S2", "S1+S3", "S2+S3", "S1+S2+S3"):
-        mp = spec["lattice"][k]
-        rk, bd_t = full_call_tuple(mp["stack_plumes"], mp["port_aux"], mp["brine_recovery"])
-        print(f"  Drop {k:8s}: ({mp['stack_plumes']:6.1f}, {mp['port_aux']:6.1f}, {mp['brine_recovery']:6.1f}) -> rank={' > '.join(rk)} | #1={rk[0]} | bands={bd_t}")
-        assert rk[0] != g_rank[0] and rk != g_rank and bd_t != g_bands
-
-    print("\nCross-Seed (5/5) and Extended Cartesian Grid (1,728 x 3 = 5,184 combos) Verification:")
-    seed_ok = 0
-    cart_total = 0
-    cart_flips = 0
-    for si, sd_val in enumerate(CROSS_SEEDS):
-        sp_i, _, s1_i, s2_i, s3_i = build_core_spec(sd_val)
-        rk_i, bd_i = full_call_tuple(s1_i["golden_total"], s2_i["golden_total"], s3_i["golden_total"])
-        ok_i = (rk_i == g_rank) and (bd_i == g_bands)
-        if ok_i:
-            seed_ok += 1
-        print(f"  Seed {sd_val}: S1={s1_i['golden_total']:.2f}, S2={s2_i['golden_total']:.2f}, S3={s3_i['golden_total']:.2f} | rank={' > '.join(rk_i)} | bands={bd_i} | {'PASS' if ok_i else 'FAIL'}")
-        if si < 3:
-            for v1, v2, v3 in itertools.product(s1_i["family_total"], s2_i["family_total"], s3_i["family_total"]):
-                cart_total += 1
-                if full_call_tuple(v1, v2, v3) != (g_rank, g_bands):
-                    cart_flips += 1
-    print(f"  Cross-seed invariance: {seed_ok}/{len(CROSS_SEEDS)} PASS")
-    print(f"  Extended 3-step Cartesian grid (3 seeds x 12x12x12): {cart_flips}/{cart_total} flips")
-    assert seed_ok == len(CROSS_SEEDS) and cart_flips == 0
-
-    return rc
+    if "--write-effort" in sys.argv and rc == 0:
+        write_effort_and_figures(spec, diag, HERE)
+    sys.exit(rc)
 
 
 if __name__ == "__main__":
-    sys.exit(run_extended_proofs())
+    main()

@@ -1,464 +1,117 @@
 {
-  "conformed_record_counts": {
-    "stack_valid_rows": 33266,
-    "port_cy2026_completed_calls": 16782,
-    "bdn_cy2026_completed": 11952,
-    "voyage_cy2026_completed_legs": 16782,
-    "waste_completed_manifests": 17240,
-    "reagent_accepted_deliveries": 3924
+  "R1_conformed_counts": {
+    "facilities": 14,
+    "primary_plume_events": 223,
+    "lidar_survey_points": 8844,
+    "operating_shifts": 10915
   },
-  "qa_exclusions": {
-    "CAL_ZERO": 321,
-    "SPAN_CHECK": 318,
-    "stack_qa_total": 639,
-    "stack_total_rows": 33905,
-    "MAINTENANCE_HOLD": 486,
-    "berth_total_rows": 34057,
-    "berth_2025_rows": 16789,
-    "VOID_BDN": 314,
-    "bdn_total_rows": 21540,
-    "bdn_2025_rows": 9274,
-    "VOID_LEG": 268,
-    "leg_total_rows": 17050,
-    "VOID_MANIFEST": 180,
-    "waste_total_rows": 17420
+  "R2_step1_plume_key": {
+    "FAC-02": 39.0,
+    "FAC-09": 39.0,
+    "FAC-11": 15.0
   },
-  "step1_complex_burdens": {
-    "YOK-SM1": 26.14,
-    "CHT-RF2": 20.1,
-    "KNR-CL3": 17.43
+  "R3_step2_uncontained_key": {
+    "FAC-04": 29.04,
+    "FAC-10": 25.33,
+    "FAC-06": 5.04
   },
-  "step1_complex_bands": {
-    "YOK-SM1": [
-      25.18,
-      26.99
-    ],
-    "CHT-RF2": [
-      19.45,
-      20.74
-    ],
-    "KNR-CL3": [
-      16.86,
-      17.99
-    ]
+  "R4_step3_anomalous_key": {
+    "FAC-01": 23.02,
+    "FAC-07": 19.0,
+    "FAC-13": 4.85
   },
-  "step1_sector_total": 63.67,
-  "step1_iv_by_complex": {
-    "YOK-SM1": 26.18,
-    "CHT-RF2": 20.73,
-    "KNR-CL3": 16.98
-  },
-  "step1_iv_total": 63.9,
-  "step1_iv_pct_diff": 0.37,
-  "step1_family_range": [
-    62.45,
-    64.07
+  "R5_mcco_roster": [
+    "FAC-01",
+    "FAC-02",
+    "FAC-04",
+    "FAC-07",
+    "FAC-09",
+    "FAC-10"
   ],
-  "step1_family_spread": 1.62,
-  "step1_complex_family_ranges": {
-    "YOK-SM1": [
-      25.19,
-      26.41
-    ],
-    "CHT-RF2": [
-      19.63,
-      20.73
-    ],
-    "KNR-CL3": [
-      16.98,
-      17.65
-    ]
-  },
-  "step1_params": {
-    "YOK-SM1": {
-      "n_valid": 11248,
-      "n_2026_downwind": 1000,
-      "alpha_hat": 1.4961,
-      "alpha_kappa_hat": 0.8243,
-      "beta0_hat": 0.0509,
-      "beta1_hat": 0.2306,
-      "mean_causal_conc_2026": 16.7594,
-      "k_deposition": 1.56
+  "all_14_facilities": {
+    "FAC-01": {
+      "step1_events": 13.0,
+      "step2_uncontained_pct": 8.17,
+      "step3_anomalous_pct": 23.02,
+      "mcco_order": true
     },
-    "CHT-RF2": {
-      "n_valid": 11087,
-      "n_2026_downwind": 1099,
-      "alpha_hat": 1.4127,
-      "alpha_kappa_hat": 0.7738,
-      "beta0_hat": 0.0279,
-      "beta1_hat": 0.3017,
-      "mean_causal_conc_2026": 13.7641,
-      "k_deposition": 1.46
+    "FAC-02": {
+      "step1_events": 39.0,
+      "step2_uncontained_pct": 7.04,
+      "step3_anomalous_pct": 3.15,
+      "mcco_order": true
     },
-    "KNR-CL3": {
-      "n_valid": 10931,
-      "n_2026_downwind": 1064,
-      "alpha_hat": 1.4011,
-      "alpha_kappa_hat": 0.7565,
-      "beta0_hat": 0.0601,
-      "beta1_hat": 0.1597,
-      "mean_causal_conc_2026": 12.6273,
-      "k_deposition": 1.38
+    "FAC-03": {
+      "step1_events": 13.0,
+      "step2_uncontained_pct": 1.44,
+      "step3_anomalous_pct": 3.26,
+      "mcco_order": false
+    },
+    "FAC-04": {
+      "step1_events": 9.0,
+      "step2_uncontained_pct": 29.04,
+      "step3_anomalous_pct": 3.31,
+      "mcco_order": true
+    },
+    "FAC-05": {
+      "step1_events": 13.0,
+      "step2_uncontained_pct": 2.95,
+      "step3_anomalous_pct": 3.62,
+      "mcco_order": false
+    },
+    "FAC-06": {
+      "step1_events": 12.0,
+      "step2_uncontained_pct": 5.04,
+      "step3_anomalous_pct": 2.96,
+      "mcco_order": false
+    },
+    "FAC-07": {
+      "step1_events": 13.0,
+      "step2_uncontained_pct": 6.09,
+      "step3_anomalous_pct": 19.0,
+      "mcco_order": true
+    },
+    "FAC-08": {
+      "step1_events": 14.0,
+      "step2_uncontained_pct": 3.65,
+      "step3_anomalous_pct": 4.27,
+      "mcco_order": false
+    },
+    "FAC-09": {
+      "step1_events": 39.0,
+      "step2_uncontained_pct": 4.97,
+      "step3_anomalous_pct": 3.67,
+      "mcco_order": true
+    },
+    "FAC-10": {
+      "step1_events": 13.0,
+      "step2_uncontained_pct": 25.33,
+      "step3_anomalous_pct": 3.23,
+      "mcco_order": true
+    },
+    "FAC-11": {
+      "step1_events": 15.0,
+      "step2_uncontained_pct": 3.85,
+      "step3_anomalous_pct": 4.9,
+      "mcco_order": false
+    },
+    "FAC-12": {
+      "step1_events": 9.0,
+      "step2_uncontained_pct": 5.67,
+      "step3_anomalous_pct": 2.53,
+      "mcco_order": false
+    },
+    "FAC-13": {
+      "step1_events": 9.0,
+      "step2_uncontained_pct": 7.54,
+      "step3_anomalous_pct": 4.85,
+      "mcco_order": false
+    },
+    "FAC-14": {
+      "step1_events": 12.0,
+      "step2_uncontained_pct": 4.31,
+      "step3_anomalous_pct": 4.29,
+      "mcco_order": false
     }
-  },
-  "step1_diagnostics": {
-    "YOK-SM1": {
-      "r2_direct": 0.8814,
-      "tM_off": 0.45,
-      "tA_off": 24.96,
-      "shutdown_var_ratio": 7.22
-    },
-    "CHT-RF2": {
-      "r2_direct": 0.8656,
-      "tM_off": 1.16,
-      "tA_off": 21.97,
-      "shutdown_var_ratio": 4.61
-    },
-    "KNR-CL3": {
-      "r2_direct": 0.8621,
-      "tM_off": -0.08,
-      "tA_off": 22.85,
-      "shutdown_var_ratio": 4.89
-    }
-  },
-  "step1_shortcuts": {
-    "direct_ols_total": 217.49,
-    "did_wind_total": 165.44,
-    "backdoor_m_total": 155.74,
-    "over_corr_total": 24.95,
-    "cutoff_low_baro_total": 220.87,
-    "direct_ols_by_complex": {
-      "YOK-SM1": 85.0,
-      "CHT-RF2": 71.93,
-      "KNR-CL3": 60.56
-    },
-    "did_wind_by_complex": {
-      "YOK-SM1": 65.62,
-      "CHT-RF2": 54.12,
-      "KNR-CL3": 45.7
-    },
-    "over_corr_by_complex": {
-      "YOK-SM1": 4.17,
-      "CHT-RF2": 10.2,
-      "KNR-CL3": 10.59
-    },
-    "pct_bias_direct_ols": 241.6,
-    "pct_bias_did": 159.9
-  },
-  "step2_port_burdens": {
-    "NGY-WP": 63.2,
-    "YOK-CB": 45.77,
-    "MKW-BW": 33.87,
-    "TSU-MQ": 22.55
-  },
-  "step2_port_bands": {
-    "NGY-WP": [
-      60.53,
-      65.23
-    ],
-    "YOK-CB": [
-      43.83,
-      47.23
-    ],
-    "MKW-BW": [
-      31.81,
-      34.96
-    ],
-    "TSU-MQ": [
-      21.36,
-      23.28
-    ]
-  },
-  "step2_sector_total": 165.39,
-  "step2_family_range": [
-    157.55,
-    168.68
-  ],
-  "step2_family_spread": 11.13,
-  "step2_port_family_ranges": {
-    "NGY-WP": [
-      60.54,
-      64.45
-    ],
-    "YOK-CB": [
-      43.83,
-      46.52
-    ],
-    "MKW-BW": [
-      31.82,
-      34.74
-    ],
-    "TSU-MQ": [
-      21.36,
-      22.96
-    ]
-  },
-  "step2_fifo_by_port": {
-    "NGY-WP": 64.21,
-    "YOK-CB": 46.43,
-    "MKW-BW": 34.45,
-    "TSU-MQ": 22.94
-  },
-  "step2_fifo_total": 168.03,
-  "step2_lifo_by_port": {
-    "NGY-WP": 60.54,
-    "YOK-CB": 43.83,
-    "MKW-BW": 31.82,
-    "TSU-MQ": 21.36
-  },
-  "step2_lifo_total": 157.55,
-  "step2_latest_bdn_total": 168.11,
-  "step2_breakdown": {
-    "NGY-WP": {
-      "mgo_burned_t": 18450.723,
-      "hf_backup_t": 1755.845,
-      "mgo_s_t": 16.625,
-      "hf_s_t": 46.579,
-      "calls_2026": 5863,
-      "berth_hours": 186874.13,
-      "aux_mwh": 93404.429,
-      "aux_fuel_t": 20206.568,
-      "eff_hf_s_pct": 2.653,
-      "eff_mgo_s_pct": 0.09
-    },
-    "YOK-CB": {
-      "mgo_burned_t": 14251.411,
-      "hf_backup_t": 1232.896,
-      "mgo_s_t": 12.824,
-      "hf_s_t": 32.942,
-      "calls_2026": 4728,
-      "berth_hours": 148358.46,
-      "aux_mwh": 71665.391,
-      "aux_fuel_t": 15484.307,
-      "eff_hf_s_pct": 2.672,
-      "eff_mgo_s_pct": 0.09
-    },
-    "MKW-BW": {
-      "mgo_burned_t": 10538.981,
-      "hf_backup_t": 919.426,
-      "mgo_s_t": 9.484,
-      "hf_s_t": 24.383,
-      "calls_2026": 3603,
-      "berth_hours": 114643.32,
-      "aux_mwh": 52993.432,
-      "aux_fuel_t": 11458.407,
-      "eff_hf_s_pct": 2.652,
-      "eff_mgo_s_pct": 0.09
-    },
-    "TSU-MQ": {
-      "mgo_burned_t": 7172.584,
-      "hf_backup_t": 608.608,
-      "mgo_s_t": 6.446,
-      "hf_s_t": 16.103,
-      "calls_2026": 2588,
-      "berth_hours": 82184.77,
-      "aux_mwh": 35985.73,
-      "aux_fuel_t": 7781.192,
-      "eff_hf_s_pct": 2.646,
-      "eff_mgo_s_pct": 0.09
-    }
-  },
-  "step2_fleet_diagnostics": {
-    "n_vessels": 1420,
-    "total_berth_fuel_t": 54930.47,
-    "berth_hf_backup_t": 4516.77,
-    "passage_hf_backup_t": 898.59,
-    "berth_backup_share_pct": 8.22,
-    "mgo_surplus_over_berth_ratio": 2.8,
-    "max_mgo_close_err_t": 0.0,
-    "max_hf_close_err_t": 0.0,
-    "n_neg_prorata_vessels": 336,
-    "min_prorata_mgo_t": -8.84,
-    "t_gold_vs_prorata": 68.88,
-    "t_prorata_vs_gold": 0.44,
-    "t_gold_vs_ann_hf": 10.81,
-    "t_ann_hf_vs_gold": 1.57,
-    "r2_sox_gold": 0.4803,
-    "r2_sox_prorata": 0.3165,
-    "r2_sox_decl": 0.2578
-  },
-  "step2_shortcuts": {
-    "declared_mgo_total": 49.44,
-    "annual_prorata_total": 78.1,
-    "chrono_mgo_ann_hf_total": 118.3,
-    "all_deficit_max_hf_total": 198.16,
-    "port_month_agg_total": 49.45,
-    "berth_only_chrono_total": 49.44,
-    "declared_mgo_by_port": {
-      "NGY-WP": 18.18,
-      "YOK-CB": 13.94,
-      "MKW-BW": 10.31,
-      "TSU-MQ": 7.0
-    },
-    "annual_prorata_by_port": {
-      "NGY-WP": 28.92,
-      "YOK-CB": 21.86,
-      "MKW-BW": 16.38,
-      "TSU-MQ": 10.94
-    },
-    "chrono_ann_hf_by_port": {
-      "NGY-WP": 45.06,
-      "YOK-CB": 32.63,
-      "MKW-BW": 24.29,
-      "TSU-MQ": 16.31
-    },
-    "all_deficit_max_hf_by_port": {
-      "NGY-WP": 73.19,
-      "YOK-CB": 55.4,
-      "MKW-BW": 42.06,
-      "TSU-MQ": 27.51
-    },
-    "pct_bias_declared": -70.1,
-    "pct_bias_prorata": -52.8,
-    "pct_bias_chrono_ann_hf": -28.5
-  },
-  "step3_cluster_burdens": {
-    "NCS": 36.66,
-    "CSF": 31.64,
-    "SMT": 29.32
-  },
-  "step3_cluster_bands": {
-    "NCS": [
-      35.48,
-      37.97
-    ],
-    "CSF": [
-      30.62,
-      32.76
-    ],
-    "SMT": [
-      28.38,
-      30.3
-    ]
-  },
-  "step3_sector_total": 97.62,
-  "step3_family_range": [
-    97.55,
-    101.01
-  ],
-  "step3_family_spread": 3.46,
-  "step3_cluster_family_ranges": {
-    "NCS": [
-      36.66,
-      37.96
-    ],
-    "CSF": [
-      31.56,
-      32.75
-    ],
-    "SMT": [
-      29.29,
-      30.3
-    ]
-  },
-  "step3_net_outflow_by_cluster": {
-    "NCS": 37.96,
-    "CSF": 32.75,
-    "SMT": 30.3
-  },
-  "step3_net_outflow_total": 101.01,
-  "step3_mc_by_cluster": {
-    "NCS": 36.7,
-    "CSF": 31.56,
-    "SMT": 29.29
-  },
-  "step3_mc_total": 97.55,
-  "step3_network_totals": {
-    "total_bay_outfall_t": 301.9,
-    "total_waste_manifests_t": 1188.02,
-    "total_reagent_returns_t": 387.39,
-    "sector_c_virgin_t": 188.89,
-    "external_virgin_t": 492.52,
-    "external_attributed_outfall_t": 192.36,
-    "opening_stock_attributed_outfall_t": 11.93,
-    "spectral_radius": 0.5415,
-    "hub_conservation_max_err_t": 4e-06
-  },
-  "step3_shortcuts": {
-    "proc_only_total": 244.01,
-    "gross_manifest_total": 159.82,
-    "renorm_1hop_total": 269.45,
-    "naive_reagent_net_total": 42.36,
-    "cutoff_high_outfall_total": 269.45,
-    "proc_only_by_cluster": {
-      "NCS": 82.81,
-      "CSF": 80.25,
-      "SMT": 80.95
-    },
-    "pct_bias_proc_only": 150.0
-  },
-  "sector_totals_reconciled": {
-    "port_aux": 165.39,
-    "brine_recovery": 97.62,
-    "stack_plumes": 63.67,
-    "all_three_total": 326.67
-  },
-  "statutory_margins": {
-    "port_above_125": 40.39,
-    "port_below_195": 29.61,
-    "brine_above_45": 52.62,
-    "brine_below_125": 27.38,
-    "stack_above_45": 18.67,
-    "stack_below_125": 61.33,
-    "port_minus_brine": 67.77,
-    "brine_minus_stack": 33.95
-  },
-  "fy2027_recommendation_call": [
-    "1:port_aux:Primary_Enforcement_Order",
-    "2:brine_recovery:Mandatory_Abatement_Plan",
-    "3:stack_plumes:Mandatory_Abatement_Plan"
-  ],
-  "reference_constants": {
-    "statutory_thresholds": [
-      45.0,
-      125.0,
-      195.0
-    ],
-    "downwind_half_angle_deg": 55.0,
-    "k_deposition": [
-      1.56,
-      1.46,
-      1.38
-    ],
-    "station_bearings_deg": [
-      115.0,
-      132.0,
-      146.0
-    ],
-    "n_port_terminals": 4,
-    "n_brine_nodes": 23,
-    "n_pack_files": 13,
-    "n_in_scope_files": 11,
-    "n_cartesian_variants_primary": 1728,
-    "n_cartesian_variants_3seeds": 5184,
-    "mc_trajectories": 60000,
-    "mc_seed": 2026,
-    "unit_divisors": [
-      100,
-      1000,
-      1000000
-    ],
-    "step1_power_exponents": [
-      -0.85,
-      -1.15
-    ],
-    "step2_heel_pcts": [
-      0.3,
-      0.6
-    ],
-    "step2_port_mean_mgo_s": 0.09,
-    "rubric_points": [
-      15,
-      25,
-      25,
-      25,
-      10,
-      100,
-      60,
-      35,
-      10,
-      8.33,
-      6.25
-    ]
   }
 }

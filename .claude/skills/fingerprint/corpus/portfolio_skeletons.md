@@ -211,16 +211,6 @@ Covers EVERY Approved, Submitted, Returned, RUNS, and active READY build so NO r
   - **Step 2** (`declared=attribution_or_causal_analysis`, `actual=other_analytical`): Independent step 2: Sustained-scarcity industrial curtailment reconstitution and 31-year NOAA native peak demand
   - **Step 3** (`declared=decision_or_tradeoff_analysis`, `actual=other_analytical`): Independent step 3: Dry-winter Waikato 8-station cascade hydraulic conservation dispatch
 
-### dr_task3 v4 [RUNS] — `general-statistics-data-science` / `forecasting`
-- **Decision & Combine:** form=`forecast_figure_with_range` | combo=`multi_period_trajectory_or_timing` | actual_combine=`multi_period_forecast` | deliv=`redrock_fy2028_forecast.py, redrock_fy2028_workload_plan.xlsx`
-- **Question:** How many supplemental certified technician blocks should Redrock Accredited Testing and Metrology Cooperative pre-commit across FY2028 to keep quarterly complete-campaign turnaround within the five-business-day 90th-perc
-- **Abstract driver:** Forecasting Redrock FY2028 Q1-Q4 supplemental certified technician blocks requires three independent statistical and operational judgments on one coupled four-hub laboratory universe: (1) signed-graph correlation clustering against physical chain-of-custody ca
-- **Pack & Hygiene:** doc=`contract_and_operational_memos` | data=`production_mirror_coupled` | roles=`decision_minute, primary_record, frame_or_roster, event_timeline, calendar_or_closures, schedule_or_plan, unused_distractor` | layer1=four regional hub client registries (DEN, SLC, ABQ, BOI) plu; chain_of_custody_manifests.tsv mixes mobile field-crew GPS d; qa_lot_inspections.csv spans 16 historical quarters (FY2024 
-- **Skeleton lessons / moves / detection:** lessons=`signed_graph_conflict_entity_resolution, iso2859_oc_streak_inspection_escalation, fork_join_priority_inversion_blackout_throughput` | moves=`correlation_clustering_cannot_link_bridge_cut, hierarchical_beta_binomial_oc_switching_quadrature, coupled_fork_join_priority_blackout_replay` | det=`conflict_marker_in_linked_pairs, conservation_residual_sign, layout_or_physics`
-  - **Step 1** (`declared=reconciliation_or_entity_linkage`, `actual=reconciliation_linkage`): Independent step 1: Reconciled active physical facility roster and FY2028 quarterly campaign intake
-  - **Step 2** (`declared=model_or_estimator_choice`, `actual=other_analytical`): Independent step 2: ISO 2859-1 OC-curve switching trajectory and FY2028 direct bench-hours per campaign
-  - **Step 3** (`declared=decision_or_tradeoff_analysis`, `actual=other_analytical`): Independent step 3: Coupled four-bench Fork-Join SLA capacity and FY28-Q3 turnaround benchmark
-
 ### task16 v4 [RUNS] — `general-statistics-data-science` / `etl`
 - **Decision & Combine:** form=`pick_one_of_few_options` | combo=`None` | actual_combine=`option_comparison` | deliv=`one_chart_autolink_rule_evaluation.xlsx, one_chart_autolink_recommendation.pdf`
 - **Question:** Can One Chart link patient records automatically when the Calder Bay and Rosario indexes convert on 5 April 2027, and under which of the conversion plan's candidate rules, given that the patient identity policy allows on
@@ -261,6 +251,16 @@ Covers EVERY Approved, Submitted, Returned, RUNS, and active READY build so NO r
   - **Step 2** (`declared=None`, `actual=reconciliation_linkage`): Independent step 2: 36-month washout incident episode excess (A2)
   - **Step 3** (`declared=None`, `actual=estimator_recovery`): Independent step 3: Environmental-sentinel excess incidence (A3)
 
+### dr_task3 v6 [READY] — `general-statistics-data-science` / `forecasting`
+- **Decision & Combine:** form=`first_crossing_period_forecast` | combo=`stopping_time_crossing_horizon` | actual_combine=`stopping_time_crossing_horizon` | deliv=`hanbit_2028_2029_reserve_forecast.csv, hanbit_crucible_reserve_dashboard.html`
+- **Question:** When will Hanbit Quartz and Silicon-Carbide Materials first drop to or below its 1,190-crucible reserve continuity floor across 2028 through 2029? Hanbit must place its melter expansion order ahead of the first six-month
+- **Abstract driver:** Determining when Hanbit Quartz and Silicon-Carbide Materials Corp. projected semi-annual unencumbered 300mm-class UHP quartz crucible strategic reserve Reserve(h) = S_0 + sum R_eff - sum D first falls to or below its 1,190-unit operational continuity floor acr
+- **Pack & Hygiene:** doc=`operational_records_only` | data=`production_mirror_coupled` | roles=`primary_record, reference_register, second_grain_source, event_timeline, schedule_or_plan, unused_distractor` | layer1=physical_movement_ledger.csv logs 6 continuous years (2022-0; depot_erp_snapshots.csv, fab_bailment_balances.csv, pool_swa; puller_consumption_log.csv records every completed 2022-2027
+- **Skeleton lessons / moves / detection:** lessons=`multilateral_cyclic_commodity_swap_clearing_reconciliation, bimodal_series_order_statistic_renewal_consumption, multicommodity_shared_etchbay_and_shuttle_network_flow` | moves=`physical_conservation_and_eisenberg_noe_pro_rata_clearing, nonparametric_and_bayesian_bootstrap_order_statistic_renewal, joint_multicommodity_capacitated_qualification_network_lp` | det=`control_total_gap, layout_or_physics, second_source_at_other_grain`
+  - **Step 1** (`declared=reconciliation_or_entity_linkage`, `actual=reconciliation_linkage`): Independent step 1: Unencumbered 2027-12-31 opening strategic reserve and realized pool clearing inflow
+  - **Step 2** (`declared=model_or_estimator_choice`, `actual=other_analytical`): Independent step 2: Forward 2028-2029 multi-chamber crystal-puller crucible consumption
+  - **Step 3** (`declared=decision_or_tradeoff_analysis`, `actual=reconciliation_linkage`): Independent step 3: Maximum deliverable qualified crucible replenishment across cleanroom etch bays and shuttles
+
 ### ag_task11 v3 [READY] — `marketing-consumer-research` / `experiment-causal`
 - **Decision & Combine:** form=`go_hold_stop_on_figure` | combo=`None` | actual_combine=`additive_channel_threshold` | deliv=`solterra_2027_campaign_eval_model.xlsx, solterra_2027_brand_board_deck.pptx`
 - **Question:** Should Solterra Iberica de Bebidas authorize or hold the 2027 regional brand campaign rollout for each active Spanish commercial region against the EUR 180 thousand net incremental contribution threshold? The executive t
@@ -280,16 +280,6 @@ Covers EVERY Approved, Submitted, Returned, RUNS, and active READY build so NO r
   - **Step 1** (`declared=None`, `actual=reconciliation_linkage`): Independent step 1: Naturalized design-storm runoff surge net of 2027 bypass relief (H1)
   - **Step 2** (`declared=None`, `actual=other_analytical`): Independent step 2: Dynamic 6-day antecedent catchment storage peak stage (H2)
   - **Step 3** (`declared=None`, `actual=other_analytical`): Independent step 3: Overbank floodplain and woody-debris bridge-pier backwater stage (H3)
-
-### dr_task2 v7 [READY] — `physical-environmental-sciences` / `anomaly-detection`
-- **Decision & Combine:** form=`ranked_causes_bridge` | combo=`root_cause_reconciled_bridge` | actual_combine=`reconciled_bridge_or_audit` | deliv=`imcabib_fy2027_exceedance_bridge.xlsx, imcabib_fy2027_enforcement_memorandum.docx`
-- **Question:** How much of Ise-Mikawa Bay's 2026 sulfur-equivalent exceedance load apportions to each regulated source sector from the airshed monitoring, port fuel, and brine mass-balance records? Use those estimated loads to classify
-- **Abstract driver:** Bridging one coastal basin's anomalous sulfur-equivalent exceedance burden across three heterogeneous regulated source sectors fails under every standard attribution, aggregate bunker reconciliation, and single-ledger mass-balance route: direct industrial thro
-- **Pack & Hygiene:** doc=`contract_and_operational_memos` | data=`production_mirror_coupled` | roles=`governing_standard, primary_record, reference_register, second_grain_source, event_timeline, unused_distractor` | layer1=JST (UTC+9) to UTC alignment, CAL_ZERO and SPAN_CHECK analyz; vessel IMO linkage across berth calls, multi-port bunker del; m3-by-concentration mass conversion across tab-separated was
-- **Skeleton lessons / moves / detection:** lessons=`front_door_dispersion_causal_mediation, two_tank_bunker_reserve_adequacy_replay, closed_loop_reagent_recycling_origin_attribution` | moves=`front_door_dispersion_g_integration, chronological_two_tank_bunker_shortfall_dispatch_replay, coupled_facility_processor_closed_loop_inversion` | det=`naive_depends_on_what_it_should_not, second_source_at_other_grain, conservation_residual_sign`
-  - **Step 1** (`declared=model_or_estimator_choice`, `actual=estimator_recovery`): Independent step 1: Thermal smelter and refinery stack plume causal exceedance estimation
-  - **Step 2** (`declared=decision_or_tradeoff_analysis`, `actual=operational_tradeoff`): Independent step 2: Maritime port auxiliary chronological two-tank bunker reserve adequacy and fuel-switchover shortfall dispatch 
-  - **Step 3** (`declared=reconciliation_or_entity_linkage`, `actual=reconciliation_linkage`): Independent step 3: Off-site brine recovery network closed-loop multi-ledger mass balance reconciliation
 
 ### ag_task15 v5 [READY] — `product-analytics` / `opportunity-sizing-decision`
 - **Decision & Combine:** form=`cumulative_payback_quarter_timing` | combo=`multi_period_trajectory_or_timing` | actual_combine=`multi_period_forecast` | deliv=`bramley_flexplus_payback_model.xlsx, bramley_flexplus_payback_sizing.py`
