@@ -117,13 +117,16 @@ def campaign_views(W):
     for v in W.visits:
         o = orders.setdefault(v["order"], {"region": v["region"], "ue": v["ue"], "basis": v["basis"], "calls": 0,
                                            "last": None, "found": None, "mun": v["mun"], "stmt": 0,
-                                           "date": v["date"]})
+                                           "date": v["date"], "first": v["date"],
+                                           "reason": W.order_reason.get(v["order"], 0)})
         if v["result"] == "STATEMENT":
             o["stmt"] += 1
             continue
         o["calls"] += 1
+        o["first"] = min(o["first"], v["date"])
         if o["last"] is None or v["call"] > o["last"][0]:
             o["last"] = (v["call"], v["result"], v["found"])
+            o["date"] = v["date"]               # the day of the last call, which records the finding
     return orders
 
 
@@ -144,7 +147,7 @@ def write_documents(W, T_, CF, FILES):
     cover = [["Occupied dwellings at 1 January 2026, provisional count by municipality"], [""],
              ["Supplied to: Ministry of Finance, Budget Directorate, for the 2027 housing equalization advances"],
              ["Supplied by: Statistical Office, register-based statistics unit"],
-             ["Date of supply: 26 January 2026"], [""],
+             ["Date of supply: 26 January 2026"], ["Prepared by: Sandi Rus"], [""],
              ["State of the sources at the reading"],
              ["Central population register: as read on 12 January 2026, persons with registered permanent residence"],
              ["Real estate cadastre, building parts with a residential actual use: export of 12 January 2026"],
@@ -192,6 +195,10 @@ def write_documents(W, T_, CF, FILES):
             ["event_type", "DEREG_ABROAD", "Deregistration on moving abroad"],
             ["event_type", "DN_SUPPL", "Dwelling number supplied for an existing registration"],
             ["event_type", "REVERSAL", "Posting reversed by the administrative unit"],
+            ["consent_key", "", "Key of the owner or landlord who consented to the registration; the same key "
+                                "scheme as the first-listed owner's key of the cadastre (LASTNIK1_KLJUC)"],
+            ["KljucSoglasje", "", "In the foreigners' office records: key of the owner or landlord who consented to "
+                                  "the registration; the same key scheme as consent_key"],
             ["placement_basis", "DN", "Placed by the dwelling number on the registration"],
             ["placement_basis", "OWN", "Placed by ownership of the building part"],
             ["placement_basis", "OFF", "Placed by the Office"]]
@@ -250,7 +257,7 @@ def write_documents(W, T_, CF, FILES):
                      r_["addr"] if r_["addr"] is not None else None, r_["kind"], r_["bkind"], r_["n"], r_["area"],
                      r_["completed"]])
     p = os.path.join(T_, FILES["returns"])
-    xlsx(p, [("Returns", rows, 0)], "Jani Erjavec", "Blanka Kosi", T(2026, 3, 2, 8, 5), T(2026, 4, 17, 15, 31),
+    xlsx(p, [("Returns", rows, 0)], "Jani Erjavec", "Sandi Rus", T(2026, 3, 2, 8, 5), T(2026, 4, 17, 15, 31),
          "Construction completions returns 2025", SURS)
     n["returns"] = len(rows) - 1
 
@@ -288,7 +295,7 @@ def write_documents(W, T_, CF, FILES):
             ["Sheet 'Settled stock' gives the dwelling stock on which the 2025 settlement was made, by municipality."],
             ["Sheet 'Outstanding items' lists, dwelling by dwelling, the events to the stock booked in the 2025 "
              "settlement that the cadastre had not entered by the reading of 13 January 2025."],
-            ["Prepared by the register-based statistics unit; approved for sending on 18 December 2025."]]
+            ["Prepared by Nives Bevc, register-based statistics unit; approved for sending on 18 December 2025."]]
     p = os.path.join(T_, FILES["annex"])
     xlsx(p, [("Annex", note, None), ("Settled stock", srows, 0), ("Outstanding items", irows, 0)], "Nives Bevc",
          "Nives Bevc", T(2025, 12, 9, 11, 26), T(2025, 12, 18, 9, 3), "Settlement 2025, annex", SURS,
@@ -319,12 +326,12 @@ def write_documents(W, T_, CF, FILES):
             j += size
             k += 1
             pb = who[int(rng.integers(len(who)))]
-            start = min(v["date"] for v in grp)
-            prop = start - dt.timedelta(days=int(rng.integers(30, 120)))
+            start = min(v["first"] for v in grp)
+            prop = world.workday_on_or_before(start - dt.timedelta(days=int(rng.integers(30, 120))))
             end = max(v["date"] for v in grp) + dt.timedelta(days=int(rng.integers(5, 40)))
-            end = min(end, dt.date(2026, 11, 27))
+            end = world.workday_on_or_before(min(end, dt.date(2026, 11, 27)))
             arows.append(["OP-%s-%03d" % (c, k % 1000), c, mt[c]["name"], mt[c]["ue"], pb, why[pb], prop,
-                          start - dt.timedelta(days=int(rng.integers(0, 6))), end,
+                          world.workday_on_or_before(start - dt.timedelta(days=int(rng.integers(0, 6)))), end,
                           len(grp) + int(rng.integers(0, max(2, len(grp) // 3)))])
     p = os.path.join(T_, FILES["areas"])
     xlsx(p, [("Programme", arows, 0)], "Damir Sever", "Damir Sever", T(2025, 12, 15, 9, 40), T(2026, 10, 30, 12, 18),
@@ -356,6 +363,7 @@ def campaign_report(W, path, orders):
              Spacer(1, 30),
              Paragraph("Ljubljana, 4 December 2026", S["p"]),
              Paragraph("Ref. 0610-38/2026-41", S["p"]),
+             Paragraph("Prepared by Blanka Kosi, campaign coordinator, with the regional units", S["p"]),
              PageBreak()]
     story.append(Paragraph("Contents", S["h2"]))
     for t in ("1 Purpose of the campaign", "2 How visits were ordered", "3 How a visit was made and recorded",
@@ -451,6 +459,25 @@ def campaign_report(W, path, orders):
         tab.append([dt.date(2026, mo, 1).strftime("%B"), fmt(mm[(0, mo)][0]), fmt(mm[(0, mo)][1]),
                     fmt(mm[(1, mo)][0]), fmt(mm[(1, mo)][1])])
     story.append(table(tab, [30, 30, 36, 30, 36]))
+    story.append(Paragraph("Each order is counted in the month of its last call, the call at which the finding was "
+                           "recorded.", S["small"]))
+    story.append(Paragraph("On referral, by the item referred", S["h3"]))
+    tab = [["Cohesion region", "Item referred", "Visits", "No registered person found", "Share of visits"]]
+    rb = collections.defaultdict(lambda: [0, 0])
+    for o in orders.values():
+        if o["last"] is None or o["basis"] != "REFERRAL":
+            continue
+        x = rb[(o["region"], o["reason"])]
+        x[0] += 1
+        x[1] += o["last"][1] == "NONE_REGISTERED"
+    for r in (0, 1):
+        for b, label in ((1, "Returned official mail"), (2, "Owner's or landlord's notice")):
+            x = rb[(r, b)]
+            tab.append([REGNAME[r], label, fmt(x[0]), fmt(x[1]), "%.1f %%" % (100 * x[1] / max(1, x[0]))])
+    story.append(table(tab, [40, 44, 22, 40, 26]))
+    story.append(Paragraph("Visits on referral are visits to dwellings about which the post or an owner had already "
+                           "reported that the person might no longer live there, which is why they found nobody "
+                           "registered far more often than area checks.", S["small"]))
     story.append(PageBreak())
     story.append(Paragraph("5 Visits and findings by administrative unit", S["h2"]))
     story.append(Paragraph("The administrative unit is the unit in whose area the dwelling lies.", S["p"]))
@@ -553,7 +580,8 @@ def office_note(W, path, occ, hh, pers, parts, basis):
     story = [Paragraph("Statistical Office of the Republic of Slovenia", S["sub"]),
              Paragraph("The count of occupied dwellings supplied for the housing equalization", S["title"]),
              Paragraph("Note on sources, concepts and the placement of households, count at 1 January 2026",
-                       S["sub"]), Spacer(1, 24), Paragraph("Ljubljana, 30 January 2026", S["p"]), PageBreak()]
+                       S["sub"]), Spacer(1, 24), Paragraph("Ljubljana, 30 January 2026", S["p"]),
+             Paragraph("Sandi Rus, register-based statistics unit", S["p"]), PageBreak()]
     sec = [
         ("1 Purpose", [
             "Each year the Office supplies the Ministry of Finance with a count of occupied dwellings by municipality "
@@ -731,6 +759,8 @@ def circular(path):
          "the case taken together show, for every person registered there at the provisional reading, that the "
          "person had stopped living there before 1 January 2026. The decision on the person's registration need not "
          "state the date.")
+    para("A record that finds a person gone from the address shows how matters stood on the day the record was "
+         "made. It shows when the person left only where it names the day or the month of leaving.")
     para("Where the records show that a person left on or after the reference date, where they show only how the "
          "dwelling stood on the day of the visit, or where they disagree on the date, the register stands and the "
          "dwelling is not taken off the count.")

@@ -89,6 +89,19 @@ def thursday_on_or_after(d):
     return d + dt.timedelta(days=(3 - d.weekday()) % 7)
 
 
+WD = world.workday_on_or_after
+CAL = np.random.default_rng(core.SEED + 9)      # which e-filed records keep the day they were filed on
+
+
+def office_day(d, efile=0.0):
+    """An office's record date on its calendar; an e-filed record keeps a weekend or holiday date at the share given."""
+    if d is None or world.is_workday(d) or d > CUT + dt.timedelta(days=40):
+        return d
+    if efile and d.weekday() >= 5 and CAL.random() < efile:
+        return d
+    return WD(d)
+
+
 # ---------------------------------------------------------------------------------------------------- the records
 def write_records(W, T):
     mt = {m["code"]: m for m in W.mt}
@@ -144,8 +157,10 @@ def write_records(W, T):
     wk = {}
     for b, c in cs:
         wk.setdefault(b, len(wk) + 1)
-        rows.append(["%d/%02d" % (b.isocalendar()[0], b.isocalendar()[1]), d_si(b), c["event"], d_si(c["date"]),
-                     "TUJINA" if c["place"] == "ABROAD" else "RS", c["person"], c["hid"], c["addr"]])
+        # a birth posted before the child's household is formed in the register carries no household number
+        hid = "" if c["event"] == "BIRTH" and CAL.random() < 0.021 else c["hid"]
+        rows.append(["%d/%02d" % (b.isocalendar()[0], b.isocalendar()[1]), d_si(WD(b)), c["event"], d_si(c["date"]),
+                     "TUJINA" if c["place"] == "ABROAD" else "RS", c["person"], hid, c["addr"]])
     n["civil"] = wcsv(os.path.join(T, FILES["civil"]),
                       ["batch_week", "batch_posted", "event", "event_date", "place_of_event", "person_key",
                        "household_id", "address_id"], rows)
@@ -177,6 +192,14 @@ def write_records(W, T):
         fh.write("\n".join(out) + "\n")
     n["foreign"] = nrec
     # (7) referrals and their items
+    for x in W.referrals:
+        x["lodged"] = office_day(x["lodged"])
+        if x["item"] == "RETURNED_MAIL":
+            x["idate"] = office_day(x["idate"], efile=0.12) if x["idate"].weekday() == 5 else office_day(x["idate"])
+        else:
+            x["idate"] = office_day(x["idate"], efile=0.05)
+        if x["idate"] >= x["lodged"]:
+            x["idate"] = world.workday_on_or_before(x["lodged"] - dt.timedelta(days=1))
     rf = sorted(W.referrals, key=lambda x: (x["lodged"], x["refno"], x["person"]))
     rows = [[x["refno"], d_si(x["lodged"]), x["ue"], x["by"], x["person"], x["addr"], dn_s(x["dn"]), x["item"],
              d_si(x["idate"]), x["reason"] or "", d_si(x["left"])] for x in rf]
@@ -184,6 +207,9 @@ def write_records(W, T):
                           ["referral_no", "lodged", "admin_unit", "referred_by", "person_key", "address_id",
                            "dwelling_no", "item", "item_date", "post_reason_code", "tenant_left_date"], rows)
     # (8) procedures
+    for x in W.procedures:
+        for k in ("opened", "decided", "appeal_date"):
+            x[k] = office_day(x[k])
     pr = sorted(W.procedures, key=lambda x: (x["opened"], x["procno"], x["person"]))
     rows = [[x["procno"], x["ue"], x["person"], "" if x["hid"] is None else x["hid"], x["addr"], dn_s(x["dn"]),
              d_iso(x["opened"]), d_iso(x["decided"]), x["outcome"], d_iso(x["nlf"]), x["appeared"], x["appeal"],
@@ -204,7 +230,10 @@ def write_records(W, T):
                         "occupants_moved_in", "statement_by", "statement_month", "statement_about_person",
                         "inspector"], rows)
     # (12) change log
-    cl = sorted(W.changelog, key=lambda c: (c["posted"], c["ko"], c["bno"], c["pno"], c["type"]))
+    for c in W.changelog:
+        c["posted"] = office_day(c["posted"])
+    cl = sorted([c for c in W.changelog if c["posted"] <= CUT],
+                key=lambda c: (c["posted"], c["ko"], c["bno"], c["pno"], c["type"]))
     rows = []
     seq = 731_000
     for c in cl:
@@ -216,7 +245,13 @@ def write_records(W, T):
                            "ST_DELA_STAVBE", "EID_HISNA_STEVILKA", "ST_STANOVANJA", "PARCELA", "PREDHODNI_DEL",
                            "NASLEDNJI_DEL", "NOVA_RABA"], rows, ";", True)
     # (14) decisions
-    de = sorted(W.decisions, key=lambda d: (d["decided"], d["mun"], d["ko"], d["bno"]))
+    for d in W.decisions:
+        d["decided"] = office_day(d["decided"])
+        d["effective"] = office_day(d["effective"])
+        if d["decided"] > d["effective"]:
+            d["decided"] = world.workday_on_or_before(d["effective"])
+    de = sorted([d for d in W.decisions if d["decided"] <= CUT],
+                key=lambda d: (d["decided"], d["mun"], d["ko"], d["bno"]))
     rows = []
     for k, d in enumerate(de):
         rows.append(["%s-%d/%d" % ("351" if d["type"] != "DEMOLITION_NOTICE" else "354", 40 + (k * 37) % 9000,
@@ -227,7 +262,12 @@ def write_records(W, T):
                           ["decision_no", "municipality_code", "municipality", "decision_type", "decided",
                            "effective_from", "ko_id", "building_no", "part_no", "parcel_no", "address_id"], rows)
     # (15) accommodation
-    ac = sorted(W.accom, key=lambda a: (a["reg"], a["mun"], a["addr"]))
+    for a in W.accom:
+        a["reg"] = office_day(a["reg"], efile=0.06)
+        a["dereg"] = office_day(a["dereg"], efile=0.06)
+        if a["dereg"] is not None and a["dereg"] > CUT:
+            a["dereg"] = None
+    ac = sorted([a for a in W.accom if a["reg"] <= CUT], key=lambda a: (a["reg"], a["mun"], a["addr"]))
     rows = []
     rid = 100_000
     for a in ac:
@@ -358,8 +398,10 @@ def write_figures(CF, n):
                           "room_dwellings": int(min(CF[r]["due"] - 250000 * CF[r]["class"],
                                                     250000 * (CF[r]["class"] + 1) - CF[r]["due"]) // 450)}
                       for r in REGNAME}
+    import verify
+    fig["pack_routes"] = verify.pack_routes(os.path.join(TASK, "target"))
     with open(os.path.join(HERE, "figures.json"), "w") as fh:
-        json.dump(fig, fh, indent=1, sort_keys=True)
+        json.dump(fig, fh, indent=1, sort_keys=True, default=lambda x: x.item() if hasattr(x, "item") else str(x))
     write_effort(fig)
 
 
@@ -373,7 +415,7 @@ def write_effort(fig):
     Zn, Vn = REGNAME
     short2 = [core.step2_counts(w2[r], "address") for r in (0, 1)]
     found = {r: fig["golden"][r]["found"] for r in REGNAME}
-    bands = {"F1a": ((1990, 2140), (1723, 1830)), "F1b": ((1505, 1696), (1165, 1295)),
+    bands = {"F1a": ((2008, 2159), (1724, 1831)), "F1b": ((1578, 1738), (1158, 1293)),
              "F2a": ((2020, 2144), (1673, 1777)), "F2b": ((946, 1032), (1061, 1127)),
              "F3b": ((1240, 1316), (1100, 1168)), "F3c": ((637, 677), (342, 364))}
 
@@ -411,7 +453,7 @@ def write_effort(fig):
     results.append({"id": "R7", "name": "the reserve class of each region", "graded_as": "Recommendation",
                     "figure": "call", "depends": ["R1", "R2", "R3", "R4", "R5", "R6"], "independent": "",
                     "golden": fig["call"], "ordered": True, "precedent": ["L11", "L70"],
-                    "passes": {"quick": {"value": cls(26, 31), "grade": "missed",
+                    "passes": {"quick": {"value": cls(25, 31), "grade": "missed",
                                          "why": "the provisional count less every finding of the campaign"},
                                "careful": {"value": cls(33, 37), "grade": "missed",
                                            "why": "both short routes: the posting read alone and the frame as the stock"},
@@ -431,7 +473,7 @@ def write_effort(fig):
                     {"name": "both short routes (the careful but hurried pass)", "answer": cls(33, 37)},
                     {"name": "step 2 short route alone", "answer": cls(34, 38)},
                     {"name": "step 3 short route alone", "answer": cls(34, 38)},
-                    {"name": "direct: the provisional count less the findings", "answer": cls(26, 31)},
+                    {"name": "direct: the provisional count less the findings", "answer": cls(25, 31)},
                     {"name": "rigorous standard route", "answer": cls(35, 38)},
                     {"name": "generous", "answer": cls(41, 45)}, {"name": "calibrated", "answer": cls(37, 39)},
                     {"name": "hedge", "answer": cls(36, 40)}, {"name": "cut-off", "answer": cls(34, 38)}],

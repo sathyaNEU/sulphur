@@ -69,7 +69,7 @@ def main():
     g3 = [core.step3_counts(w) for w in w3]
     both = [int(rng.binomial(g3[r][2], 0.08)) for r in (0, 1)]
     late = [int(rng.poisson((18, 12)[r])) for r in (0, 1)]
-    bands = {"off": ((1990, 2140), (1723, 1830)), "after": ((1505, 1696), (1165, 1295)),
+    bands = {"off": ((2008, 2159), (1724, 1831)), "after": ((1578, 1738), (1158, 1293)),
              "newly": ((2020, 2144), (1673, 1777)), "vacated": ((946, 1032), (1061, 1127)),
              "lacked": ((1240, 1316), (1100, 1168)), "left": ((637, 677), (342, 364))}
 
@@ -92,6 +92,20 @@ def main():
         check("SF1", not inside(w1[r]["stated_only"], *bands["off"][r]) and not inside(w1[r]["found"], *bands["off"][r]),
               "%s: decisions with a stated date only (%d) and every finding (%d) fall outside the interval" % (
                   core.REGIONS[r], w1[r]["stated_only"], w1[r]["found"]))
+    check("SF1", "shows how matters stood on the day the record was made" in circ and
+          "only where it names the day or the month of leaving" in circ,
+          "the circular: a record that finds a person gone shows the day it was made, and the day of leaving only "
+          "where it names it")
+    for r, name in enumerate(core.REGIONS):
+        n_late = len(sets["after_late_item"][r])
+        check("SF1", not inside(n_late, *bands["after"][r]) and not inside(w1[r]["after_item"], *bands["after"][r])
+              and abs(n_late - w1[r]["after_item"]) <= 20,
+              "%s: every item dated on or after the reference date read as a later departure gives %d from the files "
+              "(core %d; the files also hold the items of second orders), outside the interval" % (
+                  name, n_late, w1[r]["after_item"]))
+        check("SF1", settle(r, core.step2_counts(w2[r]), g3[r][1] + late[r], g3[r][2])[1] == gold[name]["class"],
+              "%s: under that reading no dwelling comes off that the golden keeps, so the class stays %d" % (
+                  name, gold[name]["class"]))
     check("SF2", "counted at its address and makes no dwelling newly occupied" in circ,
           "the circular's sentence on the dwelling a household is counted in")
     for r in (0, 1):

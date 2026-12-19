@@ -73,64 +73,52 @@ class Ids:
                 return t
 
 
-def step1_rows(rng, r):
-    """core.step1_world's draws, in its order, kept as rows (core returns only the counts)."""
-    visited = int(rng.poisson((24600, 23400)[r]))
-    n = int(rng.binomial(visited, (0.240, 0.205)[r]))
-    npers = rng.choice([1, 2, 3, 4], n, p=[0.62, 0.22, 0.10, 0.06])
-    flag = rng.choice(4, n, p=[0.83, 0.06, 0.04, 0.07])
-    hh_before = rng.random(n) < (0.62, 0.65)[r]
-    case_ev = rng.choice(3, n, p=[0.35, 0.42, 0.23])
-    idx = np.repeat(np.arange(n), npers)
-    first = np.r_[True, idx[1:] != idx[:-1]]
-    stag = (~first) & (rng.random(idx.size) < 0.15)
-    p_before = np.where(stag, ~hh_before[idx], hh_before[idx])
-    drift = rng.random(idx.size) < 0.10
-    p_ev = np.where(drift, rng.choice(3, idx.size, p=[0.35, 0.42, 0.23]), case_ev[idx])
-    conflict = (p_ev == 1) & (rng.random(idx.size) < 0.07)
-    return {"visited": visited, "found": n, "npers": npers, "flag": flag, "idx": idx, "p_before": p_before,
-            "p_ev": p_ev, "conflict": conflict}
+def easter_monday(y):
+    a, b, c = y % 19, y // 100, y % 100
+    d, e = b // 4, b % 4
+    g = (8 * b + 13) // 25
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = c // 4, c % 4
+    l_ = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l_) // 451
+    mo = (h + l_ - 7 * m + 114) // 31
+    da = (h + l_ - 7 * m + 114) % 31 + 1
+    return dt.date(y, mo, da) + dt.timedelta(days=1)
 
 
-def classify1(s):
-    """The golden reading of each finding, as core.step1_world counts it."""
-    n, idx = s["found"], s["idx"]
+def is_workday(d):
+    """Monday to Friday less the Slovenian public holidays that are days off."""
+    if d.weekday() >= 5:
+        return False
+    if (d.month, d.day) in ((1, 1), (1, 2), (2, 8), (4, 27), (5, 1), (5, 2), (6, 25), (8, 15), (10, 31), (11, 1),
+                            (12, 25), (12, 26)):
+        return False
+    return d != easter_monday(d.year)
 
-    def every(m):
-        return np.bincount(idx, weights=m.astype(float), minlength=n) == s["npers"]
 
-    def some(m):
-        return np.bincount(idx, weights=m.astype(float), minlength=n) > 0
-    pe, pb, cf = s["p_ev"], s["p_before"], s["conflict"]
-    clean = s["flag"] == 0
-    off = clean & every((pe < 2) & pb & ~cf)
-    after = clean & some((pe < 2) & ~pb & ~cf) & ~some(cf)
-    disagree = clean & some(cf)
-    visit_only = clean & some(pe == 2) & ~off & ~after & ~some(cf)
-    stated_only = clean & every((pe == 0) & pb)
-    return {"off": off, "after": after, "disagree": disagree, "visit_only": visit_only, "stated_only": stated_only}
+def workday_on_or_after(d):
+    """The first working day of the offices on or after d (weekends and Slovenian public holidays left out)."""
+    while not is_workday(d):
+        d += dt.timedelta(days=1)
+    return d
+
+
+def workday_on_or_before(d):
+    while not is_workday(d):
+        d -= dt.timedelta(days=1)
+    return d
 
 
 def draw_core():
     """The latent state, drawn exactly as core.main draws it, then the generator handed on for the records."""
     rng = np.random.default_rng(core.SEED)
     prov = core.municipalities(rng)
-    s1 = [step1_rows(rng, r) for r in (Z, V)]
+    s1 = [core.step1_world(rng, r) for r in (Z, V)]
     w2 = [core.step2_world(rng, r) for r in (Z, V)]
     w3 = [core.step3_world(rng, r) for r in (Z, V)]
     gold3 = [core.step3_counts(w) for w in w3]
     both13 = [int(rng.binomial(gold3[r][2], 0.08)) for r in (Z, V)]
     late3 = [int(rng.poisson((18, 12)[r])) for r in (Z, V)]
-    # the replica of step 1 draws what core.step1_world draws
-    chk = np.random.default_rng(core.SEED)
-    core.municipalities(chk)
-    for r in (Z, V):
-        w = core.step1_world(chk, r)
-        c = classify1(s1[r])
-        assert (w["visited"], w["found"]) == (s1[r]["visited"], s1[r]["found"])
-        assert w["off"] == int(c["off"].sum()) and w["after"] == int(c["after"].sum())
-        assert w["disagree"] == int(c["disagree"].sum()) and w["visit_only"] == int(c["visit_only"].sum())
-        assert w["flags"] == [int((s1[r]["flag"] == k).sum()) for k in (1, 2, 3)]
     return rng, prov, s1, w2, w3, gold3, both13, late3
 
 
@@ -187,9 +175,11 @@ class World:
     # ------------------------------------------------------------------ the build
     def build(self):
         rng = self.rng
-        # cadastral municipalities: each municipality holds a block of four-digit codes
+        # cadastral municipalities: each municipality holds a block of four-digit codes; the numbering runs over the
+        # country area by area (statistical region, then administrative unit, the unit's seat first), as the
+        # cadastre's own numbering clusters by place
         nxt = 1
-        for m in sorted(self.mt, key=lambda x: x["code"]):
+        for m in sorted(self.mt, key=lambda x: (x["stat"], x["ue"], x["name"] != x["ue"], x["name"])):
             k = max(2, int(round(3 + m["pop"] ** 0.75 * 1.6)))
             self.ko_of[m["code"]] = np.arange(nxt, nxt + k)
             nxt += k + int(rng.integers(0, 4))
@@ -211,8 +201,19 @@ class World:
             return mby[codes[int(rng.choice(len(codes), p=pw))]]
 
         s1, w2, w3 = self.s1[r], self.w2[r], self.w3[r]
-        c1 = classify1(s1)
+        c1 = s1["findings"]
         F = {"prov": int(sum(prov_m.values())), "prov_m": prov_m}
+        # the administrative units ranked by provisional count (core's unit 0 is the region's largest)
+        ue_tot = {}
+        for m in ml:
+            ue_tot[m["ue"]] = ue_tot.get(m["ue"], 0) + prov_m[m["code"]]
+        units = sorted(ue_tot, key=lambda u: -ue_tot[u])
+        assert len(units) == core.CAMPAIGN["units"][r]
+        self.unit_muns = getattr(self, "unit_muns", {})
+        for k, u in enumerate(units):
+            cs = [m["code"] for m in ml if m["ue"] == u]
+            w = np.array([prov_m[c] for c in cs], float)
+            self.unit_muns[(r, k)] = (cs, w / w.sum())
 
         # ========== step 3: the stock events and where they happen ==========
         e = w3
@@ -254,7 +255,7 @@ class World:
                                 & (merge_bin == 0))
         idx13 = rng.choice(cand13, self.both13[r], replace=False)
         off_rows = np.flatnonzero(c1["off"])
-        single = off_rows[s1["npers"][off_rows] == 1]
+        single = off_rows[c1["npers"][off_rows] == 1]
         rows13 = rng.choice(single, self.both13[r], replace=False)
         # merge partners: for each event that a pairing at the place takes for another, an event of the same
         # direction in 2025 whose registers are disjoint from it, with the same lack status where it can be had
@@ -480,8 +481,8 @@ class World:
 
         # ======== step 1: the campaign's findings, their case files and the visits ========
         n1 = s1["found"]
-        flag = s1["flag"]
-        pidx = np.split(np.arange(s1["idx"].size), np.cumsum(s1["npers"])[:-1])
+        flag = c1["flag"]
+        f_unit = s1["orders"]["unit"][c1["order"]]
         loc1 = [None] * n1
         hh1 = {}
         s3_both = {}
@@ -490,11 +491,10 @@ class World:
         for i in range(n1):
             if flag[i] == 2 or i in both_rows:
                 continue
-            mun = self.pick_mun_r(r, prov_m)
-            j = self.take(gen, mun, occ=(flag[i] != 1))
+            j = self.take_in_unit(gen, r, int(f_unit[i]), occ=(flag[i] != 1))
             loc1[i] = loc_gen(j)
             if flag[i] != 1:
-                hid = new_hh(s1["npers"][i], basis_for(j))
+                hid = new_hh(c1["npers"][i], basis_for(j))
                 hh_of[j] = [hid]
                 hh1[i] = hid
             loc1[i]["j"] = j
@@ -579,7 +579,7 @@ class World:
         # the dwellings two items touch: step 1's dwelling is the step 3 part
         for q, i in enumerate(idx13):
             row = int(rows13[q])
-            mun = self.pick_mun_r(r, prov_m)
+            mun = self.unit_mun(r, int(f_unit[row]))
             hs = bool(rng.random() < 0.45)
             j = self.take(gen, mun, occ=True, nb_free=True, house=hs, multi_dn=not hs)
             loc = loc_gen(j)
@@ -687,7 +687,7 @@ class World:
                 self.households.append({"region": r, "hid": h[0], "mun": p["mun"], "ko": p["ko"], "bno": p["bno"],
                                         "pno": p["pno"], "addr": p["addr"], "members": h[1], "basis": h[2]})
         # ======== the case files of step 1 ========
-        self.step1_records(r, s1, c1, loc1, hh1, s3_both, ue_of, gen, prov_m, mby)
+        self.step1_records(r, s1, loc1, hh1, ue_of, gen)
         # ======== step 3's records ========
         self.step3_records(r, w3, ev_loc, ev_mun, miss_bin, merge_bin, partner, is_late, lack, known, sel, standing,
                            ue_of, persons, new_hh, members_draw, gen, prov_m)
@@ -695,6 +695,23 @@ class World:
         F["loc1"], F["c1"], F["rows13"], F["idx13"], F["ev_loc"] = loc1, c1, rows13, idx13, ev_loc
         F["lack"], F["is_late"], F["ev_mun"] = lack, is_late, [m["code"] for m in ev_mun]
         self.texture(r, gen, hh_of, ue_of, prov_m, loc_gen, members_draw)
+
+    def unit_mun(self, r, unit):
+        cs, w = self.unit_muns[(r, unit)]
+        return cs[int(self.rng.choice(len(cs), p=w))]
+
+    def take_in_unit(self, gen, r, unit, occ=None):
+        """A generic part in a municipality of the administrative unit, the municipality drawn by its count."""
+        mun = self.unit_mun(r, unit)
+        try:
+            return self.take(gen, mun, occ=occ)
+        except RuntimeError:
+            for c in self.unit_muns[(r, unit)][0]:
+                try:
+                    return self.take(gen, c, occ=occ)
+                except RuntimeError:
+                    continue
+            raise
 
     def pick_mun_r(self, r, prov_m):
         codes = list(prov_m)
@@ -728,12 +745,9 @@ class World:
     def post_time(self, d):
         """A counter posting time on a working day: office hours, a later e-filing tail."""
         rng = self.rng
-        while d.weekday() >= 5 or d in HOLIDAYS:
-            d += dt.timedelta(days=1)
+        d = workday_on_or_after(d)
         if d > CUT:
-            d = CUT
-            while d.weekday() >= 5:
-                d -= dt.timedelta(days=1)
+            d = workday_on_or_before(CUT)
         h = int(rng.choice([8, 9, 10, 11, 12, 13, 14, 15], p=[.14, .17, .17, .15, .13, .1, .08, .06]))
         return dt.datetime(d.year, d.month, d.day, h, int(rng.integers(0, 60)), int(rng.integers(0, 60)))
 
@@ -864,179 +878,195 @@ class World:
         return dt.date(d.year, d.month, 1)
 
     # ------------------------------------------------------------------ step 1's records
-    def step1_records(self, r, s, c, loc1, hh1, s3_both, ue_of, gen, prov_m, mby):
+    def step1_records(self, r, s, loc1, hh1, ue_of, gen):
+        """Every order of the campaign as its records: the referral's item, the calls, and for the dwellings found
+        without a registered resident the administrative unit's procedures and the dated facts of the case."""
         rng = self.rng
         ids = self.ids
+        O, Fd, P = s["orders"], s["findings"], s["persons"]
         n = s["found"]
-        flag = s["flag"]
-        pid = np.split(np.arange(s["idx"].size), np.cumsum(s["npers"])[:-1])
-        firsts = [i for i in range(n) if flag[i] != 2]
-        pair_of = {}
-        for i in range(n):
-            if flag[i] == 2:
-                pair_of[i] = int(firsts[int(rng.integers(len(firsts)))])
-        regname = r
-        area_codes = {}
-        self.campaign_dwellings = getattr(self, "campaign_dwellings", {})
-        visits = []
-        nonfind = s["visited"] - s["found"]
+        flag, npers, row = Fd["flag"], Fd["npers"], Fd["order"]
+        pstart = np.r_[0, np.cumsum(npers)[:-1]]
+        fin_of = {int(row[i]): i for i in range(n)}
+        keys = {}
+        self.order_reason = getattr(self, "order_reason", {})
+        REFD = core.D_REF
+
+        def left_date(k):
+            return dday(int(O["left"][k]))
+
+        def month_on_side(before, day):
+            if before:
+                return dt.date(2025, int(rng.integers(1, 13)), 1)
+            return dt.date(2026, int(rng.integers(1, dday(day).month + 1)), 1)
+
+        def date_on_side(before, day):
+            if before:
+                return dt.date(2025, 1, 15) + dt.timedelta(days=int(rng.integers(0, 350)))
+            span = max(2, day - REFD - 3)
+            return REF + dt.timedelta(days=int(rng.integers(0, span)))
+
+        def item_row(k, person, loc, reason=None, left=None, as_mail=False):
+            basis = int(O["basis"][k])
+            lodged = dday(int(O["lodged"][k]))
+            idate = dday(int(O["item"][k]))
+            refno = "NPP-%05d/%d" % (ids.num(1, 99999), lodged.year)
+            if basis == 1 or as_mail:
+                by, item = "POST", "RETURNED_MAIL"
+            else:
+                by, item = "OWNER", "OWNER_NOTICE"
+            self.referrals.append({"region": r, "refno": refno, "lodged": lodged, "by": by, "person": person,
+                                   "addr": loc["addr"], "dn": loc["dn"], "item": item, "idate": idate,
+                                   "reason": reason if item == "RETURNED_MAIL" else None,
+                                   "left": left if item == "OWNER_NOTICE" else None, "ue": ue_of[loc["mun"]]})
+
+        def calls(k, loc, outcome, moved_in=None, stmts=(), other_occ=False):
+            basis = int(O["basis"][k])
+            order = self.order_ref(r, "REFERRAL" if basis > 0 else "AREA")
+            self.order_reason[order] = basis
+            self.visit_calls(r, order, "REFERRAL" if basis > 0 else "AREA", loc, int(O["day"][k]),
+                             int(O["lodged"][k]) if basis > 0 else -1, outcome, ue_of, moved_in=moved_in, stmts=stmts,
+                             other_occ=other_occ)
+
+        # ---- the dwellings found without a registered resident, each on its first order ----
         for i in range(n):
             if flag[i] == 2:
                 continue
+            k = int(row[i])
+            basis, day, item = int(O["basis"][k]), int(O["day"][k]), int(O["item"][k])
             loc = loc1[i]
-            keys = [ids.key() for _ in range(s["npers"][i])]
-            hid = hh1.get(i)
-            visit_day = dt.date(2026, 2, 9) + dt.timedelta(days=int(rng.integers(0, 245)))
-            while visit_day.weekday() >= 5:
-                visit_day += dt.timedelta(days=1)
-            items = []
-            stmts = []
-            moved_in = None
+            pk = [ids.key() for _ in range(int(npers[i]))]
+            keys[i] = pk
+            stmts, moved_in = [], None
+            names = bool(Fd["names_day"][i])
             if flag[i] == 1:
-                hid = [ids.num(5_000_000_000, 5_999_999_999), int(s["npers"][i]), ""]
-                dec = dt.date(2025, 7, 1) + dt.timedelta(days=int(rng.integers(0, 190)))
-                for k in keys:
-                    self.procedures.append(self.proc(r, loc, k, hid[0], ue_of, opened=dec - dt.timedelta(days=int(rng.integers(30, 90))),
-                                                     decided=dec, outcome="STRUCK",
-                                                     nlf=dec - dt.timedelta(days=int(rng.integers(60, 400))) if rng.random() < 0.5 else None))
-                basis = "AREA"
+                # struck before the provisional reading on an earlier procedure
+                lo = (item if basis > 0 else int(O["left"][k])) + 20
+                dec_n = int(core.LAST_WORK[int(rng.integers(lo, core.D_READ - 2))])
+                hidv = ids.num(5_000_000_000, 5_999_999_999)
+                for q, key in enumerate(pk):
+                    opened = workday_on_or_before(dday(dec_n) - dt.timedelta(days=int(rng.integers(15, 60))))
+                    nlf = None
+                    if rng.random() < 0.5:
+                        nlf = left_date(k) if q == 0 else date_on_side(True, day)
+                        nlf = min(nlf, dday(dec_n) - dt.timedelta(days=5))
+                    self.procedures.append(self.proc(r, loc, key, hidv, ue_of, opened, dday(dec_n), "STRUCK", nlf))
             else:
-                hid = hid
-                ap_person = int(rng.integers(len(keys))) if flag[i] == 3 else -1
+                hid = hh1[i]
+                ap_person = int(rng.integers(len(pk))) if flag[i] == 3 else -1
                 ap_kind = "APPEARED" if rng.random() < 0.6 else "APPEAL"
-                for q, k in enumerate(keys):
-                    gi = pid[i][q]
-                    pe, pb, cf = int(s["p_ev"][gi]), bool(s["p_before"][gi]), bool(s["conflict"][gi])
+                item_dates = basis > 0 and (item < REFD or names)
+                for q, key in enumerate(pk):
+                    g = pstart[i] + q
+                    pe, pb, cf = int(P["p_ev"][g]), bool(P["p_before"][g]), bool(P["conflict"][g])
+                    first = q == 0
                     nlf = None
                     if pe == 0:
-                        nlf = self.date_before(visit_day) if pb else self.date_after(visit_day)
+                        nlf = left_date(k) if first else date_on_side(pb, day)
                     elif pe == 1:
-                        facts = self.dated_facts(pb, cf, len(keys) == 1, visit_day)
-                        for f in facts:
-                            if f[0] == "MAIL":
-                                items.append(("POST", k, "RETURNED_MAIL", f[1], rng.choice(["MOVED", "UNKNOWN"]), None))
-                            elif f[0] == "OWNER":
-                                nd = min(f[1] + dt.timedelta(days=int(rng.integers(3, 50))), visit_day - dt.timedelta(days=13))
-                                items.append(("OWNER", k, "OWNER_NOTICE", max(nd, f[1]), None, f[1]))
-                            elif f[0] == "STATEMENT":
-                                stmts.append((k, f[1]))
-                            elif f[0] == "MOVEDIN":
-                                moved_in = f[1]
-                    decided = visit_day + dt.timedelta(days=int(rng.integers(25, 110)))
-                    decided = min(decided, CUT - dt.timedelta(days=int(rng.integers(0, 6))))
-                    opened = visit_day + dt.timedelta(days=int(rng.integers(3, 20)))
-                    if opened >= decided:
-                        opened = decided - dt.timedelta(days=5)
-                    if q == ap_person:
-                        if ap_kind == "APPEARED":
-                            self.procedures.append(self.proc(r, loc, k, hid[0], ue_of, opened, decided, "DISCONTINUED",
-                                                             None, appeared=True))
+                        own = (left_date(k).replace(day=1) if first else month_on_side(pb, day))
+                        if first and item_dates:
+                            if cf:
+                                stmts.append((key, month_on_side(not pb, day)))
+                        elif cf:
+                            stmts.append((key, own))
+                            stmts.append((key, month_on_side(not pb, day)))
+                        elif npers[i] == 1 and pb and first and int(O["left"][k]) + 6 < min(REFD, day) - 1 and \
+                                rng.random() < 0.35:
+                            lo_m = int(O["left"][k]) + 5
+                            moved_in = dday(int(rng.integers(lo_m, min(REFD, day) - 1)))
                         else:
-                            self.procedures.append(self.proc(r, loc, k, hid[0], ue_of, opened,
-                                                             decided - dt.timedelta(days=30), "STRUCK", nlf,
-                                                             appeal=("UPHELD", min(CUT - dt.timedelta(days=int(rng.integers(0, 4))),
-                                                                     decided + dt.timedelta(days=int(rng.integers(20, 60)))))))
+                            stmts.append((key, own))
+                    opened = workday_on_or_after(dday(day) + dt.timedelta(days=int(rng.integers(3, 20))))
+                    decided = workday_on_or_after(dday(day) + dt.timedelta(days=int(rng.integers(25, 110))))
+                    decided = min(decided, workday_on_or_before(CUT - dt.timedelta(days=int(rng.integers(0, 6)))))
+                    if opened >= decided:
+                        opened = workday_on_or_before(decided - dt.timedelta(days=5))
+                    if q == ap_person and ap_kind == "APPEARED":
+                        self.procedures.append(self.proc(r, loc, key, hid[0], ue_of, opened, decided, "DISCONTINUED",
+                                                         None, appeared=True))
+                    elif q == ap_person:
+                        first_dec = workday_on_or_before(decided - dt.timedelta(days=30))
+                        if first_dec <= opened:
+                            first_dec = workday_on_or_after(opened + dt.timedelta(days=3))
+                        ap_day = workday_on_or_after(decided + dt.timedelta(days=int(rng.integers(20, 60))))
+                        ap_day = min(ap_day, workday_on_or_before(CUT - dt.timedelta(days=int(rng.integers(0, 4)))))
+                        self.procedures.append(self.proc(r, loc, key, hid[0], ue_of, opened, first_dec, "STRUCK", nlf,
+                                                         appeal=("UPHELD", ap_day)))
                     else:
-                        self.procedures.append(self.proc(r, loc, k, hid[0], ue_of, opened, decided, "STRUCK", nlf))
-                basis = "REFERRAL" if items else "AREA"
-            if items:
-                lodged_max = visit_day - dt.timedelta(days=12)
-                refno = "%s-%05d/%d" % ("NPP", ids.num(1, 99999), 2026 if lodged_max.year == 2026 else 2025)
-                for it in items:
-                    lodged = max(it[3] + dt.timedelta(days=int(rng.integers(2, 30))), dt.date(2025, 7, 1))
-                    lodged = min(lodged, lodged_max)
-                    if it[3] > lodged:
-                        lodged = min(it[3] + dt.timedelta(days=2), visit_day - dt.timedelta(days=1))
-                    self.referrals.append({"region": r, "refno": refno, "lodged": lodged, "by": it[0], "person": it[1],
-                                           "addr": loc["addr"], "dn": loc["dn"], "item": it[2], "idate": it[3],
-                                           "reason": it[4], "left": it[5], "ue": ue_of[loc["mun"]]})
-            order = self.order_ref(r, basis)
-            self.visit_calls(r, order, basis, loc, visit_day, "FOUND", ue_of, moved_in=moved_in, stmts=stmts,
-                             other_occ=(moved_in is not None) or rng.random() < 0.18)
-            self.campaign_dwellings[(r, i)] = (loc, order)
-        for i, j in pair_of.items():
-            loc, first_order = self.campaign_dwellings[(r, j)]
-            vday = dt.date(2026, 3, 2) + dt.timedelta(days=int(rng.integers(0, 230)))
-            while vday.weekday() >= 5:
-                vday += dt.timedelta(days=1)
-            self.visit_calls(r, self.order_ref(r, "REFERRAL" if rng.random() < 0.5 else "AREA"), "SECOND", loc, vday,
-                             "FOUND", ue_of)
-        # dwellings visited where a registered person was found
-        for _ in range(nonfind):
-            mun = self.pick_mun_r(r, prov_m)
-            j = self.take(gen, mun, occ=True)
+                        self.procedures.append(self.proc(r, loc, key, hid[0], ue_of, opened, decided, "STRUCK", nlf))
+            if basis > 0:
+                item_row(k, pk[0], loc, reason=str(rng.choice(["MOVED", "UNKNOWN"], p=[0.55, 0.45])),
+                         left=left_date(k) if names else None)
+            calls(k, loc, "FOUND", moved_in=moved_in, stmts=stmts,
+                  other_occ=(moved_in is not None) or rng.random() < 0.18)
+        # ---- a second order on a dwelling already among the findings: the dwelling and household are the first's ----
+        self.second_swapped = getattr(self, "second_swapped", {})
+        for i in np.flatnonzero(flag == 2):
+            k = int(row[i])
+            j = int(Fd["first_of"][i])
+            loc = loc1[j]
+            basis, item = int(O["basis"][k]), int(O["item"][k])
+            if basis > 0:
+                g = pstart[j]
+                pe, pb, cf = int(P["p_ev"][g]), bool(P["p_before"][g]), bool(P["conflict"][g])
+                kj = int(row[j])
+                agrees = pe < 2 and not cf
+                named = bool(Fd["names_day"][i]) and basis == 2 and agrees
+                side = (int(O["left"][kj]) < core.D_REF) if named else (True if item < core.D_REF else None)
+                if side is None or (agrees and side == pb):
+                    item_row(k, keys[j][0], loc, reason=str(rng.choice(["MOVED", "UNKNOWN"], p=[0.55, 0.45])),
+                             left=left_date(kj) if named else None)
+                else:
+                    # mail about a person the first order's case already concerns, returned uncollected
+                    item_row(k, keys[j][0], loc, reason="NOT_COLLECTED", as_mail=True)
+                    self.second_swapped[r] = self.second_swapped.get(r, 0) + 1
+            calls(k, loc, "FOUND")
+        # ---- dwellings visited where a registered person was found living there ----
+        for k in np.flatnonzero(~O["found"]):
+            k = int(k)
+            j = self.take_in_unit(gen, r, int(O["unit"][k]), occ=True)
             b = gen["blds"][gen["b"][j]]
             loc = {"mun": b["mun"], "ko": b["ko"], "bno": b["bno"], "pno": int(gen["pno"][j]), "addr": b["addr"],
                    "dn": int(gen["dn"][j])}
-            vday = dt.date(2026, 2, 9) + dt.timedelta(days=int(rng.integers(0, 245)))
-            while vday.weekday() >= 5:
-                vday += dt.timedelta(days=1)
-            basis = "REFERRAL" if rng.random() < 0.38 else "AREA"
-            self.visit_calls(r, self.order_ref(r, basis), basis, loc, vday, "RESIDENT", ue_of)
+            if int(O["basis"][k]) == 1:
+                item_row(k, ids.key(), loc, reason=str(rng.choice(["REFUSED", "NOT_COLLECTED"], p=[0.3, 0.7])))
+            elif int(O["basis"][k]) == 2:
+                named = rng.random() < 0.6
+                lft = dday(int(O["item"][k]) - int(rng.integers(5, 60))) if named else None
+                item_row(k, ids.key(), loc, left=lft)
+            calls(k, loc, "RESIDENT")
 
     def order_ref(self, r, basis):
         return "%s-%d-%05d" % ("IN" if basis == "REFERRAL" else "PO", 2026, self.ids.num(1, 99999))
 
-    def date_before(self, visit):
-        rng = self.rng
-        if rng.random() < 0.04:
-            return dt.date(2025, 12, 31)
-        return dt.date(2025, 1, 15) + dt.timedelta(days=int(rng.integers(0, 350)))
-
-    def date_after(self, visit):
-        rng = self.rng
-        span = max(2, (visit - REF).days - 3)
-        return REF + dt.timedelta(days=int(rng.integers(1, span)))
-
-    def dated_facts(self, before, conflict, single, visit):
-        """The dated facts a case holds for one person: (kind, date)."""
-        rng = self.rng
-        kinds_b = ["MAIL", "OWNER", "STATEMENT"] + (["MOVEDIN"] if single else [])
-        kinds_a = ["OWNER", "STATEMENT"]
-        out = []
-        if conflict:
-            kb = str(rng.choice(["MAIL", "OWNER", "STATEMENT"]))
-            ka = "STATEMENT" if kb != "STATEMENT" else "OWNER"
-            out.append((kb, self.fact_date(kb, True, visit)))
-            out.append((ka, self.fact_date(ka, False, visit)))
-            return out
-        k = int(rng.choice([1, 2], p=[0.7, 0.3]))
-        pool = kinds_b if before else kinds_a
-        for kd in rng.choice(pool, min(k, len(pool)), replace=False):
-            out.append((str(kd), self.fact_date(str(kd), before, visit)))
-        return out
-
-    def fact_date(self, kind, before, visit):
-        rng = self.rng
-        if kind == "STATEMENT":
-            if before:
-                return dt.date(2025, int(rng.integers(1, 13)), 1)
-            last = max(1, min(visit.month, 9))
-            return dt.date(2026, int(rng.integers(1, last + 1)), 1)
-        if before:
-            return dt.date(2025, 2, 1) + dt.timedelta(days=int(rng.integers(0, 333)))
-        span = max(3, (visit - REF).days - 5)
-        return REF + dt.timedelta(days=int(rng.integers(1, span)))
-
     def proc(self, r, loc, person, hid, ue_of, opened, decided, outcome, nlf, appeared=False, appeal=None):
-        return {"region": r, "procno": "210-%d/%d" % (self.ids.num(100, 99999), decided.year if decided else 2026),
+        return {"region": r, "procno": "210-%d/%d" % (self.ids.num(100, 99999), opened.year),
                 "ue": ue_of[loc["mun"]], "person": person, "hid": hid, "addr": loc["addr"], "dn": loc["dn"],
                 "opened": opened, "decided": decided, "outcome": outcome, "nlf": nlf,
                 "appeared": "Y" if appeared else "N", "appeal": "Y" if appeal else "N",
                 "appeal_result": appeal[0] if appeal else None, "appeal_date": appeal[1] if appeal else None}
 
-    def visit_calls(self, r, order, basis, loc, vday, outcome, ue_of, moved_in=None, stmts=(), other_occ=False):
-        """One to three calls on a dwelling under one order, the last one recording what was found."""
+    def visit_calls(self, r, order, basis, loc, day, lodged, outcome, ue_of, moved_in=None, stmts=(), other_occ=False):
+        """One to three calls on a dwelling under one order, on working days; the last, on the day core gives,
+        records what was found."""
         rng = self.rng
         ncalls = int(rng.choice([1, 2, 3], p=[0.38, 0.40, 0.22]))
         insp = "INS%03d" % int(rng.integers(11, 240))
-        d = vday
-        for c in range(1, ncalls + 1):
+        days = [day]
+        floor = max(core.D_CAMPAIGN[0] - 7, lodged + 1)
+        for _ in range(ncalls - 1):
+            d = int(core.LAST_WORK[days[0] - int(rng.integers(4, 26))])
+            if d < floor:
+                break
+            days.insert(0, d)
+        ncalls = len(days)
+        for c, dn_ in enumerate(days, start=1):
             last = c == ncalls
             h = int(rng.choice(range(8, 20), p=np.array([5, 8, 9, 9, 8, 6, 6, 7, 9, 10, 9, 14]) / 100))
-            row = {"region": r, "order": order, "basis": "AREA" if basis == "AREA" else "REFERRAL",
+            row = {"region": r, "order": order, "basis": basis,
                    "mun": loc["mun"], "ko": loc["ko"], "bno": loc["bno"], "pno": loc["pno"], "addr": loc["addr"],
-                   "dn": loc["dn"], "call": c, "date": d, "time": "%02d:%02d" % (h, int(rng.integers(0, 60))),
+                   "dn": loc["dn"], "call": c, "date": dday(dn_), "time": "%02d:%02d" % (h, int(rng.integers(0, 60))),
                    "result": None, "found": None, "moved_in": None, "stmt_by": None, "stmt_month": None,
                    "stmt_person": None, "inspector": insp, "ue": ue_of[loc["mun"]]}
             if not last:
@@ -1045,24 +1075,25 @@ class World:
                 row["result"] = "REGISTERED_FOUND"
                 row["found"] = "REGISTERED PERSON"
             else:
+                row["result"] = "NONE_REGISTERED"
                 if other_occ or moved_in is not None:
-                    row["result"] = "NONE_REGISTERED"
                     row["found"] = "OTHER OCCUPANTS"
                     row["moved_in"] = moved_in
                 else:
-                    row["result"] = "NONE_REGISTERED"
                     row["found"] = "NOBODY"
             self.visits.append(row)
-            d = d + dt.timedelta(days=int(rng.integers(4, 26)))
-            while d.weekday() >= 5:
-                d += dt.timedelta(days=1)
+        by_used = set()
         for k, month in stmts:
-            self.visits.append({**self.visits[-1], "call": ncalls + 1,
-                                "date": self.visits[-1]["date"] + dt.timedelta(days=int(rng.integers(0, 3))),
+            by = "NEIGHBOUR" if "NEIGHBOUR" not in by_used and rng.random() < 0.7 else "MANAGER"
+            if by in by_used:
+                by = "NEIGHBOUR" if by == "MANAGER" else "MANAGER"
+            by_used.add(by)
+            sd = int(core.LAST_WORK[day]) if rng.random() < 0.6 else \
+                min(core.D_CUT, int(np.flatnonzero(core.WORK[day + 1:])[0]) + day + 1)
+            self.visits.append({**self.visits[-1], "call": ncalls + 1, "date": dday(sd),
                                 "time": "%02d:%02d" % (int(rng.integers(9, 18)), int(rng.integers(0, 60))),
                                 "result": "STATEMENT", "found": None, "moved_in": None,
-                                "stmt_by": str(rng.choice(["NEIGHBOUR", "NEIGHBOUR", "MANAGER"])),
-                                "stmt_month": month, "stmt_person": k})
+                                "stmt_by": by, "stmt_month": month, "stmt_person": k})
             ncalls += 1
 
     # ------------------------------------------------------------------ step 3's records
@@ -1293,7 +1324,7 @@ class World:
                                   "new": lb["addr"], "dn": lb["dn"], "consent": None, "rev": None,
                                   "_tok": ("rev", r, q), "_is": "rev"})
         # births and deaths of 2026 and births of late December, through the civil status register
-        n_b = int(rng.poisson((8900, 9300)[r]))
+        n_b = int(rng.poisson((8941, 9262)[r]))
         n_d = int(rng.poisson((9100, 11200)[r]))
         occ_list = free_occ
         for q in range(n_b + n_d):
@@ -1345,11 +1376,6 @@ class World:
                                      "permit": "EU" if rng.random() < 0.18 else "DOV"})
 
 
-HOLIDAYS = {dt.date(2026, 1, 1), dt.date(2026, 1, 2), dt.date(2026, 2, 9), dt.date(2026, 4, 6), dt.date(2026, 4, 27),
-            dt.date(2026, 5, 1), dt.date(2026, 6, 25), dt.date(2026, 8, 15), dt.date(2026, 10, 31),
-            dt.date(2026, 11, 1), dt.date(2025, 12, 25), dt.date(2025, 12, 26)}
-
-
 def _texture_offices(self, r, gen, ue_of, prov_m, loc_gen):
     """Records of the same offices about other addresses: referrals no visit confirmed, procedures still open or
     decided on a later date, the cadastre's corrections and its 2026 postings, accommodation units outside the
@@ -1369,7 +1395,7 @@ def _texture_offices(self, r, gen, ue_of, prov_m, loc_gen):
             continue
         loc = loc_gen(j)
         k = ids.key()
-        lodged = dt.date(2025, 7, 1) + dt.timedelta(days=int(rng.integers(0, 365)))
+        lodged = workday_on_or_after(dt.date(2025, 7, 1) + dt.timedelta(days=int(rng.integers(0, 365))))
         u = rng.random()
         if u < 0.55:
             item, reason, idate, left = "RETURNED_MAIL", str(rng.choice(["MOVED", "UNKNOWN", "REFUSED", "NOT_COLLECTED"],
@@ -1389,14 +1415,15 @@ def _texture_offices(self, r, gen, ue_of, prov_m, loc_gen):
                                "addr": loc["addr"], "dn": loc["dn"], "item": item, "idate": idate, "reason": reason,
                                "left": left, "ue": ue_of[loc["mun"]]})
         if rng.random() < 0.52:
-            opened = lodged + dt.timedelta(days=int(rng.integers(5, 60)))
+            opened = workday_on_or_after(lodged + dt.timedelta(days=int(rng.integers(5, 60))))
             v = rng.random()
             if v < 0.45 or opened > dt.date(2026, 10, 1):
                 outcome, decided, nlf = "PENDING", None, None
             elif v < 0.8:
-                outcome, decided, nlf = "DISCONTINUED", opened + dt.timedelta(days=int(rng.integers(20, 120))), None
+                outcome, decided, nlf = "DISCONTINUED", workday_on_or_after(
+                    opened + dt.timedelta(days=int(rng.integers(20, 120)))), None
             else:
-                decided = opened + dt.timedelta(days=int(rng.integers(30, 150)))
+                decided = workday_on_or_after(opened + dt.timedelta(days=int(rng.integers(30, 150))))
                 nlf = max(dt.date(2026, 2, 1), decided - dt.timedelta(days=int(rng.integers(10, 90))))
                 outcome = "STRUCK"
             if decided is not None and decided > CUT:
@@ -1415,8 +1442,7 @@ def _texture_offices(self, r, gen, ue_of, prov_m, loc_gen):
             continue
         loc = loc_gen(j)
         posted = dt.date(2025, 1, 2) + dt.timedelta(days=int(rng.integers(0, 697)))
-        while posted.weekday() >= 5 or posted in HOLIDAYS:
-            posted += dt.timedelta(days=1)
+        posted = workday_on_or_after(posted)
         if posted > CUT:
             continue
         typ = str(rng.choice(["CORR_AREA", "CORR_YEAR", "CORR_OWNER", "CORR_GEOMETRY", "CORR_ADDRESS_LINK"],

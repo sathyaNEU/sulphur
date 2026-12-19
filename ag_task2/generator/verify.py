@@ -94,7 +94,8 @@ def region_of_mun(D):
             for m, cr in zip(c["Municipality code"], c["Cohesion region"])}
 
 
-def compute(D):
+def compute(D, O=None):
+    O = O or {}
     reg = region_of_mun(D)
     parts = D["parts"]
     parts["pid"] = parts["KO_ID"] + "-" + parts["ST_STAVBE"] + "-" + parts["ST_DELA_STAVBE"]
@@ -143,11 +144,24 @@ def compute(D):
     rf["idate"] = day_first(rf["item_date"])
     rf["left"] = day_first(rf["tenant_left_date"])
     facts = collections.defaultdict(list)
+    # a record that finds a person gone shows the state on the day it was made, and the day of leaving only where
+    # it names it (the circular, verification)
     for row in rf.itertuples():
-        if row.item == "RETURNED_MAIL" and row.post_reason_code in ("MOVED", "UNKNOWN"):
-            facts[row.person_key].append(row.idate)
-        elif row.item == "OWNER_NOTICE" and not pd.isna(row.left):
-            facts[row.person_key].append(row.left)
+        if row.item == "RETURNED_MAIL" and row.post_reason_code in (("MOVED",) if O.get("no_unknown") else ("MOVED", "UNKNOWN")):
+            if row.idate < REF:
+                facts[row.person_key].append(row.idate)
+        elif row.item == "OWNER_NOTICE":
+            if not pd.isna(row.left):
+                facts[row.person_key].append(row.left)
+            elif row.idate < REF:
+                facts[row.person_key].append(row.idate)
+    # the short reading the circular rules out: an item made on or after the reference date that names no day
+    late_item = set()
+    for row in rf.itertuples():
+        if row.idate >= REF and ((row.item == "RETURNED_MAIL" and row.post_reason_code in ("MOVED", "UNKNOWN")) or
+                                 (row.item == "OWNER_NOTICE" and pd.isna(row.left))):
+            late_item.add(row.person_key)
+    later_by_item = {0: set(), 1: set()}
     off, after = {0: set(), 1: set()}, {0: set(), 1: set()}
     tally = {r: collections.Counter() for r in (0, 1)}
     orders = v.groupby("order_ref").agg(pid=("pid", "first")).reset_index()
@@ -179,9 +193,10 @@ def compute(D):
             ds = []
             if not pd.isna(x.nlf):
                 ds.append(x.nlf)
-            ds += facts.get(x.person_key, [])
-            ds += stmt.get(x.person_key, [])
-            if len({y.person_key for y in persons}) == 1 and p in moved_in:
+            if not O.get("stated_only"):
+                ds += facts.get(x.person_key, [])
+                ds += stmt.get(x.person_key, [])
+            if len({y.person_key for y in persons}) == 1 and p in moved_in and not O.get("no_movedin") and not O.get("stated_only"):
                 ds.append(moved_in[p])
             if not ds:
                 sides.append(None)
@@ -190,8 +205,11 @@ def compute(D):
             if len(b) > 1:
                 conflict = True
             sides.append(b.pop() if len(b) == 1 else "x")
-        if conflict:
+        if conflict and not (O.get("after_first") and any(s_ is False for s_ in sides)):
             tally[r]["disagree"] += 1
+            continue
+        if conflict:
+            after[r].add(p)
             continue
         if all(s is True for s in sides):
             off[r].add(p)
@@ -199,6 +217,8 @@ def compute(D):
             after[r].add(p)
         else:
             tally[r]["visit_only"] += 1
+            if any(x.person_key in late_item for x in persons):
+                later_by_item[r].add(p)
 
     # ======================= late postings =======================
     post = D["post"].copy()
@@ -225,6 +245,12 @@ def compute(D):
             owner_parts[(a, o)].append(p)
     placed_hh = {}
     unplaced_new = []
+    pending = []
+    edate = {}
+    for h_, e_ in zip(late.loc[late["event_type"] == "REG_PERM", "household_id"], late.loc[late["event_type"] == "REG_PERM", "ed"]):
+        edate.setdefault(h_, e_)
+    for h_, f_ in zip(fo["hid"], fo["from"]):
+        edate.setdefault(h_, pd.Timestamp(f_))
     for h, k, a, d, c in arrivals:
         lst = addr_parts.get(a, [])
         p = None
@@ -238,10 +264,14 @@ def compute(D):
             continue
         elif len(lst) == 1:
             p = lst[0][0]
-        elif k in suppl and suppl[k][0] == a and (a, suppl[k][1]) in addr_dn:
+        elif not O.get("alone") and k in suppl and suppl[k][0] == a and (a, suppl[k][1]) in addr_dn:
             p = addr_dn[(a, suppl[k][1])]
-        elif isinstance(c, str) and len(owner_parts.get((a, c), [])) == 1:
+        elif not O.get("alone") and isinstance(c, str) and len(owner_parts.get((a, c), [])) == 1:
             p = owner_parts[(a, c)][0]
+        elif O.get("elim") and isinstance(c, str) and len([q for q in owner_parts.get((a, c), []) if q not in hh_of_part]) == 1:
+            p = [q for q in owner_parts[(a, c)] if q not in hh_of_part][0]
+        if p is None and d <= 0 and len(lst) > 1:
+            pending.append((h, a, edate.get(h)))
         if p is not None:
             placed_hh.setdefault(h, p)
     arrived_parts = set(placed_hh.values())
@@ -263,6 +293,27 @@ def compute(D):
     for p, hs in hh_of_part.items():
         if all(gone_hh.get(h, 0) >= m for h, m in hs) and p not in arrived_parts:
             vacated[part_region[p]].add(p)
+    if O.get("window"):
+        dep = {}
+        for h_, e_ in zip(late.loc[late["event_type"] == "DEREG_ABROAD", "household_id"], late.loc[late["event_type"] == "DEREG_ABROAD", "ed"]):
+            dep[h_] = max(dep.get(h_, e_), e_)
+        for h_, e_ in zip(deaths["household_id"], deaths["ed"]):
+            dep[h_] = max(dep.get(h_, e_), e_)
+        part_addr = dict(zip(parts["pid"], parts["EID_HISNA_STEVILKA"]))
+        vac_at = collections.defaultdict(list)
+        for r_ in (0, 1):
+            for p in vacated[r_]:
+                d_ = max(dep.get(h, pd.Timestamp("1900-01-01")) for h, m in hh_of_part[p])
+                vac_at[part_addr[p]].append((p, d_))
+        taken = set()
+        for h, a, t in pending:
+            if h in placed_hh or t is None:
+                continue
+            c_ = [p for p, d_ in vac_at.get(a, []) if 0 <= (t - d_).days <= O["window"] and p not in taken]
+            if len(c_) == 1:
+                taken.add(c_[0])
+        for r_ in (0, 1):
+            vacated[r_] -= taken
 
     # ======================= the stock =======================
     log = D["log"].copy()
@@ -280,10 +331,14 @@ def compute(D):
     minus_pid = set(before.loc[before["VRSTA_SPREMEMBE"].isin(minus_types), "pid"])
     rt = D["returns"]
     rt = rt[pd.to_datetime(rt["Completed"]) < REF]
+    if O.get("log_only"):
+        rt = rt.iloc[0:0]
     plus_a |= {str(int(x)) for x in rt["Address ID"] if x is not None and not pd.isna(x)}
     dc = D["dec"].copy()
     dc["eff"] = iso(dc["effective_from"])
     dcb = dc[dc["eff"] < REF]
+    if O.get("log_only"):
+        dcb = dcb.iloc[0:0]
     plus_a |= set(dcb.loc[dcb["decision_type"] == "USE_CHANGE_TO_DWELLING", "address_id"].dropna())
     for t, k, b, p in zip(dcb["decision_type"], dcb["ko_id"], dcb["building_no"], dcb["part_no"]):
         if t == "USE_CHANGE_FROM_DWELLING" and isinstance(p, str):
@@ -294,12 +349,16 @@ def compute(D):
     ac["reg"] = day_first(ac["registered"])
     ac["dereg"] = day_first(ac["deregistered"])
     wd = ac[ac["unit_type"] == "WHOLE_DWELLING"]
+    if O.get("log_only"):
+        wd = wd.iloc[0:0]
     acc_out = {(a, dn(d)) for a, d, rg, de in zip(wd["address_id"], wd["dwelling_no"], wd["reg"], wd["dereg"])
                if rg < REF and (pd.isna(de) or de >= REF)}
     for a, d, rg, de in zip(wd["address_id"], wd["dwelling_no"], wd["reg"], wd["dereg"]):
         if not pd.isna(de) and de < REF:
             plus_ad.add((a, dn(d)))
     an = D["annex"]
+    if O.get("log_only") or O.get("no_annex"):
+        an = an.iloc[0:0]
     for s, a, d, p in zip(an["Change"], an["Address ID"], an["Dwelling no."], an["Part ID"]):
         if int(s) > 0:
             plus_ad.add((str(a), -1 if d is None or pd.isna(d) else int(d)))
@@ -308,9 +367,10 @@ def compute(D):
     # occupied dwellings standing on the reference date that the frame lacks
     npa = D["nopart"]
     cand = {(a, dn(d)) for a, d in zip(npa["address_id"], npa["dwelling_no"])}
-    for h, a, d in unplaced_new:
-        if (a, d) not in addr_dn:
-            cand.add((a, d))
+    if not O.get("no_unplaced"):
+        for h, a, d in unplaced_new:
+            if (a, d) not in addr_dn:
+                cand.add((a, d))
     # the municipality of an address, from any register that names one
     addr_mun = {}
     for a_, m in zip(npa["address_id"], npa["municipality_code"]):
@@ -351,8 +411,152 @@ def compute(D):
                            "class": int(due // 250000)}
         res[REGIONS[r]].update({k: tally[r][k] for k in ("visited", "found", "second_order", "struck_before",
                                                           "appeared_appeal", "disagree", "visit_only")})
-    sets = {"off": off, "newly": newly, "vacated": vacated, "lacked": lacked, "left": left}
+    sets = {"off": off, "newly": newly, "vacated": vacated, "lacked": lacked, "left": left,
+            "after_late_item": {r: after[r] | later_by_item[r] for r in (0, 1)}}
     return res, sets
+
+
+def evidence_checks(D):
+    """The data checks the write-up quotes: the consent key against the owners, and the dated records of each kind
+    against the person's other dated records."""
+    R = {}
+    parts = D["parts"].copy(); parts["pid"]=parts["KO_ID"]+"-"+parts["ST_STAVBE"]+"-"+parts["ST_DELA_STAVBE"]
+    parts["dnv"]=parts["ST_STANOVANJA"].map(dn)
+    hh = D["hh"].copy(); hh["pid"]=hh["ko_id"]+"-"+hh["building_no"]+"-"+hh["part_no"]
+    reg = region_of_mun(D); kom=D["ko"]
+    kr = {str(k).zfill(4): reg[str(m).zfill(3)] for k, m in zip(kom["KO code"], kom["Municipality code"])}
+    parts["region"]=parts["KO_ID"].map(kr)
+    # ---- consent key check
+    addr_parts = collections.defaultdict(list)
+    for p,a,d,o in zip(parts.pid, parts.EID_HISNA_STEVILKA, parts.dnv, parts.LASTNIK1_KLJUC): addr_parts[a].append((p,d,o))
+    post = D["post"].copy(); post["ed"]=iso(post.event_date); post["pt"]=pd.to_datetime(post.posted_at)
+    rev=set(post.reverses_posting_id.dropna()); post=post[~post.posting_id.isin(rev)&(post.event_type!="REVERSAL")]
+    late = post[(post.pt>=READ+pd.Timedelta(days=1))&(post.ed<REF)&(post.pt<CUT+pd.Timedelta(days=1))]
+    reg_ = late[late.event_type=="REG_PERM"]
+    n_chk=n_same=n_other=0
+    owner_keys=set(parts.LASTNIK1_KLJUC)
+    for a,d,c in zip(reg_.new_address_id, reg_.dwelling_no, reg_.consent_key):
+        lst=addr_parts.get(a,[])
+        if len(lst)<2 or pd.isna(d) or not isinstance(c,str): continue
+        m=[o for p,dd,o in lst if dd==int(d)]
+        if len(m)!=1: continue
+        n_chk+=1
+        if m[0]==c: n_same+=1
+        elif c in {o for p,dd,o in lst}: n_other+=1
+    R[28] = ("consent key = owner of the dwelling-number part:", n_same, "of", n_chk, "; another part's owner:", n_other)
+    fo=D["foreign"]; fo=fo[(pd.to_datetime(fo["from"])<REF)&(pd.to_datetime(fo["batch"])>READ)]
+    allc = list(reg_.consent_key.dropna())+list(fo.consent)
+    R[31] = ("late registrations with a consent key", len(allc), "matching a first-listed owner key", sum(c in owner_keys for c in allc))
+    # ---- step-1 evidence checks
+    vis=D["visits"].copy(); vis["pid"]=vis.ko_id+"-"+vis.building_no+"-"+vis.part_no
+    vis["moved"]=day_first(vis.occupants_moved_in)
+    st=vis[vis.result=="STATEMENT"].copy(); st["m"]=pd.to_datetime(st.statement_month,format="%m/%Y")
+    stmt=collections.defaultdict(list)
+    for p,m in zip(st.statement_about_person, st.m): stmt[p].append(m)
+    proc=D["proc"].copy(); proc["nlf"]=iso(proc.not_resident_from)
+    rf=D["ref"].copy(); rf["idate"]=day_first(rf.item_date); rf["left"]=day_first(rf.tenant_left_date)
+    pers_of_hh=collections.defaultdict(set)
+    for h,k in zip(proc.household_id, proc.person_key):
+        if isinstance(h,str): pers_of_hh[h].add(k)
+    nlf=collections.defaultdict(list)
+    for k,d in zip(proc.person_key, proc.nlf):
+        if not pd.isna(d): nlf[k].append(d)
+    own=collections.defaultdict(list)
+    for row in rf.itertuples():
+        if row.item=="OWNER_NOTICE":
+            if not pd.isna(row.left): own[row.person_key].append(row.left)
+            elif row.idate<REF: own[row.person_key].append(row.idate)
+    def others(k, exclude_mail=None):
+        return nlf.get(k,[])+own.get(k,[])+stmt.get(k,[])
+    mail=collections.defaultdict(list)
+    for row in rf.itertuples():
+        if row.item=="RETURNED_MAIL" and row.post_reason_code in ("MOVED","UNKNOWN") and row.idate<REF:
+            mail[row.post_reason_code].append(row.person_key)
+    found=set(vis.loc[vis.result=="NONE_REGISTERED","pid"])
+    hh_of_part=collections.defaultdict(list)
+    for h,p in zip(hh.household_id, hh.pid): hh_of_part[p].append(h)
+    fp=set(); 
+    for p in found:
+        for h in hh_of_part.get(p,[]): fp |= pers_of_hh.get(h,set())
+    for code in ("MOVED","UNKNOWN"):
+        agree=tot=0
+        for k in mail[code]:
+            if k not in fp: continue
+            o=others(k)
+            if not o: continue
+            tot+=1; agree += all(d<REF for d in o)
+        R["mail_%s" % code] = ("returned mail", code, "dated before the reference date, agrees with the person's other dated records", agree, "of", tot)
+    # moved-in vs other records of the (single) person
+    mi=vis.dropna(subset=["moved"]).groupby("pid").moved.min()
+    agree=tot=0
+    for p,d in mi.items():
+        ks=set()
+        for h in hh_of_part.get(p,[]): ks|=pers_of_hh.get(h,set())
+        if len(ks)!=1: continue
+        k=ks.pop()
+        o=others(k)+[x for c in mail for kk in [k] if kk in mail[c] for x in []]
+        if not o: continue
+        tot+=1; agree += all((x<REF)==(d<REF) for x in o)
+    R[82] = ("moving-in date agrees with the person's other dated records", agree, "of", tot)
+    md={}
+    for row in rf.itertuples():
+        if row.item=="RETURNED_MAIL" and row.post_reason_code in ("MOVED","UNKNOWN") and row.idate<REF:
+            md.setdefault(row.person_key,[]).append(row.idate)
+    agree=tot=0; n_mi=0
+    for p,d in mi.items():
+        ks=set()
+        for h in hh_of_part.get(p,[]): ks|=pers_of_hh.get(h,set())
+        if len(ks)!=1: continue
+        n_mi+=1
+        k=ks.pop()
+        o=others(k)+md.get(k,[])
+        if not o: continue
+        tot+=1; agree += all((x<REF)==(d<REF) for x in o)
+    R[97] = ("moving-in dates (single-person dwellings)", n_mi, "; with another dated record", tot, "; agree", agree)
+    return R
+
+
+ROUTES = [("golden", {}), ("posting read alone", {"alone": True}), ("elimination", {"elim": True}),
+          ("30 day match", {"window": 30}), ("60 day match", {"window": 60}), ("90 day match", {"window": 90}),
+          ("elimination and the 90 day match", {"elim": True, "window": 90}),
+          ("change log alone", {"log_only": True}), ("last year's outstanding items left out", {"no_annex": True}),
+          ("late arrivals with no part not used", {"no_unplaced": True}),
+          ("later departure ranked before disagreement", {"after_first": True}),
+          ("returned mail UNKNOWN dropped", {"no_unknown": True}), ("moving-in dates dropped", {"no_movedin": True}),
+          ("UNKNOWN and moving-in dates dropped", {"no_unknown": True, "no_movedin": True}),
+          ("decisions that state a date only", {"stated_only": True})]
+
+
+def pack_routes(T):
+    """Every route the write-up names, recomputed from the cut files, with the data checks it quotes."""
+    import copy
+    D0 = load(T)
+    out = {}
+    for name, O in ROUTES:
+        res, sets = compute(copy.deepcopy(D0), O)
+        out[name] = res
+        if name == "golden":
+            out["late items read as later departures"] = {REGIONS[r]: len(sets["after_late_item"][r]) for r in (0, 1)}
+    out["evidence checks"] = {str(k): [x if isinstance(x, (int, str)) else int(x) for x in v]
+                              for k, v in evidence_checks(copy.deepcopy(D0)).items()}
+    for name in [n for n, _ in ROUTES]:
+        for r in REGIONS:
+            g = out["golden"][r]
+            out[name][r]["settled_change"] = out[name][r]["settled"] - g["settled"]
+    for r_, name in enumerate(REGIONS):
+        g = out["golden"][name]
+        base = g["provisional"] - g["off"]
+        a = out["posting read alone"][name]
+        both = base + a["newly"] - a["vacated"]
+        due = 450 * both - 423 * g["provisional"]
+        out.setdefault("both short routes", {})[name] = {"settled": both, "class": int(due // 250000)}
+        s3 = g["settled"] - g["lacked"] + g["left"] - g["both"]
+        out.setdefault("frame as the stock", {})[name] = {"settled": s3,
+                                                          "class": int((450 * s3 - 423 * g["provisional"]) // 250000)}
+        q = g["settled"] + g["off"] - g["found"]
+        out.setdefault("every finding struck", {})[name] = {"settled": q,
+                                                            "class": int((450 * q - 423 * g["provisional"]) // 250000)}
+    return out
 
 
 def check_golden(G, res, sets):

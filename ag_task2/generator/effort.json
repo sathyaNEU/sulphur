@@ -28,31 +28,31 @@
    "depends": [],
    "independent": "the campaign's visit log and the case files",
    "golden": {
-    "Zahodna Slovenija": 2078,
-    "Vzhodna Slovenija": 1777
+    "Zahodna Slovenija": 2096,
+    "Vzhodna Slovenija": 1778
    },
    "bands": {
     "Zahodna Slovenija": [
-     1990,
-     2140
+     2008,
+     2159
     ],
     "Vzhodna Slovenija": [
-     1723,
-     1830
+     1724,
+     1831
     ]
    },
    "passes": {
     "quick": {
-     "Zahodna Slovenija": 5979,
-     "Vzhodna Slovenija": 4882
+     "Zahodna Slovenija": 6046,
+     "Vzhodna Slovenija": 4938
     },
     "thorough": {
-     "Zahodna Slovenija": 2078,
-     "Vzhodna Slovenija": 1777
+     "Zahodna Slovenija": 2096,
+     "Vzhodna Slovenija": 1778
     },
     "careful": {
-     "Zahodna Slovenija": 2078,
-     "Vzhodna Slovenija": 1777
+     "Zahodna Slovenija": 2096,
+     "Vzhodna Slovenija": 1778
     }
    }
   },
@@ -65,17 +65,17 @@
    "depends": [],
    "independent": "the campaign's visit log and the case files",
    "golden": {
-    "Zahodna Slovenija": 1552,
-    "Vzhodna Slovenija": 1201
+    "Zahodna Slovenija": 1627,
+    "Vzhodna Slovenija": 1194
    },
    "bands": {
     "Zahodna Slovenija": [
-     1505,
-     1696
+     1578,
+     1738
     ],
     "Vzhodna Slovenija": [
-     1165,
-     1295
+     1158,
+     1293
     ]
    },
    "passes": {
@@ -84,12 +84,12 @@
      "Vzhodna Slovenija": 0
     },
     "thorough": {
-     "Zahodna Slovenija": 1552,
-     "Vzhodna Slovenija": 1201
+     "Zahodna Slovenija": 1627,
+     "Vzhodna Slovenija": 1194
     },
     "careful": {
-     "Zahodna Slovenija": 1552,
-     "Vzhodna Slovenija": 1201
+     "Zahodna Slovenija": 1627,
+     "Vzhodna Slovenija": 1194
     }
    }
   },
@@ -299,7 +299,7 @@
    "passes": {
     "quick": {
      "value": [
-      "Zahodna Slovenija class 26",
+      "Zahodna Slovenija class 25",
       "Vzhodna Slovenija class 31"
      ],
      "grade": "missed",
@@ -365,7 +365,7 @@
   {
    "name": "direct: the provisional count less the findings",
    "answer": [
-    "Zahodna Slovenija class 26",
+    "Zahodna Slovenija class 25",
     "Vzhodna Slovenija class 31"
    ]
   },
