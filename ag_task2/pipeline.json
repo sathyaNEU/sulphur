@@ -17,7 +17,7 @@
   "subdomain": "census-register-administrative-data-quality",
   "objective": "etl",
   "world": "Ministry of Finance, Budget Directorate (Ljubljana): settlement of the 2027 housing equalization for Zahodna Slovenija and Vzhodna Slovenija on the register count of occupied dwellings at 1 January 2026",
-  "core_level": 5,
+  "core_level": 4,
   "as_of": "2026-12-11",
   "deliverables": [],
   "drawn_at": "2026-12-19T00:00:00Z",
@@ -323,16 +323,22 @@
   },
   "updated": "2026-12-19",
   "stage_name": "draw",
-  "resume": "send-back-reviewer ag_task2 design (re-review), then resume the architect: CLEAR codes generator/core.py; RETURN redraws",
+  "resume": "send-back-reviewer ag_task2 design (the two re-review items), then resume the architect: CLEAR codes generator/core.py; RETURN redraws",
   "draw": {
     "date": "2026-12-19",
-    "state": "solving path revised on the send-back review (REVISE, five items) in DESIGN_NOTE.md (Solving path, Independent steps, Build brief World and Files) and prompt.txt; generator/core.py not coded; card lineage holds v8 with its fate",
+    "state": "solving path revised on the send-back review (REVISE, five items) and on its re-review (REVISE, two items) in DESIGN_NOTE.md; step 1 is the demanding step under a meaning the circular fixes, steps 2 and 3 are the hard steps in the each profile (20, 28, 27), level 4; generator/core.py not coded; card lineage holds v8 with its fate",
     "lessons": [
-      "compare: the inspection campaign's findings read as register error on the reference date, without weighing why each visit was made and what it could see",
-      "link: occupancy counted at the address when the unit is the dwelling, for households posted to an apartment building with no dwelling number",
-      "count: the dwelling stock taken from one source without closing the account from the opening stock, every physical event once"
+      "demanding: every dwelling the inspection campaign found struck, when the circular takes a dwelling off only where the case shows every registered person gone on or before the reference date",
+      "link (hard): occupancy counted at the address when the unit is the dwelling, for households posted to an apartment building with no dwelling number",
+      "count (hard): the dwelling stock taken from one source without closing the account from the opening stock, every physical event once"
     ],
-    "send_back_review": "REVISE on 2026-12-19 answered on paper; one re-review due; precut.py needs send_back_review.md with Verdict: CLEAR before the core is coded",
-    "batch_note": "not to be submitted on the same day or in one batch with task23, task19 or task5"
+    "send_back_review": "REVISE and re-review REVISE (two items) on 2026-12-19, both answered on paper; precut.py needs send_back_review.md with Verdict: CLEAR before the core is coded",
+    "batch_note": "not to be submitted on the same day or in one batch with task23, task19 or task5",
+    "profile": "each",
+    "steps": {
+      "step 1": "demanding, 20, no stump",
+      "step 2": "hard, 28, S2",
+      "step 3": "hard, 27, S3"
+    }
   }
 }
