@@ -281,6 +281,16 @@ Covers EVERY Approved, Submitted, Returned, RUNS, and active READY build so NO r
   - **Step 2** (`declared=None`, `actual=other_analytical`): Independent step 2: Dynamic 6-day antecedent catchment storage peak stage (H2)
   - **Step 3** (`declared=None`, `actual=other_analytical`): Independent step 3: Overbank floodplain and woody-debris bridge-pier backwater stage (H3)
 
+### dr_task2 v9 [READY] — `physical-environmental-sciences` / `anomaly-detection`
+- **Decision & Combine:** form=`multistatute_compliance_order_certification` | combo=`multistatute_conjunctive_compliance_audit` | actual_combine=`multistatute_conjunctive_compliance_audit` | deliv=`viesr_2027_facility_compliance_register.csv, viesr_2027_containment_order_dossier.html, viesr_2027_compliance_audit_workbook.xlsx`
+- **Question:** Which permitted industrial facilities along the Antwerp-Ghent corridor breach a statutory compliance ceiling in the closed archive and require Mandatory Continuous Containment Orders for 2027? Certify every facility's at
+- **Abstract driver:** Certifying which permitted industrial facilities along the Antwerp-Ghent corridor breach one or more physically incommensurable statutory compliance ceilings and enter 2027 Mandatory Continuous Containment Orders fails across every standard linkage, hydrologic
+- **Pack & Hygiene:** doc=`contract_and_operational_memos` | data=`production_mirror_coupled` | roles=`decision_minute, notes_file_or_email, primary_record, second_grain_source, reference_register, exogenous_long_record, unused_distractor` | layer1=Fixed-CET to UTC alignment, 0.9% single-mast meteorological ; irregular geodetic RTK/LiDAR survey point clouds (569-701 no; organic 2-shift and 3-shift CEMS operating telemetry carryin
+- **Skeleton lessons / moves / detection:** lessons=`lagrangian_curved_breeze_plume_facility_linkage, topographic_depression_overflow_containment_catchment, high_leverage_multivariate_regression_masking_mlts` | moves=`multimast_lagrangian_back_trajectory_plume_linkage, priority_flood_topographic_containment_watershed_routing, high_breakdown_multivariate_lts_mcd_regression_screening` | det=`conflict_marker_in_linked_pairs, control_total_gap, residual_by_subgroup`
+  - **Step 1** (`declared=reconciliation_or_entity_linkage`, `actual=reconciliation_linkage`): Independent step 1: Attributed annual acute perimeter vapor exceedance count per facility
+  - **Step 2** (`declared=definition_or_measurement_judgment`, `actual=reconciliation_linkage`): Independent step 2: Uncontained active chemical-handling yard percentage per facility
+  - **Step 3** (`declared=model_or_estimator_choice`, `actual=other_analytical`): Independent step 3: Off-regime continuous multi-analyte CEMS shift percentage per facility
+
 ### ag_task15 v5 [READY] — `product-analytics` / `opportunity-sizing-decision`
 - **Decision & Combine:** form=`cumulative_payback_quarter_timing` | combo=`multi_period_trajectory_or_timing` | actual_combine=`multi_period_forecast` | deliv=`bramley_flexplus_payback_model.xlsx, bramley_flexplus_payback_sizing.py`
 - **Question:** When does Bramley Flex's nationwide Flex-Plus subscription and metered drop-in pod rollout recover its GBP 1.645 million upfront buildout outlay? Capital planning needs an Excel workbook charting the quarterly cumulative

@@ -1,7 +1,7 @@
 {
   "task": "dr_task2",
-  "status": "DESIGN",
-  "stage": 2,
+  "status": "READY",
+  "stage": 5,
   "doctrine": "throughout",
   "v4_hardened": true,
   "domain": "physical-environmental-sciences",
@@ -11,17 +11,23 @@
   "loops": 1,
   "call": "Place exactly six permitted Antwerp-Ghent facilities under 2027 Mandatory Continuous Containment Orders: FAC-01 (Beveren Chlor-Alkali Works, Gate 3 23.02% >= 10.0%), FAC-02 (Kallo Fluoropolymer Park, Gate 1 39 >= 26), FAC-04 (Doel Sulfuric Acid Works, Gate 2 29.04% >= 15.0%), FAC-07 (Evergem Metal-Finishing Works, Gate 3 19.00% >= 10.0%), FAC-09 (Rieme Petrochemical Basin, Gate 1 39 >= 26), and FAC-10 (Sint-Kruis-Winkel Gypsum Depot, Gate 2 25.33% >= 15.0%)",
   "chain": "R1 -> (R2, R3, R4) -> R5",
-  "precut": "PASS (exit 0; 120 checks, 0 FAIL, 1 WARN expected pre-Stage-3 checks.py; corelib level 5, 5/5 consecutive seeds 20260919..20260923)",
-  "template_check": "PASS (exit 0, 0 BLOCK, 0 WARN; max 0/7 axes vs entire portfolio, 0 Gen-1 tells, 0 Gen-2 tells)",
-  "portfolio_audit": "PASS (portfolio_audit.py --enforce exit 0, 0 BLOCK, 0 WARN; max sim 0.12 cos 0.05; doc=contract_and_operational_memos, data=production_mirror_coupled, combine=multistatute_conjunctive_compliance_audit, deliv=csv+html+xlsx; pending cold duplicate-auditor design mode)",
-  "effort": "PASS (exit 0; quick 10.0, careful/reflex 10.0, thorough 100.0; 1-step-missed 60, 2-step-missed 35; rigorous 18, cutoff/hedge 10, generous 18; 0.5 < 1 < 5; level 5; note agrees)",
-  "leak": null,
-  "duplicate_check": null,
-  "judge": null,
-  "holistic": null,
-  "containers": null,
-  "gates": null,
-  "md5": {},
+  "precut": "PASS (exit 0; corelib level 5, 5/5 consecutive seeds 20260919..20260923)",
+  "template_check": "PASS (exit 0, 0 BLOCK, 0 WARN; max 0/7 axes vs entire portfolio, 0 Gen-1/Gen-2/contest tells)",
+  "portfolio_audit": "PASS (portfolio_audit.py --enforce exit 0, 0 BLOCK, 0 WARN; max sim 0.12 cos 0.05; doc=contract_and_operational_memos, data=production_mirror_coupled, combine=multistatute_conjunctive_compliance_audit, deliv=csv+html+xlsx)",
+  "effort": "PASS (exit 0; quick 10.0, careful/reflex 10.0, thorough 100.0; 1-step-missed 60, 2-step-missed 35; rigorous 18, cutoff/hedge 10, generous 18; level 5; tied to figures.json)",
+  "leak": "CLEAR (0 LEAK in leak.py; cold leak-reader Solver's-eye read Verdict: CLEAR on target.zip 312744c7)",
+  "duplicate_check": "UNIQUE (cold duplicate-auditor pack mode 7/7 PASS, 0 FAIL, dup_audit gate exit 0 on prompt.txt 9101c3ce, target.zip 312744c7, golden.zip 56230057)",
+  "judge": "DETERMINISTIC (Holistic Audit v6 determinism mode Pass 3: Verdict: DETERMINISTIC, Rule 8/9/10 PASS, 0 call flips across 29 forks & 5 seeds; single residual submission.md storm-sump RMSE formula citation synced directly to core.py)",
+  "holistic": "DETERMINISTIC (Pass 3 pre-platform audit complete; awaiting platform run)",
+  "containers": "PASS (0 FAIL, 0 WARN across target/scheldt_berth_dredging_permits_2026.xlsx and golden/viesr_2027_compliance_audit_workbook.xlsx)",
+  "gates": "PASS (gates.py --full: 18/18 gates, 0 FAIL, 2 expected WARN; checks.py 218 PASS 0 FAIL incl. LibreOffice recalc; verify.py 0 ev / 0.000 pp / 0.000 pp graded drift; figures_check.py 232/232 0 absent; byte-identical rebuild PASS)",
+  "md5": {
+    "prompt.txt": "9101c3cec9d021c49703f3d519f9437e",
+    "target.zip": "312744c76732f3c5414fa19b38afc848",
+    "viesr_2027_containment_order_golden.zip": "56230057bb97c5009d6e354d879b7d15",
+    "submission.md": "4b57e8a573c765552e67c7502636a297",
+    "generator/core.py": "166bcceedbd08d4332a483631174a0cf"
+  },
   "runs": {
     "single_response": true,
     "files": [],
@@ -99,8 +105,8 @@
     ]
   },
   "returned": [],
-  "prompt_rewritten": false,
-  "approved": false,
+  "prompt_rewritten": true,
+  "approved": true,
   "submitted": false,
-  "resume": "Archive/clear stale Arch 7 pack artifacts (submission.md, target.zip, metadata.json, golden/, imcabib_exceedance_bridge_golden.zip), then run cold duplicate-auditor (design mode) and advance to Stage 3 build"
+  "resume": "READY for platform upload: dr_task2 Architecture 9 (VIESR Antwerp-Ghent 2027 MCCO Certification) passed all 18/18 gates, 5/5 seeds CORE PASS level 5, UNIQUE (pack mode), DETERMINISTIC (Rules 8/9/10 PASS), CLEAR (cold leak-reader), and audit_containers 0 FAIL / 0 WARN."
 }

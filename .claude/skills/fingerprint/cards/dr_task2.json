@@ -14,7 +14,7 @@
   "decision_type": "designation_set",
   "answer_unit": "set_of_items",
   "answer": "Place exactly six permitted Antwerp-Ghent facilities under 2027 Mandatory Continuous Containment Orders: FAC-01 (Beveren Chlor-Alkali Works, Gate 3 off-regime shifts 23.02% >= 10.0%), FAC-02 (Kallo Fluoropolymer Park, Gate 1 attributed acute perimeter plumes 39 >= 26), FAC-04 (Doel Sulfuric Acid Works, Gate 2 uncontained active chemical yard 29.04% >= 15.0%), FAC-07 (Evergem Metal-Finishing Works, Gate 3 off-regime shifts 19.00% >= 10.0%), FAC-09 (Rieme Petrochemical Basin, Gate 1 attributed acute perimeter plumes 39 >= 26), and FAC-10 (Sint-Kruis-Winkel Gypsum Depot, Gate 2 uncontained active chemical yard 25.33% >= 15.0%), while certifying the remaining eight facilities compliant (including false-positive guards FAC-11 Hemiksem 15 < 24, FAC-06 Langerbrugge 5.04% < 15.0%, and FAC-13 Kieldrecht 4.85% < 10.0%).",
-  "answer_source": "generator/core.py + generator/figures.json + generator/effort.json (Stage 2 proven CORE PASS level 5 across 5/5 consecutive seeds, 12 defensible variants per step with 0 flips)",
+  "answer_source": "generator/build.py -> target.zip (md5 312744c7) + viesr_2027_containment_order_golden.zip (md5 56230057) + submission.md (md5 4b57e8a5); verified CORE PASS level 5 across 5/5 seeds, checks.py 218 PASS, verify.py 0.000 graded drift, gates.py --full 18/18 PASS, UNIQUE, DETERMINISTIC, CLEAR",
   "gap": [
     "rule",
     "population"
@@ -40,8 +40,8 @@
   "layer2_family": "estimand_identification",
   "layer2_pattern": "own:lagrangian_plume_topographic_catchment_mlts_mcco",
   "layer1": [
-    "CET/CEST to UTC alignment, 1.4% single-mast meteorological telemetry dropout interpolation, and scheduled facility annual maintenance turnaround calendar cross-referencing across all 14 facilities",
-    "irregular geodetic RTK/LiDAR survey point clouds (560-700 non-round coordinates per yard in m TAW), active chemical-handling vs non-chemical admin-roof zone classification, and drain-inlet coordinate joining from the HTML permit register",
+    "Fixed-CET to UTC alignment, 0.9% single-mast meteorological telemetry dropout interpolation, and scheduled facility annual maintenance turnaround calendar cross-referencing across all 14 facilities",
+    "irregular geodetic RTK/LiDAR survey point clouds (569-701 non-round coordinates per yard in m TAW), active chemical-handling vs non-chemical administrative courtyard zone classification, and drain-inlet coordinate joining from the HTML permit register",
     "organic 2-shift and 3-shift CEMS operating telemetry carrying shift-level steam_load_pct (<= 98.0%) in EU IED mg/Nm3 physical scales joined to Flanders regional ambient temperature and daily turnaround/mean-load logs with ~2% realistic missingness on optional remark fields",
     "domain-native unlabelled non-CSV distractors (scheldt_berth_dredging_permits_2026.xlsx and antwerp_lock_barge_transits_2026.txt)"
   ],

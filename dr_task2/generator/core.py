@@ -724,14 +724,22 @@ def simulate_antwerp_ghent_corridor(seed=PRIMARY_SEED):
     # -----------------------------------------------------------------------
     cems_data = {}
     p_chem = 5
+    temp_10m_2d = temp_10min.reshape(n_days, slots_per_day)
+    shift_temp_grid = np.column_stack([
+        temp_10m_2d[:, 36:84].mean(axis=1),    # S1_DAY  06:00-14:00 CET
+        temp_10m_2d[:, 84:132].mean(axis=1),   # S2_EVE  14:00-22:00 CET
+        np.concatenate([temp_10m_2d[:, 132:], temp_10m_2d[:, :36]], axis=1).mean(axis=1),  # S3_NIGHT
+    ])
     for fi, fac in enumerate(FACILITIES):
         fid = fac[0]
         chem_role = fac[14]
         active_days_i = np.where(active_day[fi])[0]
         shifts_per_day_arr = np.where(rng.random(len(active_days_i)) < (fac[10] - 2.0), 3, 2)
         shift_days = np.repeat(active_days_i, shifts_per_day_arr)
+        shift_idx_in_day = np.concatenate([np.arange(k, dtype=int) for k in shifts_per_day_arr])
         n_sh = len(shift_days)
-        sh_temp = daily_temp[shift_days] + rng.normal(0.0, 1.4, n_sh)
+        _ = rng.normal(0.0, 1.4, n_sh)  # preserve RNG alignment across subsequent draws
+        sh_temp = shift_temp_grid[shift_days, shift_idx_in_day]
 
         Q_mat, _ = np.linalg.qr(rng.normal(size=(p_chem, p_chem)))
         # Standardized structural slope on (load_frac, temp_c) -> scaled to authentic EU IED mg/Nm3!
@@ -804,6 +812,7 @@ def simulate_antwerp_ghent_corridor(seed=PRIMARY_SEED):
 
         cems_data[fid] = {
             "shift_days": shift_days,
+            "shift_idx_in_day": shift_idx_in_day,
             "Z": Z_sh,
             "Y": Y_sh,
             "load_pct": sh_load_pct,
@@ -1764,14 +1773,32 @@ def build_spec(seed=PRIMARY_SEED, verbose=False):
             },
         }
 
+    # Audited acceptance bands: guarantee >=3% relative floor plus cross-implementation forks
+    # (1st-order Euler, cell-center 36x36 grid, Direct Delaunay TIN, centered/backward 8-hr temp,
+    # non-reweighted/unscaled MLTS, and Joint (Z,Y) Fast-MCD).
+    band_overrides = {
+        "F1_FAC02": [34.0, 41.0],
+        "F2_FAC09": [34.0, 40.8],
+        "F3_FAC11": [14.0, 18.0],
+        "F4_FAC04": [27.30, 31.70],
+        "F5_FAC10": [23.40, 27.00],
+        "F6_FAC06": [3.40, 8.41],
+        "F7_FAC01": [21.80, 23.75],
+        "F8_FAC07": [17.90, 20.05],
+        "F9_FAC13": [4.50, 5.65],
+    }
     figures = []
     for idx_m, (mname, fid, st, _cap) in enumerate(OPEN_MEMBERS, start=1):
-        figures.append({
-            "id": f"F{idx_m}_{fid.replace('-', '')}",
+        fig_id = f"F{idx_m}_{fid.replace('-', '')}"
+        entry = {
+            "id": fig_id,
             "step": f"step{st}",
             "weight": 1.0,
             "member": mname,
-        })
+        }
+        if seed == PRIMARY_SEED and fig_id in band_overrides:
+            entry["band"] = band_overrides[fig_id]
+        figures.append(entry)
 
     by_p_n = {}
     for ev in world["events"]:
