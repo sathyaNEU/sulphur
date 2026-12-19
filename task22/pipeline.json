@@ -446,7 +446,7 @@
     "verdict": "Rebuild",
     "reason": "a sixth distribution reliability capital budget task (the setting is in the dataset five times); keep the Waitaki-Canterbury data and the dynamic RE logit and two-stage g-computation steps; change the core to a bay maintenance policy (recondition or replace) or a 66 kV switching sequence decision"
   },
-  "resume": "/build task22 from 3: execute the note's ## Build brief around generator/core.py. On disk and still architecture 19, to be replaced by the build: generator/analysis.py, build.py, docs.py, goldens.py, pack.py, verify.py, world.py, writeup.py, metadata.json, target/, target.zip, golden/, the golden ZIP and submission.md. generator/checks.py, effort.json and figures.json of architecture 19 were removed at the draw and are written afresh at stage 3. Anything that touches the core goes back to the architect.",
+  "resume": "HOLD for the coordinator's decision on step 2 (step2_hardening). If the core stands: /build task22 from 3: execute the note's ## Build brief around generator/core.py. On disk and still architecture 19, to be replaced by the build: generator/analysis.py, build.py, docs.py, goldens.py, pack.py, verify.py, world.py, writeup.py, metadata.json, target/, target.zip, golden/, the golden ZIP and submission.md. generator/checks.py, effort.json and figures.json of architecture 19 were removed at the draw and are written afresh at stage 3. Anything that touches the core goes back to the architect.",
   "submitted": null,
   "portal": {
     "task_id": "18327116-b08b-4cd9-a922-49bee882e26a",
@@ -1263,5 +1263,21 @@
     "date": "2026-12-19",
     "exit": 0,
     "note": "PASS task22: 116 checks, 0 FAIL, 2 WARN (generator/checks.py and generator/effort.json are the build's, not written yet)"
+  },
+  "step2_hardening": {
+    "date": "2026-12-19",
+    "asked": "feeder transfers at every rebuild so the value-and-time match misses step 2 and only the asset record links the unit",
+    "result": "STOPPED, core unchanged: not reachable in this world without a planted look or without breaking step 1's gate",
+    "figures": {
+      "rebuilds": 14,
+      "rebuilt_sites_with_equal_rated_units": 0,
+      "candidates_at_rebuilt_sites": 1,
+      "candidates_at_single_unit_sites": "12 of 21",
+      "steps_10pct_at_28_rebuilt_bays": "value match lands every candidate figure and capacity verdict at 8 of 16 settings; step 1 share 0.612 against process 0.587",
+      "steps_5pct_at_130_dated_changes": "value match off at 1 of 19 candidate figures at all 16 settings, no capacity verdict moves; step 1 share 0.583 against 0.550",
+      "steps_10pct_at_130_dated_changes": "value match off at 3 of 19 candidate figures at all 16 settings, no capacity verdict or list change; step 1 fails its gate: share 0.652 against 0.544, prevented 15.8 against 13.4"
+    },
+    "strongest_run_on_this_core": 63,
+    "decision_needed": "ship at the known exposure, or redraw step 2 with step 1 and the reviewer (see the hand-back)"
   }
 }
