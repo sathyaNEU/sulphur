@@ -1,12 +1,19 @@
 # task22: should the duty fault operator close each fault's own backfeed before going to the next lockout, on township feeders and on rural feeders (Waitaki-Canterbury Grid Lines)
 
 Architecture 21, drawn 2026-12-19 on the coordinating thread's direction after the clause question was retired: the
-decision is now a switching sequence replayed event by event, the client's other direction for this data. Nothing is
-coded in `generator/core.py` yet. Every figure below comes from the scratch prototype of the world (four networks,
-seeds 22761, 30417, 41003 and 51877, outside this folder) and is a price, not a frozen figure; `core.py` prints the
-frozen ones after the send-back review (design mode) clears the solving path. One departure from the client's sketch
-is flagged for that review: the sketch names 66 kV circuits, and this world sits on 11 kV feeders, because faults on
-sub-transmission at this company's scale are a few dozen a year and no step can rest on them.
+decision was a switching sequence replayed event by event. **State on 2026-12-19: the send-back review (design mode)
+RETURNED this draw**, on the client's closed strategies 49 with 30 (the replay step) and 50 with 17 (the pickup step);
+it kept step 1, the staged count. The last redraw, around step 1, **did not price**: no second hard step was found
+that is open on the 55 cards, independent of the count and hard against its careful routes (`## Closed-strategy
+check` and the last lines of `## Tried and rejected`). The Draw, Solving path, Independent steps and Build brief
+below are the returned switching draw, kept as the best candidate with its figures and not to be built. Nothing is
+coded in `generator/core.py`; every figure comes from the scratch prototype (outside this folder) and is a price, not
+a frozen figure.
+
+The sentence a resubmission would owe the client's review: this redraw sits on the 11 kV feeders because the
+company's 66 kV circuits lock out a few dozen times a year, too few for any step to rest on, and it does not keep the
+two-stage g-computation or the dynamic random-effects logit because each is a named estimator recovering a parameter
+the generator set, which is the recipe the reviews of 2026-12-19 returned six builds for.
 
 ## Draw
 
@@ -74,7 +81,7 @@ Generated from my formula: no for the two hard steps, in part for the light one.
 Contest on fit: no. No shipped file, tab or answer block compares model forms on fit. The check that rules between the two readings of step 2 is a replay check, not a fit: the days as worked, run through one operator in the instruction's present order with the operator's recorded exceptions, return the logged task times, and on the days an operator did close a backfeed first the next isolation's logged wait is longer by the leg.
 Closed recipes: C1 clear, because two of the three steps have no estimator at all (a state rebuild from device events and a day replayed through one operator), the one modelled step is light and any smooth fit lands it, and the call is the replay's own tally in megawatt hours by class with no tier, gate, formula table or ranking. C2 clear, because there are no coded units on additive channels against a line and no cleaning opening or three-part close-out. C3 clear, because nothing sets up a model race. C4 clear: the lessons are the staged count, the shared operator's queue and the load on pickup, none of them on the client's spent list (no coverage denominator, touched comparison site, renaming or history across a dated change) and none held by a sibling (no audit sample, no occupant placed behind a lagging register, no stock account, no mix shift, no basis mismatch). C5 clear, because the governing text is the company's controlled switching instruction with its revision table and a definitions extract, with no charter and no brief that states the decision; no file is declared out of scope; every record and stamp is on or before 2026-11-27; point names follow a real scheme; loads are in megawatts and times in minutes; the network is sized on a named disclosure; nothing shipped carries a label of ours.
 Setting: the saturated setting is a distribution utility splitting or choosing reliability programs by benefit per dollar. This is the order of work in one operating instruction, judged in megawatt hours on the days as they were worked, with no budget, no dollars, no ratio and no choice between programs; it is the switching-sequence question the client's review proposed for this data; clear.
-Send-back reviewer: pending. This solving path goes to the send-back review in design mode before any core is coded.
+Send-back reviewer: RETURN on 2026-12-19 (design mode, `send_back_review.md`): step 2 is the client's closed strategy 49 with 30 beside it and its golden is a replay, step 3 is strategy 50, the careful run keeps the call at 45, and the answer shape is a sibling's; step 1 is open and kept.
 
 ## Independent steps
 
@@ -138,6 +145,30 @@ Pins to file (the business meaning, never a method): the decision rule, the clas
 Never filed: a table of sections' minutes off or of restoration stages; the faulted section as a field; any tally of waits or of tasks delayed; a sentence saying a backfeed leg delays isolations, that restoration is staged, or that pickup depends on time off; a pickup factor; a ranking or scoring of the two orders or the two classes.
 Goldens: a workbook (the call by class on the first sheet, then the fault-by-fault staging, the replayed days and the pickup readings) and a two-page amendment paper to file with the instruction; a paper because the instruction is a controlled document and its change record is a filed paper, not a deck. One set of numbers in both, analyst and date on each.
 Free: the nouns beyond the people (feeder, substation and depot names, device makers), point names on a real scheme, the texture of each file within what its process leaves, the unrelated register tables, the unlabelled files' contents, the layout and wording of the instruction and the definitions extract so long as every pin above is filed in them and nothing in Never filed is.
+
+## Closed-strategy check
+
+Every candidate step of the last redraw (2026-12-19, around the staged count) set against the client's 55 cards
+before anything was priced. Only the first row is open, and the two link candidates that cleared the cards were
+priced and died on their careful routes.
+
+| Candidate step | Nearest cards | Verdict |
+|---|---|---|
+| Staged restoration count (devices against sections) | 45 (as-was state rebuilt from operating data); also read against 6, 37, 41, 51 | open: the trap is a grain mismatch between devices and sections, not an overwritten register; kept |
+| Link: fault job to journal lockout, no shared key | 6 (duplicate jobs and re-trips are occurrences), 37 (lockouts never ticketed are a recording gap), 14 (matches by time and place), 46 | clears the cards only on the cases where a feeder carries a neighbour's backfed sections; priced and dead: a feeder-and-time match is wrong on 0.3 to 0.4 per cent of jobs and those cases are 0.1 per cent of lockouts |
+| Link: which keyed operations needed an operator on site (handset tasks, keyed operations, fault jobs) | 36 if used to correct keyed times (dropped in that use), 14 for window matches | clears the cards as an attendance count; priced and dead: the task's kind against the operation's kind on the job's feeder lands it at +0.0 per cent with no time match at all |
+| Link: the true time of manual operations from the handset record | 36 (a source that reads late, corrected on linked cases); one field read one way | closed, and it feeds the count so it is not independent; not priced |
+| Link: lockouts joined into physical faults (re-trips, trial recloses, a neighbour tripped by a backfeed) | 6 (rows are occurrences, link and weight by multiplicity) | closed, and a dedup is never a hard step; not priced |
+| Link: customers to sections | the coverage denominator and renaming, both on the spent list | closed; not priced |
+| Decide: the day replayed in the other order | 49, 30, and a replay never decides | returned |
+| Decide: a standby roster or call-out trigger from operator workload | 49 (a queue, waiting times) | closed; not priced |
+| Decide: partial pick-up inside the receiving feeder's rating, replayed | 48 (a rule replayed), 49 | closed; not priced |
+| Decide: a trial reclose before patrol | none while every lockout is patrolled, then a plain rate; 4 if the patrol hides it | not hard, or closed; not priced |
+| Decide: remote control or mobile generation sized by supply returned | the saturated setting (reliability programs chosen by benefit) | closed; not priced |
+| Estimate: load on pickup against time off | 50, 17 | returned |
+| Estimate: unmetered section loads | 36 (a share that reads high, calibrated on measured cases) | closed, and killed at the first gate as demanding, not hard |
+| Compare: any comparison on these records | 18, 29, 32; the touched comparison (spent); the mix shift and the audit sample (siblings') | none open found |
+| Light step: major-event days on a rolling 24-hour window; an energy cross-check against the half-hour record | none; 28 and 31 if the half-hour shortfall is read as supply lost | usable as a light step, but there is no hard partner for it to sit beside |
 
 ## Stump core
 
@@ -214,3 +245,9 @@ Pending the core.
 - Same pass, graded figures of the replay step: "backfeed closes moved" rejected as a graded figure (each fault alone +19 per cent, but the one-fact fallback lands it at +2.6 to +5.2); the township change's isolation hours rejected (a replay that drops the operators' recorded exceptions gives -30 to -37 hours against +4 to +10); kept: isolations put back by the rural change, on rural faults and on township faults, both missed by every fallback at -15 to -26 per cent against forms within 0.5.
 - Same pass, the comparison "both orders replayed to the letter" moves the replay step's hours by +14 to +17 per cent with the same call; closed by filing the basis (the seven years as worked, the operators' recorded exceptions kept), a fork-table row for the core.
 - Same pass, the careful run re-scored on shares 27.5, 27.5, 20, 15, 10: 30 with each fault priced alone, 45 at most where the run uses the strongest fallback on the replay step and so keeps the call; a run that also lands the count would score 57.5, which is the open risk the design review should weigh.
+- Architecture 21, the switching-order draw RETURNED by the send-back review in design mode (2026-12-19): the replay step is closed strategy 49 with 30 and a replay never decides; the pickup step is 50 with 17 and reads back a process I chose; the careful run keeps the call at 45; the answer shape is ag_task2's. Step 1 kept as open.
+- Architecture 21, last redraw around the staged count (2026-12-19, scratch prototype, two networks, no core coded): did not price. Every candidate second step was set against the 55 cards first (`## Closed-strategy check`); two link candidates cleared them and were priced.
+- Same redraw, link priced, which keyed journal operations needed an operator on site (about 2,640 keyed manual operations a year, half of them the operator's): every keyed operation taken as the operator's +102 to +103 per cent; operations on a feeder-day with a handset task +95 to +96; a value-and-time match over windows of 2 to 480 minutes runs from -36 to +83 per cent and crosses zero between 60 and 120 minutes; the task's kind against the operation's kind on the job's feeder lands at +0.0 per cent (99.9 per cent of operations right) with no time match. Dead: a handset task carries its job and its kind, as real ones do, and stripping them would be a construction tell.
+- Same redraw, link priced, fault job to journal lockout by feeder and time: wrong on 0.3 to 0.4 per cent of jobs; feeder-days with more than one lockout hold 8.5 to 10.9 per cent of lockouts and the latest-lockout rule resolves them; lockouts on a feeder carrying a neighbour's backfed sections are 0.1 per cent. Dead: the match lands and the residue cannot move a figure.
+- Same redraw, the call: the count's careful routes miss on both sides (far-side supply +28 to +170 per cent and -15 to -44; total supply lost within 3 to 21 per cent either way), so a one-sided line moves on half of them at most; a call that moves on all of them is a whole-unit commitment or a materiality test around a published figure, and each needs a second independent quantity, which is what did not price.
+- Same redraw, verdict: one open hard step (the staged count) and no partner. On the v6 rubric that is level 3 and goes back, so no solving path, steps, brief or prompt were written for it.

@@ -1,6 +1,6 @@
 {
   "task": "task22",
-  "status": "DRAWING",
+  "status": "PAUSED",
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
   "objective": "etl",
@@ -446,7 +446,7 @@
     "verdict": "Rebuild",
     "reason": "a sixth distribution reliability capital budget task (the setting is in the dataset five times); keep the Waitaki-Canterbury data and the dynamic RE logit and two-stage g-computation steps; change the core to a bay maintenance policy (recondition or replace) or a 66 kV switching sequence decision"
   },
-  "resume": "DRAWING, architecture 21, 2026-12-19: the switching-order draw priced at the third gate (a) and is written up to the design review. DESIGN_NOTE.md holds the Draw, Solving path, Independent steps and Build brief (with the calibration table); prompt.txt is the draft (voice-check exit 0). Next: the spawning thread runs the send-back reviewer in design mode on the Solving path; on CLEAR the architect codes generator/core.py (the old core.py is the retired clause core and is replaced), registers the card and takes the note to precut.py exit 0. Nothing is committed. Stub sections (Stump core, Alternative paths, Results chain, Effort test, Semantic fork table, Pinning list) wait for the core.",
+  "resume": "PAUSED 2026-12-19: no second open hard step prices beside the staged restoration count (gate_a4_arch21). Recommended RETIRED; retired only on the author's word. Do not upload prompt.txt (returned switching draft).",
   "submitted": null,
   "portal": {
     "task_id": "18327116-b08b-4cd9-a922-49bee882e26a",
@@ -677,7 +677,7 @@
     }
   ],
   "route": "REBUILD",
-  "call": "provisional (scratch prototype, no core): change the order of work on township feeders (own backfeed before the next lockout), keep the present order on rural feeders",
+  "call": "none: the switching-order draw was returned by the design review on 2026-12-19 and the last redraw around the staged count did not price",
   "chain": "core of 2026-12-19: step 1 estimate (share of waiting-window thermal trips owed to the wait 0.5749, trips the clause prevents 12.93; the pooled reading gives 0.8404 and 23.66), step 2 link (settled summer peak over rating for the unit in the bay now, across point names reissued and renumbered at dated rebuilds: bay 199 0.8927 and bay 167 0.9933; the exact-key join gives 1.2252 and 6.0095), step 3 count (supply lost under the filed interruption definition: 7.459 MWh per thermal trip, 4.919 MWh per reconditioning shutdown; the outage system's own figure gives 42.752 and 567.874); shares 27, 26, 22",
   "architecture_19": {
     "note": "gate records, call and chain of architecture 19 as returned on 2026-12-19; nothing here describes the draw in progress",
@@ -1769,5 +1769,61 @@
       "reflex": 10
     },
     "verdict": "priced; written up for the design review"
+  },
+  "gate_a4_arch21": {
+    "date": "2026-12-19",
+    "prototype": "/tmp/claude-0/s/959097901376/scratchpad/t22a21 (lk.py, lk.txt)",
+    "networks": [
+      22761,
+      30417
+    ],
+    "design_review": "RETURN (49 with 30 on the replay step, 50 with 17 on the pickup step, careful run keeps the call at 45, answer shape shared with ag_task2); step 1 kept",
+    "link_operator_attended_operations": {
+      "keyed_manual_operations_a_year": [
+        2623,
+        2658
+      ],
+      "share_needing_an_operator": [
+        0.49,
+        0.5
+      ],
+      "routes_pct": {
+        "every_keyed_operation": [
+          102,
+          103
+        ],
+        "feeder_day_with_a_task": [
+          95,
+          96
+        ],
+        "value_and_time_by_window_min": {
+          "2": -36,
+          "5": -16,
+          "10": -10,
+          "20": -9,
+          "30": -8,
+          "60": -4,
+          "120": 12,
+          "240": 47,
+          "480": 83
+        },
+        "task_kind_against_operation_kind_no_window": 0.0
+      },
+      "verdict": "dead: a careful route lands it exactly"
+    },
+    "link_fault_job_to_lockout": {
+      "wrong_pct_by_feeder_and_time": [
+        0.3,
+        0.4
+      ],
+      "lockouts_on_feeder_days_with_more_than_one_pct": [
+        8.5,
+        10.9
+      ],
+      "lockouts_on_a_feeder_carrying_a_neighbours_sections_pct": 0.1,
+      "verdict": "dead: the match lands and the residue is too rare to move a figure"
+    },
+    "call_structure": "the count careful routes miss on both sides, so a one-sided line moves on half of them at most; a two-sided call needs a second independent quantity",
+    "verdict": "does not price: one open hard step, no partner (level 3)"
   }
 }
