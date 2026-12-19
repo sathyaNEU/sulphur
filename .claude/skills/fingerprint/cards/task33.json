@@ -1,117 +1,96 @@
 {
   "task": "task33",
   "project": "Sulfur",
-  "architecture": "v11",
+  "architecture": "v12",
   "drawn": "2026-12-18",
-  "registered": "2026-12-18T16:43:11Z",
-  "slot_note": "Architecture 11 full re-root of task33 (Physical & Environmental Sciences / process-control-measurement-systems / data-quality-monitoring) in Western and Central Norway (Vest-Midt Airshed Monitoring Cooperative, VMAMC, NOK). Built on ONE unified production-realistic 26-station (24 active + 2 retired) continuous ambient air-quality monitoring network database (2024-2026) under contract_and_operational_memos doc frame with docx+csv+xlsx deliverables and three strictly independent, honestly mixed hard steps (max 1 estimation step): Step 1 reconciliation_or_entity_linkage (NO2 span-gas cylinder batch-decay lineage, van-transfer custody, and opposite-sign AUTO_SPAN vs CHECK_ONLY firmware reconciliation), Step 2 decision_or_tradeoff_analysis (2027 automated O3 MDA8 watchdog recursive rolling-baseline exclusion replay + regional 2-van FIFO depot queue contention), and Step 3 model_or_estimator_choice (irregular multi-day composite gravimetric PM2.5 filter-cassette persistent AR(1) non-Gaussian cumulant exceedance deconvolution).",
+  "slot_note": "Architecture 12 full re-root of task33 (Physical & Environmental Sciences / geophysical-retrieval-remote-sensing / data-quality-monitoring) in the Gulf of Corinth and Northern Peloponnese Rift, Greece (Corinth-Peloponnese Rift Geodetic and Borehole Observatory, CPGBO, EUR). Built on ONE unified coupled 30-station geophysical observatory database (28 active stations across 4 rift segments including 2 mid-2023 entrants plus 2 decommissioned 2025 sites, 2022-2026) under operational_records_only doc frame with csv+py+xlsx deliverables and three strictly independent, honestly mixed hard steps (max 1 model_or_estimator_choice step): Step 1 definition_or_measurement_judgment (3D downhole borehole orientation-tensor, wireline-reseat epoch segmentation, handedness det R = +/-1, and 180-deg teleseismic P-wave radial-vertical polarity closure for 2026 fault-normal N35E secular tilt rate), Step 2 reconciliation_or_entity_linkage (cross-source borehole pore-pressure excursion linkage against the regional Corinth Rift seismic catalog and borehole straddle-packer hydraulic diffusivity tests D_h = K / S_s via quadratic poroelastic arrival timing t_peak = r^2 / (4 D_h) to isolate unexplained local borehole anomalies), and Step 3 model_or_estimator_choice (monument-foundation-dependent long-memory White + Flicker 1/f + Random-Walk 1/f^2 GNSS baseline velocity uncertainty MLE).",
   "domain": "physical-environmental-sciences",
   "client_domain": "physical-environmental-sciences",
-  "subdomain": "process-control-measurement-systems",
+  "subdomain": "geophysical-retrieval-remote-sensing",
   "objective": "data-quality-monitoring",
-  "niche": "Certifying regional airshed compliance gates and regional field-depot operational readiness across 24 active Norwegian ambient air-quality monitoring stations (Vest-Midt Airshed Monitoring Cooperative) ahead of the FY2027 automated telemetry accreditation filing across NO2 span-gas chain-of-custody reconciliation, 2027 O3 watchdog dispatch capacity replay, and composite gravimetric PM2.5 24-hour exceedance certification.",
-  "shape": "07",
-  "answer_shape": "reconciled-table",
-  "weight": "metric-or-rule-design",
-  "decision_type": "conformed_dataset",
-  "answer_unit": "dataset",
+  "niche": "Selecting the minimum-cost budgeted 2027 instrumentation upgrade and automated alerting rule package (Package P1 through Package P5, EUR 1.15 M to EUR 3.45 M) across four active Corinth-Peloponnese Rift geophysical observatory segments (Aigio-West, Xylokastro-South, Galaxidi-North, Loutraki-East) by certifying 2026 fault-normal downhole borehole tilt rates, unexplained local pore-pressure anomaly rates, and long-memory GNSS tectonic velocity uncertainties against 2027 EPOS technical tolerance thresholds.",
+  "shape": "08",
+  "answer_shape": "monitoring-rule",
+  "weight": "measurement",
+  "decision_type": "pick_one_of_n",
+  "answer_unit": "named_option",
   "scoring_unit": "per certified output",
-  "answer": "FY2027 AUTO-QA Conditional Accreditation (5 of 10 regional conformance gates PASS, 5 FAIL requiring targeted remediation): Pillar 1 NO2 clears Vest-Kyst (7.83 h/yr <= 18.0 PASS) and Midt-Dal capture (96.27% >= 90.0% PASS) while failing Nord-Trondelag (22.17 h/yr > 18.0 FAIL); Pillar 2 O3 automated watchdog clears Sogn-Indre depot (NOK 0.37 M/yr <= 1.50 M PASS) while failing Bergen-Vest (NOK 11.47 M/yr FAIL) and Trondheim-Midt (NOK 11.96 M/yr FAIL); Pillar 3 PM2.5 gravimetric 24h exceedance clears Vest-Kyst (8.63 d/yr <= 12.0 PASS) and Nord-Trondelag (6.21 d/yr <= 12.0 PASS) while failing Fjord-Indre (19.63 d/yr FAIL) and Midt-Dal (16.45 d/yr FAIL).",
-  "answer_source": "generator/core.py seed 3311 (CORE PASS level 5; 32/32 corelib checks PASS; 64/64 variants unanimous; 6/6 +/-20% forcing holds; 5/5 consecutive seeds 3311..3315 unanimous Level 5 on identical 10-gate call)",
+  "answer": "Commit EUR 2.55 M under Package P4 (Targeted Rift Tilt, Karst Hydro and Basin Bedrock Suite): Step 1 downhole N35E secular tilt triggers Aigio-West (6.658 urad/yr >= 4.50) and Xylokastro-South (6.024 urad/yr >= 4.50) while clearing Galaxidi-North (1.867 urad/yr) and Loutraki-East (1.906 urad/yr); Step 2 local pore-pressure anomalies trigger Xylokastro-South (4.143 /st-yr >= 3.00) and Loutraki-East (5.571 /st-yr >= 3.00) while clearing Aigio-West (0.429 /st-yr) and Galaxidi-North (2.286 /st-yr); Step 3 GNSS 1-sigma N35E velocity uncertainty triggers Xylokastro-South (0.846 mm/yr >= 0.35) and Galaxidi-North (0.834 mm/yr >= 0.35) while clearing Aigio-West (0.139 mm/yr) and Loutraki-East (0.129 mm/yr).",
+  "answer_source": "generator/core.py seed 3312 (CORE PASS level 5; 32/32 corelib checks PASS; 64/64 variants unanimous on Package P4; 6/6 +/-20% forcing holds; 5/5 consecutive seeds 3312..3316 unanimous Level 5 on Package P4)",
   "gap": [
-    "population",
     "objective",
-    "time"
+    "time",
+    "population"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G19",
-    "G2",
+    "G13",
+    "G4",
     "G17"
   ],
-  "gate_g": "etl_conformance",
-  "calibration_form": "physical_verification",
-  "stump_strategy": "identity_resolution",
+  "gate_g": "signal_vs_noise_or_hold",
+  "calibration_form": "none",
+  "stump_strategy": "uncertainty_hold",
   "decisive_rule_filed": true,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "operations_log",
+  "context_artifact": "monitoring_export",
   "stump_class": "analytical",
-  "analyst_test": "After joining the 26-station registry (filtering 2 retired legacy stations and handling 2 mid-2024 entrants and 2.2-3.5% operational outages) and reading the QA Accreditation Manual and Inspectorate filing notice, a careful analyst applies raw 72-hour span bracket invalidation to NO2 checks, evaluates the proposed 2027 O3 watchdog threshold statically on historical rolling baseline columns (or via non-frozen EWMA), and thresholds multi-day composite PM2.5 cassettes directly (or applies AR(1)-Gaussian variance rescaling); that route scores 10/100 and flips 7 of 10 statutory conformance gates.",
-  "domain_test": "Every mechanism is grounded in EN-14211 / EN-12341 / EU-2024/2881 ambient air-quality metrology and process-control telemetry assurance: reactive NO2 span-gas wall adsorption in unpassivated aluminum cylinders causing opposite-sign gain inflation on AUTO_SPAN analyzers versus false bracket invalidation on CHECK_ONLY analyzers across van-transferred bottles, SCADA MDA8 ozone rolling-baseline exclusion lock-in congesting Norwegian fjord regional calibration vans during spring photochemical ramps, and irregular 2-to-7-day composite gravimetric quartz filter cassettes averaging serially persistent heavy-tailed wood-smoke PM2.5 concentrations. Swapping nouns into finance or retail destroys the gas-adsorption firmware coupling, spring photochemical baseline lock-in, and gravimetric cassette block-averaging physics.",
+  "analyst_test": "After reconciling the 30-station observatory registry (excluding decommissioned GRC-29 and GRC-30, retaining mid-2023 entrants GRC-07 and GRC-14, and handling 1.9-3.3% telemetry outages and void packer intervals) and reading the 2027 technical tolerance specification, a strong analyst relies on surface wellhead azimuths or unsigned horizontal teleseismic radial-energy maximization for borehole tilt, applies a fixed 48h post-earthquake window or linear travel-time velocity fit to pore-pressure excursions, and computes GNSS velocity SEs via OLS, Prais-Winsten AR(1) GLS, Newey-West HAC, or monthly block bootstrap; both reflex and rigorous routes score 10/100 and select Package P5 (EUR 3.45 M) instead of Package P4 (EUR 2.55 M).",
+  "domain_test": "All three mechanisms are intrinsic to crustal geophysics and borehole-GNSS rift monitoring: co-packaged downhole 3C geophone-tiltmeter sondes twisting across wireline reseats with junction-box handedness swaps resolved uniquely by 3D compressional teleseismic P-wave radial-vertical particle motion, heterogeneous karst-vs-flysch poroelastic hydraulic diffusivity D_h = K / S_s governing quadratic post-seismic fluid pressure arrival timing t_peak = r^2 / (4 D_h), and shallow alluvial vs deep-drilled braced bedrock GNSS monument long-memory White + Flicker (1/f) + Random-Walk (1/f^2) noise scaling velocity uncertainty with observation span. Swapping domain nouns into finance or retail breaks 3D P-wave polarity physics, Darcy poroelastic diffusion, and crustal monument random-walk stability.",
   "layer2_family": "field_method",
-  "layer2_pattern": "own:tri_pillar_ambient_qa_accreditation_audit",
+  "layer2_pattern": "own:corinth_rift_borehole_geodetic_qa_closure",
   "layer1": [
-    "organic station lifecycle across 26 station IDs (2 retired mid-2025 legacy stations STN-BRY and STN-KVA and 2 mid-2024 commissioned entrants STN-VOS and STN-FLA leaving 24 active stations in 2026)",
-    "authentic 2.2-3.5% operational cellular/power outages in hourly NO2 and daily MDA8 O3 telemetry plus 1.8% lab-voided PM2.5 filter cassettes",
-    "lagged SCADA logger cached reported_cylinder_serial fields in automated_zero_span_checks_2024_2026.csv requiring reconciliation against physical van-transfer custody in field_service_work_orders_2024_2026.ndjson",
-    "two unlabelled environmental operational distractors: ambient_meteorology_precip_2024_2026.tsv and station_shelter_hvac_telemetry_2024_2026.json"
+    "organic station lifecycle across 30 observatory station IDs (2 retired 2025 sites GRC-29 and GRC-30 excluded from 2026 metrics plus 2 mid-2023 commissioned entrants GRC-07 and GRC-14 with shorter ~3.5-year GNSS baselines)",
+    "authentic 1.9-3.3% daily telemetry outages in downhole tiltmeter and GNSS solution streams plus ~4% voided straddle-packer bypass intervals in borehole_packer_tests.tsv",
+    "multi-epoch wireline service reseats with mechanical seating baseline offsets logged in borehole_service_log.ndjson",
+    "two unlabelled geophysical distractors: corinth_tide_gauge_harmonics_2022_2026.tsv and geomagnetic_kp_ap_indices_2022_2026.json"
   ],
-  "stakeholder_role": "Head of Air Quality Data Systems and Telemetry Assurance, Vest-Midt Airshed Monitoring Cooperative (VMAMC)",
-  "role_family": "statistical_office_head",
-  "forum": "regulator_or_inspector",
-  "forcing_event": "statutory_or_regulatory_filing",
-  "org_family": "cooperative_or_member_body",
+  "stakeholder_role": "Chief Observatory Geophysicist and Rift Telemetry Lead, Corinth-Peloponnese Rift Observatory (University of Patras Geophysics Consortium)",
+  "role_family": "field_unit_lead",
+  "forum": "funder_or_donor",
+  "forcing_event": "audit_or_inspection",
+  "org_family": "university_or_school",
   "spine": {
-    "entity": "regional airshed compliance gate and regional field-depot accreditation status across the 24 active VMAMC stations",
-    "grain": "10 independent regional statutory conformance gates (3 NO2 airshed gates, 3 O3 depot operational readiness gates, 4 PM2.5 gravimetric exceedance gates)",
-    "source": "process_mirror: calibrated to Norwegian EN-14211 / EN-12341 / EU-2024/2881 continuous ambient air-quality QA monitoring operations"
+    "entity": "active Corinth-Peloponnese Rift geophysical observatory segment and monitoring upgrade rule package",
+    "grain": "4 active rift segments evaluated across 3 independent physical QA monitoring criteria (12 non-additive monitoring flags feeding 5 budgeted upgrade packages)",
+    "source": "process_mirror: calibrated to Corinth Rift Laboratory (CRL) / EPOS borehole tiltmeter, straddle-packer hydrology, HUSN seismicity, and continuous GNSS observatory operations"
   },
   "world": {
-    "geography": "Norway (Western and Central Norwegian fjord and valley airsheds: Vest-Kyst, Fjord-Indre, Midt-Dal, Nord-Trondelag)",
-    "currency": "NOK",
-    "org_type": "Vest-Midt Airshed Monitoring Cooperative (VMAMC), a regional municipal-industrial environmental monitoring cooperative operating 24 active ambient air-quality stations across three regional field depots",
+    "geography": "Greece (Gulf of Corinth and Northern Peloponnese Rift: Aigio-West, Xylokastro-South, Galaxidi-North, Loutraki-East)",
+    "currency": "EUR",
+    "org_type": "Corinth-Peloponnese Rift Geodetic and Borehole Observatory (CPGBO), a university-hosted geophysical research observatory operating 28 active downhole borehole and continuous GNSS sites across four rift segments",
     "invented_names": [
-      "Vest-Midt Airshed Monitoring Cooperative",
-      "Askoy Kai",
-      "Sotra Vest",
-      "Laksevag Kai",
-      "Os Fjord",
-      "Oygarden Nord",
-      "Fana Dal",
-      "Voss Mo",
-      "Norheimsund",
-      "Flam Indre",
-      "Sogndal Sentrum",
-      "Ardal Tangen",
-      "Forde Bru",
-      "Orkdal Bru",
-      "Melhus Dal",
-      "Oppdal Mo",
-      "Sunndal Kai",
-      "Gauldal Syd",
-      "Rennebu Vest",
-      "Lade Syd",
-      "Malvik Strand",
-      "Stjordal Nord",
-      "Levanger Bru",
-      "Steinkjer Kai",
-      "Verdal Havn",
-      "Bryggen Nord",
-      "Kvam Vest"
+      "Corinth-Peloponnese Rift Geodetic and Borehole Observatory",
+      "University of Patras Geophysics Consortium",
+      "Hellenic Geohazard Infrastructure Grant Panel",
+      "Aigio-West",
+      "Xylokastro-South",
+      "Galaxidi-North",
+      "Loutraki-East"
     ],
     "people": [
-      "Malin Ahmed",
-      "Irene Rasmussen",
-      "Mathias Arnesen",
-      "Cecilie Simonsen",
-      "Gunn Berge",
-      "Linn Eriksen"
+      "Nikos Papadakis",
+      "Eleni Stavrou",
+      "Kostas Petridis",
+      "Dimitris Makris",
+      "Sofia Karagianni",
+      "Vasilis Katsaros"
     ]
   },
   "deliverables": [
-    "vmamc_auto_qa_determination_2027.docx",
-    "vmamc_conformed_network_qa_2026.csv",
-    "vmamc_qa_conformance_audit_2026.xlsx"
+    "cpgbo_2027_qa_validator.py",
+    "cpgbo_rift_telemetry_qa_2026.csv",
+    "cpgbo_observatory_qa_workbook_2027.xlsx"
   ],
   "opening_move": "question-first",
   "question_form": "what",
   "shell": {
     "question form": "what",
-    "second-sentence opener": "build",
-    "deliverable set": "csv+docx+xlsx"
+    "second-sentence opener": "determine",
+    "deliverable set": "csv+py+xlsx"
   },
   "lineage_shells": [
     {
@@ -158,54 +137,59 @@
       "question form": "when",
       "second-sentence opener": "aurc's",
       "deliverable set": "csv+pptx+xlsx"
+    },
+    {
+      "question form": "what",
+      "second-sentence opener": "build",
+      "deliverable set": "csv+docx+xlsx"
     }
   ],
-  "driver": "Certifying VMAMC FY2027 automated telemetry accreditation across 10 independent non-additive regional conformance gates turns on three distinct operational mechanisms: (1) cross-system NO2 span-gas cylinder custody lineage, unpassivated batch decay reconciliation, and opposite-sign AUTO_SPAN vs CHECK_ONLY firmware restoration; (2) recursive SCADA O3 rolling-baseline exclusion replay coupled with regional 2-van FIFO depot dispatch queue contention; and (3) irregular multi-day composite gravimetric PM2.5 filter-cassette persistent AR(1) non-Gaussian cumulant exceedance deconvolution.",
-  "driver_concrete": "Reconciling NO2 cylinder custody and dual-firmware responses clears Vest-Kyst (7.83 vs 84.50 naive h/yr <= 18.0) and Midt-Dal valid capture (96.27% vs 25.38% naive >= 90.0%) while revealing true failure in Nord-Trondelag (22.17 vs 14.17 naive h/yr > 18.0); replaying the recursive O3 MDA8 watchdog (tau=1.98) through the 2-van FIFO depot queues reveals spring lock-in SLA cost overruns in Bergen-Vest (NOK 11.47 M vs 0.23 M static) and Trondheim-Midt (NOK 11.96 M vs 0.21 M static) while clearing Sogn-Indre (NOK 0.37 M <= 1.50 M); and inverting persistent AR(1) block cumulants on multi-day PM2.5 cassettes reveals statutory failures in Fjord-Indre (19.63 vs 3.77 raw / 11.44 AR1-Gaussian d/yr > 12.0) and Midt-Dal (16.45 vs 4.05 raw / 6.05 AR1-Gaussian) while clearing Vest-Kyst (8.63 vs 27.20 iid-Gamma d/yr <= 12.0) and Nord-Trondelag (6.21 vs 28.55 iid-Gamma).",
-  "stump": "A careful solver taking raw 72h span bracket invalidations (or adjusting only re-assayed cylinders / lagged logger IDs / uniform deflation), evaluating the 2027 O3 watchdog statically or without regional 2-van queue contention, and thresholding raw PM2.5 cassettes or applying AR(1)-Gaussian or i.i.d. n-fold deconvolution misses all three hard steps and lands at 10/100 (reflex/rigorous) or 35/100 when solving only one hard step.",
+  "driver": "Selecting the minimum-cost 2027 geophysical telemetry upgrade and alerting package across four active rift segments turns on three strictly independent domain judgments: (1) resolving downhole borehole wireline twist, reseat epochs, horizontal wiring handedness (det R = +/-1), and 180-degree teleseismic P-wave vertical polarity before projecting 2026 fault-normal tilt; (2) reconciling borehole pore-pressure excursions against the regional seismic catalog using borehole straddle-packer hydraulic diffusivity D_h = K / S_s and quadratic poroelastic arrival timing r^2 / (4 D_h) to isolate unexplained local leaks; and (3) estimating monument-class long-memory White + Flicker (1/f) + Random-Walk (1/f^2) GNSS velocity uncertainty where OLS, AR(1) GLS, HAC, block bootstrap, and flicker-only fits understate alluvial risk.",
+  "driver_concrete": "Resolving 3D downhole O(2) orientation and polarity per wireline epoch identifies fault-normal N35E tilt exceedances in Aigio-West (6.658 vs -2.319 raw / -2.734 uPCA urad/yr >= 4.50) and Xylokastro-South (6.024 vs -1.727 raw / -3.102 uPCA) while clearing Galaxidi-North (1.867) and Loutraki-East (1.906); linking pore-pressure excursions via borehole packer diffusivity D_h clears slow-flysch Galaxidi-North (2.286 vs 6.143 48h / 8.571 linear-v /st-yr < 3.00) and mixed Aigio-West (0.429 vs 4.286 linear-v) while confirming local anomaly triggers in Xylokastro-South (4.143) and Loutraki-East (5.571); and fitting full WN+FN+RW GNSS noise identifies velocity-uncertainty triggers in alluvial Xylokastro-South (0.846 vs 0.032 OLS / 0.094 HAC mm/yr >= 0.35) and Galaxidi-North (0.834 vs 0.029 OLS / 0.107 HAC) while clearing bedrock Aigio-West (0.139) and Loutraki-East (0.129), uniquely pinning Package P4 (EUR 2.55 M).",
+  "stump": "A careful solver using surface wellhead azimuths or unsigned horizontal teleseismic energy maximization (missing 180-degree polarity, reseat epochs, and det R = -1 swaps), applying fixed 48h windows, linear velocities, or pooled quadratic diffusivity to pore-pressure excursions, and estimating GNSS velocity SE with OLS, AR(1), HAC, monthly block bootstrap, or flicker-only models loses all three hard steps (10/100 reflex/rigorous; 35/100 when solving only one step) and misselects Package P5, P2, P3, or P1 instead of P4.",
   "chain_signature": [
+    "missingness-measurement",
     "assembly-reconciliation",
-    "validation",
     "modeling",
+    "uncertainty",
     "synthesis"
   ],
   "skeleton": {
-    "combination_structure": "entity_or_schema_conformance_audit",
-    "decision_form": "reconciled_record_or_table",
+    "decision_form": "monitoring_rule_with_alerts",
+    "combination_structure": "policy_dial_or_rule_optimization",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "step_kinds": [
+      "definition_or_measurement_judgment",
       "reconciliation_or_entity_linkage",
-      "decision_or_tradeoff_analysis",
       "model_or_estimator_choice"
     ],
     "lessons": [
-      "span_cylinder_batch_decay_dual_firmware_reconciliation",
-      "watchdog_baseline_lockin_and_depot_queue_replay",
-      "persistent_composite_block_cumulant_exceedance_inversion"
+      "borehole_3c_orientation_polarity_closure",
+      "poroelastic_diffusivity_arrival_linkage",
+      "flicker_randomwalk_geodetic_velocity_mle"
     ],
     "mechanisms": [
-      "unpassivated_no2_cylinder_adsorption_dual_firmware_reconciliation",
-      "mda8_o3_ewma_exclusion_lockin_fjord_depot_queue_replay",
-      "gravimetric_cassette_ar1_cumulant_exceedance_deconvolution"
+      "downhole_wireline_twist_handedness_polarity_tilt_closure",
+      "heterogeneous_lithology_poroelastic_diffusion_anomaly_linkage",
+      "alluvial_monument_flicker_randomwalk_gnss_velocity_uncertainty"
     ],
     "detection": [
-      "control_total_gap",
+      "layout_or_physics",
       "second_source_at_other_grain",
-      "record_time_against_event_time",
       "residual_by_subgroup"
     ],
     "moves": [
-      "custody_lineage_batch_decay_and_firmware_reconciliation",
-      "recursive_baseline_exclusion_and_depot_queue_replay",
-      "ar1_composite_block_cumulant_deconvolution",
+      "teleseismic_3c_polarity_epoch_orientation",
+      "packer_diffusivity_quadratic_arrival_reconciliation",
+      "spectral_whittle_cholesky_wn_fn_rw_mle",
       "variant_sweep_holds_call"
     ],
     "file_roles": [
       "primary_record",
-      "event_timeline",
-      "reference_register",
       "second_grain_source",
-      "notes_file_or_email",
+      "event_timeline",
+      "test_or_trial_register",
+      "reference_register",
       "unused_distractor"
     ]
   },
@@ -698,7 +682,57 @@
         ]
       },
       "fate": "Retired after Platform Run 1 (Response 1 scored 62.5/100; cracked Step 1 dated_cause_by_own_metric [R288] and Step 2 IVQR scale-shift [R289]; Step 3 ACF held at 0/25) and full re-root under 2026-12-18 anti-templating & max-1-estimator guardrails."
+    },
+    {
+      "architecture": "v11",
+      "drawn": "2026-12-18",
+      "domain": "physical-environmental-sciences",
+      "subdomain": "process-control-measurement-systems",
+      "niche": "Certifying regional airshed compliance gates and regional field-depot operational readiness across 24 active Norwegian ambient air-quality monitoring stations (Vest-Midt Airshed Monitoring Cooperative) ahead of the FY2027 automated telemetry accreditation filing across NO2 span-gas chain-of-custody reconciliation, 2027 O3 watchdog dispatch capacity replay, and composite gravimetric PM2.5 24-hour exceedance certification.",
+      "driver": "Certifying VMAMC FY2027 automated telemetry accreditation across 10 independent non-additive regional conformance gates turns on three distinct operational mechanisms: (1) cross-system NO2 span-gas cylinder custody lineage, unpassivated batch decay reconciliation, and opposite-sign AUTO_SPAN vs CHECK_ONLY firmware restoration; (2) recursive SCADA O3 rolling-baseline exclusion replay coupled with regional 2-van FIFO depot dispatch queue contention; and (3) irregular multi-day composite gravimetric PM2.5 filter-cassette persistent AR(1) non-Gaussian cumulant exceedance deconvolution.",
+      "skeleton": {
+        "combination_structure": "entity_or_schema_conformance_audit",
+        "decision_form": "reconciled_record_or_table",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "step_kinds": [
+          "reconciliation_or_entity_linkage",
+          "decision_or_tradeoff_analysis",
+          "model_or_estimator_choice"
+        ],
+        "lessons": [
+          "span_cylinder_batch_decay_dual_firmware_reconciliation",
+          "watchdog_baseline_lockin_and_depot_queue_replay",
+          "persistent_composite_block_cumulant_exceedance_inversion"
+        ],
+        "mechanisms": [
+          "unpassivated_no2_cylinder_adsorption_dual_firmware_reconciliation",
+          "mda8_o3_ewma_exclusion_lockin_fjord_depot_queue_replay",
+          "gravimetric_cassette_ar1_cumulant_exceedance_deconvolution"
+        ],
+        "detection": [
+          "control_total_gap",
+          "second_source_at_other_grain",
+          "record_time_against_event_time",
+          "residual_by_subgroup"
+        ],
+        "moves": [
+          "custody_lineage_batch_decay_and_firmware_reconciliation",
+          "recursive_baseline_exclusion_and_depot_queue_replay",
+          "ar1_composite_block_cumulant_deconvolution",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "primary_record",
+          "event_timeline",
+          "reference_register",
+          "second_grain_source",
+          "notes_file_or_email",
+          "unused_distractor"
+        ]
+      },
+      "fate": "Retired after Platform Run 1 (Response 1 scored 92.3/100; cracked all 3 steps [R303, R304, R305]; 1/5 REDESIGN verdict); full re-root to Architecture 12 CPGBO Greece."
     }
   ],
-  "notes": "Architecture 11 full re-root built on ONE unified production-mirroring 26-station Norwegian ambient monitoring database under contract_and_operational_memos doc frame with docx+csv+xlsx deliverables and honest 3-way mixed step kinds (reconciliation_or_entity_linkage + decision_or_tradeoff_analysis + 1 model_or_estimator_choice). Word report deliverable justified by statutory Inspectorate accreditation determination filing."
+  "notes": "Architecture 12 full re-root built on ONE unified coupled 30-station Corinth-Peloponnese Rift geophysical observatory database under operational_records_only doc frame with csv+py+xlsx deliverables, monitoring_rule_with_alerts / policy_dial_or_rule_optimization non-additive package selection, and honest 3-way mixed step kinds (definition_or_measurement_judgment + reconciliation_or_entity_linkage + 1 model_or_estimator_choice).",
+  "registered": "2026-12-19T01:59:53Z"
 }

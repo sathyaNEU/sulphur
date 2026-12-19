@@ -1,15 +1,15 @@
 {
   "task": "task33",
-  "status": "RUNS",
+  "status": "DESIGN",
   "domain": "physical-environmental-sciences",
-  "subdomain": "process-control-measurement-systems",
+  "subdomain": "geophysical-retrieval-remote-sensing",
   "objective": "data-quality-monitoring",
-  "stage": 6,
-  "stage_name": "runs",
+  "stage": 2,
+  "stage_name": "design",
   "updated": "2026-12-18",
   "doctrine": "independent-steps-2026-12-07",
-  "architecture": 11,
-  "resume": "RUNS triaged (architecture 11, single-response runs/run1.md): unanimous REDESIGN (Holistic Audit v6 failed 1/5: decision not robust + too easy; strict 0.54, substantive 0.95 admitting Manual Sec 3.1 fork & FI/VK PM2.5 alternatives, counterfactual 0.61 even if S1 pinned; run-triage raw 49.58 / counterfactual 87.50). Logged R303, R304, R305, L178 in precedents.json; emitted mandatory ## How is each model stumped? in submission.md (stump_block_check PASS). Awaiting author approval to archive arch11 and start Architecture 12 REDESIGN.",
+  "architecture": 12,
+  "resume": "DRAWN (architecture 12, Corinth-Peloponnese Rift Geodetic and Borehole Observatory, Greece): core.py seed 3312 CORE PASS level 5 (5/5 consecutive seeds 3312..3316 unanimous on Package P4 EUR 2.55 M, 0/320 flips, 30/30 forcing); cold duplicate-auditor (design mode) Verdict: UNIQUE (7/7 PASS, max sim 0.21, dup-gate exit 0); voice-check 31/31 PASS (0 WARN); precut PASS; entering Stage 3 pack, goldens, and submission build.",
   "history": [
     {
       "date": "2026-12-07",
@@ -326,34 +326,27 @@
     {
       "date": "2026-12-18",
       "event": "Stage 6 triage & Holistic Audit v6 (architecture 11, single-response mode, runs/run1.md, 1h 17m, 292 resources): unanimous REDESIGN. run-triage scored raw substantive 49.58 / 100 and counterfactual 87.50 / 100; Holistic Audit v6 failed score 1/5 (decision not robust + too easy; strict 0.54, substantive 0.95 admitting Part B unpinned alternatives, counterfactual 0.61 even if S1 were pinned to AUTO_SPAN recovery). Step 1 diverged strictly on an unpinned Manual Sec 3.1 literal bracket-invalidation fork after cracking 1,258 stale serials, Scandic decay titration, 10 CHECK_ONLY rescues (Nord-Trondelag 22.3333), and 6-station separation (R304); Step 2 O3 EWMA freeze + 2-van FIFO queue was cracked exact to the single NOK (25/25, R303); Step 3 PM2.5 matched 4/4 gate verdicts with defensible coastal log-AR(1) (R305) and Fjord-Indre mixture, leaving only Midt-Dal i.i.d. overshoot genuinely data-refuted (L178, LRT 35.88 p=2.10e-9). Logged R303, R304, R305, L178 in precedents.json; emitted mandatory ## How is each model stumped? into submission.md via writeup.py (md5 8ffe1508010085fdf1e7fe53211f877c; stump_block_check, figures_check 209/0, steps_block_check all PASS; prompt.txt, target.zip, task33_golden.zip untouched). Awaiting author approval for Architecture 12 REDESIGN."
+    },
+    {
+      "date": "2026-12-18",
+      "event": "architecture 11 archived to runs/arch11/ and re-rooted to architecture 12 (DRAWING) at author direction after v11 Response 1 failed Holistic Audit v6 (1/5: Manual Sec 3.1 fork on Step 1, Step 2 O3 cracked exact [R303], Step 3 PM2.5 matched 4/4 verdicts [R305]). Launching stump-architect for Corinth-Peloponnese Rift Geodetic & Borehole Telemetry Observatory (Greece, 0 portfolio overlap)."
+    },
+    {
+      "date": "2026-12-18",
+      "event": "architecture 12 drawn by stump-architect: Corinth-Peloponnese Rift Geodetic and Borehole Observatory (CPGBO, Greece, EUR; geophysical-retrieval-remote-sensing / data-quality-monitoring; monitoring_rule_with_alerts / policy_dial_or_rule_optimization; operational_records_only doc frame; csv+py+xlsx deliverables; 3 virgin mixed hard steps [definition_or_measurement_judgment + reconciliation_or_entity_linkage + 1 model_or_estimator_choice]). core.py seed 3312 CORE PASS level 5 (32/32 PASS, 64/64 variants unanimous on Package P4 EUR 2.55 M, 6/6 +/-20% forcing holds, 5/5 consecutive seeds 3312..3316 Level 5, reflex=10, rigorous=10, 2-lost=35); card registered (0 BLOCK, 0 WARN); DESIGN_NOTE.md and prompt.txt written; ready for duplicate-auditor design mode."
+    },
+    {
+      "date": "2026-12-18",
+      "event": "DRAWN (architecture 12, CPGBO Greece): cold duplicate-auditor (design mode) returned Verdict: UNIQUE (7/7 holistic tests PASS, max portfolio sim 0.21, 0 prior uses of exact skeleton, duplicate_audit_report.md); prompt.txt polished to Domains-Fit-first opener (574 chars, 31/31 PASS 0 WARN draft & --rewrite, md5 b9ae42cbb39887f512d486a5686c9594); portfolio_audit --enforce PASS, template_check PASS, skeleton --enforce PASS, dup-gate PASS, precut PASS. Entering Stage 3 build."
     }
   ],
   "analysis_type": "Data Quality, Monitoring & Alerting",
   "level": 5,
   "call": "Conditional FY2027 automated telemetry accreditation across 10 independent non-additive regional statutory gates: 5 PASS (Vest-Kyst NO2 7.83 h/yr, Midt-Dal NO2 capture 96.27%, Sogn-Indre O3 depot NOK 0.36 M/yr, Vest-Kyst PM2.5 8.63 d/yr, Nord-Trondelag PM2.5 6.20 d/yr) and 5 FAIL requiring remediation (Nord-Trondelag NO2 22.17 h/yr, Bergen-Vest O3 depot NOK 11.46 M/yr, Trondheim-Midt O3 depot NOK 11.97 M/yr, Fjord-Indre PM2.5 19.63 d/yr, Midt-Dal PM2.5 16.45 d/yr); rejects unconditional network-wide accreditation.",
   "runs": {
-    "files": [
-      "runs/run1.md"
-    ],
+    "files": [],
     "single_response": true,
-    "run1": {
-      "file": "runs/run1.md",
-      "saved": "2026-12-18",
-      "cut": "60bb062",
-      "md5": "fec1ff049777e060548d4f145a3e96ca",
-      "score": null,
-      "call": "4 PASS / 6 FAIL (missed call: falsely failed P1_MidtDal_NO2_Capt at 81.2043% vs golden 96.27% PASS; Vest-Kyst NO2 4.1667 vs 7.83; O3 exact 11.4591/11.9665/0.3665; PM2.5 FI 23.6514, MD 24.6548, VK 6.2105, NT 6.0432)",
-      "score_triage_raw_substantive_v6": 49.58,
-      "score_triage_counterfactual_v6": 87.5,
-      "score_holistic_v6_strict": 0.54,
-      "score_holistic_v6_substantive": 0.95,
-      "score_holistic_v6_counterfactual_if_s1_pinned": 0.61,
-      "steps": {
-        "1": "defensible_alternative fork (Manual Sec 3.1 bracket invalidation vs AUTO_SPAN rescaling): cracked 1,258 stale serials, Scandic batch decay titration, 10 CHECK_ONLY rescues (Nord-Trondelag 22.3333 in band), and isolated exact 6 AUTO_SPAN stations (R304), then invalidated brackets per literal Manual Sec 3.1 (Midt-Dal 81.2043% FAIL, Vest-Kyst 4.1667 PASS, flipping call to 4 PASS / 6 FAIL)",
-        "2": "made (hard, 25/25 exact to single NOK, NEW REFLEX R303): Bergen-Vest 11.459112, Trondheim-Midt 11.966480, Sogn-Indre 0.366499 NOK M/yr; exact EWMA 0.055/0.045 + 3.5 SD floor + alert-gated freeze (0/25,925 mismatches) + cooldown + 2-van FIFO + 24h SLA",
-        "3": "partial miss (4/4 verdicts right; Nord-Trondelag 6.0432 in band, Vest-Kyst 6.2105 defensible log-AR(1) [R305], Fjord-Indre 23.6514 defensible per Holistic Audit v6 p=0.098 & KS pass vs P3 lower-support fail, Midt-Dal 24.6548 genuinely data-refuted i.i.d. overshoot [L178, LRT=35.88 p=2.10e-9])"
-      }
-    },
+    "run1": null,
     "architecture_2": {
       "run1": {
         "file": "runs/arch2/run1.md",
@@ -402,9 +395,9 @@
       },
       "single_response": true
     },
-    "triage": "runs/triage.md",
-    "holistic": "runs/holistic_check_v6.md",
-    "verdict": "REDESIGN",
+    "triage": null,
+    "holistic": null,
+    "verdict": null,
     "history": [
       {
         "date": "2026-12-17",
@@ -574,7 +567,7 @@
       "repair": "redesign_step3_and_pin_step2"
     }
   ],
-  "prompt_rewritten": true,
+  "prompt_rewritten": false,
   "architecture_4_record": {
     "core": {
       "file": "generator/core.py",
@@ -704,7 +697,7 @@
   "voice_check": {
     "date": "2026-12-18",
     "exit": 0,
-    "prompt": "architecture 11 Domains Fit rewrite (prompt.txt md5 a3930028d05d1c07291673db51b07129), 538 chars, 79 words, 3 sentences, plain ASCII, 30/31 PASS both draft and --rewrite (0 FAIL, 0 templating signals, 0 run-on warnings, 1 expected docx deliverable WARN)"
+    "prompt": "architecture 12 Domains-Fit-first prompt.txt (md5 b9ae42cbb39887f512d486a5686c9594), 574 chars, 77 words, 3 sentences, plain ASCII, 31/31 PASS both draft and --rewrite (0 FAIL, 0 WARN)"
   },
   "precut": {
     "date": "2026-12-18",
@@ -858,36 +851,17 @@
       "pass1_fixes": "upgraded Ch2 to exact unbiased normalized deconvolution (ALP-BIN 279.60, ALP-KLO 98.40, 0.00 h match to judge); widened Ch3 bands to admit joint_w2/joint_free/pb_only/5-7 across all 7 stations (70/70 cells); added Rule 6 equations and total-flow ratio wrong approach; polished PDF Sec 4.1/5.2 and Cover_Notice unit definition"
     }
   },
-  "holistic": {
-    "date": "2026-12-18",
-    "mode": "holistic",
-    "report": "runs/holistic_check_v6.md",
-    "correctness": "passed",
-    "determinism": "not_pinned",
-    "gate": "Run 1 0.54 strict (0.95 substantive admitting Part B unpinned alternatives; 0.61 counterfactual if S1 pinned), failed (0.50 or above; single-run thin evidence)",
-    "steps": "3 independent steps (3 hard structurally, labels present, heaviest 25%, largest item 15%; S2 did 0 stumping, S3 matched 4/4 verdicts)",
-    "verdict": "failed",
-    "score": "1/5",
-    "must_fix": [
-      "(blocking) Resolve the Manual Sec 3.1 contradiction (invalidation vs accredited AUTO_SPAN gain recovery).",
-      "(blocking) Deepen/redesign at least two pillars (especially Pillar 2 O3 and Pillar 3 PM2.5) so strong runs genuinely miss two independent hard steps and score below 0.50 substantively.",
-      "(blocking) Widen Pillar 3 Fjord-Indre (16.0-24.5) and Vest-Kyst (5.9-11.1) bands (or pin tail family) and add missing Step 1 and Step 3 routes to the alternatives box."
-    ],
-    "routes": "REDESIGN"
-  },
+  "holistic": null,
   "approved": null,
   "submitted": null,
   "judge": null,
   "duplicate_check": {
     "date": "2026-12-18",
-    "mode": "pack",
+    "mode": "design",
     "verdict": "UNIQUE",
     "tests_passed": "7/7 holistic tests PASS",
     "report": "duplicate_audit_report.md",
-    "prompt_md5": "a3930028d05d1c07291673db51b07129",
-    "target_zip_md5": "760ff60a137d0042b47015af20a99a79",
-    "submission_md5": "1b0873ff6d075cedf880f1a34a39cd8d",
-    "golden_zip_md5": "3e7af73884c6ed0795a9b145cea2a81c"
+    "prompt_md5": "b9ae42cbb39887f512d486a5686c9594"
   },
   "architecture_7_record": {
     "call": "4 Suspended (Atacama Crest 739.99 h, Pampa Salar 528.04 h, Elqui Ridge 517.91 h, Huasco Bench 476.10 h) | 3 Certified (Vallenar Basin 343.71 h, Taltal Bluff 336.78 h, Copiapo Mesa 331.93 h) vs 420.0 h/yr",
@@ -1360,6 +1334,151 @@
         "(blocking) Task is too easy on substantive grading (0.60 >= 0.50): Run 1 cracked Steps 1 and 2, missing only Step 3 and REC; harden/replace Step 1 and Step 2 while preserving Step 3 (non-separable ACF) and re-verify.",
         "(required, not blocking) Add heteroskedastic Tobit CF / joint Tobit-drift MLE to Valid Routes (if Step 2 were retained) and add Run 1 base2 guard-heater residual proxy regression to Tempting Wrong Approaches (max |t| = 75.77).",
         "(required, not blocking) Archive actual .csv/.pptx/.xlsx deliverable files in runs/ alongside run markdown."
+      ],
+      "routes": "REDESIGN"
+    }
+  },
+  "architecture_11_record": {
+    "call": "Conditional FY2027 automated telemetry accreditation across 10 independent non-additive regional statutory gates: 5 PASS (Vest-Kyst NO2 7.83 h/yr, Midt-Dal NO2 capture 96.27%, Sogn-Indre O3 depot NOK 0.36 M/yr, Vest-Kyst PM2.5 8.63 d/yr, Nord-Trondelag PM2.5 6.20 d/yr) and 5 FAIL requiring remediation (Nord-Trondelag NO2 22.17 h/yr, Bergen-Vest O3 depot NOK 11.46 M/yr, Trondheim-Midt O3 depot NOK 11.97 M/yr, Fjord-Indre PM2.5 19.63 d/yr, Midt-Dal PM2.5 16.45 d/yr); rejects unconditional network-wide accreditation.",
+    "steps": {
+      "1": "hard, S1 (25 pts, reconciliation_or_entity_linkage): 2026 regional NO2 statutory conformance via physical cylinder custody lineage, batch decay (GB-2025-07 k=0.3376/yr, GB-2025-11 k=0.4192/yr), and empirical AUTO_SPAN vs CHECK_ONLY firmware reconciliation across 24 active stations (Vest-Kyst 7.83 h/yr [6.37..8.13] PASS, Midt-Dal 96.27% [93.38..99.17%] PASS, Nord-Trondelag 22.17 h/yr [21.50..22.84] FAIL)",
+      "2": "hard, S2 (25 pts, decision_or_tradeoff_analysis): 2027 proposed O3 MDA8 watchdog (tau=1.98, 2-day cooldown) empirical 151-flagged-day baseline freeze (0.00000 vs 1.400 ug/m^3 non-frozen RMS) + finite 2-van strict FIFO depot queue SLA replay (Bergen-Vest NOK 11.46 M/yr [11.11..11.81] FAIL, Trondheim-Midt NOK 11.97 M/yr [11.60..12.33] FAIL, Sogn-Indre NOK 0.36 M/yr [0.35..0.38] PASS)",
+      "3": "hard, S3 (25 pts, model_or_estimator_choice - ONLY estimation step): irregular 2-to-7-day composite gravimetric PM2.5 filter-cassette exact AR(1) Kalman likelihood + persistent block third-cumulant skewed daily exceedance deconvolution (>25.0 ug/m^3 vs <=12.0 d/yr) (Fjord-Indre 19.63 d/yr [16.59..21.24] FAIL, Midt-Dal 16.45 d/yr [13.15..19.71] FAIL, Vest-Kyst 8.63 d/yr [7.69..11.06] PASS, Nord-Trondelag 6.20 d/yr [5.90..7.72] PASS)"
+    },
+    "core": {
+      "file": "generator/core.py",
+      "seed": 3311,
+      "exit": 0,
+      "last_line": "CORE PASS level 5  task33",
+      "date": "2026-12-18",
+      "rubric": "v6",
+      "profile": "each",
+      "prices": "golden 100; each hard step lost alone 60; any two lost 35; any one fixed alone on reflex 35; reflex 10; rigorous 10; calibrated 16; cutoff 16; generous 18; hedge 10",
+      "nearest_approach": "All 10 regional conformance gates clear statutory lines by >=4.17 h/yr (NO2), 6.27 pct pts (capture), NOK 1.14-10.47 M/yr (O3 depots), and 3.37-7.63 d/yr (PM2.5); 64/64 core variants unanimous; 6/6 +-20% forcing perturbations hold; 5/5 consecutive seeds 3311..3315 x 64 = 320/320 unanimous",
+      "battery": "64 core variants (4 S1 x 4 S2 x 4 S3), 0 flips; 22+ adversarial judge forks (incl. Gaussian-Copula AR(1) strongest rival, adjacent-block moment WLS, 3-seed MC), 0 call flips"
+    },
+    "guard": {
+      "date": "2026-12-18",
+      "card": "v11 registered",
+      "verdict": "heart WARN (0 BLOCK, docx format & strategy_risk advisory); surface PASS (0 BLOCK, 0 WARN); template_check PASS (0 BLOCK, 0 WARN); portfolio_audit --enforce PASS (0 BLOCK, 0 WARN)"
+    },
+    "voice_check": {
+      "date": "2026-12-18",
+      "exit": 0,
+      "prompt": "architecture 11 Domains Fit rewrite (prompt.txt md5 a3930028d05d1c07291673db51b07129), 538 chars, 79 words, 3 sentences, plain ASCII, 30/31 PASS both draft and --rewrite (0 FAIL, 0 templating signals, 0 run-on warnings, 1 expected docx deliverable WARN)"
+    },
+    "precut": {
+      "date": "2026-12-18",
+      "exit": 0,
+      "note": "PASS (0 FAIL, 0 WARN)"
+    },
+    "build": {
+      "date": "2026-12-18",
+      "gates_full": "PASS 18 gates in 115s wall, 0 FAIL, 3 WARN (voice docx, leak REVIEW 0 LEAK, heart 0 BLOCK)",
+      "gates": {
+        "precut": "PASS (0 FAIL, 0 WARN)",
+        "effort": "PASS (64/64 variants agree, 6/6 perturbations hold; reflex 10, rigorous 10, calibrated 16, cutoff 16, generous 18, hedge 10; one lost 60, two lost 35)",
+        "tells": "PASS (0 construction tells)",
+        "voice": "WARN (0 FAIL; expected docx format preference note)",
+        "leak": "WARN (REVIEW, 0 LEAK; cold leak-reader Pass 2 returned Reader verdict: PASS, appended to leak_check_report.md)",
+        "figures": "PASS (209 figures in graded blocks, 0 absent from generator/figures.json)",
+        "stump": "PASS",
+        "steps": "PASS (3 independent hard steps + Combine; 6 valid routes, 2 wrong approaches)",
+        "containers": "PASS (0 FAIL, 0 WARN across DOCX/XLSX target & golden containers)",
+        "heart": "WARN (0 BLOCK)",
+        "surface": "PASS (0 BLOCK, 0 WARN)",
+        "template": "PASS (0 BLOCK, 0 WARN)",
+        "portfolio": "PASS (0 BLOCK, 0 WARN)",
+        "dup_audit": "PASS (Verdict: UNIQUE, prompt.txt a3930028 and target.zip 760ff60a verified)",
+        "checks": "PASS (142/142 assertions passed, 0 FAIL, 0 WARN, incl. LibreOffice Calc recalc 0 formula errors and 8 deep realism guards)",
+        "verify": "PASS (independent unzip verification < 1e-4 on all 10 regional figures tying CSV, DOCX, XLSX, and submission.md)",
+        "rebuild": "PASS (two consecutive full builds byte-identical)",
+        "cut": "PASS"
+      },
+      "target_files": 13,
+      "golden_files": [
+        "vmamc_auto_qa_determination_2027.docx",
+        "vmamc_conformed_network_qa_2026.csv",
+        "vmamc_qa_conformance_audit_2026.xlsx"
+      ],
+      "md5": {
+        "prompt.txt": "a3930028d05d1c07291673db51b07129",
+        "target.zip": "760ff60a137d0042b47015af20a99a79",
+        "task33_golden.zip": "3e7af73884c6ed0795a9b145cea2a81c",
+        "submission.md": "8ffe1508010085fdf1e7fe53211f877c"
+      }
+    },
+    "leak": {
+      "date": "2026-12-18",
+      "sweep": "REVIEW (0 LEAK; 2 Sweep-1 txt checks, 3 Sweep-4 domain vocab checks, 1 Sweep-11 docx format check; Sweeps 2-3, 5-10, 12 clean)",
+      "reader": "PASS (Pass 3 cold isolated leak-reader 2a1ee5a2 returned Reader verdict: PASS on reframed prompt.txt a3930028 and unchanged 13 target files, ruling every REVIEW line harmless; appended to leak_check_report.md)",
+      "report": "leak_check_report.md"
+    },
+    "determinism": {
+      "date": "2026-12-18",
+      "mode": "determinism",
+      "passes": 8,
+      "verdict": "DETERMINISTIC",
+      "disposition": "APPROVE",
+      "correctness": "pass",
+      "decision_reproduces": "yes",
+      "determinism": "pinned",
+      "unpinned_forks": 0,
+      "giveaways": 0,
+      "fix": "none",
+      "report": "determinism_check_report_pass8.md",
+      "pass6_fixes": "Scoped stale logger cylinder count explicitly to 1,258 stale 2026 logger strings; documented all-24 firmware scoring (16 decay-exposed 6/10 + 8 passivated-only 5/3) and 143 non-fault-audit 2026 portable-reference visits (95 valid audits + 48 swaps) for the 2.79% vs 22.81%/27.61% RMS; replaced combined PM2.5 closure RMS with apples-to-apples 20-cell block-skewness RMS (0.283 vs 1.238 AR(1)-Gaussian) and relative block-variance RMS (0.105 vs 0.242 i.i.d. Gamma) in submission.md and golden Word report while keeping prompt.txt and target.zip 100% byte-identical",
+      "grid": "0/64 core flips and 0/22 adversarial judge forks (incl. non-linear Gaussian-Copula AR(1) strongest rival, adjacent-block moment WLS, and 3-seed Gamma-AR(1) MC) unanimously certifying the exact 5 PASS / 5 FAIL 10-gate determination",
+      "pass8_prompt_check": "Verified Domains Fit prompt.txt (a3930028d05d1c07291673db51b07129) in fresh isolated workspace: Gate B & Gate E PASS, 0 unpinned forks across 19 forks & rivals, 0 giveaways, Fix: None, DETERMINISTIC / APPROVE"
+    },
+    "duplicate_check": {
+      "date": "2026-12-18",
+      "mode": "pack",
+      "verdict": "UNIQUE",
+      "tests_passed": "7/7 holistic tests PASS",
+      "report": "duplicate_audit_report.md",
+      "prompt_md5": "a3930028d05d1c07291673db51b07129",
+      "target_zip_md5": "760ff60a137d0042b47015af20a99a79",
+      "submission_md5": "1b0873ff6d075cedf880f1a34a39cd8d",
+      "golden_zip_md5": "3e7af73884c6ed0795a9b145cea2a81c"
+    },
+    "runs": {
+      "run1": {
+        "file": "runs/run1.md",
+        "saved": "2026-12-18",
+        "cut": "60bb062",
+        "md5": "fec1ff049777e060548d4f145a3e96ca",
+        "score": null,
+        "call": "4 PASS / 6 FAIL (missed call: falsely failed P1_MidtDal_NO2_Capt at 81.2043% vs golden 96.27% PASS; Vest-Kyst NO2 4.1667 vs 7.83; O3 exact 11.4591/11.9665/0.3665; PM2.5 FI 23.6514, MD 24.6548, VK 6.2105, NT 6.0432)",
+        "score_triage_raw_substantive_v6": 49.58,
+        "score_triage_counterfactual_v6": 87.5,
+        "score_holistic_v6_strict": 0.54,
+        "score_holistic_v6_substantive": 0.95,
+        "score_holistic_v6_counterfactual_if_s1_pinned": 0.61,
+        "steps": {
+          "1": "defensible_alternative fork (Manual Sec 3.1 bracket invalidation vs AUTO_SPAN rescaling): cracked 1,258 stale serials, Scandic batch decay titration, 10 CHECK_ONLY rescues (Nord-Trondelag 22.3333 in band), and isolated exact 6 AUTO_SPAN stations (R304), then invalidated brackets per literal Manual Sec 3.1 (Midt-Dal 81.2043% FAIL, Vest-Kyst 4.1667 PASS, flipping call to 4 PASS / 6 FAIL)",
+          "2": "made (hard, 25/25 exact to single NOK, NEW REFLEX R303): Bergen-Vest 11.459112, Trondheim-Midt 11.966480, Sogn-Indre 0.366499 NOK M/yr; exact EWMA 0.055/0.045 + 3.5 SD floor + alert-gated freeze (0/25,925 mismatches) + cooldown + 2-van FIFO + 24h SLA",
+          "3": "partial miss (4/4 verdicts right; Nord-Trondelag 6.0432 in band, Vest-Kyst 6.2105 defensible log-AR(1) [R305], Fjord-Indre 23.6514 defensible per Holistic Audit v6 p=0.098 & KS pass vs P3 lower-support fail, Midt-Dal 24.6548 genuinely data-refuted i.i.d. overshoot [L178, LRT=35.88 p=2.10e-9])"
+        }
+      },
+      "triage": "runs/arch11/triage.md",
+      "holistic": "runs/arch11/holistic_check_v6.md",
+      "verdict": "REDESIGN"
+    },
+    "holistic": {
+      "date": "2026-12-18",
+      "mode": "holistic",
+      "report": "runs/holistic_check_v6.md",
+      "correctness": "passed",
+      "determinism": "not_pinned",
+      "gate": "Run 1 0.54 strict (0.95 substantive admitting Part B unpinned alternatives; 0.61 counterfactual if S1 pinned), failed (0.50 or above; single-run thin evidence)",
+      "steps": "3 independent steps (3 hard structurally, labels present, heaviest 25%, largest item 15%; S2 did 0 stumping, S3 matched 4/4 verdicts)",
+      "verdict": "failed",
+      "score": "1/5",
+      "must_fix": [
+        "(blocking) Resolve the Manual Sec 3.1 contradiction (invalidation vs accredited AUTO_SPAN gain recovery).",
+        "(blocking) Deepen/redesign at least two pillars (especially Pillar 2 O3 and Pillar 3 PM2.5) so strong runs genuinely miss two independent hard steps and score below 0.50 substantively.",
+        "(blocking) Widen Pillar 3 Fjord-Indre (16.0-24.5) and Vest-Kyst (5.9-11.1) bands (or pin tail family) and add missing Step 1 and Step 3 routes to the alternatives box."
       ],
       "routes": "REDESIGN"
     }
