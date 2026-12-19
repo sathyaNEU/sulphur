@@ -50,6 +50,12 @@ estimator recovers (that is the closed recipe, and the client returns it even wh
    stops short and its figure. The decision's form comes from its own unit (a policy choice, a schedule, a bridge, a
    flagged set, a forecast path), never three results substituted into a filed tier table. Through the stump screen;
    keep the first that clears level 4 with its margin designed in.
+   **Price before you write.** Before any solving path, a scratch prototype (under the scratchpad, never `core.py`)
+   at the calibrated scale prices each candidate's hard steps against their strongest careful route: the best link
+   the files suggest (a value-and-time match over its whole grid), the field's method with every obvious control, and
+   each one-fact fix with each fallback. The realistic careful run (the field's method on every step plus that best
+   link) is scored first and must come in at 45 or under. A candidate whose careful route lands a band in expectation,
+   or whose miss rests on the luck of a few events, dies here, not after three reviews.
 4. **The solving path, before any code.** Write the note's `## Solving path`: the reviewer paragraph in the
    reviewers' register, the work-kind table, the data origin, the client's two questions answered, the closed recipes
    and the setting cleared. Then ask the spawning thread to run the `send-back-reviewer` in design mode (you spawn no
@@ -84,6 +90,11 @@ estimator recovers (that is the closed recipe, and the client returns it even wh
   condition no row observes runs its alternative forms in the battery before hand-over.
 - A link no record carries must survive a match on value and time: values sit on the process's own grid, so a join
   attributes nothing; core.py runs the match as a route.
+- A step whose figure is itself the level a shortcut matches on cannot be defended by moving that level: the move
+  breaks the step that reads it first. A pin that says where a record lives (its owner, its history across sites)
+  hands over the link it was meant to protect. A rate resting on a few dozen events at the calibrated scale cannot
+  carry a hard step: the band two defensible analysts share admits the careful route.
+- The spawning thread's lesson allotment for a batch is binding; a lesson another sibling holds is not drawn.
 - A step with no stump is still a v6 step: an exact reconciliation, a count under the filed definition, or a
   sensitivity check that must hold, on its own record. A filtered sum or a ratio of totals is not a step.
 - A shortcut with a setting (a window, a threshold, a tolerance) runs its whole setting grid in core.py: no one
