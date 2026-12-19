@@ -1,113 +1,146 @@
 {
   "task": "ag_task2",
   "project": "sulfur",
-  "architecture": "v8",
-  "drawn": "2026-12-14",
-  "slot_note": "v8 Level 5 HLE-grade Statistical Office of Slovenia (SURS-RTD) 2027 municipal housing equalization filing across Zahodna Slovenija and Vzhodna Slovenija (3 all-hard independent steps 25/25/25 -> ANY 2 lost = 35/100 < 40%, all 3 lost = 10/100): proven 3-for-3 frontier-killer Step 1 (proxy_link_differs_by_arm), brand-new HLE Step 2 sparse bipartite two-way FE limited-mobility bias correction (twoway_fe_limited_mobility_bias: KSS 2020 leave-out / Andrews 2008 trace), and brand-new HLE Step 3 non-Gaussian ICA / JADE blind source separation (non_gaussian_ica_blind_source_separation); 0/8 tells",
+  "architecture": "v9",
+  "drawn": "2026-12-19",
+  "slot_note": "rebuild after the return of portal fac646a6 (Duplicate, formal warning): a settlement reconciliation of occupied dwellings for two cohesion regions; nothing estimated",
   "domain": "survey-research-official-statistics",
   "subdomain": "census-register-administrative-data-quality",
-  "niche": "reconciling Slovenia's 2027 municipal housing equalization register and statutory reserve ceiling tiers across Zahodna Slovenija and Vzhodna Slovenija via two-channel signs-of-life prior-shift deconvolution, KSS leave-out / Andrews exact-trace limited-mobility bias correction on a sparse bipartite linked household-employer earnings panel, and non-Gaussian ICA / JADE blind source separation of physical municipal utility meters",
+  "niche": "settling a register count of occupied dwellings for a housing equalization transfer: verification case files read against the reference date, late residence postings placed in dwellings, and the dwelling stock carried through a year's physical events across four registers",
   "objective": "etl",
-  "shape": "04",
-  "decision_type": "pick_one_of_n",
+  "shape": "03",
+  "decision_type": "quantity_figure",
   "answer_unit": "currency",
-  "answer": "Zahodna Slovenija (SI04) requires Tier II (Enhanced Reserve, EUR 110.0M to < EUR 185.0M) at EUR 133.12M projected CY 2027 liability (347.81k eligible households x EUR 382.73/hh), and Vzhodna Slovenija (SI03) requires Tier III (Expanded Reserve, EUR 185.0M to < EUR 295.0M) at EUR 269.08M projected CY 2027 liability (179.76k eligible households x EUR 1,496.88/hh); combined national statutory equalization liability is EUR 402.20M.",
-  "answer_source": "ag_task2/generator/figures.json",
+  "answer": "Zahodna Slovenija: reserve class 36 (amount due EUR 9,045,243 on a settled count of 340,179 occupied dwellings). Vzhodna Slovenija: reserve class 39 (EUR 9,910,593 on 372,323).",
+  "answer_source": "ag_task2/generator/core.py",
   "gap": [
-    "population"
+    "population",
+    "time"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G18",
-    "G19"
+    "G3",
+    "G2",
+    "G10"
   ],
-  "gate_g": "method_or_model_selection",
-  "calibration_form": "none",
-  "stump_strategy": "other",
-  "decisive_rule_filed": false,
+  "gate_g": "etl_conformance",
+  "calibration_form": "prior_period_close_out",
+  "stump_strategy": "grain_or_unit",
+  "decisive_rule_filed": true,
   "official_decoy": false,
   "validated_decoy": false,
-  "context_artifact": "published_series",
+  "context_artifact": "register",
   "stump_class": "analytical",
-  "analyst_test": "A 2.5-hour frontier solver setting Slovenia's 2027 housing equalization reserve tiers who fits 2025 channel-interaction discriminative logistic regression (proven 3-for-3 platform failure) misses both treasuries' 2026 prior shifts by -5.9/+15.8 pp; fits plug-in two-way fixed effects (AKM OLS, inflating household variance 4.6x and flipping assortative matching negative), naive sigma_e^2/2 subtraction (omitting bipartite graph leverage), Ridge AKM, or Crossed Random Effects REML (imposing Cov=0 and dumping assortative matching into household variance) instead of KSS leave-out / Andrews exact-trace bias correction (missing both treasuries by EUR 185-345/hh in opposite directions); and fits GMM(K=2,3,4; full/diag/tied), KMeans, PCA, or 24-bin discrete LCA (exact v7 crack) to non-orthogonally mixed utility meters instead of non-Gaussian ICA / JADE blind source separation (collapsing occupancy by 24-76 pp), failing all three independent steps and both reserve tiers (10/100; 35/100 on any 2 missed).",
-  "domain_test": "Every decisive step is a native official-statistics administrative-register and matched employer-household panel inference problem feeding Slovenia's Eurostat NUTS-2 cohesion fiscal equalization filing: two-channel signs-of-life prior-shift deconvolution, KSS leave-out / Andrews exact-trace limited-mobility bias correction on a sparse bipartite linked household-employer earnings panel, and FastICA / JADE blind source separation on physical municipal water, district-heating, and electricity metering archives.",
-  "layer2_family": "field_method",
-  "layer2_pattern": "own:surs_slovenia_v8_hle_kss_akm_ica_bss_equalization",
+  "analyst_test": "The careful but hurried pass reads each late residence posting on its own, so a household posted to an apartment building with no dwelling number opens no dwelling, and it takes the cadastre as read in January for the dwelling stock, so the year's completions the cadastre had not posted and the dwellings that left housing never enter the count; it files classes 33 and 37 against 36 and 39.",
+  "domain_test": "The deciding work is a register-based statistical office's own: placing registered households in dwelling units across a population register and a building cadastre that share no dwelling key, and carrying a dwelling stock from one reference date to the next through events four administrative registers record with their own lags; swap the nouns into another field and there is no household, dwelling part, reference date or cadastre posting lag left to reason about.",
+  "layer2_family": "estimand_identification",
+  "layer2_pattern": "own:settlement_reconciliation_of_a_register_count",
   "layer1": [
-    "mixed_date_formats",
-    "exact_duplicate_replays",
+    "blank_dwelling_numbers",
+    "batch_posting_calendars",
+    "reversed_postings",
+    "legacy_use_codes",
+    "address_only_sources",
     "unused_distractors"
   ],
-  "stakeholder_role": "statistical_office_head",
-  "role_family": "statistical_office_head",
-  "scoring_unit": "other",
+  "stakeholder_role": "the prompt names nobody; the count is compiled in the Statistical Office's register statistics unit for the Budget Directorate",
+  "role_family": "finance_controller",
+  "scoring_unit": "per active unit per period",
   "spine": {
-    "file": "e_uprava_signs_of_life_2026.csv",
-    "rows": 100000,
-    "entity": "registered Slovenian dwelling signs-of-life record",
-    "grain": "dwelling_id",
+    "file": "population register postings by counters and e-filing, 13 January to 30 November 2026 (the build names the file)",
+    "rows": 0,
+    "entity": "one posting to the population register",
+    "grain": "person x posting",
     "source": "synthetic"
   },
-  "forum": "council_or_assembly",
-  "forcing_event": "statutory_or_regulatory_filing",
+  "forum": "minister_or_cabinet",
+  "forcing_event": "period_close",
   "org_family": "research_or_statistics_office",
   "world": {
-    "geography": "Slovenia (Ljubljana; two Eurostat NUTS-2 cohesion treasuries: Zahodna Slovenija and Vzhodna Slovenija; Statistical Office of Slovenia Register Transition Directorate)",
+    "geography": "Slovenia (Ljubljana; the two cohesion regions Zahodna Slovenija and Vzhodna Slovenija)",
     "country": "Slovenia",
     "currency": "EUR",
-    "as_of_date": "2026-12-31",
-    "organization": "Statistical Office of Slovenia Register Transition Directorate",
-    "acronym": "SURS-RTD",
-    "city": "Ljubljana",
-    "entities": [
-      "Statistical Office of Slovenia Register Transition Directorate",
-      "SURS-RTD",
-      "Zahodna Slovenija",
-      "Vzhodna Slovenija"
-    ],
+    "as_of_date": "2026-12-11",
+    "org_type": "national statistical office compiling a settlement count for the finance ministry",
+    "organization": "Statistical Office, register statistics unit (the count); Budget Directorate, Ministry of Finance (the circular and the reserve)",
+    "invented_names": [],
     "people": [
-      "Mojca Kolar",
-      "Borut Zupan",
-      "Spela Vodopivec",
-      "Rok Vidmar",
-      "Tjasa Hribar",
-      "Matej Kovacic",
-      "Branka Mlakar",
-      "Damjan Kosir",
-      "Alenka Rozman",
-      "Ursa Krajnc",
-      "Gregor Potocnik",
-      "Darja Koren",
-      "Anze Golob",
-      "Vesna Zagar",
-      "Tomaz Oblak"
+      "Kristijan Nemec",
+      "Sandi Rus",
+      "Damir Sever",
+      "Jani Erjavec",
+      "Blanka Kosi",
+      "Irena Hribernik",
+      "Domen Kastelic",
+      "Nives Bevc"
     ]
   },
   "deliverables": [
-    "slovenia_2027_housing_equalization_model.xlsx",
-    "slovenia_2027_equalization_filing.json"
+    "settlement_statement.docx",
+    "dwellings_added_removed.csv"
   ],
   "opening_move": "question-first",
-  "question_form": "what",
-  "driver": "Assigning Slovenia's binding CY 2027 parliamentary housing equalization reserve tiers for Zahodna Slovenija and Vzhodna Slovenija turns on three orthogonal official-statistics identifiability theorems: deconvolving rotated two-channel signs-of-life proxies under prior shift for PrimaryShare (%), correcting quadratic limited-mobility variance inflation in a sparse 2-year bipartite household-employer earnings panel with positive assortative matching via Kline-Saggio-Solvsten leave-out / Andrews trace AKM for Entitlement (EUR/hh), and unmixing non-orthogonal heavy-tailed building-envelope and heating-mix confounders from a lower-variance bimodal occupancy source in physical municipal utility meters via non-Gaussian ICA / JADE blind source separation for ActiveOcc (%).",
-  "driver_concrete": "Assigning Slovenia's binding CY 2027 parliamentary housing equalization reserve tiers for Zahodna Slovenija and Vzhodna Slovenija turns on three orthogonal official-statistics identifiability theorems: deconvolving rotated two-channel signs-of-life proxies under prior shift for PrimaryShare (%), correcting quadratic limited-mobility variance inflation in a sparse 2-year bipartite household-employer earnings panel with positive assortative matching via Kline-Saggio-Solvsten leave-out / Andrews trace AKM for Entitlement (EUR/hh), and unmixing non-orthogonal heavy-tailed building-envelope and heating-mix confounders from a lower-variance bimodal occupancy source in physical municipal utility meters via non-Gaussian ICA / JADE blind source separation for ActiveOcc (%).",
-  "stump": "A 2.5-hour frontier solver setting Slovenia's 2027 housing equalization reserve tiers who fits 2025 channel-interaction discriminative logistic regression (proven 3-for-3 platform failure) misses both treasuries' 2026 prior shifts by -5.9/+15.8 pp; fits plug-in two-way fixed effects (AKM OLS, inflating household variance 4.6x and flipping assortative matching negative), naive sigma_e^2/2 subtraction (omitting bipartite graph leverage), Ridge AKM, or Crossed Random Effects REML (imposing Cov=0 and dumping assortative matching into household variance) instead of KSS leave-out / Andrews exact-trace bias correction (missing both treasuries by EUR 185-345/hh in opposite directions); and fits GMM(K=2,3,4; full/diag/tied), KMeans, PCA, or 24-bin discrete LCA (exact v7 crack) to non-orthogonally mixed utility meters instead of non-Gaussian ICA / JADE blind source separation (collapsing occupancy by 24-76 pp), failing all three independent steps and both reserve tiers (10/100; 35/100 on any 2 missed).",
-  "answer_shape": "allocation-sensitivity",
-  "weight": "modeling",
+  "question_form": "which",
+  "driver": "A provisional count of units is settled by booking three kinds of difference once each: findings of a later inspection that reach back to the count's date, late-recorded arrivals and departures placed at the grain of the unit when the record carries only the grain above it, and the units that entered or left the frame during the year, taken from an account of events several records hold with their own delays; reading each record alone leaves the settled count too low and files a lower band.",
+  "driver_concrete": "The settled count of occupied dwellings at 1 January 2026 needs each household that the foreigners' office or a counter posted to an apartment building with no dwelling number placed in a dwelling by a later counter record or the consenting owner's only part, and needs the 2025 dwelling stock carried from last year's settled stock through completions, divisions, mergers, demolitions and changes of use that the cadastre, the construction returns, municipal decisions and the accommodation register each record once or not at all; the posting read alone and the January cadastre read as the stock each take both regions out of their reserve class.",
+  "stump": "A competent solver who leaves households posted without a dwelling number at their address (1,279 dwellings newly occupied in Zahodna Slovenija against 2,082) files classes 34 and 38 against 36 and 39, and so does one who takes the cadastre as read in January for the stock (no occupied dwelling added or removed in Vzhodna Slovenija against 1,134 added and 353 removed); doing both files 33 and 37.",
+  "answer_shape": "bridge",
+  "weight": "assembly",
   "chain_signature": [
+    "investigation-loops",
+    "investigation-loops",
+    "assembly-reconciliation",
     "assembly-reconciliation",
     "missingness-measurement",
-    "uncertainty",
-    "validation",
+    "decomposition-attribution",
     "synthesis"
   ],
-  "results": "R1 conformed multi-format Slovenian 2024-2026 register, linked household-employer panel, and SQLite/CSV physical municipal meter archives; R2 arm-specific prior-shift deconvolved PrimaryShare (%); R3 KSS leave-out / Andrews trace bias-corrected permanent household Entitlement (EUR/hh); R4 FastICA / JADE blind-source-unmixed ActiveOcc (%); R5 three non-target empirical verifications; R6 CY 2027 statutory liability and parliamentary reserve ceiling tiers.",
-  "one_fact_test": "Applying only pooled prior-shift EM without channel separation on Step 1, subtracting only naive sigma_e^2/2 from plug-in AKM without the bipartite graph-leverage firm-FE trace on Step 2, or applying 24-bin discrete LCA / full-covariance GMM(2) without non-Gaussian ICA unmixing on Step 3 still flips the statutory reserve tier call and keeps 0% of its step's graded points.",
-  "strategy_label": "WORKS IN FORM",
+  "results": "R1 dwellings that come off because the case files show every registered person gone by the reference date; R2 dwellings the case files show were left only after it; R3 dwellings newly occupied through late postings; R4 dwellings vacated through late postings; R5 occupied dwellings standing on the reference date that the cadastre frame lacks; R6 occupied dwellings in the frame that had left the stock; R7 the reserve class of each region.",
+  "one_fact_test": "Told that arrivals posted without a dwelling number must be placed in a dwelling, the obvious single join (a later record with the number) lands one of step 2's two figures and no other result: 1 of 7.",
+  "strategy_label": "UNTESTED",
   "mechanism_source": "design_note",
-  "differentiation": {},
+  "differentiation": {
+    "task18": "task18 estimates an unmetered loss and a stored energy from flows and carries both into a dynamic model of a recurrence; this build estimates and models nothing: it settles a count of dwellings by placing households in dwelling units and closing a stock account across four registers, and its call is a class read off the settled count."
+  },
+  "notes": "Rebuild drawn 2026-12-19 on the client's direction for this build (independent steps that each change a region's tier on their own; keep the housing equalization question and the regional reserve classes). The v8 architecture is in lineage with its fate. No step fits anything: the three results are counts of dwellings reached by reading case files against a filed meaning, placing households and closing a stock account. Step 1 is the demanding step and carries no stump. Not to be submitted on the same day or in one batch with task23, task19 or task5 (coordinator's batch ruling). Guard warnings answered: strategy_risk (grain_or_unit): every field and the circular read correctly still leave the posting without a dwelling number, and the placement takes a later record or the owner's parts, so it is not a field reading. overuse.weight: the weight is assembly because the client asked for linkage and reconciliation in place of estimation. prefer.formats: the statement is signed and sent to the ministry, so it is a document; the dwelling list is the CSV the settlement system loads. skeleton.variant against handbook:6 and handbook:17: handbook:6 shares the tiered call in which each correction alone moves the tier, which is the form the client's review of this build asked for in its own words, and handbook:17 shares the banded call and the unit-identity lesson; the guard finds no shared mechanism with either, and the solving path (case files against a reference date, households placed in dwellings, a stock account across registers) is this build's own. skeleton.lesson_taught: unit identity is one of three lessons and the call also turns on the stock account alone. skeleton.house_shell: the reserve classes are the part the review named as worth keeping. The count is compiled in the Statistical Office for the Budget Directorate (the guard's organisation and forcing-event bans against ag_task4 moved the desk from the ministry; the solving path is unchanged).",
+  "skeleton": {
+    "decision_form": "banded_call_on_figure",
+    "combination_structure": "root_cause_reconciled_bridge",
+    "answer_pattern": "each_correction_alone_flips",
+    "lessons": [
+      "unit_identity_across_systems",
+      "frame_population_mismatch",
+      "record_as_of_its_date"
+    ],
+    "mechanisms": [
+      "household_posted_without_dwelling_number_placed_in_a_dwelling",
+      "dwelling_stock_account_closed_across_four_registers",
+      "inspection_finding_read_against_case_file_dates"
+    ],
+    "detection": [
+      "second_source_at_other_grain",
+      "control_total_gap",
+      "record_time_against_event_time",
+      "document_defines_estimand"
+    ],
+    "moves": [
+      "link_records_by_parsed_key",
+      "rebuild_membership_from_operations_log",
+      "frame_reconciliation_with_register"
+    ],
+    "file_roles": [
+      "governing_standard",
+      "primary_record",
+      "second_grain_source",
+      "reference_register",
+      "frame_or_roster",
+      "incumbent_figure_or_method",
+      "unused_distractor"
+    ]
+  },
+  "architecture_spent": false,
   "lineage": [
     {
       "architecture": "v1",
@@ -488,55 +521,23 @@
       "question form": "what",
       "second-sentence opener": "what",
       "deliverable set": "json+xlsx"
+    },
+    {
+      "question form": "what",
+      "second-sentence opener": "what",
+      "deliverable set": "json+xlsx"
     }
   ],
-  "notes": "REBUILD in draw (2026-12-19): the v8 architecture is spent and sits in lineage with its fate ('returned 2026-12-19, Duplicate: closed recipe C1, formal warning'). The top-level fields below still describe v8 until the rebuild's core is proved and the new card is registered; nothing of v8 is carried into the rebuild except the housing equalization question and the regional reserve classes the review named. Prior note: v8 Level 5 HLE drawn 2026-12-14 (3-step 25/25/25 register-conformance architecture: proxy_link_differs_by_arm + twoway_fe_limited_mobility_bias + non_gaussian_ica_blind_source_separation; 0 closed strategies, 0 approved/RUNS reuse, ANY 2 of 3 hard steps lost = 35/100 < 40%, all 3 lost = 10/100).",
-  "skeleton": {
-    "decision_form": "pick_one_of_few_options",
-    "combination_structure": "entity_or_schema_conformance_audit",
-    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
-    "lessons": [
-      "twoway_fe_limited_mobility_bias",
-      "non_gaussian_ica_blind_source_separation",
-      "proxy_link_differs_by_arm"
-    ],
-    "mechanisms": [
-      "sparse_bipartite_household_employer_kss_leaveout_limited_mobility_correction",
-      "non_orthogonal_three_utility_fastica_jade_bimodal_occupancy_unmixing",
-      "euprava_vs_desk_three_stream_signs_of_life_prior_shift_deconvolution"
-    ],
-    "detection": [
-      "second_source_at_other_grain",
-      "back_test_on_held_out_period",
-      "layout_or_physics",
-      "naive_ignores_what_it_should_depend_on"
-    ],
-    "moves": [
-      "kss_leaveout_or_andrews_trace_akm",
-      "ica_jade_blind_source_unmixing",
-      "prior_shift_reestimate_on_unlabelled",
-      "variant_sweep_holds_call"
-    ],
-    "file_roles": [
-      "primary_record",
-      "panel_or_survey_sample",
-      "second_grain_source",
-      "reference_register",
-      "governing_standard",
-      "unused_distractor"
-    ]
-  },
-  "registered": "2026-12-14T02:48:00Z",
-  "shell": {
-    "question form": "what",
-    "second-sentence opener": "what",
-    "deliverable set": "json+xlsx"
-  },
   "portal": {
     "task_id": "fac646a6-d610-4695-9aa5-4263a35acb5f",
     "status": "returned",
     "date": "2026-12-19",
     "verdict": "Rebuild (Duplicate failed)"
   },
-  "architecture_spent": true
+  "registered": "2026-12-19T04:09:50Z",
+  "shell": {
+    "question form": "which",
+    "second-sentence opener": "reconcile",
+    "deliverable set": "csv+docx"
+  }
 }

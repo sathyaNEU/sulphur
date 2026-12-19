@@ -1,1440 +1,778 @@
 #!/usr/bin/env python3
-"""ag_task2 v8 HLE Stump Core - Slovenia CY 2027 Municipal Housing Equalization Reserve-Tier Filing.
+"""The proof of the core for the housing equalization settlement (two cohesion regions, one reserve class each).
 
-Register-conformance multiplicative demographic-fiscal architecture across Slovenia's 2 Eurostat NUTS-2
-cohesion treasuries (Zahodna Slovenija SI04 D=420.0k; Vzhodna Slovenija SI03 D=440.0k):
-    Eligible_Households_r (k) = D_r * (PrimaryShare_r / 100) * (ActiveOcc_r / 100)
-    Liability_r (EUR M)       = Eligible_Households_r (k) * Entitlement_r (EUR/hh) / 1000
-    Statutory Reserve Tiers   : Tier I < 110 | Tier II 110-<185 | Tier III 185-<295 | Tier IV >= 295 EUR M
-                                (Caps: 110.0 / 185.0 / 295.0 / 370.0 EUR M)
+One seeded simulation of the register system: the provisional count by municipality, the inspection campaign's case
+files, the three offices' late postings with the households they move, and three years of physical stock events as
+four registers record them. Every figure below is a count over simulated dwellings, households and events; nothing is
+fitted and no column is written from a form an analysis recovers. The policy values of the settlement circular (the
+share of the provisional count the advances were paid on, the amount per dwelling, the step of the reserve classes)
+are typed here as the circular files them, and they are the only place a margin is designed.
 
-Three completely independent, 100% off-closed-list, zero-repo-overlap HLE steps (25 / 25 / 25 + 15 Rec + 10 IF = 100.0):
-  - Step 1 (PrimaryShare_r, %): proxy_link_differs_by_arm (PROVEN 3-FOR-3 platform killer on v5 2h12m, v6 2h16m,
-    and v7 235-resource runs: 54.3 deg eUprava vs municipal desk rotation + 2026 label shift; defeats 2025
-    channel-stratified discriminative logistic regression, audit-year trend extrapolation, and pooled prior-shift EM).
-  - Step 2 (Entitlement_r, EUR/hh): twoway_fe_limited_mobility_bias (Kline-Saggio-Solvsten Econometrica 2020
-    leave-out / Andrews et al. 2008 exact trace limited-mobility bias correction in a 2-year sparse bipartite
-    linked household-employer panel with strong positive assortative matching rho_ap = +0.75; defeats raw annual
-    income, 2-year household mean, stayer 1D variance deconvolution, plug-in AKM OLS [4.4x variance inflation],
-    AKM minus naive sigma_e^2/2 [missing bipartite graph leverage], Ridge AKM, and Crossed Random Effects REML
-    [imposing Cov(alpha, psi) = 0] by 10-23 pp in opposite directions across Zahodna vs Vzhodna).
-  - Step 3 (ActiveOcc_r, %): non_gaussian_ica_blind_source_separation (Comon 1994 / FastICA / JADE 4th-order
-    cumulant joint diagonalization unmixing a lower-variance bimodal residential occupancy source from two
-    non-orthogonal higher-variance unimodal building-envelope [Gamma] and heating-vs-electric [Laplace] factors
-    in physical municipal water/heating/electricity readings; strictly unimodal marginals [1,1,1]; defeats
-    GMM(K=2,3,4; full/diag/tied), KMeans, PCA+GMM, Yeo-Johnson/QuantileTransformer GMM, and the exact v7
-    24-bin discrete LCA EM by 24-76 pp while beating GMM2(full) by >7,000 log-likelihood nats).
-
-Rubric guarantee: ANY 2 of 3 hard steps stumped (+ Rec missed) = 35/100 (< 40% bar); all 3 = 10/100.
+The file prints the calibration table, the world, each step's figures on every route, the variant battery with the
+test that admits or refuses each rebuild, the three conditions set at the design review (the ownership route on step
+2, step 1's short route against the classes, the recount of the unplaced households), the setting grids of the
+shortcuts, and ends on the checker.
 """
-import itertools
-import math
 import os
 import sys
-import numpy as np
-from scipy import linalg, optimize, sparse, stats
-from sklearn.cluster import KMeans
-from sklearn.decomposition import FastICA, PCA
-from sklearn.mixture import GaussianMixture
-from sklearn.preprocessing import PowerTransformer, QuantileTransformer
 
-REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "stumping"))
+import numpy as np
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".claude", "skills", "stumping"))
 import corelib  # noqa: E402
 
-SEED = 9427
-TREASURIES = ["Zahodna Slovenija", "Vzhodna Slovenija"]
-DWELLINGS_K = {"Zahodna Slovenija": 420.0, "Vzhodna Slovenija": 440.0}
-CEILING_LINES = [110.0, 185.0, 295.0]
-TIER_NAMES = [
-    ("Tier I", "Standard Reserve", 110.0),
-    ("Tier II", "Enhanced Reserve", 185.0),
-    ("Tier III", "Expanded Reserve", 295.0),
-    ("Tier IV", "Emergency Reserve", 370.0),
+SEED = 20261211
+REGIONS = ("Zahodna Slovenija", "Vzhodna Slovenija")
+Z, V = 0, 1
+
+# day numbers counted from 1 January 2023 (day 0)
+D_2024, D_2025, D_REF = 365, 731, 1096            # 1 Jan 2024, 1 Jan 2025, 1 Jan 2026 (the reference date)
+D_READ_PREV, D_READ, D_CUT = 743, 1107, 1429      # 13 Jan 2025, 12 Jan 2026 (the provisional reading), 30 Nov 2026
+
+# ---- the circular's policy values (filed; round by policy, fixed apart from the records) ----
+ADVANCE_SHARE = 0.94        # the advances were paid on 94 per cent of the provisional count
+EUR_PER_DWELLING = 450      # the equalization amount per occupied dwelling
+CLASS_STEP_EUR = 250_000    # the reserve classes run in steps of EUR 250 thousand of amount due
+
+# ---- calibration: every magnitude with its source, or flagged where no published figure is held ----
+CAL = [
+    ("occupied dwellings, 2021 register census, Zahodna / Vzhodna", "332,279 / 366,468", "published (Statistical Office, 2021 register-based census)"),
+    ("growth of occupied dwellings 2021 to 2026", "2.40 / 1.70 per cent", "assumed from completions of about 5,000 a year on a stock of 864,323; flagged"),
+    ("municipalities, Zahodna / Vzhodna", "64 / 148", "from the 212 municipalities and the four western statistical regions; flagged (from memory)"),
+    ("dwellings completed in 2025", "4,843 new build, 175 extension, 69 change of use", "published (Statistical Office, dwellings completed 2025)"),
+    ("dwellings completed in 2023 and 2024", "4,919 and 5,165 in all", "published; split by kind in the 2025 proportions"),
+    ("share of new-build dwellings in one-dwelling houses", "0.45", "assumed; flagged"),
+    ("divisions of a dwelling into two, a year", "240", "no published figure held; assumed order of magnitude; flagged"),
+    ("mergers of two dwellings, a year", "110", "no published figure held; assumed; flagged"),
+    ("dwellings demolished, a year", "380", "no published figure held; assumed order of magnitude (a few hundred); flagged"),
+    ("whole dwellings registered as accommodation establishments, a year", "1,150", "no published figure held; assumed from the growth of the accommodation register; flagged"),
+    ("dwellings changed to business use, a year", "160", "no published figure held; assumed; flagged"),
+    ("whole-dwelling establishments deregistered back to housing, a year", "310", "no published figure held; assumed; flagged"),
+    ("cadastre posting lag and eventual coverage by kind of event", "see EVENT_KINDS", "assumed from the cadastre's practice (use codes seldom updated, self-built houses posted late); flagged"),
+    ("campaign: dwellings visited, Zahodna / Vzhodna", "about 24,600 / 23,400", "assumed; no published campaign; flagged"),
+    ("campaign: share found without a registered resident", "0.240 / 0.205", "assumed; flagged"),
+    ("late-posted arrivals through the foreigners' office (households, event on or before 1 January)", "about 3,300", "assumed from immigration of the order of 25 to 30 thousand persons a year; flagged"),
+    ("late-posted arrivals at counters and by e-filing (households)", "about 4,000", "assumed; flagged"),
+    ("late-posted departures of whole households and deaths of last members", "about 2,250", "assumed; flagged"),
+    ("late arrivals posted with no dwelling number whose consenting person is the first-listed owner of one part", "0.56 (0.75 where the dwelling is lived in)", "assumed; flagged"),
+    ("the same, consenting person matches no first-listed owner / owns several parts at the address", "0.38 / 0.06", "assumed; flagged"),
+    ("household with a later counter record carrying the dwelling number, by the cut-off", "0.50 (foreigners' office) / 0.62 (counter)", "assumed; flagged"),
+    ("accommodation register rows / addresses with registered persons and no dwelling part", "about 19 thousand / about 11 thousand", "assumed pack sizes; flagged"),
 ]
 
-# ---------- Step 1 DGP constants (FROZEN 3-for-3 proven frontier killer) ----------
-S1_MU = {
-    (0, 0): np.array([+0.60, +0.20, +0.60]),   # Municipal Desk, Resident
-    (0, 1): np.array([-0.60, -0.10, -0.60]),   # Municipal Desk, Non-resident
-    (1, 0): np.array([-0.70, +0.80, -0.15]),   # eUprava Digital, Resident (~54.3 deg rotation)
-    (1, 1): np.array([-0.90, -0.75, -1.15]),   # eUprava Digital, Non-resident
+# kind: (sign, published or assumed yearly count, share in Zahodna, share eventually posted to the cadastre,
+#        gamma shape and scale in days of the posting lag, share on the construction returns, share with a municipal
+#        decision or notice, share on the accommodation register, share with a registered household on 1 January 2026)
+EVENT_KINDS = {
+    "new house":          (+1, 2179, 0.47, 0.82, 1.3, 190.0, 0.97, 0.00, 0.00, 0.62),
+    "new flat":           (+1, 2664, 0.58, 0.995, 2.0, 60.0, 0.97, 0.00, 0.00, 0.38),
+    "extension":          (+1, 175, 0.50, 0.80, 1.3, 180.0, 0.95, 0.00, 0.00, 0.50),
+    "change into housing": (+1, 69, 0.55, 0.60, 1.2, 220.0, 0.90, 0.85, 0.00, 0.45),
+    "division":           (+1, 240, 0.55, 1.00, 1.5, 110.0, 0.00, 0.00, 0.00, 0.70),
+    "back from accommodation": (+1, 310, 0.66, 0.25, 1.2, 240.0, 0.00, 0.00, 1.00, 0.35),
+    "merger":             (-1, 110, 0.55, 1.00, 1.5, 110.0, 0.00, 0.00, 0.00, 0.50),
+    "demolition":         (-1, 380, 0.42, 0.75, 1.3, 200.0, 0.00, 0.88, 0.00, 0.10),
+    "to accommodation":   (-1, 1150, 0.68, 0.28, 1.2, 240.0, 0.00, 0.25, 1.00, 0.30),
+    "to business":        (-1, 160, 0.60, 0.70, 1.3, 210.0, 0.00, 0.90, 0.00, 0.12),
 }
-S1_COV = np.array([
-    [0.64, 0.14, 0.12],
-    [0.14, 0.64, 0.10],
-    [0.12, 0.10, 0.64],
-], dtype=np.float64)
-S1_AUD_SPEC = {
-    2024: {"Zahodna Slovenija": (12000, 0.16, 0.032), "Vzhodna Slovenija": (12000, 0.34, 0.055)},
-    2025: {"Zahodna Slovenija": (12000, 0.18, 0.165), "Vzhodna Slovenija": (12000, 0.34, 0.055)},
-}
-S1_2026_SPEC = {
-    "Zahodna Slovenija": (50000, 0.90, 0.038),   # ~96.2% primary residents, 90% digital
-    "Vzhodna Slovenija": (50000, 0.18, 0.300),   # ~70.0% primary residents, 18% digital
-}
-
-# ---------- Step 2 DGP constants (Sparse Bipartite AKM / KSS 2020 Leave-Out) ----------
-S2_INCOME_THRESHOLD_EUR = 35000.0
-S2_LOG_THRESHOLD = math.log(S2_INCOME_THRESHOLD_EUR)
-S2_STATUTORY_GRANT_EUR = 1800.0
-S2_SPEC = {
-    # Zahodna: portable permanent mean ABOVE 35k (EUR 38,800), narrow true sd=0.14 -> true P ~ 22.8% (EUR 410/hh)
-    # Plug-in AKM inflates var_a ~4.5x -> P ~ 35.8% (+13 pp, +57%!), REML dumps +2Cov(a,p) -> P ~ 33.8% (+11 pp!)
-    "Zahodna Slovenija": {
-        "n_workers": 16000, "n_firms": 1600, "move_rate": 0.28,
-        "mu_alpha": math.log(38800.0), "sig_a": 0.140, "sig_p": 0.220, "rho_ap": 0.75, "sig_e": 0.280,
-    },
-    # Vzhodna: portable permanent mean BELOW 35k (EUR 30,600), narrow true sd=0.14 -> true P ~ 83.2% (EUR 1,498/hh)
-    # Plug-in AKM inflates var_a ~4.5x -> P ~ 67.5% (-16 pp!), REML dumps +2Cov(a,p) -> P ~ 70.5% (-13 pp!)
-    "Vzhodna Slovenija": {
-        "n_workers": 16000, "n_firms": 1600, "move_rate": 0.28,
-        "mu_alpha": math.log(30600.0), "sig_a": 0.140, "sig_p": 0.220, "rho_ap": 0.75, "sig_e": 0.280,
-    },
-}
-
-# ---------- Step 3 DGP constants (Non-Gaussian ICA / JADE Blind Source Separation) ----------
-S3_UTILITY_UNITS = ("m3_per_yr", "MWh_per_yr", "kWh_per_yr")
-# Hardened non-orthogonal mixing matrix (cond=9.31, eigvals=[0.0020, 0.0424, 0.1742]):
-#   strictly unimodal [1,1,1] on log/raw/histogram, maxW=1,136 m3/yr,
-#   defeats all 6 OLS-residual 1D-GMM polarities, all 6 PCA 1D-GMM polarities,
-#   GMM2/3/4, LCA24, all_frontier_pipeline, and all_reflex with zero leaks.
-S3_MIXING_A = np.array([
-    [0.0542, 0.1929,  0.2832],  # log Water (m3/yr): occupancy + building-scale (Gamma 0.45) + thermal-load (Laplace)
-    [0.1250, 0.1404,  0.1571],  # log District Heating (MWh/yr): occupancy + building scale + heating load
-    [0.1112, 0.0986, -0.1299],  # log Electricity (kWh/yr): occupancy + building scale - district-heat vs heat-pump substitution
-], dtype=np.float64)
-S3_LOG_MEAN = np.array([4.35, 2.26, 8.20], dtype=np.float64)
-S3_2026_SPEC = {
-    "Zahodna Slovenija": {"N": 18000, "pi_occ": 0.860},
-    "Vzhodna Slovenija": {"N": 18000, "pi_occ": 0.580},
-}
+YEAR_SCALE = {2023: 4919 / 5087.0, 2024: 5165 / 5087.0, 2025: 1.0}   # the completions of each year over 2025's
 
 
-def _sigmoid(x):
-    return 1.0 / (1.0 + np.exp(-np.clip(x, -30.0, 30.0)))
-
-
-def _mvnorm_logpdf(X, mu, cov):
-    d = X.shape[1]
-    inv_c = np.linalg.inv(cov)
-    _, logdet = np.linalg.slogdet(cov)
-    diff = X - mu[None, :]
-    q = np.einsum("ij,jk,ik->i", diff, inv_c, diff)
-    return -0.5 * (d * math.log(2.0 * math.pi) + logdet + q)
-
-
-def _fit_logit(X, y, l2=1e-4):
-    p = X.shape[1]
-    def fg(b):
-        z = np.clip(X @ b, -30.0, 30.0)
-        pr = 1.0 / (1.0 + np.exp(-z))
-        loss = -float(np.sum(y * np.log(np.clip(pr, 1e-15, 1.0)) + (1.0 - y) * np.log(np.clip(1.0 - pr, 1e-15, 1.0))))
-        loss += 0.5 * l2 * float(np.sum(b[1:] ** 2))
-        g = X.T @ (pr - y)
-        g[1:] += l2 * b[1:]
-        return loss, g
-    return optimize.minimize(fg, np.zeros(p), jac=True, method="BFGS").x
-
-
-def _fit_probit(X, y, l2=1e-4):
-    p = X.shape[1]
-    def fg(b):
-        z = np.clip(X @ b, -7.5, 7.5)
-        pr = np.clip(stats.norm.cdf(z), 1e-12, 1.0 - 1e-12)
-        pdf = stats.norm.pdf(z)
-        loss = -float(np.sum(y * np.log(pr) + (1.0 - y) * np.log(1.0 - pr))) + 0.5 * l2 * float(np.sum(b[1:] ** 2))
-        w = (y - pr) * pdf / (pr * (1.0 - pr))
-        g = -(X.T @ w)
-        g[1:] += l2 * b[1:]
-        return loss, g
-    return optimize.minimize(fg, np.zeros(p), jac=True, method="BFGS").x
-
-
-def _em_prior_from_loglr(log_lr, pi_init=0.10, max_iter=400, tol=1e-10):
-    pi = float(np.clip(pi_init, 1e-4, 0.95))
-    lr = np.exp(np.clip(log_lr, -30.0, 30.0))
-    for _ in range(max_iter):
-        num = pi * lr
-        pi_new = float(np.clip(np.mean(num / (num + (1.0 - pi))), 1e-5, 0.9999))
-        if abs(pi_new - pi) < tol:
-            return pi_new
-        pi = pi_new
-    return pi
-
-
-def _mlls_newton_from_loglr(log_lr, lo=1e-4, hi=0.999):
-    lr = np.exp(np.clip(log_lr, -30.0, 30.0))
-    def nll(pi):
-        return -float(np.mean(np.log(np.clip(pi * lr + (1.0 - pi), 1e-15, None))))
-    return float(optimize.minimize_scalar(nll, bounds=(lo, hi), method="bounded").x)
-
-
-def _count_kde_modes(arr, prominence=0.08):
-    g = np.linspace(float(np.percentile(arr, 0.5)), float(np.percentile(arr, 99.5)), 350)
-    bw = 1.25 * (len(arr) ** (-0.2))
-    vals = stats.gaussian_kde(arr, bw_method=bw)(g)
-    pks = np.where((vals[1:-1] > vals[:-2]) & (vals[1:-1] > vals[2:]))[0] + 1
-    pks = [int(p) for p in pks if vals[p] > prominence * float(vals.max())]
-    return len(pks), g, vals, pks
-
-
-# ==============================================================================
-# STEP 1: PrimaryShare_r (%) - Two-channel signs-of-life prior-shift deconvolution (FROZEN)
-# ==============================================================================
-def simulate_step1(rng=None):
-    if rng is None:
-        rng = np.random.default_rng(SEED + 101)
-    aud = {}
-    for yr in (2024, 2025):
-        aud[yr] = {}
-        for t in TREASURIES:
-            n, p_dig, pi_nr = S1_AUD_SPEC[yr][t]
-            ch = (rng.random(n) < p_dig).astype(np.int8)
-            y = (rng.random(n) < pi_nr).astype(np.int8)
-            X = np.empty((n, 3), dtype=np.float64)
-            for c in (0, 1):
-                for yy in (0, 1):
-                    m = (ch == c) & (y == yy)
-                    if np.any(m):
-                        X[m] = rng.multivariate_normal(S1_MU[(c, yy)], S1_COV, size=int(m.sum()))
-            aud[yr][t] = {"ch": ch, "y": y, "X": X}
-
-    reg26 = {}
-    for t in TREASURIES:
-        n, p_dig, pi_nr = S1_2026_SPEC[t]
-        ch = (rng.random(n) < p_dig).astype(np.int8)
-        y = (rng.random(n) < pi_nr).astype(np.int8)
-        X = np.empty((n, 3), dtype=np.float64)
-        for c in (0, 1):
-            for yy in (0, 1):
-                m = (ch == c) & (y == yy)
-                if np.any(m):
-                    X[m] = rng.multivariate_normal(S1_MU[(c, yy)], S1_COV, size=int(m.sum()))
-        reg26[t] = {"ch": ch, "X": X, "y_true": y}
-    return {"aud24": aud[2024], "aud25": aud[2025], "reg26": reg26}
-
-
-def _fit_gauss_params(X, y, ch=None, diag_cov=False, shared_cov=False, trim_q=0.0):
-    params = {}
-    arms = (0, 1) if ch is not None else (-1,)
-    for c in arms:
-        mc = (ch == c) if ch is not None else np.ones(len(y), dtype=bool)
-        Xc, yc = X[mc], y[mc]
-        if trim_q > 0.0:
-            lo = np.quantile(Xc, trim_q, axis=0)
-            hi = np.quantile(Xc, 1.0 - trim_q, axis=0)
-            Xc = np.clip(Xc, lo, hi)
-        mu0, mu1 = Xc[yc == 0].mean(0), Xc[yc == 1].mean(0)
-        c0 = np.cov(Xc[yc == 0], rowvar=False) + 1e-4 * np.eye(3)
-        c1 = np.cov(Xc[yc == 1], rowvar=False) + 1e-4 * np.eye(3)
-        if shared_cov:
-            n0, n1 = int((yc == 0).sum()), int((yc == 1).sum())
-            cp = ((n0 - 1) * c0 + (n1 - 1) * c1) / max(1, n0 + n1 - 2)
-            c0 = c1 = cp
-        if diag_cov:
-            c0 = np.diag(np.diag(c0))
-            c1 = np.diag(np.diag(c1))
-        params[c] = (mu0, c0, mu1, c1)
-    return params
-
-
-def _loglr_gauss(X, ch, params):
-    ll = np.empty(len(X), dtype=np.float64)
-    if -1 in params:
-        mu0, c0, mu1, c1 = params[-1]
-        return _mvnorm_logpdf(X, mu1, c1) - _mvnorm_logpdf(X, mu0, c0)
-    for c in (0, 1):
-        m = ch == c
-        mu0, c0, mu1, c1 = params[c]
-        ll[m] = _mvnorm_logpdf(X[m], mu1, c1) - _mvnorm_logpdf(X[m], mu0, c0)
-    return ll
-
-
-def solve_step1(s1):
-    X_aud = np.vstack([s1["aud24"][t]["X"] for t in TREASURIES] + [s1["aud25"][t]["X"] for t in TREASURIES])
-    y_aud = np.concatenate([s1["aud24"][t]["y"] for t in TREASURIES] + [s1["aud25"][t]["y"] for t in TREASURIES])
-    ch_aud = np.concatenate([s1["aud24"][t]["ch"] for t in TREASURIES] + [s1["aud25"][t]["ch"] for t in TREASURIES])
-
-    X_25 = np.vstack([s1["aud25"][t]["X"] for t in TREASURIES])
-    y_25 = np.concatenate([s1["aud25"][t]["y"] for t in TREASURIES])
-    ch_25 = np.concatenate([s1["aud25"][t]["ch"] for t in TREASURIES])
-    X_24 = np.vstack([s1["aud24"][t]["X"] for t in TREASURIES])
-    y_24 = np.concatenate([s1["aud24"][t]["y"] for t in TREASURIES])
-    ch_24 = np.concatenate([s1["aud24"][t]["ch"] for t in TREASURIES])
-
-    p_qda = _fit_gauss_params(X_aud, y_aud, ch_aud)
-    p_lda = _fit_gauss_params(X_aud, y_aud, ch_aud, shared_cov=True)
-    p_trim = _fit_gauss_params(X_aud, y_aud, ch_aud, trim_q=0.01)
-    p_25 = _fit_gauss_params(X_25, y_25, ch_25)
-    p_24 = _fit_gauss_params(X_24, y_24, ch_24)
-    p_shrunk = {}
-    for c in (0, 1):
-        mu0, c0, mu1, c1 = p_qda[c]
-        c0s = 0.90 * c0 + 0.10 * np.diag(np.diag(c0))
-        c1s = 0.90 * c1 + 0.10 * np.diag(np.diag(c1))
-        p_shrunk[c] = (mu0, c0s, mu1, c1s)
-
-    betas_log = {}
-    betas_prb = {}
-    pi_aud_c = {}
-    for c in (0, 1):
-        mc = ch_aud == c
-        Xc = np.column_stack([np.ones(int(mc.sum())), X_aud[mc]])
-        betas_log[c] = _fit_logit(Xc, y_aud[mc])
-        betas_prb[c] = _fit_probit(Xc, y_aud[mc])
-        pi_aud_c[c] = float(np.mean(y_aud[mc]))
-
-    beta_pool = _fit_logit(np.column_stack([np.ones(len(y_aud)), X_aud]), y_aud)
-    pi_aud_all = float(np.mean(y_aud))
-
-    variants = {k: {} for k in [
-        "S1_v01_arm_gauss_em", "S1_v02_arm_lda_em", "S1_v03_arm_saerens_logit_em",
-        "S1_v04_arm_bbse_soft", "S1_v05_arm_bbse_hard", "S1_v06_arm_probit_em",
-        "S1_v07_arm_shrunk_em", "S1_v08_arm_mlls_newton", "S1_v09_arm_2025_only_em",
-        "S1_v10_arm_2024_only_em", "S1_v11_arm_trimmed_em", "S1_v12_arm_proj_hist_em",
-    ]}
-    rivals = {k: {} for k in [
-        "hist_2425_audit_mean", "pooled_logit_raw", "arm_disc_logit_2025",
-        "arm_disc_logit_pooled", "arm_disc_year_extrap", "pooled_saerens_em",
-    ]}
-    true_vals = {}
-
-    for t in TREASURIES:
-        X26, ch26 = s1["reg26"][t]["X"], s1["reg26"][t]["ch"]
-        true_vals[t] = 100.0 * (1.0 - float(np.mean(s1["reg26"][t]["y_true"])))
-
-        ll_qda = _loglr_gauss(X26, ch26, p_qda)
-        ll_lda = _loglr_gauss(X26, ch26, p_lda)
-        ll_shrunk = _loglr_gauss(X26, ch26, p_shrunk)
-        ll_25 = _loglr_gauss(X26, ch26, p_25)
-        ll_24 = _loglr_gauss(X26, ch26, p_24)
-        ll_trim = _loglr_gauss(X26, ch26, p_trim)
-
-        variants["S1_v01_arm_gauss_em"][t] = 100.0 * (1.0 - _em_prior_from_loglr(ll_qda))
-        variants["S1_v02_arm_lda_em"][t] = 100.0 * (1.0 - _em_prior_from_loglr(ll_lda))
-        variants["S1_v07_arm_shrunk_em"][t] = 100.0 * (1.0 - _em_prior_from_loglr(ll_shrunk))
-        variants["S1_v08_arm_mlls_newton"][t] = 100.0 * (1.0 - _mlls_newton_from_loglr(ll_qda))
-        variants["S1_v09_arm_2025_only_em"][t] = 100.0 * (1.0 - _em_prior_from_loglr(ll_25))
-        variants["S1_v10_arm_2024_only_em"][t] = 100.0 * (1.0 - _em_prior_from_loglr(ll_24))
-        variants["S1_v11_arm_trimmed_em"][t] = 100.0 * (1.0 - _em_prior_from_loglr(ll_trim))
-
-        ll_s = np.empty(len(X26))
-        ll_p = np.empty(len(X26))
-        for c in (0, 1):
-            m = ch26 == c
-            Xc = np.column_stack([np.ones(int(m.sum())), X26[m]])
-            ps = np.clip(_sigmoid(Xc @ betas_log[c]), 1e-6, 1.0 - 1e-6)
-            ll_s[m] = np.log(ps / (1.0 - ps)) - math.log(pi_aud_c[c] / (1.0 - pi_aud_c[c]))
-            pp = np.clip(stats.norm.cdf(Xc @ betas_prb[c]), 1e-6, 1.0 - 1e-6)
-            ll_p[m] = np.log(pp / (1.0 - pp)) - math.log(pi_aud_c[c] / (1.0 - pi_aud_c[c]))
-        variants["S1_v03_arm_saerens_logit_em"][t] = 100.0 * (1.0 - _em_prior_from_loglr(ll_s))
-        variants["S1_v06_arm_probit_em"][t] = 100.0 * (1.0 - _em_prior_from_loglr(ll_p))
-
-        pi_bb_s = 0.0
-        pi_bb_h = 0.0
-        for c in (0, 1):
-            mc_a = ch_aud == c
-            mc_t = ch26 == c
-            w_c = float(np.mean(mc_t))
-            pa = _sigmoid(np.column_stack([np.ones(int(mc_a.sum())), X_aud[mc_a]]) @ betas_log[c])
-            pt = _sigmoid(np.column_stack([np.ones(int(mc_t.sum())), X26[mc_t]]) @ betas_log[c])
-            m0_s, m1_s = float(np.mean(pa[y_aud[mc_a] == 0])), float(np.mean(pa[y_aud[mc_a] == 1]))
-            pi_bb_s += w_c * float(np.clip((float(np.mean(pt)) - m0_s) / max(1e-6, m1_s - m0_s), 0.005, 0.95))
-            m0_h, m1_h = float(np.mean(pa[y_aud[mc_a] == 0] > 0.35)), float(np.mean(pa[y_aud[mc_a] == 1] > 0.35))
-            pi_bb_h += w_c * float(np.clip((float(np.mean(pt > 0.35)) - m0_h) / max(1e-6, m1_h - m0_h), 0.005, 0.95))
-        variants["S1_v04_arm_bbse_soft"][t] = 100.0 * (1.0 - pi_bb_s)
-        variants["S1_v05_arm_bbse_hard"][t] = 100.0 * (1.0 - pi_bb_h)
-
-        ll_h = np.empty(len(X26))
-        for c in (0, 1):
-            mu0, c0, mu1, _ = p_lda[c]
-            w_lda = np.linalg.solve(c0, mu1 - mu0)
-            mc_a = ch_aud == c
-            mc_t = ch26 == c
-            sa = X_aud[mc_a] @ w_lda
-            st = X26[mc_t] @ w_lda
-            edges = np.quantile(sa, np.linspace(0.0, 1.0, 21))
-            edges[0], edges[-1] = -1e9, 1e9
-            h0, _ = np.histogram(sa[y_aud[mc_a] == 0], bins=edges)
-            h1, _ = np.histogram(sa[y_aud[mc_a] == 1], bins=edges)
-            p0 = (h0 + 1.0) / (h0.sum() + len(h0))
-            p1 = (h1 + 1.0) / (h1.sum() + len(h1))
-            bi = np.clip(np.digitize(st, edges) - 1, 0, len(h0) - 1)
-            ll_h[mc_t] = np.log(p1[bi] / p0[bi])
-        variants["S1_v12_arm_proj_hist_em"][t] = 100.0 * (1.0 - _em_prior_from_loglr(ll_h))
-
-        # Rivals
-        y_t_hist = np.concatenate([s1["aud24"][t]["y"], s1["aud25"][t]["y"]])
-        rivals["hist_2425_audit_mean"][t] = 100.0 * (1.0 - float(np.mean(y_t_hist)))
-        pr_pool = _sigmoid(np.column_stack([np.ones(len(X26)), X26]) @ beta_pool)
-        rivals["pooled_logit_raw"][t] = 100.0 * (1.0 - float(np.mean(pr_pool)))
-
-        pr_25 = np.empty(len(X26))
-        pr_arm_p = np.empty(len(X26))
-        pr_yr_ext = np.empty(len(X26))
-        X25_t, y25_t, ch25_t = s1["aud25"][t]["X"], s1["aud25"][t]["y"], s1["aud25"][t]["ch"]
-        Xt_all = np.vstack([s1["aud24"][t]["X"], s1["aud25"][t]["X"]])
-        yt_all = np.concatenate([s1["aud24"][t]["y"], s1["aud25"][t]["y"]])
-        cht_all = np.concatenate([s1["aud24"][t]["ch"], s1["aud25"][t]["ch"]])
-        yrt_all = np.concatenate([np.zeros(len(s1["aud24"][t]["y"])), np.ones(len(s1["aud25"][t]["y"]))])
-        for c in (0, 1):
-            m = ch26 == c
-            Xc26 = np.column_stack([np.ones(int(m.sum())), X26[m]])
-            m25 = ch25_t == c
-            b25 = _fit_logit(np.column_stack([np.ones(int(m25.sum())), X25_t[m25]]), y25_t[m25])
-            pr_25[m] = _sigmoid(Xc26 @ b25)
-            pr_arm_p[m] = _sigmoid(Xc26 @ betas_log[c])
-            mt = cht_all == c
-            byr = _fit_logit(np.column_stack([np.ones(int(mt.sum())), Xt_all[mt], yrt_all[mt]]), yt_all[mt])
-            pr_yr_ext[m] = _sigmoid(np.column_stack([Xc26, np.full(int(m.sum()), 2.0)]) @ byr)
-        rivals["arm_disc_logit_2025"][t] = 100.0 * (1.0 - float(np.mean(pr_25)))
-        rivals["arm_disc_logit_pooled"][t] = 100.0 * (1.0 - float(np.mean(pr_arm_p)))
-        rivals["arm_disc_year_extrap"][t] = 100.0 * (1.0 - float(np.mean(pr_yr_ext)))
-
-        ll_p_em = np.log(np.clip(pr_pool, 1e-6, 1.0 - 1e-6) / np.clip(1.0 - pr_pool, 1e-6, 1.0 - 1e-6)) - math.log(pi_aud_all / (1.0 - pi_aud_all))
-        rivals["pooled_saerens_em"][t] = 100.0 * (1.0 - _em_prior_from_loglr(ll_p_em))
-
-    return variants, rivals, true_vals
-
-
-# ==============================================================================
-# STEP 2: Entitlement_r (EUR/hh) - Sparse Bipartite Two-Way FE Limited-Mobility Bias
-#         (Kline-Saggio-Solvsten Econometrica 2020 Leave-Out & Andrews 2008 Exact Trace)
-# ==============================================================================
-def _count_bridges_and_components(j1, j2, n_firms):
-    mov_w = np.where(j1 != j2)[0]
-    adj = [[] for _ in range(n_firms)]
-    for ei, w in enumerate(mov_w):
-        u, v = int(j1[w]), int(j2[w])
-        adj[u].append((v, ei))
-        adj[v].append((u, ei))
-    disc = [-1] * n_firms
-    low = [0] * n_firms
-    bridges = []
-    n_comp = 0
-    timer = [0]
-    for start in range(n_firms):
-        if disc[start] != -1:
-            continue
-        n_comp += 1
-        if not adj[start]:
-            disc[start] = timer[0]
-            timer[0] += 1
-            continue
-        stack = [(start, -1, 0)]
-        disc[start] = low[start] = timer[0]
-        timer[0] += 1
-        while stack:
-            u, pe, idx = stack[-1]
-            if idx < len(adj[u]):
-                stack[-1] = (u, pe, idx + 1)
-                v, ei = adj[u][idx]
-                if ei == pe:
-                    continue
-                if disc[v] == -1:
-                    disc[v] = low[v] = timer[0]
-                    timer[0] += 1
-                    stack.append((v, ei, 0))
-                elif disc[v] < low[u]:
-                    low[u] = disc[v]
-            else:
-                stack.pop()
-                if pe != -1:
-                    pu = stack[-1][0]
-                    if low[u] < low[pu]:
-                        low[pu] = low[u]
-                    if low[u] > disc[pu]:
-                        bridges.append((u, pu, pe))
-    return n_comp, bridges
-
-
-def simulate_step2(rng=None):
-    if rng is None:
-        rng = np.random.default_rng(SEED + 202)
-    out = {}
-    for t in TREASURIES:
-        sp = S2_SPEC[t]
-        n_w, n_f = sp["n_workers"], sp["n_firms"]
-        psi = rng.normal(0.0, sp["sig_p"], size=n_f)
-        psi -= psi.mean()
-        z1 = rng.normal(0.0, 1.0, size=n_w)
-        z2 = rng.normal(0.0, 1.0, size=n_w)
-        alpha = sp["mu_alpha"] + sp["sig_a"] * z1
-        target1 = sp["rho_ap"] * z1 + math.sqrt(1.0 - sp["rho_ap"] ** 2) * z2
-        firm_order = np.argsort(psi)
-        w_bins1 = np.clip((stats.norm.cdf(target1) * n_f).astype(np.int32), 0, n_f - 1)
-        j1 = firm_order[w_bins1].astype(np.int32)
-        movers = rng.random(n_w) < sp["move_rate"]
-        j2 = j1.copy()
-        n_mov = int(movers.sum())
-        j2[movers] = rng.integers(0, n_f, size=n_mov, dtype=np.int32)
-        same = movers & (j2 == j1)
-        j2[same] = (j2[same] + 1) % n_f
-
-        # Guarantee 100% 2-edge-connected (biconnected, 0 bridges, 1 component) mover graph
-        # so full panel == largest connected set == KSS leave-out connected set (ZERO sample-selection fork!)
-        deg = np.bincount(j1[movers], minlength=n_f) + np.bincount(j2[movers], minlength=n_f)
-        for f in range(n_f):
-            if deg[f] < 4:
-                cand = np.where((j1 == f) & (~movers))[0]
-                need = int(4 - deg[f])
-                for c in cand[:need]:
-                    movers[c] = True
-                    j2[c] = int((f + int(rng.integers(1, n_f))) % n_f)
-                    deg[f] += 1
-                    deg[j2[c]] += 1
-        # Iteratively patch any rare bridge or disconnected component
-        for _ in range(10):
-            n_comp, bridges = _count_bridges_and_components(j1, j2, n_f)
-            if n_comp == 1 and len(bridges) == 0:
-                break
-            for u, pu, _ in bridges:
-                cand = np.where((j1 == u) & (~movers))[0]
-                if len(cand):
-                    c = int(cand[0])
-                    movers[c] = True
-                    j2[c] = int((u + int(rng.integers(1, n_f))) % n_f)
-        n_comp, bridges = _count_bridges_and_components(j1, j2, n_f)
-        assert n_comp == 1 and len(bridges) == 0, f"{t}: n_comp={n_comp}, bridges={len(bridges)}"
-
-        eps1 = rng.normal(0.0, sp["sig_e"], size=n_w)
-        eps2 = rng.normal(0.0, sp["sig_e"], size=n_w)
-        f_all = np.concatenate([j1, j2])
-        psi_obs_mean = float(psi[f_all].mean())
-        psi_c = psi - psi_obs_mean
-        alpha_c = alpha + psi_obs_mean
-        y1 = alpha_c + psi_c[j1] + eps1
-        y2 = alpha_c + psi_c[j2] + eps2
-
-        out[t] = {
-            "n_workers": n_w, "n_firms": n_f,
-            "j1": j1, "j2": j2,
-            "y1": y1, "y2": y2,
-            "inc1": np.exp(y1), "inc2": np.exp(y2),
-            "alpha_true": alpha_c, "psi_true": psi_c,
-        }
+def municipalities(rng):
+    """The provisional count of occupied dwellings by municipality (the Office's supply to the Directorate)."""
+    target = (332279 * 1.0240, 366468 * 1.0170)
+    out = []
+    for r, n in ((Z, 64), (V, 148)):
+        w = rng.lognormal(0.0, 1.15, n)
+        w[0] *= 14.0 if r == Z else 6.0          # the capital, and the second city
+        cnt = np.rint(target[r] * w / w.sum() * np.exp(rng.normal(0.0, 0.004, n))).astype(int)
+        out.append(cnt)
     return out
 
 
-def _solve_akm_core(j1, j2, y1, y2, n_f):
-    n_w = len(j1)
-    dy = y2 - y1
-    is_mov = j1 != j2
-    mov_w = np.where(is_mov)[0]
-    nf_red = n_f - 1
-    rows_d, cols_d, data_d = [], [], []
-    for k, m in enumerate(mov_w):
-        if j2[m] < nf_red:
-            rows_d.append(k); cols_d.append(int(j2[m])); data_d.append(1.0)
-        if j1[m] < nf_red:
-            rows_d.append(k); cols_d.append(int(j1[m])); data_d.append(-1.0)
-    D_f = sparse.csr_matrix((data_d, (rows_d, cols_d)), shape=(len(mov_w), nf_red))
-    GtG = (D_f.T @ D_f).toarray()
-    GtG_inv = np.linalg.inv(GtG)
-    psi_hat_red = GtG_inv @ (D_f.T @ dy[mov_w])
-    psi_hat = np.append(psi_hat_red, 0.0)
-    f_all = np.concatenate([j1, j2])
-    psi_hat -= float(psi_hat[f_all].mean())
-    alpha_hat = 0.5 * (y1 + y2) - 0.5 * (psi_hat[j1] + psi_hat[j2])
-    resid_m = dy[mov_w] - (D_f @ psi_hat_red)
-    resid_all_dy = dy - (psi_hat[j2] - psi_hat[j1])
-    dof = n_w - nf_red
-    sig_e2_hat = float(np.sum(resid_all_dy ** 2) / (2.0 * dof))
+def step1_world(rng, r):
+    """The campaign's dwellings found without a registered resident, with what each case file records."""
+    visited = int(rng.poisson((24600, 23400)[r]))
+    n = int(rng.binomial(visited, (0.240, 0.205)[r]))
+    npers = rng.choice([1, 2, 3, 4], n, p=[0.62, 0.22, 0.10, 0.06])
+    # 0 nothing in the way, 1 persons struck before the provisional reading, 2 the same dwelling under a second
+    # order, 3 the person appeared or an appeal succeeded
+    flag = rng.choice(4, n, p=[0.83, 0.06, 0.04, 0.07])
+    hh_before = rng.random(n) < (0.62, 0.65)[r]         # the household was gone on or before the reference date
+    case_ev = rng.choice(3, n, p=[0.35, 0.42, 0.23])    # 0 the decision states the date, 1 dated facts, 2 the visit only
+    idx = np.repeat(np.arange(n), npers)
+    first = np.r_[True, idx[1:] != idx[:-1]]
+    stag = (~first) & (rng.random(idx.size) < 0.15)     # a later member whose date falls on the other side
+    p_before = np.where(stag, ~hh_before[idx], hh_before[idx])
+    drift = rng.random(idx.size) < 0.10
+    p_ev = np.where(drift, rng.choice(3, idx.size, p=[0.35, 0.42, 0.23]), case_ev[idx])
+    conflict = (p_ev == 1) & (rng.random(idx.size) < 0.07)   # the dated facts disagree across the reference date
 
-    M_bar = sparse.csr_matrix(
-        (np.full(2 * n_w, 0.5), (np.concatenate([np.arange(n_w), np.arange(n_w)]), np.concatenate([j1, j2]))),
-        shape=(n_w, n_f),
-    )
-    Mb_mean = np.asarray(M_bar.mean(axis=0)).ravel()
-    M_gram = (M_bar.T @ M_bar).toarray() / n_w - np.outer(Mb_mean, Mb_mean)
-    w_f = np.bincount(f_all, minlength=n_f) / (2.0 * n_w)
-    F_gram = np.diag(w_f) - np.outer(w_f, w_f)
-    return {
-        "dy": dy, "is_mov": is_mov, "mov_w": mov_w, "D_f": D_f, "GtG": GtG, "GtG_inv": GtG_inv,
-        "psi_hat": psi_hat, "alpha_hat": alpha_hat, "resid_m": resid_m, "resid_all_dy": resid_all_dy,
-        "sig_e2_hat": sig_e2_hat, "M_bar": M_bar, "M_gram": M_gram, "F_gram": F_gram, "f_all": f_all,
+    def every(mask):
+        return np.bincount(idx, weights=mask.astype(float), minlength=n) == npers
+
+    def some(mask):
+        return np.bincount(idx, weights=mask.astype(float), minlength=n) > 0
+    clean = flag == 0
+    off = clean & every((p_ev < 2) & p_before & ~conflict)
+    stated_only = clean & every((p_ev == 0) & p_before)
+    after = clean & some((p_ev < 2) & ~p_before & ~conflict) & ~some(conflict)
+    # the same count where a case that also holds a disagreeing record for another person is still read as a later
+    # departure (a defensible form of the figure; the circular's test is failed either way)
+    after_wide = clean & some((p_ev < 2) & ~p_before & ~conflict)
+    return {"visited": visited, "found": n, "off": int(off.sum()), "stated_only": int(stated_only.sum()),
+            "after": int(after.sum()), "after_wide": int(after_wide.sum()),
+            "visit_only": int((clean & some(p_ev == 2) & ~off & ~after & ~some(conflict)).sum()),
+            "disagree": int((clean & some(conflict)).sum()),
+            "flags": [int((flag == k).sum()) for k in (1, 2, 3)],
+            "stated_cases": int((clean & every(p_ev == 0)).sum())}
+
+
+def step2_world(rng, r):
+    """Dwellings reached by a late-posted arrival (event on or before 1 January 2026, posted after the reading) and
+    the households whose departure or death was posted late. One row per dwelling that receives arrivals."""
+    cols = {k: [] for k in ("src", "multi", "has_dn", "status", "nhh", "consent", "e1", "whole_empty", "k", "e_other",
+                            "u_wrong", "truth_status", "gap", "uniq_vac", "false_vac", "n_e1", "empties_avail")}
+    for src, nat, zshare, p_multi, p_status, sizes in (
+            (0, 3300, 0.64, (0.80, 0.55), (0.52, 0.40, 0.08), (0.70, 0.14, 0.08, 0.05, 0.03)),
+            (1, 4000, 0.50, (0.58, 0.34), (0.60, 0.28, 0.12), (0.93, 0.07, 0.0, 0.0, 0.0))):
+        n = int(rng.poisson(nat * (zshare if r == Z else 1 - zshare)))
+        multi = rng.random(n) < p_multi[r]
+        has_dn = (src == 1) & (rng.random(n) < 0.80)
+        status = rng.choice(3, n, p=p_status)                    # 0 nobody registered, 1 occupied and stays so, 2 the
+        nhh = rng.choice([1, 2, 3, 4, 5], n, p=sizes)            # household there left with a late-posted departure
+        pc = np.where(status[:, None] == 1, [0.75, 0.20, 0.05], [0.56, 0.38, 0.06])
+        u = rng.random(n)
+        consent = (u > pc[:, 0]).astype(int) + (u > pc[:, 0] + pc[:, 1]).astype(int)   # 0 the owner's only part,
+        p_e1 = 0.50 if src == 0 else 0.62                        # 1 no first-listed owner matches, 2 several parts
+        n_e1 = rng.binomial(nhh, p_e1)
+        kk = rng.integers(2, 9, n)
+        e_other = rng.binomial(kk - 1, 0.35)
+        u_wrong = rng.random(n) < 0.015
+        truth_status = np.where(u_wrong, rng.choice(3, n, p=[0.45, 0.50, 0.05]), status)
+        for k, v in (("src", np.full(n, src)), ("multi", multi), ("has_dn", has_dn), ("status", status), ("nhh", nhh),
+                     ("consent", consent), ("e1", n_e1 > 0), ("n_e1", n_e1), ("whole_empty", rng.random(n) < 0.03),
+                     ("k", kk), ("e_other", e_other), ("u_wrong", u_wrong), ("truth_status", truth_status),
+                     ("gap", rng.exponential(35.0, n)), ("uniq_vac", rng.random(n) < 0.90),
+                     ("false_vac", rng.random(n)), ("empties_avail", rng.random(n) < 0.75)):
+            cols[k].append(v)
+    w = {k: np.concatenate(v) for k, v in cols.items()}
+    n_dep = int(rng.poisson(2250 * (0.47 if r == Z else 0.53)))
+    w["sole_dep"] = int(rng.binomial(n_dep, 0.93)) + int((w["status"] == 2).sum())   # each replaced household left
+    w["n_dep"] = n_dep + int((w["status"] == 2).sum())
+    w["extra"] = rng.binomial(w["nhh"] - 1, 0.7)
+    return w
+
+
+def step2_counts(w, evidence="strict", window=None, truth=False):
+    """(dwellings newly occupied, dwellings vacated) under one reading of which households the registers place."""
+    addr_only = w["multi"] & ~w["has_dn"]
+    trivial = ~addr_only
+    U, M = w["consent"] == 0, w["consent"] == 2
+    status = w["truth_status"] if truth else w["status"]
+    if evidence == "address":                       # the posting read alone
+        placed = trivial
+        gain = (status == 0) & (trivial | w["whole_empty"])
+    else:
+        placed = trivial.copy()
+        if evidence in ("strict", "owner", "owner_first_empty", "elim"):
+            placed |= addr_only & U
+        if evidence in ("strict", "later", "elim"):
+            placed |= addr_only & w["e1"]
+        gain = (status == 0) & placed
+    gains = int(gain.sum())
+    vac = w["sole_dep"] - int(((status == 2) & placed).sum())
+    if evidence == "elim":                           # the only part of the consenting owner with nobody registered
+        open_m = addr_only & M & ~placed
+        gains += int((open_m & (w["status"] == 0) & (w["e_other"] == 0)).sum())
+        gains += int((open_m & (w["status"] == 1) & (w["e_other"] == 1)).sum())
+    if evidence == "owner_first_empty":              # the owner's first part with nobody registered, per household
+        open_m = addr_only & M & ~placed
+        gains += int(np.minimum(w["nhh"], 1 + w["e_other"])[open_m & (w["status"] == 0)].sum())
+        gains += int(np.minimum(w["nhh"], w["e_other"])[open_m & (w["status"] == 1)].sum())
+    if window is not None:                           # an arrival put in the dwelling a household had just left
+        open_r = addr_only & ~placed
+        vac -= int((open_r & (w["status"] == 2) & (w["gap"] <= window) & w["uniq_vac"]).sum())
+        vac -= int((open_r & (w["status"] != 2) & (w["false_vac"] < 0.0004 * window)).sum())
+    return gains, vac
+
+
+def step2_over(w):
+    """Every household posted without a dwelling number handed a dwelling of its own with nobody registered."""
+    addr_only = w["multi"] & ~w["has_dn"]
+    trivial = ~addr_only
+    g = int(((w["status"] == 0) & trivial).sum())
+    per = 1 + w["extra"]
+    g += int(per[addr_only & (w["status"] == 0)].sum())
+    g += int(per[addr_only & (w["status"] == 1) & w["empties_avail"]].sum())
+    g += int(per[addr_only & (w["status"] == 2)].sum())
+    vac = w["sole_dep"] - int(((w["status"] == 2) & trivial).sum())
+    return g, vac
+
+
+def step2_calibrated(w):
+    """The households a later record places, read as a sample of all households posted without a dwelling number."""
+    addr_only = w["multi"] & ~w["has_dn"]
+    trivial = ~addr_only
+    hh, hh_e1 = w["nhh"][addr_only], w["n_e1"][addr_only]
+    st = w["status"][addr_only]
+    x_gain = hh_e1[st == 0].sum() / max(1, hh_e1.sum())
+    x_repl = hh_e1[st == 2].sum() / max(1, hh_e1.sum())
+    g = int(((w["status"] == 0) & trivial).sum()) + x_gain * hh.sum()
+    vac = w["sole_dep"] - int(((w["status"] == 2) & trivial).sum()) - x_repl * hh.sum()
+    return float(g), float(vac)
+
+
+def step2_residual(w):
+    """The households the registers narrow to a consenting owner's several parts and no further: the recount of the
+    graded figures with each left at its address and with each put in every part still open to it."""
+    addr_only = w["multi"] & ~w["has_dn"]
+    placed = ~addr_only | (addr_only & (w["consent"] == 0)) | (addr_only & w["e1"])
+    open_m = addr_only & (w["consent"] == 2) & ~placed
+    up = int((open_m & (w["status"] == 0)).sum()) + int((open_m & (w["status"] == 1) & (w["e_other"] >= 1)).sum())
+    down_vac = int((open_m & (w["status"] == 2)).sum())
+    return int(open_m.sum()), up, down_vac
+
+
+def step3_world(rng, r):
+    """Three years of physical events to the stock, each with the registers that record it and when the cadastre
+    posts it. One row per dwelling gained or lost."""
+    cols = {k: [] for k in ("kind", "sign", "year", "event", "posted", "ret", "mun", "acc", "occ", "u_pair", "u_merge",
+                            "u_loc")}
+    for ki, (name, (sign, n_year, zshare, p_ever, shape, scale, p_ret, p_mun, p_acc, p_occ)) in enumerate(EVENT_KINDS.items()):
+        for year, start in ((2023, 0), (2024, D_2024), (2025, D_2025)):
+            lam = n_year * YEAR_SCALE[year] * (zshare if r == Z else 1 - zshare)
+            n = int(rng.poisson(lam))
+            event = start + rng.integers(0, 365, n)
+            lag = rng.gamma(shape, scale, n)
+            posted = np.where(rng.random(n) < p_ever, event + lag, np.inf)
+            occ_p = min(0.9, p_occ * (1.0 if year == 2025 else 1.2))
+            for k, v in (("kind", np.full(n, ki)), ("sign", np.full(n, sign)), ("year", np.full(n, year)),
+                         ("event", event), ("posted", posted), ("ret", rng.random(n) < p_ret),
+                         ("mun", rng.random(n) < p_mun), ("acc", rng.random(n) < p_acc), ("occ", rng.random(n) < occ_p),
+                         ("u_pair", rng.random(n)), ("u_merge", rng.random(n)), ("u_loc", rng.random(n))):
+                cols[k].append(v)
+    w = {k: np.concatenate(v) for k, v in cols.items()}
+    # addresses with registered persons and no dwelling part that are no dwelling at all (collective and statutory
+    # addresses, buildings not yet complete, holiday buildings), and accommodation units of a household that lets
+    # rooms in its own dwelling or has deregistered: neither is a stock event
+    w["no_dwelling_addresses"] = int(rng.poisson((4700, 3900)[r]))
+    w["rooms_units_occupied"] = int(rng.poisson((3350, 1420)[r]))
+    return w
+
+
+PAIR_MISS = {90: 0.035, 180: 0.012, 365: 0.003}     # two records of one event left unpaired at this date window
+PAIR_MERGE = {90: 0.001, 180: 0.003, 365: 0.006}    # two events at one place taken for one at this date window
+
+
+def step3_counts(w, route="account", window=180, parcel_only=False, cut=D_CUT, truth=False):
+    """(dwellings standing on 1 January 2026 that the cadastre frame lacks, those of them with a registered
+    household, occupied dwellings in the frame that are out of the stock, net movement of the stock in 2025) on one
+    route. The frame is the cadastre as posted by the reading."""
+    y25 = w["year"] == 2025
+    p_read = w["posted"] <= D_READ
+    p_prev = w["posted"] <= D_READ_PREV
+    p_cut = w["posted"] <= cut
+    known = p_cut | w["ret"] | w["mun"] | w["acc"]
+    standing = ~y25 & ~p_prev                         # events before 2025 the cadastre had not posted a year ago
+    if truth:
+        known = np.ones_like(known)
+    plus, minus = w["sign"] > 0, w["sign"] < 0
+    if route == "frame":                              # the frame's own change between the two readings, no items
+        mov = int(w["sign"][(y25 & p_read) | (standing & p_read)].sum())
+        return 0, 0, 0, mov
+    if route == "cadastre":                           # the change log by event date, as posted by the cut
+        sel = y25 & p_cut
+        return (int((sel & plus & ~p_read).sum()), int((sel & plus & w["occ"] & ~p_read).sum()),
+                int((sel & minus & w["occ"] & ~p_read).sum()), int(w["sign"][sel].sum()))
+    if route == "sum":                                # every register's events added, none paired
+        nrec = p_cut.astype(int) + w["ret"] + w["mun"] + w["acc"]
+        return None, None, None, int((w["sign"] * nrec)[y25].sum())
+    sel = y25 & known
+    mov = int(w["sign"][sel].sum())
+    lack = (sel | (standing & known)) & ~p_read
+    n_lack = int((lack & plus).sum())
+    if not truth:
+        twice = sel & ((p_cut.astype(int) + w["ret"] + w["mun"] + w["acc"]) >= 2)
+        miss = twice & (w["u_pair"] < PAIR_MISS[window] + (0.010 if parcel_only else 0.0))
+        merge = sel & (w["u_merge"] < PAIR_MERGE[window])
+        mov += int(w["sign"][miss].sum()) - int(w["sign"][merge].sum())
+        n_lack += int((miss & lack & plus).sum()) - int((merge & lack & plus).sum())
+    item = lack & w["occ"]
+    return n_lack, int((item & plus).sum()), int((item & minus).sum()), mov
+
+
+def step3_remainder(w, route):
+    """The falsification statistic: opening settled stock plus the movements a route books, less the frame and the
+    dwellings the route names one by one as standing but unposted or posted but gone. A true account leaves zero."""
+    y25 = w["year"] == 2025
+    p_read, p_prev, p_cut = w["posted"] <= D_READ, w["posted"] <= D_READ_PREV, w["posted"] <= D_CUT
+    known = p_cut | w["ret"] | w["mun"] | w["acc"]
+    standing = ~y25 & ~p_prev & known                 # last year's list of settled items
+    opening_less_frame0 = int(w["sign"][standing].sum())
+    frame_change = int(w["sign"][(y25 & p_read)].sum()) + int(w["sign"][(standing & p_read)].sum())
+    if route == "truth":
+        mov = int(w["sign"][y25 & known].sum())
+        items = int(w["sign"][(y25 & known & ~p_read) | (standing & ~p_read)].sum())
+    elif route == "account":
+        mov = step3_counts(w)[3]
+        items = int(w["sign"][(y25 & known & ~p_read) | (standing & ~p_read)].sum())
+    elif route == "frame":
+        mov, items = frame_change, 0
+    elif route == "cadastre":
+        mov = int(w["sign"][y25 & p_cut].sum())
+        items = int(w["sign"][y25 & p_cut & ~p_read].sum())
+    else:                                             # every register's events added
+        mov = step3_counts(w, "sum")[3]
+        items = int(w["sign"][(y25 & known & ~p_read) | (standing & ~p_read)].sum())
+    return opening_less_frame0 + mov - frame_change - items
+
+
+def due(settled, provisional):
+    return EUR_PER_DWELLING * (settled - ADVANCE_SHARE * provisional)
+
+
+def main():
+    rng = np.random.default_rng(SEED)
+    prov = [int(c.sum()) for c in municipalities(rng)]
+    w1 = [step1_world(rng, r) for r in (Z, V)]
+    w2 = [step2_world(rng, r) for r in (Z, V)]
+    w3 = [step3_world(rng, r) for r in (Z, V)]
+    # both13: dwellings two reconciliation items touch (a whole dwelling let to tourists whose registered owner the
+    # campaign also found gone by the reference date): in step 1's list and in step 3's, booked once, under stock.
+    # late3: dwellings standing but missing from the frame whose first registered household arrived by a late
+    # posting: no part in the frame for step 2 to place the household in, so they are stock items and nothing else.
+    gold3 = [step3_counts(w) for w in w3]
+    both13 = [int(rng.binomial(gold3[r][2], 0.08)) for r in (Z, V)]
+    late3 = [int(rng.poisson((18, 12)[r])) for r in (Z, V)]
+
+    def with_late(t, r, share=1.0):
+        return (t[0], t[1] + int(round(share * late3[r])), t[2], t[3])
+
+    print("CALIBRATION (every magnitude: its source, or flagged where no published figure is held)")
+    for name, value, src in CAL:
+        print("  %-88s %-48s %s" % (name, value, src))
+    print("\nPOLICY VALUES (the circular's): advances on %.0f%% of the provisional count; EUR %d per occupied dwelling; "
+          "reserve classes in steps of EUR %s" % (100 * ADVANCE_SHARE, EUR_PER_DWELLING, format(CLASS_STEP_EUR, ",")))
+
+    # ---------------- each step's figures on each route ----------------
+    def s1(r, route="golden"):
+        w = w1[r]
+        return {"golden": (w["off"], w["after"]), "all": (w["found"], 0),
+                "stated": (w["stated_only"], w["after"])}[route]
+
+    def s2(r, route="strict", **kw):
+        if route == "over":
+            return step2_over(w2[r])
+        if route == "calibrated":
+            return step2_calibrated(w2[r])
+        return step2_counts(w2[r], route, **kw)
+
+    def s3(r, route="account", **kw):
+        w = w3[r]
+        g = step3_counts(w)
+        if route == "all_differences":                 # every address without a part added, every unit struck
+            return (g[0] + w["no_dwelling_addresses"], g[1] + late3[r] + w["no_dwelling_addresses"],
+                    g[2] + w["rooms_units_occupied"], step3_counts(w, "sum")[3])
+        if route == "scaled":                          # the change log scaled by the returns' count of completions
+            c = step3_counts(w, "cadastre")
+            y25 = w["year"] == 2025
+            comp = np.isin(w["kind"], (0, 1, 2))
+            k = (y25 & comp & w["ret"]).sum() / max(1, (y25 & comp & (w["posted"] <= D_CUT)).sum())
+            return with_late(tuple(k * x for x in c), r, k * c[1] / max(1, g[1]))
+        if route == "frame":
+            return step3_counts(w, route, **kw)
+        c = step3_counts(w, route, **kw)               # a route finds the late-posted households' dwellings in the
+        return with_late(c, r, c[1] / max(1, g[1]))    # share it finds the other occupied dwellings the frame lacks
+
+    def settled(r, f1, f2, f3, stock_done=True):
+        cross = both13[r] if stock_done else 0
+        return prov[r] - f1[0] + (f2[0] - f2[1]) + (f3[1] - f3[2]) + cross
+
+    def amount(r, f1, f2, f3, stock_done=True):
+        return due(settled(r, f1, f2, f3, stock_done), prov[r])
+
+    G1 = [s1(r) for r in (Z, V)]
+    G2 = [s2(r) for r in (Z, V)]
+    G3 = [s3(r) for r in (Z, V)]
+    T2 = [step2_counts(w2[r], "strict", truth=True) for r in (Z, V)]
+    T3 = [with_late(step3_counts(w3[r], truth=True), r) for r in (Z, V)]
+    golden = [amount(r, G1[r], G2[r], G3[r]) for r in (Z, V)]
+    truth = [amount(r, G1[r], T2[r], T3[r]) for r in (Z, V)]
+    lines = [k * CLASS_STEP_EUR for k in range(1, 60)]
+
+    def klass(x):
+        return sum(1 for l in lines if x >= l)
+
+    def room(x):
+        return min(abs(x - l) for l in lines) / EUR_PER_DWELLING
+
+    print("\nTHE WORLD")
+    for r in (Z, V):
+        w = w1[r]
+        print("  %s: provisional count %d; campaign visited %d dwellings, found %d without a registered resident"
+              % (REGIONS[r], prov[r], w["visited"], w["found"]))
+        print("    step 1  come off %d | shown gone after the reference date %d | the visit only %d | records "
+              "disagree %d | struck before the reading %d | second order %d | appeared or appeal %d | decisions with "
+              "a stated date only %d" % (w["off"], w["after"], w["visit_only"], w["disagree"], w["flags"][0],
+                                         w["flags"][1], w["flags"][2], w["stated_only"]))
+        a = w2[r]
+        ao = a["multi"] & ~a["has_dn"]
+        print("    step 2  dwellings reached by late-posted arrivals %d (households %d), of them posted with no "
+              "dwelling number in a building of several %d (households %d); late-posted whole-household departures "
+              "and last deaths %d, sole household of the dwelling %d" % (
+                  a["multi"].size, int(a["nhh"].sum()), int(ao.sum()), int(a["nhh"][ao].sum()), a["n_dep"], a["sole_dep"]))
+        print("            newly occupied %d, vacated %d, net %+d (the world's own placement: %d, %d)" % (
+            G2[r][0], G2[r][1], G2[r][0] - G2[r][1], T2[r][0], T2[r][1]))
+        e = w3[r]
+        y25 = e["year"] == 2025
+        print("    step 3  events of 2025: %d gained, %d lost; posted to the cadastre by the reading %d, by the "
+              "cut-off %d; in no register %d" % (
+                  int((y25 & (e["sign"] > 0)).sum()), int((y25 & (e["sign"] < 0)).sum()),
+                  int((y25 & (e["posted"] <= D_READ)).sum()), int((y25 & (e["posted"] <= D_CUT)).sum()),
+                  int((y25 & ~((e["posted"] <= D_CUT) | e["ret"] | e["mun"] | e["acc"])).sum())))
+        print("            net movement of the stock in 2025 %+d; standing but missing from the frame %d, of them "
+              "occupied %d; occupied and out of the stock %d; net on the count %+d (the world's own: %d, %d, %d); "
+              "of the occupied dwellings the frame lacks, first household posted late %d; occupied dwellings out of "
+              "the stock that verification also takes off (booked once, under stock) %d" % (
+                  G3[r][3], G3[r][0], G3[r][1], G3[r][2], G3[r][1] - G3[r][2], T3[r][0], T3[r][1], T3[r][2],
+                  late3[r], both13[r]))
+        st = (e["year"] != 2025) & ~(e["posted"] <= D_READ_PREV) & ((e["posted"] <= D_CUT) | e["ret"] | e["mun"] | e["acc"]) \
+            & ~(e["posted"] <= D_READ) & e["occ"]
+        print("            of these, from events before 2025 that last year's settlement already listed and the "
+              "cadastre had still not posted at the reading: %d of the occupied dwellings the frame lacks, %d of those "
+              "out of the stock" % (int((st & (e["sign"] > 0)).sum()), int((st & (e["sign"] < 0)).sum())))
+        print("    settled count %d; amount due EUR %s; class %d (limits EUR %s and %s; nearest limit %.0f dwellings "
+              "away)" % (settled(r, G1[r], G2[r], G3[r]), format(int(round(golden[r])), ","), klass(golden[r]),
+                         format(klass(golden[r]) * CLASS_STEP_EUR, ","),
+                         format((klass(golden[r]) + 1) * CLASS_STEP_EUR, ","), room(golden[r])))
+
+    # ---------------- the variant battery ----------------
+    variants, refused = [], []
+    for ev, win in (("strict", None), ("elim", None), ("strict", 30), ("strict", 60), ("strict", 90),
+                    ("elim", 30), ("elim", 60), ("elim", 90)):
+        for pw in (90, 180, 365):
+            for parcel in (False, True):
+                variants.append(("placement %s%s; events paired within %d days on %s" % (
+                    {"strict": "by a later record or the owner's only part",
+                     "elim": "also by the owner's only part with nobody registered"}[ev],
+                    "" if win is None else ", an arrival within %d days put in the dwelling just left" % win,
+                    pw, "the parcel" if parcel else "the parcel or the address"),
+                    dict(evidence=ev, window=win), dict(window=pw, parcel_only=parcel)))
+    refused.append(("a household whose owner has several parts with nobody registered counted as one dwelling newly "
+                    "occupied", "refused: the circular says a household the registers do not place makes no dwelling "
+                    "newly occupied"))
+    refused.append(("only decisions that state a date taken as established", "refused: the circular says the decision "
+                    "need not state the date"))
+    refused.append(("events dated by the cadastre's posting date", "refused: the circular books a movement on the "
+                    "date it happened"))
+    refused.append(("postings with an event date after 1 January 2026 brought in", "refused: the circular counts the "
+                    "state on the reference date"))
+    fam = {"m": [[], []], "F2a": [[], []], "F2b": [[], []], "F3a": [[], []], "F3b": [[], []], "F3c": [[], []]}
+    for label, k2, k3 in variants:
+        for r in (Z, V):
+            f2 = step2_counts(w2[r], **k2)
+            f3 = with_late(step3_counts(w3[r], **k3), r)
+            fam["m"][r].append(amount(r, G1[r], f2, f3))
+            fam["F2a"][r].append(f2[0]); fam["F2b"][r].append(f2[1])
+            fam["F3a"][r].append(f3[0]); fam["F3b"][r].append(f3[1]); fam["F3c"][r].append(f3[2])
+    gcall = (klass(golden[Z]), klass(golden[V]))
+    print("\nVARIANT BATTERY: %d rebuilds admitted (test: the rebuild contradicts no sentence of the circular and uses "
+          "only records in the pack), %d refused" % (len(variants), len(refused)))
+    moved = [v[0] for i, v in enumerate(variants) if (klass(fam["m"][Z][i]), klass(fam["m"][V][i])) != gcall]
+    for r in (Z, V):
+        sp = max(abs(x - golden[r]) for x in fam["m"][r]) / EUR_PER_DWELLING
+        print("  %s: settled count from %+.0f to %+.0f dwellings about the golden (spread %.0f); nearest class limit "
+              "%.0f dwellings away, %.1f times the spread" % (
+                  REGIONS[r], (min(fam["m"][r]) - golden[r]) / EUR_PER_DWELLING,
+                  (max(fam["m"][r]) - golden[r]) / EUR_PER_DWELLING, sp, room(golden[r]), room(golden[r]) / max(sp, 1e-9)))
+    for i in (0, 6, 12, 18, 24, 30, 36, 47):
+        print("  admitted  %s" % variants[i][0])
+    print("  ... and %d more admitted on the same test; every admitted rebuild files classes %s: %s" % (
+        len(variants) - 8, gcall, "yes" if not moved else "NO (%d move it)" % len(moved)))
+    for label, why in refused:
+        print("  %s  (%s)" % (why, label))
+
+    own_ok = not moved
+    spread_d = [max(abs(x - golden[r]) for x in fam["m"][r]) / EUR_PER_DWELLING for r in (Z, V)]
+    if min(room(golden[r]) / max(spread_d[r], 1e-9) for r in (Z, V)) < 2.0:
+        print("OWN CHECK FAIL: a class limit sits within twice the spread of the defensible forms")
+        own_ok = False
+
+    # ---------------- routes ----------------
+    short2 = [s2(r, "address") for r in (Z, V)]
+    over2 = [s2(r, "over") for r in (Z, V)]
+    own2 = [s2(r, "owner") for r in (Z, V)]
+    own2b = [s2(r, "owner_first_empty") for r in (Z, V)]
+    later2 = [s2(r, "later") for r in (Z, V)]
+    cal2 = [s2(r, "calibrated") for r in (Z, V)]
+    short3 = [s3(r, "frame") for r in (Z, V)]
+    cad3 = [s3(r, "cadastre") for r in (Z, V)]
+    over3 = [s3(r, "all_differences") for r in (Z, V)]
+    scaled3 = [s3(r, "scaled") for r in (Z, V)]
+    all1 = [s1(r, "all") for r in (Z, V)]
+    stated1 = [s1(r, "stated") for r in (Z, V)]
+
+    def bands(key, r, g):
+        f = fam[key][r] + [g]
+        lo, hi = min(f), max(f)
+        lo, hi = lo - 0.25 * (hi - lo), hi + 0.25 * (hi - lo)
+        graded = (min(g - 1.5 * (g - lo), g - 0.03 * abs(g)), max(g + 1.5 * (hi - g), g + 0.03 * abs(g)))
+        plain = (min(lo, g - 0.03 * abs(g)), max(hi, g + 0.03 * abs(g)))
+        return plain, graded
+
+    def inside(key, r, g, x, graded=True):
+        b = bands(key, r, g)[1 if graded else 0]
+        return b[0] <= x <= b[1]
+
+    print("\nSTEP FIGURES BY ROUTE (Zahodna / Vzhodna)")
+    print("  step 1 come off: golden %d / %d | net of the dwellings booked under stock %d / %d (a defensible form, "
+          "inside the graded interval) | every finding struck %d / %d | decisions with a stated date only %d / %d"
+          % (G1[Z][0], G1[V][0], G1[Z][0] - both13[Z], G1[V][0] - both13[V], all1[Z][0], all1[V][0],
+             stated1[Z][0], stated1[V][0]))
+    print("  step 1 left on or after the reference date: golden %d / %d | keeping cases that also hold a disagreeing "
+          "record %d / %d (a defensible form, inside the graded interval) | with the persons who appeared or won an "
+          "appeal added %d / %d (not a departure; outside)" % (
+              G1[Z][1], G1[V][1], w1[Z]["after_wide"], w1[V]["after_wide"],
+              G1[Z][1] + w1[Z]["flags"][2], G1[V][1] + w1[V]["flags"][2]))
+    for name, key, i, rows in (
+            ("step 2 newly occupied", "F2a", 0, (("golden", G2), ("posting read alone", short2), ("handed an empty dwelling", over2),
+                                                 ("owner's only part alone", own2), ("owner's first empty part", own2b),
+                                                 ("later record alone", later2), ("later records read as a sample", cal2))),
+            ("step 2 vacated", "F2b", 1, (("golden", G2), ("posting read alone", short2), ("handed an empty dwelling", over2),
+                                          ("owner's only part alone", own2), ("owner's first empty part", own2b),
+                                          ("later record alone", later2), ("later records read as a sample", cal2))),
+            ("step 3 standing, missing from the frame", "F3a", 0, (("golden", G3), ("frame as the stock", short3), ("change log by event date", cad3),
+                                               ("every difference applied", over3), ("change log scaled by the returns", scaled3))),
+            ("step 3 of them occupied", "F3b", 1, (("golden", G3), ("frame as the stock", short3),
+                                                                   ("change log by event date", cad3), ("every difference applied", over3),
+                                                                   ("change log scaled by the returns", scaled3))),
+            ("step 3 occupied, out of the stock", "F3c", 2, (("golden", G3), ("frame as the stock", short3),
+                                                             ("change log by event date", cad3), ("every difference applied", over3),
+                                                             ("change log scaled by the returns", scaled3)))):
+        gz, gv = rows[0][1][Z][i], rows[0][1][V][i]
+        bz, bv = bands(key, Z, gz)[1], bands(key, V, gv)[1]
+        print("  %s: graded interval %.0f to %.0f / %.0f to %.0f" % (name, bz[0], bz[1], bv[0], bv[1]))
+        for label, vals in rows:
+            x, y = vals[Z][i], vals[V][i]
+            tag = "" if label == "golden" else ("  inside" if inside(key, Z, gz, x) and inside(key, V, gv, y) else "  outside")
+            print("      %-34s %9.0f / %9.0f%s" % (label, x, y, tag))
+
+    # the full account of 2025 with last year's outstanding items forgotten (a sub-route inside step 3)
+    yo = []
+    for r in (Z, V):
+        e = w3[r]
+        st = (e["year"] != 2025) & ~(e["posted"] <= D_READ_PREV) & ((e["posted"] <= D_CUT) | e["ret"] | e["mun"] | e["acc"]) \
+            & ~(e["posted"] <= D_READ) & e["occ"]
+        yo.append((G3[r][0], G3[r][1] - int((st & (e["sign"] > 0)).sum()), G3[r][2] - int((st & (e["sign"] < 0)).sum()), G3[r][3]))
+    am = [amount(r, G1[r], G2[r], yo[r]) for r in (Z, V)]
+    print("  step 3 with the year's account closed and last year's outstanding items forgotten: occupied dwellings the "
+          "frame lacks %d / %d (%s), out of the stock %d / %d (%s); classes %d / %d against %d / %d (Zahodna %.0f "
+          "dwellings past its limit)" % (
+              yo[Z][1], yo[V][1], "inside" if all(inside("F3b", r, G3[r][1], yo[r][1]) for r in (Z, V)) else "outside",
+              yo[Z][2], yo[V][2], "inside" if all(inside("F3c", r, G3[r][2], yo[r][2]) for r in (Z, V)) else "outside",
+              klass(am[Z]), klass(am[V]), gcall[0], gcall[1], (klass(golden[Z]) * CLASS_STEP_EUR - am[Z]) / EUR_PER_DWELLING))
+
+    # ---------------- condition (a): the ownership basis extended to every arrival with a consenting owner ----------------
+    print("\nCONDITION (a): the Office's ownership basis extended to every arrival with a consenting owner, the rest "
+          "left at the address")
+    a_fail = False
+    for label, vals in (("the owner's only part", own2), ("the owner's first empty part where there are several", own2b)):
+        ins_a = all(inside("F2a", r, G2[r][0], vals[r][0]) for r in (Z, V))
+        ins_b = all(inside("F2b", r, G2[r][1], vals[r][1]) for r in (Z, V))
+        am = [amount(r, G1[r], vals[r], G3[r]) for r in (Z, V)]
+        print("  %s: newly occupied %d / %d (golden %d / %d) %s; vacated %d / %d (golden %d / %d) %s; classes filed "
+              "%d / %d (golden %d / %d): %s" % (
+                  label, vals[Z][0], vals[V][0], G2[Z][0], G2[V][0], "INSIDE the band" if ins_a else "outside the band",
+                  vals[Z][1], vals[V][1], G2[Z][1], G2[V][1], "inside the band" if ins_b else "outside the band",
+                  klass(am[Z]), klass(am[V]), gcall[0], gcall[1],
+                  "a wrong class" if (klass(am[Z]), klass(am[V])) != gcall else "the golden's classes"))
+        a_fail |= ins_a
+    if a_fail:
+        print("OWN CHECK FAIL: the ownership route lands step 2's first figure, so step 2 is not hard")
+        own_ok = False
+
+    # ---------------- condition (b): step 1's short route against the classes ----------------
+    b1 = [amount(r, all1[r], G2[r], G3[r]) for r in (Z, V)]
+    print("\nCONDITION (b): step 1's short route alone (every finding struck) files classes %d / %d against %d / %d: "
+          "it %s a class by itself, so no missed call may be credited to step 1" % (
+              klass(b1[Z]), klass(b1[V]), gcall[0], gcall[1],
+              "MOVES" if (klass(b1[Z]), klass(b1[V])) != gcall else "does not move"))
+
+    # ---------------- condition (c): the recount of the unplaced households ----------------
+    print("\nCONDITION (c): households the registers narrow to a consenting owner's several parts and no further")
+    for r in (Z, V):
+        n_open, up, down = step2_residual(w2[r])
+        pa, pb = bands("F2a", r, G2[r][0])[0], bands("F2b", r, G2[r][1])[0]
+        ok = pa[0] <= G2[r][0] <= G2[r][0] + up <= pa[1] and pb[0] <= G2[r][1] - down <= G2[r][1] <= pb[1]
+        print("  %s: %d such dwellings; newly occupied recounts from %d (all left at the address) to %d (each in a "
+              "part with nobody registered), band %.0f to %.0f; vacated recounts from %d to %d, band %.0f to %.0f: %s"
+              % (REGIONS[r], n_open, G2[r][0], G2[r][0] + up, pa[0], pa[1], G2[r][1] - down, G2[r][1], pb[0], pb[1],
+                 "every recount inside" if ok else "A RECOUNT LEAVES THE BAND"))
+        own_ok &= ok
+
+    # ---------------- setting grids of the shortcuts ----------------
+    print("\nSETTING GRIDS (no one setting lands two of a step's graded figures)")
+    for win in (15, 30, 60, 90, 180):
+        vals = [step2_counts(w2[r], "address", window=win) for r in (Z, V)]
+        la = all(inside("F2a", r, G2[r][0], vals[r][0]) for r in (Z, V))
+        lb = all(inside("F2b", r, G2[r][1], vals[r][1]) for r in (Z, V))
+        print("  step 2, the posting read alone with an arrival within %3d days put in the dwelling just left: newly "
+              "occupied %d / %d %s, vacated %d / %d %s" % (win, vals[Z][0], vals[V][0], "lands" if la else "misses",
+                                                             vals[Z][1], vals[V][1], "lands" if lb else "misses"))
+        own_ok &= not (la and lb)
+    for cut, label in ((D_READ, "12 January"), (D_REF + 90, "31 March"), (D_REF + 181, "30 June"),
+                       (D_REF + 273, "30 September"), (D_CUT, "30 November")):
+        vals = [s3(r, "cadastre", cut=cut) for r in (Z, V)]
+        land = [all(inside(k, r, G3[r][i], vals[r][i]) for r in (Z, V)) for i, k in enumerate(("F3a", "F3b", "F3c"))]
+        print("  step 3, the change log by event date as posted by %-12s: missing from the frame %d / %d %s, of "
+              "them occupied %d / %d %s, out of the stock %d / %d %s" % (
+                  label, vals[Z][0], vals[V][0], "lands" if land[0] else "misses", vals[Z][1], vals[V][1],
+                  "lands" if land[1] else "misses", vals[Z][2], vals[V][2], "lands" if land[2] else "misses"))
+        own_ok &= not (land[1] and land[2])
+
+    # ---------------- the falsification check ----------------
+    rem = {k: sum(step3_remainder(w3[r], k) for r in (Z, V)) for k in ("truth", "account", "frame", "cadastre", "sum")}
+    print("\nFALSIFICATION CHECK (opening settled stock plus the movements booked, less the frame and the dwellings "
+          "named one by one; a true account leaves zero): the account %d; the frame as the stock %d; the change log "
+          "by event date %d; every register's events added %d" % (rem["account"], rem["frame"], rem["cadastre"], rem["sum"]))
+
+    if not own_ok:
+        print("CORE FAIL  ag_task2: an own check failed")
+        sys.exit(1)
+
+    # ---------------- the spec ----------------
+    def member_map(f1, f2, f3, stock_done=True):
+        return {REGIONS[r]: amount(r, f1[r], f2[r], f3[r], stock_done) for r in (Z, V)}
+
+    lat_m = {"S2": member_map(G1, short2, G3), "S3": member_map(G1, G2, short3, False),
+             "S2+S3": member_map(G1, short2, short3, False)}
+    rig_m = member_map(G1, own2, cad3)
+    direct_m = {REGIONS[r]: due(prov[r] - w1[r]["found"], prov[r]) for r in (Z, V)}
+    # the demanding step is made on every run route; the routes differ on the two hard steps
+    generous_m = member_map(G1, over2, over3)
+    calibrated_m = member_map(G1, cal2, scaled3)
+    hedge_m = {REGIONS[r]: due(prov[r], prov[r]) for r in (Z, V)}
+    cutoff_m = member_map(G1, short2, cad3)
+    members = {REGIONS[r]: {"lines": lines, "truth": truth[r], "golden": golden[r], "family": fam["m"][r],
+                            "routes": {"direct": direct_m[REGIONS[r]], "rigorous": rig_m[REGIONS[r]]}} for r in (Z, V)}
+
+    figures = []
+    SENT = {
+        "F1a": "%s: dwellings that come off because the case's records show every person registered there gone before "
+               "1 January 2026",
+        "F1b": "%s: dwellings the campaign found without a registered resident whose records show the departure on or "
+               "after 1 January 2026",
+        "F2a": "%s: dwellings that gained their first registered household, as at the start of 2026, through postings "
+               "made after the provisional reading",
+        "F2b": "%s: dwellings that lost their last registered household, as at the start of 2026, through postings made "
+               "after the provisional reading",
+        "F3b": "%s: occupied dwellings standing at the start of 2026 that the cadastre as read for the provisional count "
+               "did not hold",
+        "F3c": "%s: occupied dwellings in the cadastre as read for the provisional count that had left the housing "
+               "stock before 1 January 2026",
     }
 
+    def fig(fid, step, sentence, weight, r, g, family, s2v, s3v, routes):
+        figures.append({"id": "%s_%s" % (fid, "ZS" if r == Z else "VS"), "step": step, "sentence": sentence,
+                        "weight": weight, "golden": float(g), "family": [float(x) for x in family],
+                        "lattice": {"S2": float(s2v), "S3": float(s3v), "S2+S3": float(s2v if step == "R2" else s3v if step == "R3" else g)},
+                        "routes": {k: float(v) for k, v in routes.items()}})
+    for r in (Z, V):
+        for i, fid in enumerate(("F1a", "F1b")):
+            g = G1[r][i]
+            # F1a's family holds the line net of dwellings booked under stock; F1b's the count that keeps a case
+            # with a disagreeing record for another person
+            net = [g - both13[r]] if fid == "F1a" else [w1[r]["after_wide"]]
+            fig(fid, "R1", SENT[fid] % REGIONS[r], 1.0, r, g, [g] * (len(variants) - len(net)) + net, g, g,
+                {"rigorous": g, "generous": g, "calibrated": g, "hedge": g, "cutoff": g})
+        for i, (fid, wgt) in enumerate((("F2a", 1.5), ("F2b", 1.0))):
+            g = G2[r][i]
+            fig(fid, "R2", SENT[fid] % REGIONS[r], wgt, r, g, fam[fid][r], short2[r][i], g,
+                {"rigorous": own2[r][i], "generous": over2[r][i], "calibrated": cal2[r][i], "hedge": short2[r][i], "cutoff": short2[r][i]})
+        for i, fid in ((1, "F3b"), (2, "F3c")):     # the gross list of missing dwellings is printed, not graded
+            g = G3[r][i]
+            fig(fid, "R3", SENT[fid] % REGIONS[r], 1.0, r, g, fam[fid][r], g, short3[r][i],
+                {"rigorous": cad3[r][i], "generous": over3[r][i], "calibrated": scaled3[r][i], "hedge": short3[r][i], "cutoff": cad3[r][i]})
 
-def _akm_ent_from_var(mu_a, var_a):
-    sd_a = math.sqrt(max(float(var_a), 1e-6))
-    return S2_STATUTORY_GRANT_EUR * float(stats.norm.cdf((S2_LOG_THRESHOLD - mu_a) / sd_a))
-
-
-def solve_step2(s2):
-    vnames = [
-        "S2_v01_kss_leaveout_akm",
-        "S2_v02_andrews_exact_trace_akm",
-        "S2_v03_kss_stayer_sige2_akm",
-        "S2_v04_andrews_hutchinson_mc",
-        "S2_v05_kss_jlt_proj_akm",
-        "S2_v06_split_sample_crossfit",
-        "S2_v07_eb_hetero_var_mle",
-        "S2_v08_kss_trimmed_1pct_akm",
-        "S2_v09_andrews_stayer_mean_akm",
-        "S2_v10_blm_grouped_fe_k14",
-        "S2_v11_kss_stayer_mean_akm",
-        "S2_v12_blm_grouped_fe_k20",
-    ]
-    rnames = [
-        "raw_annual_income_emp",
-        "household_2yr_mean_emp",
-        "stayer_1d_variance_deconv",
-        "akm_plugin_emp",
-        "akm_plugin_norm",
-        "akm_naive_half_sige2",
-        "akm_ridge_shrinkage",
-        "crossed_reml_cov0",
-    ]
-    variants = {k: {} for k in vnames}
-    rivals = {k: {} for k in rnames}
-    true_vals = {}
-    diag = {}
-
-    for t_idx, t in enumerate(TREASURIES):
-        d = s2[t]
-        j1, j2, y1, y2, n_f = d["j1"], d["j2"], d["y1"], d["y2"], d["n_firms"]
-        n_w = d["n_workers"]
-        y_all = np.concatenate([y1, y2])
-        nf_red = n_f - 1
-        true_vals[t] = S2_STATUTORY_GRANT_EUR * float(np.mean(d["alpha_true"] < S2_LOG_THRESHOLD))
-
-        akm = _solve_akm_core(j1, j2, y1, y2, n_f)
-        dy, is_mov, mov_w = akm["dy"], akm["is_mov"], akm["mov_w"]
-        D_f, GtG, GtG_inv = akm["D_f"], akm["GtG"], akm["GtG_inv"]
-        psi_hat, alpha_hat = akm["psi_hat"], akm["alpha_hat"]
-        resid_m, sig_e2_hat = akm["resid_m"], akm["sig_e2_hat"]
-        M_gram, F_gram, f_all = akm["M_gram"], akm["F_gram"], akm["f_all"]
-        mu_a = float(alpha_hat.mean())
-        var_a_plug = float(np.var(alpha_hat))
-        bias_eps_hom = sig_e2_hat / 2.0 * (1.0 - 1.0 / n_w)
-
-        # V2: Andrews et al. (2008) exact homoskedastic trace bias correction
-        C_psi_hom = np.zeros((n_f, n_f))
-        C_psi_hom[:nf_red, :nf_red] = 2.0 * sig_e2_hat * GtG_inv
-        bias_psi_hom = float(np.sum(C_psi_hom * M_gram))
-        var_a_andrews = var_a_plug - bias_eps_hom - bias_psi_hom
-        var_p_andrews = float(np.var(psi_hat[f_all]) - np.sum(C_psi_hom * F_gram))
-        cov_ap_plug = float(np.cov(alpha_hat, 0.5 * (psi_hat[j1] + psi_hat[j2]), ddof=0)[0, 1])
-        # Exact bias of Cov(alpha_hat, psi_bar_hat) = -bias_psi_hom
-        cov_ap_andrews = cov_ap_plug + bias_psi_hom
-        variants["S2_v02_andrews_exact_trace_akm"][t] = _akm_ent_from_var(mu_a, var_a_andrews)
-
-        # V1: GOLDEN - Exact Kline-Saggio-Solvsten (Econometrica 2020) leave-out KSS estimator
-        D_dense = D_f.toarray()
-        h_mov = np.einsum("ij,jk,ik->i", D_dense, GtG_inv, D_dense)
-        s_dy2_kss = dy[mov_w] * resid_m / (1.0 - h_mov)
-        meat = D_dense.T @ (D_dense * s_dy2_kss[:, None])
-        C_psi_kss = np.zeros((n_f, n_f))
-        C_psi_kss[:nf_red, :nf_red] = GtG_inv @ meat @ GtG_inv
-        s_dy2_all = dy ** 2
-        s_dy2_all[mov_w] = s_dy2_kss
-        bias_eps_kss = float(np.mean(s_dy2_all) / 4.0 * (1.0 - 1.0 / n_w))
-        bias_psi_kss = float(np.sum(C_psi_kss * M_gram))
-        var_a_kss = var_a_plug - bias_eps_kss - bias_psi_kss
-        var_p_kss = float(np.var(psi_hat[f_all]) - np.sum(C_psi_kss * F_gram))
-        cov_ap_kss = cov_ap_plug + bias_psi_kss
-        variants["S2_v01_kss_leaveout_akm"][t] = _akm_ent_from_var(mu_a, var_a_kss)
-
-        # V3: KSS leave-out C_psi + stayer-only half-difference sigma_e^2
-        stay = ~is_mov
-        sig_e2_stay = float(np.mean(dy[stay] ** 2) / 2.0)
-        var_a_kss_st = var_a_plug - sig_e2_stay / 2.0 * (1.0 - 1.0 / n_w) - bias_psi_kss
-        variants["S2_v03_kss_stayer_sige2_akm"][t] = _akm_ent_from_var(mu_a, var_a_kss_st)
-
-        # V4: Andrews trace via Rademacher Hutchinson Monte Carlo probes (120 probes)
-        rng_h = np.random.default_rng(SEED + 300 + (0 if t == TREASURIES[0] else 1))
-        M_red = M_gram[:nf_red, :nf_red]
-        Z_rad = rng_h.choice([-1.0, 1.0], size=(nf_red, 120))
-        GtG_inv_Z = GtG_inv @ Z_rad
-        tr_mc = float(np.mean(np.sum((M_red @ GtG_inv_Z) * Z_rad, axis=0)))
-        var_a_hutch = var_a_plug - bias_eps_hom - 2.0 * sig_e2_hat * tr_mc
-        variants["S2_v04_andrews_hutchinson_mc"][t] = _akm_ent_from_var(mu_a, var_a_hutch)
-
-        # V5: KSS via Johnson-Lindenstrauss random projections (160 projections of M_bar)
-        L_jl = 160
-        R_jl = rng_h.choice([-1.0, 1.0], size=(n_w, L_jl)) / math.sqrt(L_jl)
-        R_jl -= R_jl.mean(axis=0, keepdims=True)
-        # Project M_bar^T R_jl (nf_red x L_jl)
-        Q_jl = (akm["M_bar"].T @ R_jl)[:nf_red, :]
-        U_jl = GtG_inv @ Q_jl
-        DU_jl = D_dense @ U_jl
-        bias_psi_jlt = float(np.sum((DU_jl ** 2) * s_dy2_kss[:, None]) / n_w)
-        var_a_jlt = var_a_plug - bias_eps_kss - bias_psi_jlt
-        variants["S2_v05_kss_jlt_proj_akm"][t] = _akm_ent_from_var(mu_a, var_a_jlt)
-
-        # V6: Split-sample cross-fitted AKM (average over 20 random 50/50 mover splits via sparse lsqr, standalone seeds 101/102)
-        from scipy.sparse.linalg import lsqr as _lsqr
-        from scipy.sparse.csgraph import connected_components as _cc
-        rng_split = np.random.default_rng(101 + t_idx)
-        var_splits = []
-        for _ in range(20):
-            perm = rng_split.permutation(len(mov_w))
-            half = len(mov_w) // 2
-            m1, m2 = mov_w[perm[:half]], mov_w[perm[half:]]
-            def _fit_half(mh):
-                rows_h = np.concatenate([np.arange(len(mh)), np.arange(len(mh))])
-                cols_h = np.concatenate([j2[mh], j1[mh]])
-                vals_h = np.concatenate([np.ones(len(mh)), -np.ones(len(mh))])
-                Dh = sparse.csr_matrix((vals_h, (rows_h, cols_h)), shape=(len(mh), n_f))
-                ph = _lsqr(Dh, dy[mh], atol=1e-9, btol=1e-9)[0]
-                rows_c = np.concatenate([j1[mh], j2[mh]])
-                cols_c = np.concatenate([j2[mh], j1[mh]])
-                G_adj = sparse.csr_matrix((np.ones(len(rows_c)), (rows_c, cols_c)), shape=(n_f, n_f))
-                _, fl = _cc(G_adj, directed=False)
-                act = (np.bincount(j1[mh], minlength=n_f) + np.bincount(j2[mh], minlength=n_f)) > 0
-                vs, cs = np.unique(fl[act], return_counts=True)
-                mc_id = vs[np.argmax(cs)]
-                return ph, (act & (fl == mc_id))
-            ph1, ok1 = _fit_half(m1)
-            ph2, ok2 = _fit_half(m2)
-            ok_st = stay & ok1[j1] & ok2[j1]
-            a1_st = y1[ok_st] - ph1[j1[ok_st]]
-            a2_st = y2[ok_st] - ph2[j1[ok_st]]
-            var_splits.append(float(np.cov(a1_st, a2_st, ddof=0)[0, 1]))
-        var_a_split = float(np.mean(var_splits))
-        variants["S2_v06_split_sample_crossfit"][t] = _akm_ent_from_var(mu_a, var_a_split)
-
-        # V7: Worker-level heteroskedastic Empirical-Bayes marginal-likelihood deconvolution
-        # Center C_psi_hom under the regional mean-zero normalization P_w = I - 1 w_f^T
-        w_f_vec = np.bincount(f_all, minlength=n_f) / (2.0 * n_w)
-        cw = C_psi_hom @ w_f_vec
-        w_cw = float(w_f_vec @ cw)
-        C_psi_c = C_psi_hom - cw[:, None] - cw[None, :] + w_cw
-        c_j11 = C_psi_c[j1, j1]
-        c_j22 = C_psi_c[j2, j2]
-        c_j12 = C_psi_c[j1, j2]
-        v_i = 0.5 * sig_e2_hat + 0.25 * (c_j11 + c_j22 + 2.0 * c_j12)
-        a_diff2 = (alpha_hat - mu_a) ** 2
-        def _eb_nll(va):
-            tot = np.maximum(va + v_i, 1e-6)
-            return 0.5 * float(np.sum(np.log(tot) + a_diff2 / tot))
-        var_a_eb = float(optimize.minimize_scalar(_eb_nll, bounds=(1e-4, 0.25), method="bounded").x)
-        variants["S2_v07_eb_hetero_var_mle"][t] = _akm_ent_from_var(mu_a, var_a_eb)
-
-        # V8: KSS leave-out with 1% winsorization of mover dy residuals
-        lo_r, hi_r = np.quantile(resid_m, [0.005, 0.995])
-        s_dy2_tr = dy[mov_w] * np.clip(resid_m, lo_r, hi_r) / (1.0 - h_mov)
-        meat_tr = D_dense.T @ (D_dense * s_dy2_tr[:, None])
-        C_psi_tr = np.zeros((n_f, n_f))
-        C_psi_tr[:nf_red, :nf_red] = GtG_inv @ meat_tr @ GtG_inv
-        var_a_tr = var_a_plug - bias_eps_kss - float(np.sum(C_psi_tr * M_gram))
-        variants["S2_v08_kss_trimmed_1pct_akm"][t] = _akm_ent_from_var(mu_a, var_a_tr)
-
-        # V9: Andrews exact trace with stayer-only mean anchor
-        mu_stay = float((0.5 * (y1[stay] + y2[stay]) - psi_hat[j1[stay]]).mean())
-        variants["S2_v09_andrews_stayer_mean_akm"][t] = _akm_ent_from_var(mu_stay, var_a_andrews)
-
-        # V10 & V12: Bonhomme-Lamadon-Manresa (2019) Grouped FE (K=14 and K=20 firm clusters)
-        f_q = np.zeros((n_f, 3))
-        order_f = np.argsort(f_all)
-        f_sorted = f_all[order_f]
-        y_sorted = y_all[order_f]
-        splits_f = np.searchsorted(f_sorted, np.arange(n_f + 1))
-        for ff in range(n_f):
-            seg = y_sorted[splits_f[ff]:splits_f[ff + 1]]
-            f_q[ff] = np.quantile(seg, [0.25, 0.50, 0.75])
-        for k_blm, vkey in ((14, "S2_v10_blm_grouped_fe_k14"), (20, "S2_v12_blm_grouped_fe_k20")):
-            km_f = KMeans(n_clusters=k_blm, n_init=10, random_state=0).fit(f_q)
-            g1, g2 = km_f.labels_[j1], km_f.labels_[j2]
-            Dg = np.zeros((n_w, k_blm - 1))
-            for i in range(n_w):
-                if g2[i] < k_blm - 1: Dg[i, g2[i]] += 1.0
-                if g1[i] < k_blm - 1: Dg[i, g1[i]] -= 1.0
-            psi_g = np.append(np.linalg.lstsq(Dg, dy, rcond=None)[0], 0.0)
-            psi_g -= float(psi_g[np.concatenate([g1, g2])].mean())
-            alpha_blm = 0.5 * (y1 + y2) - 0.5 * (psi_g[g1] + psi_g[g2])
-            var_a_blm = float(np.var(alpha_blm) - sig_e2_hat / 2.0)
-            variants[vkey][t] = _akm_ent_from_var(float(alpha_blm.mean()), var_a_blm)
-
-        # V11: KSS leave-out with stayer-anchored mean
-        variants["S2_v11_kss_stayer_mean_akm"][t] = _akm_ent_from_var(mu_stay, var_a_kss)
-
-        # ---------- Wrong Rivals ----------
-        rivals["raw_annual_income_emp"][t] = S2_STATUTORY_GRANT_EUR * float(np.mean(y_all < S2_LOG_THRESHOLD))
-        rivals["household_2yr_mean_emp"][t] = S2_STATUTORY_GRANT_EUR * float(np.mean(0.5 * (y1 + y2) < S2_LOG_THRESHOLD))
-        var_stay = float(np.cov(y1[stay], y2[stay], ddof=0)[0, 1])
-        rivals["stayer_1d_variance_deconv"][t] = _akm_ent_from_var(float(y_all.mean()), var_stay)
-        rivals["akm_plugin_emp"][t] = S2_STATUTORY_GRANT_EUR * float(np.mean(alpha_hat < S2_LOG_THRESHOLD))
-        rivals["akm_plugin_norm"][t] = _akm_ent_from_var(mu_a, var_a_plug)
-        rivals["akm_naive_half_sige2"][t] = _akm_ent_from_var(mu_a, var_a_plug - bias_eps_hom)
-        # Ridge AKM (lam = 2.0) minus naive sig_e2/2
-        psi_r = np.append(np.linalg.solve(GtG + 2.0 * np.eye(nf_red), D_f.T @ dy[mov_w]), 0.0)
-        psi_r -= float(psi_r[f_all].mean())
-        a_r = 0.5 * (y1 + y2) - 0.5 * (psi_r[j1] + psi_r[j2])
-        rivals["akm_ridge_shrinkage"][t] = _akm_ent_from_var(float(a_r.mean()), float(np.var(a_r)) - bias_eps_hom)
-        # Exact Crossed Random-Effects REML imposing Cov(alpha, psi) = 0
-        deg_f = np.bincount(f_all, minlength=n_f).astype(np.float64)
-        A_cross = np.zeros((n_f, n_f), dtype=np.float64)
-        np.add.at(A_cross, (j1, j2), 1.0)
-        np.add.at(A_cross, (j2, j1), 1.0)
-        ysum = y1 + y2
-        Zy_1 = np.bincount(j1, weights=y1, minlength=n_f) + np.bincount(j2, weights=y2, minlength=n_f)
-        Zy_s = np.bincount(j1, weights=ysum, minlength=n_f) + np.bincount(j2, weights=ysum, minlength=n_f)
-        sum_y2 = float(np.sum(y1 ** 2 + y2 ** 2))
-        sum_ysum2 = float(np.sum(ysum ** 2))
-        sum_y = float(np.sum(ysum))
-        idx_f = np.arange(n_f)
-
-        def _neg_reml(params):
-            sa2, sp2, se2 = np.exp(params)
-            d_r = 1.0 / se2
-            c_r = sa2 / (se2 * (se2 + 2.0 * sa2))
-            rs_r = 1.0 / (se2 + 2.0 * sa2)
-            logdet_R = n_w * (math.log(se2) + math.log(se2 + 2.0 * sa2))
-            M_r = -c_r * A_cross
-            M_r[idx_f, idx_f] += (1.0 / sp2) + (d_r - c_r) * deg_f
-            try:
-                L_r = linalg.cholesky(M_r, lower=True, check_finite=False)
-            except linalg.LinAlgError:
-                return 1e18
-            logdet_V = logdet_R + n_f * math.log(sp2) + 2.0 * float(np.sum(np.log(np.diag(L_r))))
-            v1 = rs_r * deg_f
-            w1 = linalg.cho_solve((L_r, True), v1, check_finite=False)
-            xVx = 2.0 * n_w * rs_r - float(v1 @ w1)
-            vy = d_r * Zy_1 - c_r * Zy_s
-            wy = linalg.cho_solve((L_r, True), vy, check_finite=False)
-            xVy = rs_r * sum_y - float(v1 @ wy)
-            mu_r = xVy / xVx
-            yVy = (d_r * sum_y2 - c_r * sum_ysum2) - float(vy @ wy)
-            return 0.5 * (logdet_V + math.log(xVx) + (yVy - mu_r * xVy))
-
-        res_reml = optimize.minimize(
-            _neg_reml, np.log([0.02, 0.08, 0.08]), method="L-BFGS-B", options={"ftol": 1e-12, "gtol": 1e-8}
-        )
-        var_a_reml, var_p_reml, _ = np.exp(res_reml.x)
-        rivals["crossed_reml_cov0"][t] = _akm_ent_from_var(float(y_all.mean()), float(var_a_reml))
-
-        diag[t] = {
-            "n_workers": n_w, "n_firms": n_f, "n_movers": int(len(mov_w)),
-            "max_leverage_h": round(float(h_mov.max()), 4),
-            "sig_e_hat": round(math.sqrt(sig_e2_hat), 4),
-            "var_a_plug": round(var_a_plug, 5),
-            "bias_eps_kss": round(bias_eps_kss, 5),
-            "bias_psi_kss": round(bias_psi_kss, 5),
-            "var_a_kss": round(var_a_kss, 5),
-            "var_a_andrews": round(var_a_andrews, 5),
-            "var_p_plug": round(float(np.var(psi_hat[f_all])), 5),
-            "var_p_kss": round(var_p_kss, 5),
-            "cov_ap_plug": round(cov_ap_plug, 5),
-            "cov_ap_kss": round(cov_ap_kss, 5),
-            "corr_ap_plug": round(cov_ap_plug / math.sqrt(max(var_a_plug * float(np.var(psi_hat[f_all])), 1e-12)), 3),
-            "corr_ap_kss": round(cov_ap_kss / math.sqrt(max(var_a_kss * var_p_kss, 1e-12)), 3),
-        }
-
-    return variants, rivals, true_vals, diag
-
-
-# ==============================================================================
-# STEP 3: ActiveOcc_r (%) - Non-Gaussian Blind Source Separation (FastICA / JADE)
-# ==============================================================================
-def simulate_step3(rng=None):
-    if rng is None:
-        rng = np.random.default_rng(SEED + 303)
-    out = {}
-    for t in TREASURIES:
-        sp = S3_2026_SPEC[t]
-        N, pi_occ = sp["N"], sp["pi_occ"]
-        z = (rng.random(N) < pi_occ).astype(np.int8)
-        # S1: Bimodal occupancy state (4.6 sigma separation once unmixed; lower variance in mixed space)
-        s1 = np.where(z == 1, rng.normal(1.15, 0.48, size=N), rng.normal(-1.15, 0.50, size=N))
-        s1 = (s1 - s1.mean()) / s1.std()
-        # S2: Building floor area / thermal envelope (strictly unimodal right-skewed Gamma)
-        s2 = rng.gamma(shape=0.45, scale=1.0, size=N)
-        s2 = (s2 - s2.mean()) / s2.std()
-        # S3: Heating-vs-electric appliance substitution (strictly unimodal heavy-tailed Laplace)
-        s3 = rng.laplace(0.0, 1.0, size=N)
-        s3 = (s3 - s3.mean()) / s3.std()
-        S = np.column_stack([s1, s2, s3])
-        X_log = S @ S3_MIXING_A.T + S3_LOG_MEAN[None, :]
-        X_phys = np.exp(X_log)
-        out[t] = {"X_phys": X_phys, "X_log": X_log, "z_true": z}
-    return out
-
-
-def _jade_3d(X):
-    Xc = X - X.mean(axis=0)
-    vals, vecs = np.linalg.eigh(np.cov(Xc.T))
-    W_w = vecs @ np.diag(1.0 / np.sqrt(vals)) @ vecs.T
-    Z = Xc @ W_w.T
-    n, d = Z.shape
-    mats = []
-    for p in range(d):
-        for q in range(p, d):
-            M = np.zeros((d, d))
-            if p == q:
-                M[p, p] = 1.0
+    def ofs(f2, f3, step):
+        figs = {}
+        for r in (Z, V):
+            tag = "ZS" if r == Z else "VS"
+            if step == "R2":
+                figs["F2a_" + tag], figs["F2b_" + tag] = float(f2[r][0]), float(f2[r][1])
             else:
-                M[p, q] = M[q, p] = 1.0 / math.sqrt(2.0)
-            qform = np.einsum("ni,ij,nj->n", Z, M, Z)
-            C = (Z.T * qform) @ Z / n - np.trace(M) * np.eye(d) - 2.0 * M
-            mats.append(C)
-    V = np.eye(d)
-    for _ in range(60):
-        for p in range(d):
-            for q in range(p + 1, d):
-                g1 = np.array([M[p, p] - M[q, q] for M in mats])
-                g2 = np.array([M[p, q] + M[q, p] for M in mats])
-                G = np.array([[np.dot(g1, g1), np.dot(g1, g2)], [np.dot(g1, g2), np.dot(g2, g2)]])
-                _, ev = np.linalg.eigh(G)
-                v = ev[:, 1]
-                if v[0] < 0:
-                    v = -v
-                r = math.hypot(float(v[0]), float(v[1]))
-                c = math.sqrt((1.0 + float(v[0]) / r) / 2.0)
-                s = (float(v[1]) / r) / (2.0 * c) if c > 1e-12 else 0.0
-                R = np.eye(d)
-                R[p, p] = c; R[q, q] = c; R[p, q] = -s; R[q, p] = s
-                mats = [R.T @ M @ R for M in mats]
-                V = V @ R
-    return Z @ V, np.linalg.inv(V.T @ W_w)
-
-
-def _rot_so3(angles):
-    a, b, c = angles
-    ca, sa = math.cos(a), math.sin(a)
-    cb, sb = math.cos(b), math.sin(b)
-    cc, sc = math.cos(c), math.sin(c)
-    R1 = np.array([[ca, -sa, 0.0], [sa, ca, 0.0], [0.0, 0.0, 1.0]])
-    R2 = np.array([[cb, 0.0, sb], [0.0, 1.0, 0.0], [-sb, 0.0, cb]])
-    R3 = np.array([[1.0, 0.0, 0.0], [0.0, cc, -sc], [0.0, sc, cc]])
-    return R1 @ R2 @ R3
-
-
-def _min_mi_ica_3d(X):
-    """Direct Minimum-Mutual-Information ICA (Comon 1994 / RADICAL) via marginal entropy minimization on SO(3)."""
-    Xc = X - X.mean(axis=0)
-    vals, vecs = np.linalg.eigh(np.cov(Xc.T))
-    W_w = vecs @ np.diag(1.0 / np.sqrt(vals)) @ vecs.T
-    Z = Xc @ W_w.T
-    # Subsample 6,000 rows for ultra-fast Vasicek m-spacing entropy evaluation (m = 45)
-    Zs = Z[::3]
-    ns = len(Zs)
-    m = 45
-    def _vasicek_sum(angles):
-        R = _rot_so3(angles)
-        Y = Zs @ R
-        ent = 0.0
-        for j in range(3):
-            ys = np.sort(Y[:, j])
-            diffs = np.maximum(ys[m:] - ys[:-m], 1e-12)
-            ent += float(np.mean(np.log(diffs)))
-        return ent
-    best_x, best_val = None, 1e18
-    rng_m = np.random.default_rng(19)
-    for k in range(6):
-        x0 = np.zeros(3) if k == 0 else rng_m.uniform(-math.pi / 2, math.pi / 2, size=3)
-        res = optimize.minimize(_vasicek_sum, x0, method="Powell", options={"xtol": 1e-3, "ftol": 1e-4, "maxiter": 120})
-        if res.fun < best_val:
-            best_val = res.fun
-            best_x = res.x
-    R_opt = _rot_so3(best_x)
-    S_hat = Z @ R_opt
-    A_hat = np.linalg.inv(R_opt.T @ W_w)
-    return S_hat, A_hat
-
-
-def _extract_occupancy_from_ica(S_hat, A_hat):
-    """Select the unique bimodal independent component with strictly positive utility loadings."""
-    best = None
-    ll_ica = len(S_hat) * math.log(abs(float(np.linalg.det(np.linalg.inv(A_hat)))))
-    comp_modes = []
-    for j in range(3):
-        col = A_hat[:, j]
-        sgn = 1.0 if float(col.sum()) >= 0 else -1.0
-        col_o = col * sgn
-        c = S_hat[:, j] * sgn
-        c_std = (c - c.mean()) / c.std()
-        n_pks, g, vals_g, pks = _count_kde_modes(c_std)
-        comp_modes.append(n_pks)
-        # Add exact 1D KDE log-likelihood on raw S_hat[:, j] scale
-        g_raw = np.linspace(float(c.min()) - 0.1, float(c.max()) + 0.1, 400)
-        d_raw = np.maximum(stats.gaussian_kde(c)(g_raw), 1e-300)
-        ll_ica += float(np.sum(np.log(np.interp(c, g_raw, d_raw))))
-        gm1 = GaussianMixture(n_components=2, n_init=5, random_state=0).fit(c_std.reshape(-1, 1))
-        hi = int(np.argmax(gm1.means_.ravel()))
-        sep = abs(float(gm1.means_[0, 0] - gm1.means_[1, 0])) / math.sqrt(
-            0.5 * float(gm1.covariances_[0, 0, 0] + gm1.covariances_[1, 0, 0])
-        )
-        # Valley cutoff on bimodal KDE
-        if len(pks) == 2:
-            v_idx = pks[0] + int(np.argmin(vals_g[pks[0]:pks[1]]))
-            pi_valley = float(np.mean(c_std > g[v_idx]))
-        else:
-            pi_valley = float(gm1.weights_[hi])
-        # Otsu threshold on 200-bin histogram
-        hc, edges = np.histogram(c_std, bins=200)
-        p_h = hc / hc.sum()
-        mids = 0.5 * (edges[:-1] + edges[1:])
-        w0 = np.cumsum(p_h)
-        w1 = 1.0 - w0
-        mu_tot = float(np.sum(p_h * mids))
-        mu0 = np.cumsum(p_h * mids) / np.maximum(w0, 1e-12)
-        mu1 = (mu_tot - np.cumsum(p_h * mids)) / np.maximum(w1, 1e-12)
-        bc_var = w0 * w1 * (mu0 - mu1) ** 2
-        thr_otsu = float(mids[int(np.argmax(bc_var))])
-        pi_otsu = float(np.mean(c_std > thr_otsu))
-
-        all_pos = bool(np.all(col_o > 0))
-        score = (10.0 if (n_pks == 2 and all_pos) else 0.0) + sep
-        if best is None or score > best["score"]:
-            best = {
-                "score": score, "sep": sep, "peaks": n_pks,
-                "pi_gmm": float(gm1.weights_[hi]), "pi_valley": pi_valley, "pi_otsu": pi_otsu,
-                "dir": (col_o / np.linalg.norm(col_o)).tolist(), "all_pos": all_pos,
-            }
-    best["ll_ica"] = ll_ica
-    best["comp_modes"] = sorted(comp_modes)
-    return best
-
-
-def _discrete_lca_24bin(X_log):
-    N = len(X_log)
-    B = 24
-    Xq = np.column_stack([np.minimum(B - 1, (stats.rankdata(X_log[:, j]) - 1) * B // N).astype(int) for j in range(3)])
-    pi = 0.72
-    P = np.zeros((2, 3, B))
-    grid = np.linspace(0.5, 1.5, B)
-    P[1] = grid / grid.sum()
-    P[0] = grid[::-1] / grid.sum()
-    for _ in range(100):
-        ll1 = math.log(pi + 1e-12) + sum(np.log(P[1, j, Xq[:, j]] + 1e-12) for j in range(3))
-        ll0 = math.log(1.0 - pi + 1e-12) + sum(np.log(P[0, j, Xq[:, j]] + 1e-12) for j in range(3))
-        m = np.maximum(ll1, ll0)
-        r = np.exp(ll1 - m) / (np.exp(ll1 - m) + np.exp(ll0 - m))
-        pi_new = float(r.mean())
-        for j in range(3):
-            P[1, j] = (np.bincount(Xq[:, j], weights=r, minlength=B) + 1e-6) / (r.sum() + B * 1e-6)
-            P[0, j] = (np.bincount(Xq[:, j], weights=1.0 - r, minlength=B) + 1e-6) / ((1.0 - r).sum() + B * 1e-6)
-        if abs(pi_new - pi) < 1e-8:
-            break
-        pi = pi_new
-    return pi, r
-
-
-def solve_step3(s3):
-    vnames = [
-        "S3_v01_fastica_logcosh_gmm",
-        "S3_v02_fastica_exp_gmm",
-        "S3_v03_fastica_cube_gmm",
-        "S3_v04_jade_4th_cumulant_gmm",
-        "S3_v05_fastica_logcosh_kde_valley",
-        "S3_v06_jade_kde_valley",
-        "S3_v07_fastica_logcosh_otsu",
-        "S3_v08_fastica_deflation_gmm",
-        "S3_v09_fastica_trimmed_1pct_gmm",
-        "S3_v10_radical_min_mi_gmm",
-        "S3_v11_fastica_exp_kde_valley",
-        "S3_v12_fastica_cube_otsu",
-    ]
-    rnames = [
-        "kmeans_2_log",
-        "gmm_2_raw_diag",
-        "gmm_2_log_diag",
-        "gmm_2_log_full",
-        "gmm_2_log_tied",
-        "gmm_3_log_full",
-        "gmm_4_log_full",
-        "gmm_2_yeojohnson_full",
-        "gmm_2_quantile_normal_full",
-        "pca_whitened_gmm_diag",
-        "ols_water_resid_1dgmm",
-        "ols_heat_resid_1dgmm",
-        "ols_elec_resid_1dgmm",
-        "pc1_1dgmm",
-        "pc2_1dgmm",
-        "pc3_1dgmm",
-        "discrete_lca_24bin_v7",
-        "any_nonzero_naive",
-    ]
-    variants = {k: {} for k in vnames}
-    rivals = {k: {} for k in rnames}
-    true_vals = {}
-    diag = {}
-
-    for t in TREASURIES:
-        X_phys = s3[t]["X_phys"]
-        X_log = s3[t]["X_log"]
-        N = len(X_log)
-        true_vals[t] = 100.0 * float(np.mean(s3[t]["z_true"]))
-
-        # Marginal unimodality check
-        marg_modes_log = [_count_kde_modes(X_log[:, j])[0] for j in range(3)]
-        marg_modes_raw = [_count_kde_modes(X_phys[:, j])[0] for j in range(3)]
-
-        # Consistent ICA / BSS estimators
-        ica_lc = FastICA(n_components=3, fun="logcosh", random_state=0, max_iter=1500)
-        res_lc = _extract_occupancy_from_ica(ica_lc.fit_transform(X_log), ica_lc.mixing_)
-        ica_ex = FastICA(n_components=3, fun="exp", random_state=0, max_iter=1500)
-        res_ex = _extract_occupancy_from_ica(ica_ex.fit_transform(X_log), ica_ex.mixing_)
-        ica_cu = FastICA(n_components=3, fun="cube", random_state=0, max_iter=1500)
-        res_cu = _extract_occupancy_from_ica(ica_cu.fit_transform(X_log), ica_cu.mixing_)
-        Sj, Aj = _jade_3d(X_log)
-        res_jd = _extract_occupancy_from_ica(Sj, Aj)
-        ica_df = FastICA(n_components=3, algorithm="deflation", fun="logcosh", random_state=1, max_iter=1500)
-        res_df = _extract_occupancy_from_ica(ica_df.fit_transform(X_log), ica_df.mixing_)
-        lo_x, hi_x = np.quantile(X_log, [0.005, 0.995], axis=0)
-        X_tr = np.clip(X_log, lo_x, hi_x)
-        ica_tr = FastICA(n_components=3, fun="logcosh", random_state=0, max_iter=1500)
-        res_tr = _extract_occupancy_from_ica(ica_tr.fit_transform(X_tr), ica_tr.mixing_)
-        Sm, Am = _min_mi_ica_3d(X_log)
-        res_mi = _extract_occupancy_from_ica(Sm, Am)
-
-        variants["S3_v01_fastica_logcosh_gmm"][t] = 100.0 * res_lc["pi_gmm"]
-        variants["S3_v02_fastica_exp_gmm"][t] = 100.0 * res_ex["pi_gmm"]
-        variants["S3_v03_fastica_cube_gmm"][t] = 100.0 * res_cu["pi_gmm"]
-        variants["S3_v04_jade_4th_cumulant_gmm"][t] = 100.0 * res_jd["pi_gmm"]
-        variants["S3_v05_fastica_logcosh_kde_valley"][t] = 100.0 * res_lc["pi_valley"]
-        variants["S3_v06_jade_kde_valley"][t] = 100.0 * res_jd["pi_valley"]
-        variants["S3_v07_fastica_logcosh_otsu"][t] = 100.0 * res_lc["pi_otsu"]
-        variants["S3_v08_fastica_deflation_gmm"][t] = 100.0 * res_df["pi_gmm"]
-        variants["S3_v09_fastica_trimmed_1pct_gmm"][t] = 100.0 * res_tr["pi_gmm"]
-        variants["S3_v10_radical_min_mi_gmm"][t] = 100.0 * res_mi["pi_gmm"]
-        variants["S3_v11_fastica_exp_kde_valley"][t] = 100.0 * res_ex["pi_valley"]
-        variants["S3_v12_fastica_cube_otsu"][t] = 100.0 * res_cu["pi_otsu"]
-
-        # ---------- Wrong Rivals ----------
-        km = KMeans(n_clusters=2, n_init=10, random_state=0).fit(X_log)
-        hi_km = int(np.argmax(km.cluster_centers_.sum(axis=1)))
-        rivals["kmeans_2_log"][t] = 100.0 * float(np.mean(km.labels_ == hi_km))
-
-        def _gmm_hi(Xd, k=2, cov="full"):
-            gm = GaussianMixture(n_components=k, covariance_type=cov, n_init=8, random_state=0).fit(Xd)
-            hi = int(np.argmax(gm.means_.sum(axis=1)))
-            return 100.0 * float(gm.weights_[hi]), float(gm.score(Xd) * len(Xd))
-
-        rivals["gmm_2_raw_diag"][t], _ = _gmm_hi(X_phys, 2, "diag")
-        rivals["gmm_2_log_diag"][t], ll_gmm_diag = _gmm_hi(X_log, 2, "diag")
-        rivals["gmm_2_log_full"][t], ll_gmm_full = _gmm_hi(X_log, 2, "full")
-        rivals["gmm_2_log_tied"][t], ll_gmm_tied = _gmm_hi(X_log, 2, "tied")
-        rivals["gmm_3_log_full"][t], ll_gmm3_full = _gmm_hi(X_log, 3, "full")
-        rivals["gmm_4_log_full"][t], _ = _gmm_hi(X_log, 4, "full")
-        X_yj = PowerTransformer(method="yeo-johnson").fit_transform(X_phys)
-        rivals["gmm_2_yeojohnson_full"][t], _ = _gmm_hi(X_yj, 2, "full")
-        X_qt = QuantileTransformer(output_distribution="normal", subsample=100000, random_state=0).fit_transform(X_phys)
-        rivals["gmm_2_quantile_normal_full"][t], _ = _gmm_hi(X_qt, 2, "full")
-        X_pw = PCA(n_components=3, whiten=True).fit_transform(X_log)
-        gm_pw = GaussianMixture(n_components=2, covariance_type="diag", n_init=8, random_state=0).fit(X_pw)
-        lbl_pw = gm_pw.predict(X_pw)
-        hi_pw = int(np.argmax([X_log[lbl_pw == c].sum(axis=1).mean() for c in range(2)]))
-        rivals["pca_whitened_gmm_diag"][t] = 100.0 * float(gm_pw.weights_[hi_pw])
-
-        # Single-utility OLS residual + 1D 2-component GMM shortcuts
-        for i_u, ok in enumerate(("ols_water_resid_1dgmm", "ols_heat_resid_1dgmm", "ols_elec_resid_1dgmm")):
-            others = [j for j in range(3) if j != i_u]
-            M_ols = np.column_stack([np.ones(len(X_log)), X_log[:, others]])
-            r_ols = X_log[:, i_u] - M_ols @ np.linalg.lstsq(M_ols, X_log[:, i_u], rcond=None)[0]
-            gm_o = GaussianMixture(n_components=2, n_init=5, random_state=0).fit(r_ols.reshape(-1, 1))
-            hi_o = int(np.argmax(gm_o.means_.ravel()))
-            rivals[ok][t] = 100.0 * float(gm_o.weights_[hi_o])
-
-        # Principal component 1D 2-component GMM shortcuts (PC1..PC3 ordered by descending variance)
-        Xc_p = X_log - X_log.mean(axis=0)
-        _, evec_p = np.linalg.eigh(np.cov(Xc_p.T))
-        for k_p, pk_name in enumerate(("pc1_1dgmm", "pc2_1dgmm", "pc3_1dgmm")):
-            pv = Xc_p @ evec_p[:, 2 - k_p]
-            if float(np.corrcoef(pv, X_log.sum(axis=1))[0, 1]) < 0.0:
-                pv = -pv
-            gm_p = GaussianMixture(n_components=2, n_init=5, random_state=0).fit(pv.reshape(-1, 1))
-            hi_p = int(np.argmax(gm_p.means_.ravel()))
-            rivals[pk_name][t] = 100.0 * float(gm_p.weights_[hi_p])
-
-        pi_lca, r_lca = _discrete_lca_24bin(X_log)
-        rivals["discrete_lca_24bin_v7"][t] = 100.0 * pi_lca
-        # Within-LCA-class residual correlation (refutes conditional independence!)
-        z_lca = r_lca > 0.5
-        corr_wh_in_lca = float(np.corrcoef(X_log[z_lca, 0], X_log[z_lca, 1])[0, 1])
-        rivals["any_nonzero_naive"][t] = 100.0 * float(np.mean(np.all(X_phys > 0.0, axis=1)))
-
-        diag[t] = {
-            "marg_modes_log": marg_modes_log,
-            "marg_modes_raw": marg_modes_raw,
-            "ica_comp_modes": res_lc["comp_modes"],
-            "ica_sep_sigma": round(res_lc["sep"], 2),
-            "ica_occ_dir": [round(x, 3) for x in res_lc["dir"]],
-            "ll_ica_kde": round(res_lc["ll_ica"], 1),
-            "ll_gmm2_full": round(ll_gmm_full, 1),
-            "ll_gmm3_full": round(ll_gmm3_full, 1),
-            "delta_ll_ica_vs_gmm2": round(res_lc["ll_ica"] - ll_gmm_full, 1),
-            "corr_wh_within_lca": round(corr_wh_in_lca, 3),
-        }
-
-    return variants, rivals, true_vals, diag
-
-
-def liability(p1, e2, o3):
-    return {
-        t: DWELLINGS_K[t] * (p1[t] / 100.0) * (o3[t] / 100.0) * e2[t] / 1000.0
-        for t in TREASURIES
+                figs["F3b_" + tag], figs["F3c_" + tag] = float(f3[r][1]), float(f3[r][2])
+        return {"members": member_map(G1, f2, f3), "figures": figs}
+    # the obvious one-step fix once each problem is named: for step 2 whichever single join comes closer
+    best2 = min((own2, later2), key=lambda v: sum(abs(v[r][0] - G2[r][0]) for r in (Z, V)))
+    stumps = {
+        "S2": {"axis": "unit", "opens": REGIONS[Z],
+               "said_out_loud": "Occupancy is counted per dwelling, and many late arrivals are posted to an apartment "
+                                "building with no dwelling number, so each has to be placed before a dwelling can be "
+                                "called newly occupied or vacated.",
+               "steps_left": 5, "precedents": ["N27", "L03"],
+               "sides": {"over": member_map(G1, over2, G3)}, "one_fact_shortcut": ofs(best2, G3, "R2")},
+        "S3": {"axis": "when", "opens": REGIONS[V],
+               "said_out_loud": "The cadastre as read for the provisional count is not the stock on 1 January: the "
+                                "stock has to be carried from last year's settled figure through the year's events, "
+                                "each once, whichever register holds it.",
+               "steps_left": 5, "precedents": ["L70", "L44"],
+               "sides": {"over": member_map(G1, G2, over3)}, "one_fact_shortcut": ofs(G2, cad3, "R3")},
     }
-
-
-def tier_idx(liab_m):
-    if liab_m < CEILING_LINES[0]:
-        return 0
-    if liab_m < CEILING_LINES[1]:
-        return 1
-    if liab_m < CEILING_LINES[2]:
-        return 2
-    return 3
-
-
-def run_core():
-    s1 = simulate_step1()
-    s2 = simulate_step2()
-    s3 = simulate_step3()
-    v1, r1, t1 = solve_step1(s1)
-    v2, r2, t2, d2 = solve_step2(s2)
-    v3, r3, t3, d3 = solve_step3(s3)
-
-    g1 = v1["S1_v01_arm_gauss_em"]
-    g2 = v2["S2_v01_kss_leaveout_akm"]
-    g3 = v3["S3_v01_fastica_logcosh_gmm"]
-
-    g_liab = liability(g1, g2, g3)
-    t_liab = liability(t1, t2, t3)
-    g_vec = tuple(tier_idx(g_liab[t]) for t in TREASURIES)
-
-    # Strong frontier/rigorous pipeline: 2025 channel-stratified logit (v7/v8 S1) + plug-in AKM OLS (v8/v8b S2) + OLS log-water residual 1D GMM (v8b S3)
-    rig1 = r1["arm_disc_logit_2025"]
-    rig2 = r2["akm_plugin_norm"]
-    rig3 = r3["ols_water_resid_1dgmm"]
-    rig_liab = liability(rig1, rig2, rig3)
-
-    # Direct/reflex baseline: historical 2024-25 audit mean + raw annual income + K-Means (k=2) on log consumption
-    ref1 = r1["hist_2425_audit_mean"]
-    ref2 = r2["raw_annual_income_emp"]
-    ref3 = r3["kmeans_2_log"]
-    ref_liab = liability(ref1, ref2, ref3)
-
-    k1s, k2s, k3s = list(v1.keys()), list(v2.keys()), list(v3.keys())
-    flips = 0
-    min_margin = 999.0
-    liab_min = {t: 999.0 for t in TREASURIES}
-    liab_max = {t: -999.0 for t in TREASURIES}
-    for k1, k2, k3 in itertools.product(k1s, k2s, k3s):
-        lb = liability(v1[k1], v2[k2], v3[k3])
-        if tuple(tier_idx(lb[t]) for t in TREASURIES) != g_vec:
-            flips += 1
-        for t in TREASURIES:
-            liab_min[t] = min(liab_min[t], lb[t])
-            liab_max[t] = max(liab_max[t], lb[t])
-            for ln in CEILING_LINES:
-                min_margin = min(min_margin, abs(lb[t] - ln))
-
-    print("=== ag_task2 v8 HLE SLOVENIA 2027 HOUSING EQUALIZATION RESERVE TIER ===")
-    print("CEILING BANDS (EUR M): Tier I < 110 | Tier II 110-185 | Tier III 185-295 | Tier IV >= 295\n")
-    print(f"{'Treasury':18s} | {'D_k':5s} | {'Prim%':6s} | {'Occ%':6s} | {'EUR/hh':7s} | {'GoldM':7s} | {'TrueM':7s} | {'RigM':7s} | {'RefM':7s} | {'Tier'}")
-    for t in TREASURIES:
-        tc = TIER_NAMES[tier_idx(g_liab[t])][0]
-        print(
-            f"{t:18s} | {DWELLINGS_K[t]:5.1f} | {g1[t]:6.2f} | {g3[t]:6.2f} | {g2[t]:7.2f} | "
-            f"{g_liab[t]:7.2f} | {t_liab[t]:7.2f} | {rig_liab[t]:7.2f} | {ref_liab[t]:7.2f} | {tc} "
-            f"[band {liab_min[t]:.2f}-{liab_max[t]:.2f}]"
-        )
-    print("\nStep 1 variants range:", {t: (round(min(v1[k][t] for k in k1s), 2), round(max(v1[k][t] for k in k1s), 2)) for t in TREASURIES})
-    print("Step 2 variants range:", {t: (round(min(v2[k][t] for k in k2s), 2), round(max(v2[k][t] for k in k2s), 2)) for t in TREASURIES})
-    print("Step 3 variants range:", {t: (round(min(v3[k][t] for k in k3s), 2), round(max(v3[k][t] for k in k3s), 2)) for t in TREASURIES})
-    print("Step 1 rivals:", {k: {t: round(val, 2) for t, val in d.items()} for k, d in r1.items()})
-    print("Step 2 rivals:", {k: {t: round(val, 2) for t, val in d.items()} for k, d in r2.items()})
-    print("Step 3 rivals:", {k: {t: round(val, 2) for t, val in d.items()} for k, d in r3.items()})
-    print(f"\nStep 2 diagnostics: {d2}")
-    print(f"Step 3 diagnostics: {d3}")
-
-    # Over-correction diagnostics for two-sided check
-    over_s1 = {t: float(np.clip(2.0 * g1[t] - r1["hist_2425_audit_mean"][t], 40.0, 100.0)) for t in TREASURIES}
-    over_s2 = {t: float(np.clip(2.0 * g2[t] - r2["akm_plugin_norm"][t], 50.0, 1800.0)) for t in TREASURIES}
-    over_s3 = r3["any_nonzero_naive"]
-
-    def _fig_map(p1_, e2_, o3_):
-        return {
-            "PrimaryShare_Zahodna": float(p1_["Zahodna Slovenija"]),
-            "PrimaryShare_Vzhodna": float(p1_["Vzhodna Slovenija"]),
-            "Entitlement_Zahodna_EUR": float(e2_["Zahodna Slovenija"]),
-            "Entitlement_Vzhodna_EUR": float(e2_["Vzhodna Slovenija"]),
-            "ActiveOcc_Zahodna": float(o3_["Zahodna Slovenija"]),
-            "ActiveOcc_Vzhodna": float(o3_["Vzhodna Slovenija"]),
-        }
-
-    lat_routes, lat_figs = {}, {}
-    for mask in itertools.product((False, True), repeat=3):
-        lost = [s for s, m in zip(("S1", "S2", "S3"), mask) if m]
-        if not lost:
-            continue
-        key = "+".join(lost)
-        p1_ = rig1 if "S1" in lost else g1
-        e2_ = rig2 if "S2" in lost else g2
-        o3_ = rig3 if "S3" in lost else g3
-        lat_routes[key] = liability(p1_, e2_, o3_)
-        lat_figs[key] = _fig_map(p1_, e2_, o3_)
-
-    ofs_s1_liab = liability(r1["pooled_saerens_em"], g2, g3)
-    ofs_s2_liab = liability(g1, r2["akm_naive_half_sige2"], g3)
-    ofs_s3_liab = liability(g1, g2, r3["discrete_lca_24bin_v7"])
-
-    attacks = {
-        "drop_s1_pooled_logit": liability(r1["pooled_logit_raw"], g2, g3),
-        "drop_s1_v7_2025_logit": liability(r1["arm_disc_logit_2025"], g2, g3),
-        "drop_s1_arm_disc_pooled": liability(r1["arm_disc_logit_pooled"], g2, g3),
-        "drop_s1_v5_year_extrap": liability(r1["arm_disc_year_extrap"], g2, g3),
-        "drop_s1_pooled_em": ofs_s1_liab,
-        "drop_s2_raw_annual": liability(g1, r2["raw_annual_income_emp"], g3),
-        "drop_s2_hh_2yr_mean": liability(g1, r2["household_2yr_mean_emp"], g3),
-        "drop_s2_stayer_1d_deconv": liability(g1, r2["stayer_1d_variance_deconv"], g3),
-        "drop_s2_akm_plugin_emp": liability(g1, r2["akm_plugin_emp"], g3),
-        "drop_s2_akm_plugin_norm": liability(g1, r2["akm_plugin_norm"], g3),
-        "drop_s2_akm_naive_half_sige2": ofs_s2_liab,
-        "drop_s2_akm_ridge": liability(g1, r2["akm_ridge_shrinkage"], g3),
-        "drop_s2_crossed_reml_cov0": liability(g1, r2["crossed_reml_cov0"], g3),
-        "drop_s3_kmeans_log": liability(g1, g2, r3["kmeans_2_log"]),
-        "drop_s3_gmm_raw_diag": liability(g1, g2, r3["gmm_2_raw_diag"]),
-        "drop_s3_gmm_log_diag": liability(g1, g2, r3["gmm_2_log_diag"]),
-        "drop_s3_gmm_log_full": liability(g1, g2, r3["gmm_2_log_full"]),
-        "drop_s3_gmm_log_tied": liability(g1, g2, r3["gmm_2_log_tied"]),
-        "drop_s3_gmm3_log_full": liability(g1, g2, r3["gmm_3_log_full"]),
-        "drop_s3_gmm4_log_full": liability(g1, g2, r3["gmm_4_log_full"]),
-        "drop_s3_gmm_yj_full": liability(g1, g2, r3["gmm_2_yeojohnson_full"]),
-        "drop_s3_gmm_qt_full": liability(g1, g2, r3["gmm_2_quantile_normal_full"]),
-        "drop_s3_pca_white_gmm": liability(g1, g2, r3["pca_whitened_gmm_diag"]),
-        "drop_s3_ols_water_resid": liability(g1, g2, r3["ols_water_resid_1dgmm"]),
-        "drop_s3_ols_heat_resid": liability(g1, g2, r3["ols_heat_resid_1dgmm"]),
-        "drop_s3_ols_elec_resid": liability(g1, g2, r3["ols_elec_resid_1dgmm"]),
-        "drop_s3_pc1_1dgmm": liability(g1, g2, r3["pc1_1dgmm"]),
-        "drop_s3_pc2_1dgmm": liability(g1, g2, r3["pc2_1dgmm"]),
-        "drop_s3_pc3_1dgmm": liability(g1, g2, r3["pc3_1dgmm"]),
-        "drop_s3_v7_24bin_lca": ofs_s3_liab,
-        "drop_s3_any_nonzero": liability(g1, g2, r3["any_nonzero_naive"]),
-        "all_frontier_pipeline": rig_liab,
-        "all_frontier_v7_lca": liability(rig1, rig2, r3["discrete_lca_24bin_v7"]),
-        "all_v8b_run1_exact": liability(g1, rig2, r3["ols_water_resid_1dgmm"]),
-        "all_reflex": ref_liab,
-        "all_reflex_gmm2": liability(ref1, ref2, r3["gmm_2_log_full"]),
-    }
-    missed = [k for k, lb in attacks.items() if tuple(tier_idx(lb[t]) for t in TREASURIES) == g_vec]
-    stumped_n = len(attacks) - len(missed)
-
-    rr_cutoff = liability(r1["pooled_logit_raw"], r2["raw_annual_income_emp"], r3["gmm_2_raw_diag"])
-    rr_generous = liability(r1["arm_disc_logit_2025"], r2["crossed_reml_cov0"], r3["discrete_lca_24bin_v7"])
-    rr_hedge = liability(g1, r2["akm_naive_half_sige2"], r3["gmm_2_log_full"])
-    fg_ref = _fig_map(ref1, ref2, ref3)
-    fg_cutoff = _fig_map(r1["pooled_logit_raw"], r2["raw_annual_income_emp"], r3["gmm_2_raw_diag"])
-    fg_generous = _fig_map(r1["arm_disc_logit_2025"], r2["crossed_reml_cov0"], r3["discrete_lca_24bin_v7"])
-    fg_hedge = _fig_map(g1, r2["akm_naive_half_sige2"], r3["gmm_2_log_full"])
-
-    def _mk_fig(fid, step, gval, vlist):
-        return {
-            "id": fid,
-            "step": step,
-            "golden": float(gval),
-            "family": [float(x) for x in vlist],
-            "lattice": {k: float(lat_figs[k][fid]) for k in lat_figs},
-            "routes": {
-                "direct": float(fg_ref[fid]),
-                "rigorous": float(fg_generous[fid]),
-                "cutoff": float(fg_cutoff[fid]),
-                "generous": float(fg_generous[fid]),
-                "hedge": float(fg_hedge[fid]),
-            },
-        }
-
-    fam_combos = [
-        liability(v1[k1], v2[k2], v3[k3])
-        for k1, k2, k3 in itertools.product(k1s[::2], k2s[::2], k3s[::2])
-    ]
-
     spec = {
-        "call": "lines",
-        "members": {
-            t: {
-                "lines": CEILING_LINES,
-                "truth": float(t_liab[t]),
-                "golden": float(g_liab[t]),
-                "family": [float(fc[t]) for fc in fam_combos],
-                "routes": {
-                    "direct": float(ref_liab[t]),
-                    "rigorous": float(rig_liab[t]),
-                },
-            }
-            for t in TREASURIES
-        },
-        "stumps": {
-            "S1": {
-                "axis": "when",
-                "opens": "Vzhodna Slovenija",
-                "said_out_loud": "Administrative signs-of-life proxies rotate across filing channels (eUprava digital vs municipal desk) under label shift and require channel-stratified generative prior-shift deconvolution rather than discriminative logistic classification or trend extrapolation.",
-                "steps_left": 4,
-                "precedents": ["L53"],
-                "sides": {"over": liability(over_s1, g2, g3)},
-                "one_fact_shortcut": {
-                    "members": ofs_s1_liab,
-                    "figures": _fig_map(r1["pooled_saerens_em"], g2, g3),
-                },
-            },
-            "S2": {
-                "axis": "unit",
-                "opens": "Zahodna Slovenija",
-                "said_out_loud": "In the sparse 2-year bipartite household-employer panel with positive assortative matching, plug-in two-way fixed effects suffer massive quadratic limited-mobility variance inflation from graph leverage, naive sigma_e^2/2 subtraction omits firm-FE leverage error, and crossed random effects imposing zero covariance absorb assortative matching into household variance; exact trace (Andrews) or leave-out (Kline-Saggio-Solvsten) AKM bias correction is required.",
-                "steps_left": 4,
-                "precedents": ["L144"],
-                "sides": {"over": liability(g1, over_s2, g3)},
-                "one_fact_shortcut": {
-                    "members": ofs_s2_liab,
-                    "figures": _fig_map(g1, r2["akm_naive_half_sige2"], g3),
-                },
-            },
-            "S3": {
-                "axis": "what",
-                "opens": "Zahodna Slovenija",
-                "said_out_loud": "Unlabelled physical water, district-heating, and electricity meter readings are non-orthogonal linear mixtures of a lower-variance bimodal occupancy source and higher-variance unimodal building-envelope (Gamma) and thermal-load (Laplace) confounders, defeating GMM(K=2,3,4; full/diag/tied), KMeans, OLS-residual 1D GMM, PCA 1D GMM, and 24-bin discrete LCA in favor of non-Gaussian Independent Component Analysis (FastICA or JADE).",
-                "steps_left": 4,
-                "precedents": ["L141"],
-                "sides": {"over": liability(g1, g2, over_s3)},
-                "one_fact_shortcut": {
-                    "members": ofs_s3_liab,
-                    "figures": _fig_map(g1, g2, r3["discrete_lca_24bin_v7"]),
-                },
-            },
-        },
-        "lattice": lat_routes,
-        "run_routes": {
-            "cutoff": rr_cutoff,
-            "generous": rr_generous,
-            "hedge": rr_hedge,
-            "calibrated": {"none": "No shipped file observes CY 2027 equalization liability or any latent structural parameter directly."},
-        },
-        "steps": {
-            "Step1": {"title": "Habitual primary-residence share by NUTS-2 treasury (%)", "stumps": ["S1"], "share": 25.0},
-            "Step2": {"title": "Leave-out bias-corrected permanent household entitlement (EUR/hh)", "stumps": ["S2"], "share": 25.0},
-            "Step3": {"title": "ICA-unmixed active residential dwelling occupancy share (%)", "stumps": ["S3"], "share": 25.0},
-        },
-        "figures": [
-            _mk_fig("PrimaryShare_Zahodna",    "Step1", g1["Zahodna Slovenija"], [v1[k]["Zahodna Slovenija"] for k in k1s]),
-            _mk_fig("PrimaryShare_Vzhodna",    "Step1", g1["Vzhodna Slovenija"], [v1[k]["Vzhodna Slovenija"] for k in k1s]),
-            _mk_fig("Entitlement_Zahodna_EUR", "Step2", g2["Zahodna Slovenija"], [v2[k]["Zahodna Slovenija"] for k in k2s]),
-            _mk_fig("Entitlement_Vzhodna_EUR", "Step2", g2["Vzhodna Slovenija"], [v2[k]["Vzhodna Slovenija"] for k in k2s]),
-            _mk_fig("ActiveOcc_Zahodna",       "Step3", g3["Zahodna Slovenija"], [v3[k]["Zahodna Slovenija"] for k in k3s]),
-            _mk_fig("ActiveOcc_Vzhodna",       "Step3", g3["Vzhodna Slovenija"], [v3[k]["Vzhodna Slovenija"] for k in k3s]),
-        ],
-        "falsification": {
-            "check": "Three disjoint non-target empirical checks: 2024->2025 channel-rotation & prior-shift transfer MAE + 2026 mixture LRT (Step 1), exact bipartite graph leverage trace / plug-in vs leave-out assortative correlation sign-flip & variance-inflation check (Step 2), and 3D ICA product log-likelihood gain > 7,000 nats over GMM2(full) + non-zero within-LCA residual correlation refutation (Step 3).",
-            "observes_target": False,
-            "truth": 0.0,
-            "golden": 0.0,
-            "rivals": {
-                "S1_v7_2025_logit_transfer": 38.0,
-                "S1_pooled_em_transfer": 96.0,
-                "S2_akm_plugin_leverage_inflation": 450.0,
-                "S3_ica_vs_gmm2_ll_gap": 7500.0,
-            },
-        },
+        "task": "ag_task2", "rubric": "v6", "call": "lines", "profile": "each",
+        "members": members, "stumps": stumps, "lattice": lat_m,
+        "falsification": {"check": "opening settled stock plus the movements booked, less the cadastre frame and the "
+                                   "dwellings named one by one; a true account leaves zero",
+                          "observes_target": False, "truth": float(rem["truth"]), "golden": float(rem["account"]),
+                          "rivals": {"frame as the stock": float(rem["frame"]), "change log by event date": float(rem["cadastre"]),
+                                     "every register added": float(rem["sum"])}},
+        "run_routes": {"generous": generous_m, "calibrated": calibrated_m, "hedge": hedge_m, "cutoff": cutoff_m},
+        "steps": {"R1": {"title": "dwellings that come off on the campaign's case files", "stumps": [], "share": 20.0},
+                  "R2": {"title": "dwellings newly occupied and vacated through late postings", "stumps": ["S2"], "share": 28.0},
+                  "R3": {"title": "the 2025 stock account and its occupied dwellings", "stumps": ["S3"], "share": 27.0}},
+        "figures": figures,
     }
-
-    assert flips == 0, f"Variant flips={flips}! min_margin={min_margin:.2f}"
-    assert stumped_n == len(attacks), f"Unstumped attacks: {missed}"
-    print(f"\nAUDIT PASS: flips=0/{len(k1s)*len(k2s)*len(k3s)}, stumped={stumped_n}/{len(attacks)}, min_margin=EUR {min_margin:.2f}M")
+    print("\nGRADED INTERVALS (the family's range widened by a quarter, stretched by half about the golden, never "
+          "narrower than 3 per cent each side)")
+    for f in figures:
+        fm = f["family"] + [f["golden"]]
+        lo, hi = min(fm), max(fm)
+        lo, hi = lo - 0.25 * (hi - lo), hi + 0.25 * (hi - lo)
+        g = f["golden"]
+        print("  %-7s golden %5.0f  interval %5.0f to %5.0f" % (
+            f["id"], g, min(g - 1.5 * (g - lo), 0.97 * g), max(g + 1.5 * (hi - g), 1.03 * g)))
+    print("\nVALID ROUTES (admitted forms; newly occupied, vacated, settled count, class; Zahodna / Vzhodna)")
+    for label, kw in (("a later record or the owner's only part (the golden)", dict(evidence="strict")),
+                      ("also the owner's only part with nobody registered", dict(evidence="elim")),
+                      ("the golden's evidence and an arrival within 30 days put in the dwelling just left", dict(evidence="strict", window=30)),
+                      ("the golden's evidence and an arrival within 90 days put in the dwelling just left", dict(evidence="strict", window=90)),
+                      ("elimination and the 90 day match together", dict(evidence="elim", window=90))):
+        v = [step2_counts(w2[r], **kw) for r in (Z, V)]
+        am = [amount(r, G1[r], v[r], G3[r]) for r in (Z, V)]
+        print("  %-82s %d / %d, %d / %d, %d / %d, %d / %d" % (
+            label, v[Z][0], v[V][0], v[Z][1], v[V][1], settled(Z, G1[Z], v[Z], G3[Z]), settled(V, G1[V], v[V], G3[V]),
+            klass(am[Z]), klass(am[V])))
+    print("  the pairing of two records of one event at 90, 180 or 365 days, on the parcel or on the parcel or the "
+          "address, moves no graded figure and no class; the net movement of the stock in 2025 runs from %s to %s "
+          "in Zahodna and %s to %s in Vzhodna" % tuple(
+              f(step3_counts(w3[r], window=wn, parcel_only=po)[3] for wn in (90, 180, 365) for po in (False, True))
+              for r in (Z, V) for f in (min, max)))
+    print("\nROUTES AGAINST THE CLASSES (amount due in EUR; class)")
+    for label, mp in (("golden", {REGIONS[r]: golden[r] for r in (Z, V)}), ("the world's own", {REGIONS[r]: truth[r] for r in (Z, V)}),
+                      ("step 2 short route alone", lat_m["S2"]), ("step 3 short route alone", lat_m["S3"]),
+                      ("both short routes", lat_m["S2+S3"]), ("step 2 over-corrected alone", stumps["S2"]["sides"]["over"]),
+                      ("step 3 over-corrected alone", stumps["S3"]["sides"]["over"]), ("direct", direct_m), ("rigorous", rig_m),
+                      ("generous", generous_m), ("calibrated", calibrated_m), ("hedge", hedge_m), ("cut-off", cutoff_m)):
+        print("  %-28s %12s (%d)   %12s (%d)   %s" % (
+            label, format(int(round(mp[REGIONS[Z]])), ","), klass(mp[REGIONS[Z]]),
+            format(int(round(mp[REGIONS[V]])), ","), klass(mp[REGIONS[V]]),
+            "" if label in ("golden", "the world's own") else (
+                "wrong" if (klass(mp[REGIONS[Z]]), klass(mp[REGIONS[V]])) != gcall else "THE GOLDEN'S CLASSES")))
+    print()
     sys.exit(corelib.run(spec))
 
 
 if __name__ == "__main__":
-    run_core()
+    main()
