@@ -2,8 +2,8 @@
   "task": "ag_task2",
   "architecture": "v9",
   "doctrine": "independent-steps-2026-12-07",
-  "status": "DESIGN",
-  "stage": 2,
+  "status": "BUILD",
+  "stage": 3,
   "portal": {
     "task_id": "fac646a6-d610-4695-9aa5-4263a35acb5f",
     "status": "RETURNED",
@@ -20,8 +20,8 @@
   "core_level": 4,
   "as_of": "2026-12-11",
   "deliverables": [
-    "settlement statement (Word document)",
-    "dwellings added and removed (CSV)"
+    "golden/settlement_statement_occupied_dwellings_2026.docx",
+    "golden/settlement_items_dwellings_added_removed.csv"
   ],
   "drawn_at": "2026-12-19T00:00:00Z",
   "returned": {
@@ -325,8 +325,8 @@
     ]
   },
   "updated": "2026-12-19",
-  "stage_name": "design",
-  "resume": "/build ag_task2 from 3",
+  "stage_name": "build",
+  "resume": "/build ag_task2 from 3: pack, goldens, submission.md, figures.json, effort.json, checks.py and verify.py written around core.py (python3 generator/build.py, then gates.py ag_task2 --full); next, once the full gate is green, stage 4 (leak reader, judge in determinism mode, send-back reviewer in pack mode)",
   "draw": {
     "date": "2026-12-19",
     "state": "design complete: send-back review CLEAR (design mode), generator/core.py at CORE PASS level 4, card registered (no BLOCK), DESIGN_NOTE.md at precut exit 0, prompt.txt through the voice gate; the build writes its generator around core.py and replaces the dead architecture's files under generator/, golden/, the zips and submission.md",

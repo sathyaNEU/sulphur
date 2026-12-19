@@ -1,182 +1,213 @@
 {
-  "task": "ag_task2",
-  "architecture": "v8",
-  "organization": "Statistical Office of Slovenia - Register Transition Directorate (Ljubljana, Slovenia)",
-  "currency": "EUR",
-  "as_of": "2026-12-31",
-  "as_of_date": "2026-12-31",
-  "pull_date": "2026-12-31",
-  "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=9427)",
-  "license": "CC0-1.0 (synthetic benchmark data)",
-  "stated_inputs": [
-    "420.0",
-    "440.0",
-    "860.0",
-    "110.0",
-    "185.0",
-    "295.0",
-    "370.0",
-    "35000",
-    "35,000",
-    "1800",
-    "1,800",
-    "418"
-  ],
-  "file_count": 13,
-  "categories": [
-    "database",
-    "document",
-    "spreadsheet",
-    "structured"
-  ],
-  "distractors": [
-    "slovenia_vineyard_census_2025.csv",
-    "industrial_producer_price_index_2024_2026.xlsx",
-    "public_library_circulation_2025.json"
-  ],
-  "files": [
-    {
-      "filename": "Parliamentary_Resolution_2027_Housing_Equalization.pdf",
-      "category": "document",
-      "role": "governing_standard",
-      "bytes": 48048,
-      "sha256": "eba535d86115d366494ca84d24c5b1942ffe05e32ec6005f23f62d0bad892555",
-      "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=9427 + pack.py)",
-      "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic benchmark data)",
-      "description": "Parliamentary resolution establishing CY 2027 housing equalization scope, accounting identity, grant rule, ceiling brackets, and required deliverables"
-    },
-    {
-      "filename": "cadastral_dwelling_frame_2027.xlsx",
-      "category": "spreadsheet",
-      "role": "reference_register",
-      "bytes": 8668,
-      "sha256": "378927eac3206dbd5103b86433dfab71e94595faaae34adf078611b0800ca07d",
-      "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=9427 + pack.py)",
-      "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic benchmark data)",
-      "description": "Certified CY 2027 Slovenian regional and NUTS-2 cadastral housing stock table"
-    },
-    {
-      "filename": "e_uprava_signs_of_life_2026.csv",
-      "category": "spreadsheet",
-      "role": "primary_record",
-      "bytes": 10809775,
-      "sha256": "745d0bc969152907addffa409d3a61612287eba8cc410aca161a98a5d1a669f5",
-      "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=9427 + pack.py)",
-      "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic benchmark data)",
-      "description": "CY 2026 administrative activity register extract by filing channel across Slovenian regions"
-    },
-    {
-      "filename": "field_residency_audits_2024.csv",
-      "category": "spreadsheet",
-      "role": "panel_or_survey_sample",
-      "bytes": 2432328,
-      "sha256": "0742644ce27c042d8ae3b2eb4361b5ab789e2541d6261d2fc4618fa3e2fc7e82",
-      "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=9427 + pack.py)",
-      "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic benchmark data)",
-      "description": "CY 2024 field residency verification sample linked to administrative activity indicators"
-    },
-    {
-      "filename": "field_residency_audits_2025.csv",
-      "category": "spreadsheet",
-      "role": "panel_or_survey_sample",
-      "bytes": 2433769,
-      "sha256": "bb0f22d6fdc18200368046e78947f47cfee754e545e9e123880052b53b450f6b",
-      "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=9427 + pack.py)",
-      "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic benchmark data)",
-      "description": "CY 2025 field residency verification sample linked to administrative activity indicators"
-    },
-    {
-      "filename": "industrial_producer_price_index_2024_2026.xlsx",
-      "category": "spreadsheet",
-      "role": "unused_distractor",
-      "bytes": 8026,
-      "sha256": "01bfa348e8d2c4ed85e9969b37ef0437933222784d36a84c26e7792d15f1c178",
-      "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=9427 + pack.py)",
-      "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic benchmark data)",
-      "description": "2024-2026 monthly Slovenian industrial producer price indices across NACE Rev. 2 manufacturing divisions"
-    },
-    {
-      "filename": "linked_household_employer_panel_2025_2026.tsv",
-      "category": "spreadsheet",
-      "role": "panel_or_survey_sample",
-      "bytes": 7400600,
-      "sha256": "d7550b92f84b4bd224910deaf869568497d0f1e3a915d9b3cae70e0305b5fd0d",
-      "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=9427 + pack.py)",
-      "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic benchmark data)",
-      "description": "CY 2025-2026 longitudinal linked household-employer annual equivalized income panel extract across Slovenian regions"
-    },
-    {
-      "filename": "municipal_meter_registry_2026.sqlite",
-      "category": "database",
-      "role": "second_grain_source",
-      "bytes": 15564800,
-      "sha256": "3d73820adf901298780a4fa5d4385109482b8d6ec9c6abc87a36e2b56ad95d2c",
-      "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=9427 + pack.py)",
-      "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic benchmark data)",
-      "description": "Relational database mapping meter identifiers to residential premises, NUTS-2 regions, and local network operators"
-    },
-    {
-      "filename": "municipal_occupancy_inspections_2026.json",
-      "category": "structured",
-      "role": "panel_or_survey_sample",
-      "bytes": 12076,
-      "sha256": "1d040ab824cf04ce2e52dd93d3cdf41e19431031114b8d2dda58c72aef19c177",
-      "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=9427 + pack.py)",
-      "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic benchmark data)",
-      "description": "CY 2026 housing-inspectorate block-aggregated field verification records linked to cadastral meter premises"
-    },
-    {
-      "filename": "municipal_utility_meters_2026.csv",
-      "category": "spreadsheet",
-      "role": "primary_record",
-      "bytes": 6848013,
-      "sha256": "34f5994bce4693c5dbc4f60a3025e663f4a8c499ecaaab893f4000887f3ec146",
-      "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=9427 + pack.py)",
-      "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic benchmark data)",
-      "description": "CY 2026 annual residential water, district heating, and electricity metering extract"
-    },
-    {
-      "filename": "public_library_circulation_2025.json",
-      "category": "structured",
-      "role": "unused_distractor",
-      "bytes": 5092,
-      "sha256": "89c04fd0a08858b97c9235bcd78391329afcb32057ab16de36b98ae69e63f38a",
-      "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=9427 + pack.py)",
-      "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic benchmark data)",
-      "description": "2025 annual Slovenian public library registered borrowers, holdings, and loan statistics"
-    },
-    {
-      "filename": "slovenia_vineyard_census_2025.csv",
-      "category": "spreadsheet",
-      "role": "unused_distractor",
-      "bytes": 3189,
-      "sha256": "f48626ad5e2ae655bfecfa906239f5863e7131711ac164492a66d80e16cc0c58",
-      "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=9427 + pack.py)",
-      "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic benchmark data)",
-      "description": "2025 national viticulture and vineyard parcel census across Slovenian wine regions"
-    },
-    {
-      "filename": "statutory_appropriation_bands_2027.json",
-      "category": "structured",
-      "role": "governing_standard",
-      "bytes": 2407,
-      "sha256": "f3be84ab065197c27087ad25cdbd31bfe9c723eff3d4c055a9364f0c25a4ee0f",
-      "source": "Synthetic deterministic simulation (ag_task2/generator/core.py SEED=9427 + pack.py)",
-      "pull_date": "2026-12-31",
-      "license": "CC0-1.0 (synthetic benchmark data)",
-      "description": "Official CY 2027 parliamentary reserve ceiling brackets, statutory household grant rule, and NUTS-2 cohesion treasury registry"
-    }
-  ]
+ "title": "Housing equalization settlement 2027: reserve class by cohesion region",
+ "as_of": "2026-12-11",
+ "decision": "the reserve class the 2027 budget holds for the housing equalization settlement in Zahodna Slovenija and in Vzhodna Slovenija",
+ "deliverables": [
+  "settlement statement (Word document)",
+  "list of the dwellings added and removed (CSV)"
+ ],
+ "distractor_files": [
+  "population_by_municipality_quarterly_2025_2026.csv",
+  "building_permits_issued_monthly_2025_2026.csv",
+  "ETN_dwelling_transactions_2025.csv"
+ ],
+ "stated_inputs": {
+  "reference date": "the start of 1 January 2026",
+  "provisional reading": "12 January 2026",
+  "cut-off": "30 November 2026",
+  "advances": "94 per cent of the provisional count",
+  "amount per occupied dwelling": "EUR 450",
+  "reserve class step": "EUR 250,000"
+ },
+ "field_terms": {
+  "occupied dwelling": "a dwelling in the housing stock in which at least one person with registered permanent residence was living at the start of the reference date",
+  "dwelling register": "the real estate cadastre's building parts with a residential use"
+ },
+ "modelled_on": "Slovenia's register-based housing statistics: the Surveying and Mapping Authority's building parts and change log, the Ministry of the Interior's population register postings, the register of accommodation establishments and the Statistical Office's completions returns, at the 2021 register census's magnitudes",
+ "files": [
+  {
+   "file": "KN_deli_stavb_stanovanjski_20260112.csv",
+   "source": "Real estate cadastre, building parts with a residential actual use, export as read for the provisional count (layout of the Surveying and Mapping Authority's building parts export)",
+   "pull_date": "2026-01-12",
+   "rows_or_pages": 897538,
+   "license": "Generated for this task from a simulation of the offices' processes; no real records. Free to use for evaluation.",
+   "how_made": "Generated locally by the task's simulation in the exporting system's layout; nothing downloaded."
+  },
+  {
+   "file": "household_placement_20260112.csv",
+   "source": "Statistical Office, placement of population register households in building parts",
+   "pull_date": "2026-01-14",
+   "rows_or_pages": 866900,
+   "license": "Generated for this task from a simulation of the offices' processes; no real records. Free to use for evaluation.",
+   "how_made": "Generated locally by the task's simulation in the exporting system's layout; nothing downloaded."
+  },
+  {
+   "file": "provisional_count_occupied_dwellings_2026.xlsx",
+   "source": "Statistical Office, provisional count of occupied dwellings supplied to the Budget Directorate",
+   "pull_date": "2026-01-26",
+   "rows_or_pages": 212,
+   "license": "Generated for this task from a simulation of the offices' processes; no real records. Free to use for evaluation.",
+   "how_made": "Generated locally by the task's simulation in the exporting system's layout; nothing downloaded."
+  },
+  {
+   "file": "CRP_postings_ue_eup_20260113_20261130.csv",
+   "source": "Central population register, postings by administrative unit counters and electronic filing",
+   "pull_date": "2026-12-01",
+   "rows_or_pages": 182260,
+   "license": "Generated for this task from a simulation of the offices' processes; no real records. Free to use for evaluation.",
+   "how_made": "Generated locally by the task's simulation in the exporting system's layout; nothing downloaded."
+  },
+  {
+   "file": "civil_status_weekly_batches_202512_202611.csv",
+   "source": "Civil status register, weekly batches of births and deaths posted to the population register",
+   "pull_date": "2026-12-01",
+   "rows_or_pages": 37599,
+   "license": "Generated for this task from a simulation of the offices' processes; no real records. Free to use for evaluation.",
+   "how_made": "Generated locally by the task's simulation in the exporting system's layout; nothing downloaded."
+  },
+  {
+   "file": "foreigners_permanent_residence_batches_2026.xml",
+   "source": "Foreigners' records, monthly batches of permanent residence registrations (exchange layout)",
+   "pull_date": "2026-12-02",
+   "rows_or_pages": 41898,
+   "license": "Generated for this task from a simulation of the offices' processes; no real records. Free to use for evaluation.",
+   "how_made": "Generated locally by the task's simulation in the exporting system's layout; nothing downloaded."
+  },
+  {
+   "file": "residence_verification_referrals_items.csv",
+   "source": "Administrative units, referrals to residence verification and their items",
+   "pull_date": "2026-12-02",
+   "rows_or_pages": 34941,
+   "license": "Generated for this task from a simulation of the offices' processes; no real records. Free to use for evaluation.",
+   "how_made": "Generated locally by the task's simulation in the exporting system's layout; nothing downloaded."
+  },
+  {
+   "file": "residence_verification_procedures.csv",
+   "source": "Administrative units, residence verification procedures",
+   "pull_date": "2026-12-02",
+   "rows_or_pages": 32332,
+   "license": "Generated for this task from a simulation of the offices' processes; no real records. Free to use for evaluation.",
+   "how_made": "Generated locally by the task's simulation in the exporting system's layout; nothing downloaded."
+  },
+  {
+   "file": "inspection_campaign_2026_visit_log.csv",
+   "source": "Inspectorate for Internal Affairs, visit log of the 2026 campaign",
+   "pull_date": "2026-12-03",
+   "rows_or_pages": 91940,
+   "license": "Generated for this task from a simulation of the offices' processes; no real records. Free to use for evaluation.",
+   "how_made": "Generated locally by the task's simulation in the exporting system's layout; nothing downloaded."
+  },
+  {
+   "file": "area_checks_programme_2026.xlsx",
+   "source": "Inspectorate for Internal Affairs, programme of area checks 2026",
+   "pull_date": "2026-10-30",
+   "rows_or_pages": 515,
+   "license": "Generated for this task from a simulation of the offices' processes; no real records. Free to use for evaluation.",
+   "how_made": "Generated locally by the task's simulation in the exporting system's layout; nothing downloaded."
+  },
+  {
+   "file": "IRSNZ_campaign_report_registered_residence_2026.pdf",
+   "source": "Inspectorate for Internal Affairs, campaign report",
+   "pull_date": "2026-12-04",
+   "rows_or_pages": 11,
+   "license": "Generated for this task from a simulation of the offices' processes; no real records. Free to use for evaluation.",
+   "how_made": "Generated locally by the task's simulation in the exporting system's layout; nothing downloaded."
+  },
+  {
+   "file": "KN_change_log_parts_20250101_20261130.csv",
+   "source": "Real estate cadastre, change log of building parts",
+   "pull_date": "2026-12-01",
+   "rows_or_pages": 67087,
+   "license": "Generated for this task from a simulation of the offices' processes; no real records. Free to use for evaluation.",
+   "how_made": "Generated locally by the task's simulation in the exporting system's layout; nothing downloaded."
+  },
+  {
+   "file": "completions_returns_2025.xlsx",
+   "source": "Statistical Office, construction completions returns 2025",
+   "pull_date": "2026-04-17",
+   "rows_or_pages": 2898,
+   "license": "Generated for this task from a simulation of the offices' processes; no real records. Free to use for evaluation.",
+   "how_made": "Generated locally by the task's simulation in the exporting system's layout; nothing downloaded."
+  },
+  {
+   "file": "municipal_decisions_use_change_demolition_2024_2026.csv",
+   "source": "Municipalities, decisions on change of use and demolition notices",
+   "pull_date": "2026-12-03",
+   "rows_or_pages": 3059,
+   "license": "Generated for this task from a simulation of the offices' processes; no real records. Free to use for evaluation.",
+   "how_made": "Generated locally by the task's simulation in the exporting system's layout; nothing downloaded."
+  },
+  {
+   "file": "accommodation_establishments_register_20261130.csv",
+   "source": "Register of accommodation establishments",
+   "pull_date": "2026-12-01",
+   "rows_or_pages": 19259,
+   "license": "Generated for this task from a simulation of the offices' processes; no real records. Free to use for evaluation.",
+   "how_made": "Generated locally by the task's simulation in the exporting system's layout; nothing downloaded."
+  },
+  {
+   "file": "settlement_2025_annex_stock_and_items.xlsx",
+   "source": "Statistical Office, annex of the 2025 settlement statement",
+   "pull_date": "2025-12-18",
+   "rows_or_pages": 5989,
+   "license": "Generated for this task from a simulation of the offices' processes; no real records. Free to use for evaluation.",
+   "how_made": "Generated locally by the task's simulation in the exporting system's layout; nothing downloaded."
+  },
+  {
+   "file": "addresses_registered_persons_no_dwelling_part_20260112.csv",
+   "source": "Statistical Office, addresses with registered persons and no dwelling part at the reading",
+   "pull_date": "2026-01-12",
+   "rows_or_pages": 10940,
+   "license": "Generated for this task from a simulation of the offices' processes; no real records. Free to use for evaluation.",
+   "how_made": "Generated locally by the task's simulation in the exporting system's layout; nothing downloaded."
+  },
+  {
+   "file": "circular_housing_equalization_settlement_2026.docx",
+   "source": "Ministry of Finance, Budget Directorate, settlement circular",
+   "pull_date": "2026-07-14",
+   "rows_or_pages": 1,
+   "license": "Generated for this task from a simulation of the offices' processes; no real records. Free to use for evaluation.",
+   "how_made": "Generated locally by the task's simulation in the exporting system's layout; nothing downloaded."
+  },
+  {
+   "file": "note_on_occupied_dwellings_count_for_equalization.pdf",
+   "source": "Statistical Office, note on the count supplied for the equalization",
+   "pull_date": "2026-01-30",
+   "rows_or_pages": 4,
+   "license": "Generated for this task from a simulation of the offices' processes; no real records. Free to use for evaluation.",
+   "how_made": "Generated locally by the task's simulation in the exporting system's layout; nothing downloaded."
+  },
+  {
+   "file": "code_lists.xlsx",
+   "source": "Statistical Office, code lists",
+   "pull_date": "2026-02-03",
+   "rows_or_pages": 212,
+   "license": "Generated for this task from a simulation of the offices' processes; no real records. Free to use for evaluation.",
+   "how_made": "Generated locally by the task's simulation in the exporting system's layout; nothing downloaded."
+  },
+  {
+   "file": "population_by_municipality_quarterly_2025_2026.csv",
+   "source": "Statistical Office, population by municipality, quarterly",
+   "pull_date": "2026-11-20",
+   "rows_or_pages": 1628,
+   "license": "Generated for this task from a simulation of the offices' processes; no real records. Free to use for evaluation.",
+   "how_made": "Generated locally by the task's simulation in the exporting system's layout; nothing downloaded."
+  },
+  {
+   "file": "building_permits_issued_monthly_2025_2026.csv",
+   "source": "Statistical Office, building permits issued, monthly",
+   "pull_date": "2026-11-25",
+   "rows_or_pages": 4004,
+   "license": "Generated for this task from a simulation of the offices' processes; no real records. Free to use for evaluation.",
+   "how_made": "Generated locally by the task's simulation in the exporting system's layout; nothing downloaded."
+  },
+  {
+   "file": "ETN_dwelling_transactions_2025.csv",
+   "source": "Surveying and Mapping Authority, register of real estate transactions, dwellings 2025",
+   "pull_date": "2026-10-15",
+   "rows_or_pages": 5697,
+   "license": "Generated for this task from a simulation of the offices' processes; no real records. Free to use for evaluation.",
+   "how_made": "Generated locally by the task's simulation in the exporting system's layout; nothing downloaded."
+  }
+ ]
 }
