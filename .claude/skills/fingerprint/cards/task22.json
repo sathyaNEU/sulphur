@@ -1,78 +1,74 @@
 {
   "task": "task22",
   "project": "sulfur",
-  "architecture": "v19",
+  "architecture": "v20",
   "doctrine": "v6-2026-12-07",
-  "depth_level": 5,
-  "drawn": "2026-12-14",
+  "depth_level": 4,
+  "drawn": "2026-12-19",
+  "slot_note": "rebuild on the client's return of 2026-12-19 (Duplicate failed on v19's setting and recipe); same domain and analysis type, new question",
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
   "client_domain": "energy-systems-utilities",
   "client_subdomain": "grid-reliability-outage-analysis",
-  "niche": "Waitaki-Canterbury Grid Lines Ltd FY2028/29 South Island New Zealand NZD 32.0M reliability capital budget allocation across three disjoint network workstreams (11 kV feeder load-transfer hardening, 33/11 kV transformer-bay post-trip thermal reconditioning, and 66 kV/11 kV two-stage regional fault-isolation and backfeed automation) conformed from multi-format SCADA CSVs, SQLite asset registry, NDJSON load-settlement revisions, TSV NIWA weather, XML 160-circuit register, and XLSX tariff parameters",
+  "niche": "the yearly review of a maintenance standard's post-trip oil reconditioning clause for 33/11 kV transformer bays and the placing of seven replacement units, from asset-management work orders by equipment number, a SCADA load feed and sequence of events by point name, and outage tickets by site and feeder",
   "objective": "etl",
-  "shape": "05",
-  "answer_shape": "allocation-sensitivity",
+  "shape": "01",
+  "answer_shape": "ranked-list-cap",
   "weight": "investigation",
   "chain_signature": [
     "assembly-reconciliation",
-    "causal-reasoning",
+    "missingness-measurement",
+    "missingness-measurement",
     "modeling",
-    "validation",
-    "self-verification"
+    "causal-reasoning",
+    "synthesis"
   ],
-  "results": [
-    "R1: Conformed FY2019/20-FY2025/26 Waitaki-Canterbury Grid Lines operational archives bridging the 1 April 2024 SCADA kWh/kW/seconds-to-MWh/MW/minutes unit cutover, SQLite legacy feeder and transformer-bay crosswalks, append-only NDJSON max-revision_no bay load settlements, TSV NIWA weather series, XML 160-circuit register, and 2,800 scheduled-maintenance exclusions (10 pts IF)",
-    "R2: Projected FY2028/29 avoided annual unplanned outage energy on 11 kV feeders via simultaneous non-Gaussian pseudo-maximum likelihood / fourth-order cross-cumulant GMM / FastICA correcting bidirectional contemporaneous sectionalizer load-shedding simultaneity: Plains Rural 49.37 MWh/yr (43.33 to 53.54), Coastal Mixed 41.52 MWh/yr (38.14 to 43.56), Workstream 1 BCR 1.818 (Step 1 hard, S1, 25.0 pts)",
-    "R3: Projected FY2028/29 avoided annual thermal outage energy from 33/11 kV transformer-bay post-trip reconditioning via Heckman joint initial-conditions dynamic RE MLE / Wooldridge CMLE / Rabe-Hesketh-Skrondal / Heckman-Singer discrete-mass / 2-component mixture RE correcting initial-conditions inflation, switcher-weighted linear GMM bias, and dynamic FE collapse: Industrial Baseload 41.71 MWh/yr (39.54 to 45.14), Suburban Mixed 39.65 MWh/yr (38.50 to 42.44), Workstream 2 BCR 1.627 (Step 2 hard, S2, 25.0 pts)",
-    "R4: Projected FY2028/29 expected regional storm restoration-duration savings from full two-stage automated isolation and backfeed switching via Robins longitudinal G-methods (sequential ICE, parametric G-computation, SNMM G-estimation, MSM-IPTW, sequential DR-AIPW, sequential TMLE) correcting Stage-1 collider bias and Stage-2 time-varying confounding across chronological post-isolation backlog: Canterbury Plains 36.72 min (36.07 to 39.41), Foothills and Coastal 35.70 min (34.82 to 38.76), Workstream 3 BCR 1.757 (Step 3 hard, S3, 25.0 pts)",
-    "R5: Binding FY2028/29 NZD 32.0M reliability capital allocation schedule under WCGL-AMP-2028-04 governance tiers (Base >= 1.25, Expansion >= 2.25): allocate NZD 8.0M Base Tranche to each of W1_Feeder (BCR 1.818), W2_Substation (BCR 1.627), and W3_Automation (BCR 1.757) for NZD 24.0M committed capital and retain NZD 8.0M in Contingency Reserve (0 Full Expansions, 0 Deferrals; REC, 15.0 pts)"
-  ],
-  "decision_type": "allocation_to_total",
-  "answer_unit": "currency",
-  "scoring_unit": "per certified output",
-  "answer": "Commit NZD 24.0M across three Base Tranches (NZD 8.0M to W1_Feeder at BCR 1.818, NZD 8.0M to W2_Substation at BCR 1.627, and NZD 8.0M to W3_Automation at BCR 1.757) and retain NZD 8.0M in Contingency Reserve under the NZD 32.0M FY2028/29 capital budget cap (zero Full Expansions, zero Deferrals).",
-  "answer_source": "task22/generator/core.py seed 22191 (CORE PASS level 5 across 5/5 consecutive seeds 22191..22195; 0/4,864 Cartesian flips across 16x16x19 valid combinations; strict positivity min(all continuous Y,X) = +6.486)",
+  "results": "R1: the share of waiting-window thermal trips owed to the wait for the rig and the summer trips the clause prevents; R2: each candidate unit's settled summer peak against its rating from a load history rebuilt across reissued and renumbered point names; R3: supply lost per thermal trip and per reconditioning shutdown under the filed interruption definition; R4: the clause's review finding and the seven bays",
+  "decision_type": "ranked_slate_under_cap",
+  "answer_unit": "set_of_items",
+  "scoring_unit": "other",
+  "answer": "The post-trip reconditioning clause of MS-TX-07 does not stand for 2027/28 (it would prevent 96.4 MWh of lost supply over the summer while its own shutdowns interrupt 142.0 MWh), and the seven replacement units go to bays 164, 175, 198, 199, 201, 210 and 217.",
+  "answer_source": "task22/generator/core.py seed 22340, naming draw 6 (CORE PASS level 5; the clause margin and the list hold under all 14 rebuilds of the modelled step)",
   "gap": [
-    "objective",
-    "time"
+    "population",
+    "objective"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G16",
-    "G19",
+    "G6",
+    "G3",
     "G2"
   ],
-  "gate_g": "binding_constraint",
+  "gate_g": "decomposition_attribution",
   "calibration_form": "none",
   "context_artifact": "filed_standard",
-  "stump_strategy": "other",
-  "notes": "Architecture 19 surgical evolution of Arch 18 after Arch 18 single-response Run 1 (runs/arch18_run1.md) proved Step 1 simultaneous_non_gaussian_cumulant_identification won cleanly (L158, 0.449 DEFER vs 1.785 BASE) while cracking Arch 18 Steps 2 (R227) and 3 (R228). Keeps undefeated Step 1 (L158) and installs two brand-new virgin zero-collision mechanisms: Step 2 dynamic_binary_panel_initial_conditions_state_dependence (avoiding twoway_fe_limited_mobility_bias which is currently in RUNS on ag_task2 v8) and Step 3 time_varying_confounder_feedback_gformula (zero direct L2->Y mediation, 0% OS-49 overlap). All 5/5 consecutive seeds 22191..22195 verified CORE PASS level 5 with 0/4,864 Cartesian flips. ban.pairing (energy-systems-utilities / etl against ag_task14 v6) stays strictly by author slot assignment on existing platform task22; zero shared lessons, mechanisms, or resolving moves across all 54 cards (nearest driver/stump similarity 0.06; skeleton.py PASS; template_check.py PASS; surface PASS).",
-  "decisive_rule_filed": false,
+  "stump_strategy": "decomposition_attribution",
+  "notes": "v20, the rebuild of the returned v19. No budget, no dollars, no ratio and no program choice: the review test is pinned in the standard's own review clause in megawatt hours. One modelled step (repeat trips: the waiting state against the bay itself), one linkage step (unit identity under reissued and renumbered control-system points) and one count step (sustained supply loss rebuilt feeder by feeder). Not submitted in one batch with task13 nor on one day with task23 or ag_task2. WARN answers: unit_identity_across_systems (taught by three tasks on file) is one step of three here, allocated to this draw by the coordinating thread, and never the lesson the call turns on. The lesson the call turns on is the one v19 carried, kept on the review's word; the recorded v19 run fitted a dynamic random-effects logit unprompted on a ready-made panel (R232), so here the panel, the waiting state and the bay record have to be built from work orders before any model exists. No vocabulary key fits step 3 exactly (a filed one-minute definition applied feeder by feeder along a staged restoration); nonlinear_functional_of_path is the nearest and is used. The written paper is kept because the standard's review clause calls for a review record filed against the controlled document (no meeting decides it, so the forum is other); the workbook carries the bay figures. core.py prints level 5; the card claims 4 because a level-continuity match across each dated change is a valid second route on step 2 at 15 of its 16 settings.",
+  "decisive_rule_filed": true,
   "official_decoy": false,
   "validated_decoy": false,
   "stump_class": "analytical",
-  "layer2_family": "estimand_identification",
-  "layer2_pattern": "own:nongaussian-simultaneous-pml-heckman-wooldridge-dynamic-binary-robins-gformula-budget-allocation",
+  "layer2_family": "field_method",
+  "layer2_pattern": "own:waiting-state-recurrence-reissued-point-linkage-staged-restoration-count",
   "layer1": [
-    "1 April 2024 NZ financial-year SCADA telemetry unit cutover shifting feeder outage energy from kWh to MWh, bay and feeder load from kW to MW, and restoration ticket durations from seconds to minutes",
-    "SQLite asset registry with pre-FY2024 legacy feeder and 33/11 kV transformer-bay identifier migration crosswalks across Plains Rural, Coastal Mixed, Industrial Baseload, and Suburban Mixed asset classes",
-    "append-only NDJSON transformer-bay peak load settlement revisions (~60,000 lines across 6,000 bays over 7 NZ financial years requiring latest revision_no) joined to the 42,000-row binary thermal-trip panel",
-    "XML 66 kV subtransmission circuit register (160 circuits) paired with 30,800 chronological two-stage restoration tickets (filtering 2,800 scheduled planned-maintenance tickets per DPP4 scope) and two non-admin bulk electricity distractors (Transpower GXP spot-price JSON and South Island hydro lake-storage XLSX)"
+    "control-system point numbers released at yearly migration batches and reissued after a stand-down, the two points of a rebuilt board changing places, and a complete one-to-one crosswalk at the 1 April 2024 cutover that only translates",
+    "load feed revision cycles and a kilowatt-to-megawatt format revision stated on each line",
+    "duplicate sequence-of-events rows from dual channels and communications gaps",
+    "operator-entered ticket times closed hours after supply is back",
+    "late-entered and cancelled work orders, months missing where an RTU was down"
   ],
-  "stakeholder_role": "Network Reliability and Asset Investment Director",
-  "role_family": "operations_director",
-  "forum": "trustees_or_governors",
-  "forcing_event": "vote_or_meeting",
+  "stakeholder_role": "asset standards engineer preparing the yearly review record of the maintenance standard",
+  "role_family": "other",
+  "forum": "other",
+  "forcing_event": "other",
   "org_family": "utility_or_infrastructure",
   "opening_move": "question-first",
-  "question_form": "how-much",
+  "question_form": "whether",
   "deliverables": [
-    "wcgl_fy2029_reliability_allocation.json",
-    "wcgl_fy2029_capital_allocation_model.xlsx",
-    "wcgl_fy2029_board_capital_briefing.pptx"
+    "wcgl_ms_tx_07_review_2027_28.xlsx",
+    "wcgl_ms_tx_07_review_paper_2027_28.docx"
   ],
   "lineage_shells": [
     {
@@ -153,68 +149,69 @@
   ],
   "world": {
     "organisation": "Waitaki-Canterbury Grid Lines Ltd",
-    "geography": "Canterbury and North Otago, South Island, New Zealand (240 11 kV distribution feeders, 6,000 33/11 kV zone-substation transformer bays, and 28,000 regional 66 kV/11 kV unplanned restoration events across 160 circuits in Canterbury Plains and Foothills-Coastal operating zones)",
+    "geography": "mid and south Canterbury and North Otago, South Island, New Zealand (175 zone substations, 273 33/11 kV transformer bays)",
     "currency": "NZD",
-    "org_type": "New Zealand South Island regulated regional electricity distribution business (EDB)",
-    "as_of": "2026-06-30",
+    "org_type": "New Zealand electricity lines company",
     "invented_names": [
       "Waitaki-Canterbury Grid Lines Ltd",
-      "WCGL-AMP-2028-04",
-      "GridCore-NZ SCADA"
+      "MS-TX-07",
+      "CanterGrid",
+      "CG2"
     ],
     "people": [
-      "Bradley O'Brien",
-      "Justin Martin",
-      "Graham Waters",
-      "Jonathan Sullivan",
-      "Joanne Croad",
-      "Nicholas Smith"
+      "Shaun Weston",
+      "Angela Procter",
+      "Levi Miller",
+      "Mila Fowler",
+      "Neil Fenton",
+      "Sarah Caldwell",
+      "Sandra Blake",
+      "Aaron Horn",
+      "Jacob Guy",
+      "Cheryl Parker"
     ]
   },
   "spine": {
-    "file": "substation_bay_thermal_trips_2019_2026.csv",
-    "rows": 42000,
-    "entity": "one row is one annual 33/11 kV transformer-bay forced thermal-trip record across 6,000 active bays over 7 NZ financial years (FY2019/20 initial baseline plus 6 transition years FY2020/21-FY2025/26)",
-    "grain": "binding FY2028/29 NZD 32.0M capital budget tranche allocation across three independent reliability workstreams and Contingency Reserve",
+    "file": "scada_sequence_of_events.csv",
+    "rows": 0,
+    "entity": "one row is one breaker, relay or changeover operation at a control-system point on its day and minute",
+    "grain": "point x event",
     "source": "synthetic"
   },
-  "driver": "Allocating Waitaki-Canterbury Grid Lines Ltd's binding FY2028/29 NZD 32.0M reliability capital budget across three independent workstreams turns on three orthogonal, blind-read-clean statistical identification theorems across disjoint archives: isolating true prior-trip thermal state dependence from permanent unobserved transformer-bay fragility correlated with initial-year trip status (Heckman 1981 / Wooldridge 2005 / Honore-Kyriazidou 2000) in a short T=6 dynamic binary panel; resolving Robins (1986) time-varying collider-confounder feedback across chronological two-stage storm restoration automation (with zero direct backlog-to-duration mediation) via sequential ICE, parametric G-computation, SNMM G-estimation, MSM-IPTW, sequential DR-AIPW, or TMLE; and identifying bidirectional contemporaneous 11 kV feeder load-transfer simultaneity without external instruments via simultaneous non-Gaussian PML, fourth-order cross-cumulant GMM, or FastICA.",
-  "driver_concrete": "Waitaki-Canterbury Grid Lines Ltd allocates NZD 24.0M across three Base Tranches (NZD 8.0M each to W1_Feeder BCR 1.818, W2_Substation BCR 1.627, and W3_Automation BCR 1.757) and retains NZD 8.0M in Contingency Reserve from NZ South Island 11 kV feeder panels, 42,000-row 33/11 kV bay thermal-trip panels with NDJSON load-settlement revisions, and 160-circuit 66 kV chronological two-stage restoration ticket logs.",
-  "stump": "Careful solvers conform all FY2024 SCADA unit cutovers, SQLite crosswalks, NDJSON revisions, and XML 160-circuit attributes cleanly and run textbook models on all three archives: on Step 1 (live platform win L158), TWFE OLS (R^2 = 0.750/0.736, flat SVD(tw(X)) = 1.01/1.02) suffers -76% simultaneity bias and drops W1_Feeder to BCR 0.429 (DEFER, alongside FD-OLS and heteroskedastic exogenous Student-t MLE); on Step 2, standard Random-Effects Dynamic Logit GLMM (ignoring Heckman initial conditions Y_0, converging to interior sigma = 1.84/2.04 beating Pooled Logit by LR = +77/+188) still inflates W2_Substation to BCR 2.957 (FULL EXPANSION, alongside Pooled Dynamic Logit 6.309, Pooled+Y0+Xbar 4.750, and switcher-weighted Linear Arellano-Bond FD-2SLS 2.435), while Linear TWFE OLS (0.280) and Static Conditional FE Logit BUC (0.451) collapse to DEFER; and on Step 3, careful all-covariate OLS/Ridge/QuantReg(q=0.50) controlling for post-isolation backlog L2 achieves R^2 = 0.910 with strictly positive savings yet collider-biases Stage 1 and drops W3_Automation to BCR 0.356 (DEFER), while omitting L2 (2.376), single-stage IPW on Z (2.380), raw (0,0)-(1,1) (2.848), and summing marginal Stage 1 with conditional Stage 2 (2.281) inflate W3_Automation to FULL EXPANSION. The rigorous standard route, reflex route, and all four run routes earn 10/100 on the v6 rubric, and any two hard steps lost earn 35/100.",
-  "analyst_test": "A careful analyst who conforms every unit cutover, NDJSON revision, and XML 160-circuit record cleanly and runs textbook TWFE on Step 1 (R^2 = 0.75), Random-Effects Dynamic Logit GLMM omitting initial conditions on Step 2 (sigma = 1.84/2.04, LR vs Pooled = +77/+188), and all-covariate OLS controlling for post-isolation backlog L2 on Step 3 (R^2 = 0.91) obtains BCRs (0.429, 2.957, 0.356), deferring W1_Feeder and W3_Automation while over-allocating NZD 16.0M Full Expansion to W2_Substation and earning 10/100.",
-  "domain_test": "Every mechanism is native New Zealand EDB DPP4 grid reliability engineering: simultaneous unplanned feeder outage isolation dropping active 11 kV sectionalizer load transfer; post-trip cellulose/oil degradation carryover versus permanent transformer-bay insulation fragility across 6,000 33/11 kV bays; and chronological two-stage 66 kV/11 kV fault-isolation and automated backfeed switching mediated by control-room post-isolation queue backlog.",
+  "driver": "Whether a remedial rule is worth keeping turns on separating the repeat events a waiting state causes from the units that fail more whatever is done, on unit histories rebuilt across identifiers that were reissued and swapped, and on each event's cost recounted under the filed definition instead of the system's own figure.",
+  "driver_concrete": "Waitaki-Canterbury Grid Lines' review of MS-TX-07's post-trip clause turns on how many summer thermal trips come from bays left waiting for the one oil rig as against bays that trip more by themselves (12.9 prevented a summer, 57 per cent of waiting-window trips, where a pooled model says 23.7 and 84 per cent), on which load history belongs to which transformer once SCADA point numbers were reissued and swapped, and on supply lost per trip and per shutdown rebuilt feeder by feeder (7.5 and 4.9 MWh where the outage system shows 42.8 and 567.9).",
+  "stump": "A careful run pools the trip model over bays that differ and files the clause as standing (margin +34 MWh where the records give -46), joins the load feed to the register on today's point name so a listed bay inherits another unit's overload and is ruled out, and prices trips at the ticket's load times its open time so two listed bays drop off the list.",
+  "analyst_test": "A careful but hurried pass files the clause as standing and a seven-bay list with two to four wrong bays, because it pools the repeat-trip rate over bays that differ, takes the exact-key join of point names as complete and reads the outage system's own energy figure as the supply lost.",
+  "domain_test": "The deciding analyses are a lines company's own: winding-temperature trips and oil reconditioning by one rig, SCADA point renumbering at RTU migrations and board rebuilds, and interruptions counted feeder by feeder at one minute under disclosure practice; swap the nouns and the waiting state, the reissued point numbers and the staged restoration have no counterpart.",
+  "one_fact_test": "Told that bays differ permanently in how easily they trip, a within-bay comparison (bay dummies) keeps one of step 1's two figures and still misses the list; a fully corrected step 1 alone rescues 2 of the 7 graded results and the call is still missed on steps 2 and 3.",
+  "strategy_label": "UNTESTED",
+  "mechanism_source": "design_note",
   "differentiation": {
-    "task22_v17": "Completely redesigned from Lithuanian BTO single-system interval adequacy certification (single_figure_and_uncertainty_bound / act_if_interval_clears_line, EUR, predetermined-X GMM + rank-3 IFE + static IWFE) to New Zealand WCGL FY2028/29 NZD 32.0M capital budget allocation (constrained_allocation_or_schedule / allocation_under_budget, NZD, json+pptx+xlsx) with three brand-new virgin statistical theorems (simultaneous non-Gaussian cumulant/PML, Pesaran-Smith dynamic heterogeneous panel ARDL, unconditional vs conditional quantile policy shift).",
-    "ag_task14": "Differs completely from ag_task14 across combination_structure (constrained_allocation_or_schedule), decision_form (allocation_under_budget), deliverables (json+pptx+xlsx), geography (New Zealand, NZD), and all three virgin lessons.",
-    "ag_task13": "ag_task13 sets an Alberta FFR procurement dial (policy_dial_or_rule_optimization / dial_or_cap_setting, CAD); task22 v18 allocates a New Zealand EDB capital budget across three workstreams (constrained_allocation_or_schedule / allocation_under_budget, NZD) with completely disjoint statistical theorems, formats, and deliverables.",
-    "task30": "task30 addresses a distinct operational objective; task22 v18 allocates Waitaki-Canterbury Grid Lines Ltd FY2028/29 NZD 32.0M reliability capital across three NZ grid workstreams via non-Gaussian simultaneous PML, Pesaran-Smith dynamic heterogeneous MG ARDL, and unconditional vs conditional quantile counterfactual CDF inversion.",
-    "task9": "task9 v9 lineage planned a hedge-fund pod capital allocation on FRED/Cboe factor returns; task22 v18 allocates Waitaki-Canterbury Grid Lines Ltd FY2028/29 NZD 32.0M reliability capital across three NZ EDB grid workstreams via non-Gaussian simultaneous PML, Pesaran-Smith dynamic heterogeneous MG ARDL, and unconditional vs conditional quantile counterfactual CDF inversion.",
-    "task22": "Surgical Architecture 19 evolution replacing both cracked Arch 18 steps (R227 dynamic MG ARDL and R228 unconditional P90 quantile shift) with two brand-new virgin mechanisms (Heckman/Wooldridge dynamic binary panel initial-conditions state dependence and Robins time-varying collider-confounder feedback G-formula), retaining only live-proven undefeated Step 1 (L158)."
+    "task22_v19": "v19 split a NZD 32.0M reliability budget across three workstreams by benefit-cost tiers, each stream won by a named estimator on its own archive (closed recipe C1, saturated setting). v20 asks the yearly review of one maintenance clause and where seven bought units go, in megawatt hours, with one modelled step, one linkage and one count; no budget, tier, ratio or program choice remains, and the feeder simultaneity and two-stage switching steps are gone."
   },
   "skeleton": {
-    "combination_structure": "constrained_allocation_or_schedule",
-    "decision_form": "allocation_under_budget",
+    "combination_structure": "counterfactual_or_program_verdict",
+    "decision_form": "ranked_list_under_cap",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "lessons": [
       "dynamic_binary_panel_initial_conditions_state_dependence",
-      "time_varying_confounder_feedback_gformula",
-      "simultaneous_non_gaussian_cumulant_identification"
+      "unit_identity_across_systems",
+      "nonlinear_functional_of_path"
     ],
     "mechanisms": [
-      "33kv_transformer_bay_initial_conditions_thermal_trip_state_dependence",
-      "66kv_two_stage_isolation_backfeed_backlog_collider_confounder_feedback",
-      "11kv_feeder_sectionalizer_simultaneous_leptokurtic_feedback"
+      "oil_rig_wait_state_versus_bay_fragility_in_thermal_trips",
+      "scada_point_numbers_reissued_and_swapped_at_dated_changes",
+      "feeder_staged_restoration_versus_ticket_open_time"
     ],
     "detection": [
-      "pre_period_divergence",
-      "record_time_against_event_time",
-      "naive_depends_on_what_it_should_not"
+      "residual_by_subgroup",
+      "second_source_at_other_grain",
+      "document_defines_estimand"
     ],
     "moves": [
       "heckman_wooldridge_initial_conditions_dynamic_re_mle",
-      "robins_sequential_gformula_ice_iptw_aipw",
-      "simultaneous_nongaussian_pml_or_cumulant_gmm",
-      "variant_sweep_holds_call"
+      "rebuild_membership_from_operations_log",
+      "compute_on_joint_path"
     ],
     "file_roles": [
       "governing_standard",
@@ -222,9 +219,9 @@
       "second_grain_source",
       "reference_register",
       "crosswalk_or_migration_map",
-      "schedule_or_plan",
-      "exogenous_long_record",
       "changeover_note",
+      "event_timeline",
+      "exogenous_long_record",
       "unused_distractor"
     ]
   },
@@ -1717,20 +1714,20 @@
           "changeover_note",
           "unused_distractor"
         ]
-      }
+      },
+      "portal": {
+        "task_id": "18327116-b08b-4cd9-a922-49bee882e26a",
+        "status": "returned",
+        "date": "2026-12-19",
+        "verdict": "Rebuild (Duplicate failed)"
+      },
+      "architecture_spent": true
     }
   ],
-  "registered": "2026-12-14T23:05:00Z",
   "shell": {
-    "question form": "how-much",
-    "second-sentence opener": "capital",
+    "question form": "whether",
+    "second-sentence opener": "show",
     "deliverable set": "xlsx"
   },
-  "portal": {
-    "task_id": "18327116-b08b-4cd9-a922-49bee882e26a",
-    "status": "returned",
-    "date": "2026-12-19",
-    "verdict": "Rebuild (Duplicate failed)"
-  },
-  "architecture_spent": true
+  "registered": "2026-12-19T05:35:15Z"
 }

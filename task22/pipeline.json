@@ -1,11 +1,11 @@
 {
   "task": "task22",
-  "status": "DRAWING",
+  "status": "DESIGN",
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
   "objective": "etl",
-  "stage": 1,
-  "stage_name": "draw",
+  "stage": 2,
+  "stage_name": "design",
   "updated": "2026-12-19",
   "prompt_rewritten": false,
   "doctrine": "throughout",
@@ -446,7 +446,7 @@
     "verdict": "Rebuild",
     "reason": "a sixth distribution reliability capital budget task (the setting is in the dataset five times); keep the Waitaki-Canterbury data and the dynamic RE logit and two-stage g-computation steps; change the core to a bay maintenance policy (recondition or replace) or a 66 kV switching sequence decision"
   },
-  "resume": "send-back-reviewer re-review (design mode) on task22 after its REVISE of 2026-12-19: prompt.txt and DESIGN_NOTE.md ## Solving path, ## Independent steps and the World and Files lines of ## Build brief. CLEAR: resume the stump-architect to code generator/core.py (the generator, golden, target.zip and submission.md on disk are architecture 19 and are replaced by the build). RETURN: redraw.",
+  "resume": "/build task22 from 3: execute the note's ## Build brief around generator/core.py. On disk and still architecture 19, to be replaced by the build: generator/analysis.py, build.py, docs.py, goldens.py, pack.py, verify.py, world.py, writeup.py, metadata.json, target/, target.zip, golden/, the golden ZIP and submission.md. generator/checks.py, effort.json and figures.json of architecture 19 were removed at the draw and are written afresh at stage 3. Anything that touches the core goes back to the architect.",
   "submitted": null,
   "portal": {
     "task_id": "18327116-b08b-4cd9-a922-49bee882e26a",
@@ -649,11 +649,18 @@
       "status": "DRAWING",
       "architecture": 20,
       "note": "Send-back review (design mode, siblings) returned REVISE. Revised on paper: the question is the yearly review of the post-trip clause and the placing of the seven units, test pinned in the standard, the options brief and crew plan removed; step 2 misses on names reissued and renumbered at dated rebuilds, cutover crosswalk translation only, load feed unit off the cutover date; step 3 rebuilt trip by trip from breaker events, site type settles nothing, the counted-several-times defeat dropped. precut solving-path rows pass bar the verdict; prompt gate passes. No core.py for this draw yet."
+    },
+    {
+      "date": "2026-12-19",
+      "stage": 2,
+      "status": "DESIGN",
+      "architecture": 20,
+      "note": "Rebuild on the review of 2026-12-19: the capital budget question is gone; the core is a review of the post-trip reconditioning clause plus the placing of seven replacement units. Send-back reviewer CLEAR (design mode) after one REVISE; generator/core.py CORE PASS; card registered; precut exit 0."
     }
   ],
   "route": "REBUILD",
-  "call": "to be filled by generator/core.py: whether the post-trip reconditioning clause of MS-TX-07 stands for 2027/28, and the seven bays that get the replacement units",
-  "chain": "draw of 2026-12-19, revised once on the send-back review: step 1 estimate (repeat trips owed to the wait for the rig against the bay itself), step 2 link (load history to the right unit across point names reissued after a gap and renumbered at dated rebuilds, for settled peak against nameplate), step 3 count (supply each trip and each reconditioning shutdown cost under the filed interruption definition, rebuilt from breaker events); no figure fixed before core.py",
+  "call": "the post-trip reconditioning clause of MS-TX-07 does not stand for 2027/28 (it prevents 96.4 MWh of supply lost against 142.0 MWh its own shutdowns interrupt); the seven replacement units go to bays 164, 175, 198, 199, 201, 210 and 217",
+  "chain": "core of 2026-12-19: step 1 estimate (share of waiting-window thermal trips owed to the wait 0.5749, trips the clause prevents 12.93; the pooled reading gives 0.8404 and 23.66), step 2 link (settled summer peak over rating for the unit in the bay now, across point names reissued and renumbered at dated rebuilds: bay 199 0.8927 and bay 167 0.9933; the exact-key join gives 1.2252 and 6.0095), step 3 count (supply lost under the filed interruption definition: 7.459 MWh per thermal trip, 4.919 MWh per reconditioning shutdown; the outage system's own figure gives 42.752 and 567.874); shares 27, 26, 22",
   "architecture_19": {
     "note": "gate records, call and chain of architecture 19 as returned on 2026-12-19; nothing here describes the draw in progress",
     "precut": {
@@ -1195,12 +1202,66 @@
     "mode": "design, siblings",
     "file": "send_back_review.md",
     "date": "2026-12-19",
-    "verdict": "REVISE",
-    "revised": "2026-12-19: items 1 to 4 answered in the note and prompt.txt; one re-review due",
+    "verdict": "CLEAR",
+    "history": "REVISE on 2026-12-19, items 1 to 4 answered, re-reviewed once: CLEAR",
+    "binding_gate": "step 1's graded figures are the process truth (the re-run with oil degradation off); the method's figure on the shipped records must land inside that band at a few dozen trips a year; asserted in generator/core.py across the battery",
     "item_5": "for the author at submission: not in one batch with task13, not on one day with task23 or ag_task2"
   },
   "submit_constraints": [
     "not in the same batch as task13",
     "not on the same day as task23 or ag_task2"
-  ]
+  ],
+  "core": {
+    "date": "2026-12-19",
+    "file": "generator/core.py",
+    "seed": 22340,
+    "naming_draw": 6,
+    "result": "CORE PASS level 5",
+    "card_depth_level": 4,
+    "scores": {
+      "two_hard_steps_lost": [
+        32,
+        36,
+        37
+      ],
+      "one_step_lost": [
+        58,
+        59,
+        63
+      ],
+      "reflex": 10,
+      "rigorous_standard": 10,
+      "generous": 36,
+      "hedge": 10,
+      "cutoff": 10
+    },
+    "step1_gate": {
+      "process_truth": {
+        "share_owed_to_wait": 0.5871,
+        "trips_prevented": 13.259
+      },
+      "golden": {
+        "share_owed_to_wait": 0.5749,
+        "trips_prevented": 12.929
+      },
+      "dynamic_random_effects_logit": {
+        "share_owed_to_wait": 0.5847,
+        "trips_prevented": 12.331
+      },
+      "battery": "14 rebuilds, share 0.5314 to 0.5847, prevented 10.971 to 13.172, each inside the coded limits of 0.06 and 20 per cent of the process truth",
+      "trips_a_year": 46.0
+    },
+    "little_room": [
+      "step 2's link is recovered by a well-built match on value and time at 15 of 16 settings; the step is hard against the exact-key join and against cutting history at the last dated change only",
+      "step 1's method is the one the architecture 19 run fitted unprompted (R232); a run that repeats it must lose steps 2 and 3 both (37)",
+      "step 3's one-fact fix lands the whole call, missing only step 3's two figures",
+      "the world was chosen among seeds for step 1: 5 of 24 worlds hold the method within 0.04 and 10 per cent of the process truth",
+      "bay 188 sits 1.18 per cent from the capacity line"
+    ]
+  },
+  "precut": {
+    "date": "2026-12-19",
+    "exit": 0,
+    "note": "PASS task22: 116 checks, 0 FAIL, 2 WARN (generator/checks.py and generator/effort.json are the build's, not written yet)"
+  }
 }
