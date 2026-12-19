@@ -1,0 +1,284 @@
+{
+  "task": "ag_task13",
+  "architecture": 6,
+  "drawn": "2026-12-18",
+  "domain": "energy-systems-utilities",
+  "subdomain": "distribution-losses-energy-balance",
+  "objective": "etl",
+  "analysis_type": "etl",
+  "shape": "15",
+  "answer_shape": "bridge",
+  "weight": "measurement",
+  "chain_signature": [
+    "assembly-reconciliation",
+    "missingness-measurement",
+    "framing",
+    "decomposition-attribution",
+    "validation",
+    "synthesis"
+  ],
+  "gap": [
+    "time",
+    "rule"
+  ],
+  "pattern": [
+    "none"
+  ],
+  "generators": [
+    "G2",
+    "G19",
+    "G7"
+  ],
+  "gate_g": "etl_conformance",
+  "decision_type": "conformed_dataset",
+  "answer_unit": "dataset",
+  "calibration_form": "gold_standard_subsample",
+  "context_artifact": "filed_standard",
+  "role_family": "policy_adviser",
+  "stakeholder_role": "Director of Regulatory Energy Accounting, Wabash Basin Municipal Power Agency",
+  "forum": "auditor",
+  "forcing_event": "period_close",
+  "org_family": "utility_or_infrastructure",
+  "opening_move": "question-first",
+  "question_form": "which",
+  "scoring_unit": "per certified output",
+  "stump_class": "analytical",
+  "stump_strategy": "other",
+  "layer2_family": "field_method",
+  "layer2_pattern": "own:energy-balance-conformance-triple",
+  "deliverables": [
+    "wbmpa_h2_2027_filing_conformance.csv",
+    "wbmpa_h2_2027_conformance_etl.py",
+    "wbmpa_h2_2027_rate_audit.xlsx"
+  ],
+  "shell": {
+    "question form": "which",
+    "second-sentence opener": "grid",
+    "deliverable set": "csv+py+xlsx"
+  },
+  "lineage_shells": [
+    {
+      "question form": "which",
+      "second-sentence opener": "settlement",
+      "deliverable set": "csv+py+xlsx"
+    },
+    {
+      "question form": "which",
+      "second-sentence opener": "commercial",
+      "deliverable set": "json+py+xlsx"
+    }
+  ],
+  "lineage": [
+    {
+      "architecture": "v1",
+      "fate": "retired 2026-12-13 before upload after client structural-template audit flagged 6-district x 3 additive MWh channels vs threshold + closed-archive F1-F3 backtests + Cartesian method grid closeout; re-rooted to v2 single-facility non-additive policy dial optimization",
+      "driver": "Certifying six regional balancing districts for a 15-minute electricity settlement migration against annual unhedged energy-balance ceilings via three additive MWh loss channels.",
+      "skeleton": {
+        "decision_form": "act_if_interval_clears_line",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "combination_structure": "additive_channels_vs_unit_threshold",
+        "lessons": [
+          "calendar_grid_shift",
+          "state_reset_at_inspection",
+          "support_effect"
+        ],
+        "mechanisms": [
+          "iso_week_53_and_leap_year_drift_vs_calendar_date_quadratic_i2r_coincidence",
+          "ct_harmonic_burden_underregistration_reset_at_periodic_calibration_cycle",
+          "hourly_to_15min_elhub_imbalance_support_variance_from_5min_pq_ramps"
+        ],
+        "detection": [
+          "record_time_against_event_time",
+          "second_source_at_other_grain",
+          "layout_or_physics"
+        ],
+        "moves": [
+          "replay_event_by_event",
+          "compute_on_joint_path",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "schedule_or_plan",
+          "reference_register",
+          "unused_distractor"
+        ]
+      }
+    },
+    {
+      "architecture": "v2",
+      "fate": "tested 2026-12-13 on platform Response 1 (0.57 holistic / 60.0 triage, REDESIGN): Step 1 (HMI anchoring L143) held cleanly and flipped call to T140, while Step 2 (450 MW gap R^2=0.995, logged as R194) and Step 3 (bimodal 1.80 bar split cued by Sec 2.3 and w_highP, logged as R195) collapsed into reflexes",
+      "driver": "Sizing Bow Valley Hydrogen and Storage's 2028 AESO Firm FFR commitment tier using HMI-anchored ramp capacity, additive 450 MW reserve-margin scarcity crossings, and bimodal 1.80 bar Process Historian purge separation.",
+      "skeleton": {
+        "decision_form": "dial_or_cap_setting",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "combination_structure": "policy_dial_or_rule_optimization",
+        "lessons": [
+          "anchored_second_reading",
+          "response_at_crossing_point",
+          "rival_process_by_state_dependence"
+        ],
+        "mechanisms": [
+          "hmi_prepopulated_ramp_anchoring_under_legacy_stack_thermal_degradation",
+          "aeso_450mw_reserve_margin_additive_cad_scarcity_crossing_under_solar_shift",
+          "dcs_fast_trip_grid_harmonic_vs_high_pressure_electrolyzer_purge"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "residual_by_subgroup",
+          "layout_or_physics"
+        ],
+        "moves": [
+          "errors_in_variables_correction",
+          "measure_response_shape_from_events",
+          "reference_unit_unaffected"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "test_or_trial_register",
+          "schedule_or_plan",
+          "unused_distractor"
+        ]
+      }
+    },
+    {
+      "architecture": "v4",
+      "fate": "tested 2026-12-17 on platform Response 1 (0.08 strict / 0.47 credited, OFF_CALL T075 vs T100, resolved Review 2 determinism with 0/896 flips and Step 2 HVDC 2SLS stumped cleanly 0/19 unbanned), but platform audit disqualified Step 1 (Bank C PMU calibration) as hard-banned Strategy #36, noted Step 3 (shared-bus 3-bank curtailment) was solved (R257, 24/24) and near Strategy #29, and awarded 7 free points to standalone Bank C ask 1c; superseded by targeted v5 rebuild",
+      "driver": "Sizing Bow Valley's 2028 AESO Firm FFR tier using HMI-anchored repowered Bank A/B commissioning against Bank C PMU, 2SLS HVDC intertie maintenance IV, and shared-bus 3-bank curtailment coupling.",
+      "skeleton": {
+        "decision_form": "dial_or_cap_setting",
+        "answer_pattern": "each_correction_alone_flips",
+        "combination_structure": "policy_dial_or_rule_optimization",
+        "lessons": [
+          "endogenous_supply_instrument",
+          "joint_change_across_substitutes",
+          "anchored_second_reading"
+        ],
+        "mechanisms": [
+          "aeso_bess_supply_endogeneity_instrumented_by_scheduled_intertie_derates",
+          "shared_240kv_bus_cooling_cross_bank_simultaneous_load_trip_coupling",
+          "hmi_prepopulated_ramp_anchoring_under_repowered_stack_uprating"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "residual_by_subgroup",
+          "conflict_marker_in_linked_pairs"
+        ],
+        "moves": [
+          "instrument_outside_shock",
+          "cross_price_matrix_from_one_at_a_time_moves",
+          "errors_in_variables_correction"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "test_or_trial_register",
+          "schedule_or_plan",
+          "unused_distractor"
+        ]
+      }
+    },
+    {
+      "architecture": 5,
+      "retired": "2026-12-18",
+      "why": "Portal review 1 return (2d026b3c): repeated Gen-2 policy-PDF + 3 disjoint simulated estimator-trick streams (SOBI/2SLS/Ljung) + tier-table factory recipe; retired permanently and rebuilt from scratch as v6.",
+      "domain": "energy-systems-utilities",
+      "objective": "etl",
+      "driver": "Selecting one optimal discrete capacity-commitment dial for a single industrial flexibility plant under a nonlinear shortfall-penalty Newsvendor objective turns on three heterogeneous estimation steps in distinct units: multi-lag Gaussian SOBI temporal unmixing of net feeder export and glycol cooling heat rejection across all three banks (MW), instrumenting endogenous merchant power-market supply with scheduled HVDC intertie maintenance derates via 2SLS before pricing 2028 battery additions (CAD per MW-year), and Ljung (1974) multi-mode closed-loop controller-gain-switching identification across four scheduled EMS firmware damping modes to recover open-loop forced curtailment energy (MWh per year).",
+      "mechanisms": [
+        "net_feeder_export_vs_glycol_heat_rejection_gaussian_sobi_unmixing",
+        "aeso_bess_supply_endogeneity_instrumented_by_scheduled_intertie_derates",
+        "ems_proportional_governor_firmware_gain_switching_closed_loop_curtailment"
+      ],
+      "lessons": [
+        "gaussian_temporal_sobi_unmixing",
+        "endogenous_supply_instrument",
+        "closed_loop_controller_gain_switching"
+      ]
+    }
+  ],
+  "niche": "Single integrated Indiana municipal electric power agency semi-annual distribution energy-balance, power-cost tracker, DER tariff settlement, and FERC wheeling-loss conformance filing",
+  "driver": "One integrated municipal utility energy-balance and rate true-up filing clears non-additive statutory ratios only when staggered billing routes are calendarized by rate-class AMI daily shapes, behind-the-meter DER accounts are reclassified for tariff grandfathering forfeiture with unbundled wholesale export inversion and credit-bank rollovers, and asymmetric 69 kV subtransmission losses are solved via hourly AC power flow across signed co-flow/counter-flow wheeling and autumn outages.",
+  "driver_concrete": "WBMPA conforms H2 2027 wholesale supply, 67 staggered CIS retail routes, 318 DER tariff accounts, and one asymmetric 7-bus, 9-branch 69 kV regional loop (Lafayette North through Meadow Lake) to certify four heterogeneous statutory filing determinations: PCA_Tracker_Rate (+$0.06/MWh inside [-$1.00, +$1.00]), DER_Cost_Shift_Ratio (2.77% >= 2.25%), Coop_Wheeling_Loss_Surcharge ($2.97/MWh >= $2.35/MWh), and Agency_Native_UFE_Rate (2.19% inside [1.00%, 3.00%]).",
+  "analyst_test": "A careful analyst who resolves MISO S105 restatements and EST clocks, prorates 67 staggered CIS routes uniformly by calendar days, classifies 318 DER accounts by original pre-2022 interconnection date while dividing bundled rider credits by flat average LMP, and adds separate base-plus-wheeling 69 kV losses misclassifies DER Cost-Shift (0.73% vs 2.77%), Co-op Wheeling Surcharge ($0.81 vs $2.97), and Native UFE (8.06% vs 2.19%), earning 10/100 (and 18/100 under the rigorous standard route).",
+  "domain_test": "Every step turns on real North American electric utility engineering and state commission rate-case accounting: rate-class AMI load-shape calendarization of staggered CIS cycles across winter heating vs industrial retooling transitions, Indiana SEA 309 / IURC EDG instantaneous hourly export vs Legacy NEM grandfathering forfeiture, and 7-bus 69 kV AC Newton-Raphson co-flow/counter-flow wheeling power flow across autumn line outages; swapping utility nouns breaks every physical equation and tariff ratio.",
+  "answer": "Certify Routine Rollover / Hold on PCA_Tracker_Rate (+$0.06/MWh), Trigger IURC DER Re-Pricing on DER_Cost_Shift_Ratio (2.77%), Invoke FERC Incremental-Loss Addendum on Coop_Wheeling_Loss_Surcharge ($2.97/MWh), and report Conformed / No Audit on Agency_Native_UFE_Rate (2.19%).",
+  "answer_source": "ag_task13/submission.md",
+  "spine": {
+    "entity": "billing_route_cycle_and_subtransmission_bus_hour",
+    "grain": "rate_class_route_cycle_and_7bus_hourly_scada",
+    "file": "cis_standard_billing_2026_2028.csv",
+    "rows": 22744,
+    "source": "process_mirror: unified single-agency Indiana municipal electric utility operational database calibrated to MISO Zone 6 LMP, IEEE 69 kV ACSR impedances, and Indiana SEA 309 EDG/NEM tariffs"
+  },
+  "layer1": [
+    "MISO S7/S55/S105 settlement restatement vintages reconciled to canonical S105 wholesale statements",
+    "EST/EDT daylight-saving alignment and organic 2.3-3.2% SCADA/AMI telemetry dropout handling across 19-month extracts",
+    "utility engineering distractors (wbmpa_pole_attachment_joint_use_2027.tsv, miso_zone6_ancillary_regulation_clearing_2027.json, wbmpa_substation_oil_dga_lab_tests_2027.xlsx) excluded by scope"
+  ],
+  "world": {
+    "organisation": "Wabash Basin Municipal Power Agency (WBMPA)",
+    "geography": "Central and Northern Indiana, USA (MISO Zone 6)",
+    "currency": "USD",
+    "period": "H2 2027 (2027-07-01 to 2027-12-31 EST) inside 19-month operational archive (2026-07-01 to 2028-01-31 EST)",
+    "people": [
+      "Curtis Halvorsen",
+      "Diane Whitaker",
+      "Gerald Paddock",
+      "Valerie Ostrowski",
+      "Marilyn Novak",
+      "Wayne Taggart"
+    ]
+  },
+  "skeleton": {
+    "decision_form": "go_hold_stop_on_figure",
+    "combination_structure": "multigate_banded_rule_profile",
+    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "step_kinds": [
+      "reconciliation_or_entity_linkage",
+      "definition_or_measurement_judgment",
+      "model_or_estimator_choice"
+    ],
+    "lessons": [
+      "staggered_billing_cycle_class_load_calendarization",
+      "tariff_grandfathering_forfeiture_and_edg_rider_inversion",
+      "ac_loop_flow_superposition_wheeling_loss_replay"
+    ],
+    "mechanisms": [
+      "rate_class_ami_daily_profile_calendarization_of_67_staggered_cis_routes",
+      "iurc_cause_46182_forfeiture_and_dr_unbundled_edg_credit_inversion_on_318_ders",
+      "seven_bus_asymmetric_69kv_ac_power_flow_incremental_wheeling_outage_model"
+    ],
+    "moves": [
+      "class_profile_billing_cycle_calendarization",
+      "forfeiture_classification_and_unbundled_edg_inversion",
+      "hourly_ac_newton_raphson_outage_loop_replay"
+    ],
+    "file_roles": [
+      "primary_record",
+      "governing_standard",
+      "notes_file_or_email",
+      "second_grain_source",
+      "panel_or_survey_sample",
+      "reference_register",
+      "event_timeline",
+      "unused_distractor"
+    ],
+    "detection": [
+      "record_time_against_event_time",
+      "document_defines_estimand",
+      "measurement_at_another_network_point"
+    ]
+  },
+  "decisive_rule_filed": false,
+  "official_decoy": false,
+  "validated_decoy": false,
+  "notes": "Single integrated asymmetric 7-bus Indiana municipal power agency (zero coded-unit grid, zero additive MWh channel sums): Step 1 reconciliation_or_entity_linkage (MWh retail calendarization), Step 2 definition_or_measurement_judgment (USD/MWh Cause 46182 DER accounting), Step 3 model_or_estimator_choice (honestly declared ONLY modeling step: 7-bus 69 kV AC Newton-Raphson wheeling loss model) combined non-additively into four heterogeneous statutory filing determinations.",
+  "stump": "Reflex route files PCA +$0.88/MWh (Rollover), DER Cost-Shift 0.73% (Standard Recovery vs Re-Pricing), Co-op Wheeling Surcharge $0.81/MWh (Base Schedule vs FERC Reopener), and Agency Native UFE 8.06% (Mandatory Audit vs Conformed), misclassifying three of four statutory determinations and earning 10/100 on the v6 rubric.",
+  "registered": "2026-12-18T16:55:01Z"
+}

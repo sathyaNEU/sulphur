@@ -1,0 +1,1445 @@
+{
+  "task": "task4",
+  "project": "sulfur",
+  "architecture": 23,
+  "drawn": "2026-12-18",
+  "slot_note": "Architecture 23b in General Statistics & Data Science (regression-classification-model-diagnostics / forecasting), re-rooted onto 100% unoccupied portfolio axes and 100% open non-closed mechanisms: stochastic_newsvendor_contract_sizing + discrete_lot_sizing_under_uncertainty, operational_records_only doc frame (zero PDF/XLSX/SQLite inputs, zero charter/policy/memo/schedule filenames), csv+png+xlsx deliverables, ONE unified coupled 16,510-unit Finnish commercial heat-pump fleet (Pohjola Lampo Oy, Tampere/Oulu/Turku/Jyvaskyla, EUR), and 3 genuinely mixed step kinds with strictly ONE statistical modeling step: Step 1 definition_or_measurement_judgment (Tampere ECN-2026-14 v4.3 rework & 24-month elastomer BOM usability audit), Step 2 model_or_estimator_choice (Miyakawa/Usher-Hodgson asymmetric pair-masked 3-component series-system reliability forecast across 100%-complete service logs and 10 FMI winters ,  zero OS-01..OS-55 or BP-01..BP-20 overlap), Step 3 decision_or_tradeoff_analysis (Oulu reman core-scrap/shared-stand bottleneck & >48h temporary-boiler shortage cascade fully coupled to the 156-week failure ledger).",
+  "domain": "general-statistics-data-science",
+  "client_domain": "general-statistics-data-science",
+  "subdomain": "regression-classification-model-diagnostics",
+  "client_subdomain": "regression-classification-model-diagnostics",
+  "niche": "Winter 2026/27 pre-season 120-kit container reserve sizing for Pohjola Lampo Oy (Tampere, Finland, EUR) across three commercial heat-pump inverter-compressor platforms (VFD-COMP-50, VFD-COMP-80, VFD-COMP-120) from KallioKomp Oy: establishing usable opening stock under ECN-2026-14 v4.3 rework and 24-month elastomer BOM kitting, forecasting true VFD-COMP winter demand and predictive uncertainty via asymmetric pair-masked 3-component series reliability across 16,510 units and 10 FMI winters, and pricing a coupled 3-path emergency shortage cascade including Oulu reman core-scrap/soak-stand bottlenecks and >48h temporary-boiler dispatches",
+  "objective": "forecasting",
+  "shape": "14",
+  "decision_type": "quantity_figure",
+  "answer_unit": "count",
+  "answer": "Commit 18 total 120-kit container lots (2,160 kits) from KallioKomp Oy for Winter 2026/27: 5 containers (600 kits) of VFD-COMP-50, 8 containers (960 kits) of VFD-COMP-80, and 5 containers (600 kits) of VFD-COMP-120 (total expected winter overage plus emergency-shortage cost EUR 587.9k).",
+  "answer_source": "submission.md (Final Recommendation) and generator/figures.json",
+  "gap": [
+    "objective",
+    "population",
+    "time"
+  ],
+  "pattern": [
+    "none"
+  ],
+  "generators": [
+    "G12",
+    "G16",
+    "G7"
+  ],
+  "gate_g": "decomposition_attribution",
+  "calibration_form": "existing_book_actuals",
+  "stump_strategy": "other",
+  "decisive_rule_filed": false,
+  "official_decoy": false,
+  "validated_decoy": false,
+  "context_artifact": "capacity_report",
+  "stump_class": "analytical",
+  "analyst_test": "A rigorous data scientist who cleans duplicate bin moves and open tickets yet counts un-reworked ECN-2026-14 lots and expired-elastomer bare chassis into opening stock (997 kits), trains a full age-and-cold-stratified multinomial exact-ticket classifier to split masked dual-component service tickets and integrates over 10 FMI winters (missing the 20% vs 50%/60% asymmetric circuit-pair isolation rates -> 1,512.2 kits vs 1,934.2 true), and prices emergency shortfalls from broker catalog/freight invoices while crediting gross Oulu stand hours (458 reman kits, EUR 2,715 Path B on VFD-COMP-120) commits only 6 containers (1, 3, 2) instead of 18 (5, 8, 5), earning 10/100.",
+  "domain_test": "Every deciding step turns on a distinct operational or statistical mechanism: Step 1 establishes physically deployable cold-weather reserve stock across serial-level ECN-2026-14 v4.3 firmware rework and 24-month elastomer cure-date BOM kitting; Step 2 solves asymmetric pair-masked 3-component series-system reliability (Miyakawa/Usher-Hodgson MLE/EM identifying q_12=0.45 HV DC bus, q_13=0.35 thermal-overload loop, q_23=0.05 auxiliary rail on 100%-complete 16,510-unit service tickets, verified by the observed masked-pair odds ratio 23.96 vs 23.92 golden vs 1.00-3.04 for all wrong routes); Step 3 prices a coupled 3-path physical emergency shortage cascade through Oulu reman core-scrap/shared-stand bottlenecks and >48h mobile temporary-boiler rentals feeding a strictly convex discrete Newsvendor lot-sizing integral.",
+  "layer2_family": "estimation_fit",
+  "layer2_pattern": "own:ecn-bom-usability-plus-asymmetric-pair-masked-series-reliability-plus-reman-boiler-newsvendor",
+  "layer1": [
+    "16,510-unit installed Finnish commercial heat-pump fleet register (2016-2026 cohorts across Tampere, Oulu, Turku, and Jyvaskyla depots and 4 facility sectors) with decommissioned legacy rows and 100% complete failure event coverage",
+    "Tampere warehouse bin-stock transfer log with multi-scan duplicate serial moves, scanner whitespace/hyphen drift, customer consignment buffers, OEM factory rings, serial-lot ECN-2026-14 traceability, stale v4.1 vs current v4.3 bench-flash logs, and 24-month shelf-life elastomer gasket subassemblies",
+    "36-month complete 3-component field service ticket archive (VFD-COMP, CTRL-BUS, HYD-VALVE) recording exact single-cause tickets alongside rapid-swap masked suspect pairs (VFD-COMP|CTRL-BUS, VFD-COMP|HYD-VALVE, CTRL-BUS|HYD-VALVE) across 156 weeks and 10 historical FMI Finnish winters (2016/17-2025/26)",
+    "Coupled 3-year Oulu remanufacturing core-return workshop logs (576 returned VFD-COMP cores linked to historical winter tickets, core-megger scrap, and internal shared-stand occupancy calendar), 369 linked cold-snap European broker air-freight expedite logs, and >48h mobile temporary-boiler rental logs"
+  ],
+  "stakeholder_role": "Procurement Lead (Pekka Laine) finalizing the Monday pre-season 120-kit container order with KallioKomp Oy for Pohjola Lampo Oy operations leadership",
+  "role_family": "procurement_lead",
+  "scoring_unit": "other",
+  "spine": {
+    "file": "installed_fleet_register_2023_2026.csv",
+    "rows": 16510,
+    "entity": "one installed Finnish commercial heat-pump unit",
+    "grain": "unit",
+    "source": "process_mirror: Pohjola Lampo Oy unified coupled 2023-2026 Finnish commercial heat-pump fleet, warehouse, 3-component masked service ticket, and emergency fulfillment operational simulation calibrated to FMI winter temperature distributions and industrial VFD spare-parts operations"
+  },
+  "forum": "line_manager_or_team",
+  "forcing_event": "season_or_peak",
+  "org_family": "manufacturer",
+  "world": {
+    "geography": "Finland (Tampere, Oulu, Turku, Jyvaskyla)",
+    "currency": "EUR",
+    "org_type": "a Finnish commercial heat-pump manufacturer operating national spare-parts reserves, multi-depot field service, and an Oulu remanufacturing workshop",
+    "invented_names": [
+      "Pohjola Lampo Oy",
+      "KallioKomp Oy",
+      "VFD-COMP-50",
+      "VFD-COMP-80",
+      "VFD-COMP-120"
+    ],
+    "people": [
+      "Pekka Laine",
+      "Sanna Koskinen",
+      "Jari Maki",
+      "Tiina Rantanen",
+      "Antti Heikkinen",
+      "Leena Salminen"
+    ]
+  },
+  "deliverables": [
+    "pohjola_winter2627_reserve_schedule.csv",
+    "pohjola_winter2627_sizing_model.xlsx",
+    "pohjola_winter2627_cost_frontier.png"
+  ],
+  "opening_move": "question-first",
+  "question_form": "how-many",
+  "driver": "A seasonal spare-parts pre-season lot-sizing decision minimizes discrete convex Newsvendor expected overage plus piecewise emergency-shortage cost across three hardware platforms; three independent steps of genuinely distinct kinds govern the commitment: auditing physical warehouse and subassembly usability under engineering change restrictions, stale firmware logs, and elastomer shelf-life kitting rules fixes usable opening stock without modeling; forecasting component winter demand and multi-winter predictive uncertainty resolves asymmetric pair-masked three-component series-system field tickets where shared electrical and thermal trip circuits create unequal exact-isolation rates across components (defeating complete-case, covariate-stratified exact-ticket classification, 50-50 splits, and all-suspect counts while 17 masked-series estimator families converge tightly and match the observed masked-pair odds diagnostic); and pricing coupled physical emergency shortfall fulfillment across remanufacturing core-scrap and test-stand soak limits plus broker air-freight transit lags that trigger mandatory >48-hour temporary-boiler rentals sets the convex shortage curve.",
+  "driver_concrete": "Pohjola Lampo Oy commits 18 120-kit container lots (2,160 kits; VFD-COMP-50: 5, VFD-COMP-80: 8, VFD-COMP-120: 5; expected winter cost EUR 587.9k) from KallioKomp Oy for Winter 2026/27: (1) deduplicating Tampere bin transfers, excluding consignment/OEM/2027 stock, blocking 319 ECN-2026-14 IGB-24Q4/IGB-25Q1 units lacking v4.3 bench-flash passes (rejecting stale v4.1 passes), capping bare chassis at unexpired 24-month GSKT elastomers, and subtracting open pending-pick tickets yields 442 usable opening kits (130 / 224 / 88 vs 997 careful-hurried and 1,323 raw); (2) fitting joint asymmetric pair-masked 3-component series reliability (q_12=0.457 HV DC bus, q_13=0.343 thermal-overload loop, q_23=0.051 aux rail -> exact isolation 20%/50%/60%) across 16,510 active units and 10 FMI winters yields true Winter 2026/27 VFD-COMP demand mean 1,934.2 kits (VFD-COMP-80 mean 887.6, SD 227.2, P90 1,178.6; observed masked-pair odds 23.96 vs 23.92 golden vs 1.00-3.04 for all wrong routes, all 17 diverse estimators filing 5/8/5); (3) deriving Oulu reman winter capacity from 576 coupled core returns and internal net shared stand-days (114 kits total: 43 / 47 / 24 vs 458 gross) and pricing 369 coupled cold-snap European broker expedites plus mandatory >48h temporary-boiler mobilization and daily rental (Path B net outage EUR 3,984 / 5,691 / 12,370 per kit vs 1,533 / 1,975 / 2,715 freight-only) fixes the 3-path piecewise shortage curve feeding discrete Newsvendor lot-sizing.",
+  "stump": "Careful hurried or standard pipelines that ignore ECN-2026-14 v4.3 rework and expired-elastomer kitting (997 opening kits), fit covariate-stratified exact-ticket multinomial classifiers or 50/50 splits on masked dual-component tickets (1,431-1,512 demand kits vs 1,934 true), and price emergency shortfalls from broker invoice/freight averages while over-crediting gross Oulu stand hours (458 reman kits, Path B EUR 2,715 on VFD-COMP-120) commit only 0 to 6 containers instead of 18 (earning 10/100 across reflex, rigorous, cutoff, generous, and hedge routes), while every single-step drop and coded one-fact shortcut still misses the container call.",
+  "deep_chain": "(1) audit Tampere warehouse bin-move snapshots, exclude consignment/OEM/2027 stock, screen ECN-2026-14 lots against v4.3 bench-flash passes (excluding stale v4.1), cap bare chassis at non-expired GSKT elastomers, and subtract pending-pick tickets to obtain usable opening stock S_avail; (2) fit asymmetric pair-masked 3-component series-system reliability across all six exact and masked-pair service ticket classes and integrate VFD-COMP hazards across all 16,510 active units and 10 historical FMI winters; (3) compute net Oulu reman capacity (core-megger yield and net shared soak-stand days from internal workshop calendar) and coupled broker expedite plus >48h temporary-boiler outage costs across the 3-path emergency fulfillment cascade; (4) minimize exact convex discrete Newsvendor expected winter overage plus shortage cost over 120-kit container counts per platform.",
+  "judgment": "physical ECN-2026-14 firmware-revision and elastomer shelf-life BOM usability audit; asymmetric pair-masked 3-component series-system reliability forecasting with masked-pair odds diagnostics (Miyakawa/Usher-Hodgson MLE/EM); coupled Oulu reman core-scrap/soak-stand capacity and >48h mobile temporary-boiler emergency shortage cascade economics",
+  "one_fact_test": "Naming any single step leaves the other two hard steps and the container order wrong; even on the named step, the obvious single-step shortcut (blocking only unflashed ECN units while accepting stale v4.1 passes and un-kitted chassis on Step 1 -> 15 containers, 0% of Step 1; training a full covariate-stratified exact-ticket classifier to split masked pairs on Step 2 -> 14 containers, 0% of Step 2; adding only fixed boiler mobilization without daily >48h rental or reman scrap/soak limits on Step 3 -> 15 containers, 0% of Step 3) earns 0% of its step's graded figures and misses the order.",
+  "strategy_label": "own",
+  "mechanism_source": "design_note",
+  "lineage": [
+    {
+      "architecture": "v1",
+      "driver": "The decisive quantity is a count of alerts each unit raises when its departure from an estimate built from its nearest other units passes a limit set from that departure's past spread; when some units leave, the remaining units' estimates come from farther units and their departures spread wider while their limits stay at the spread measured with the old neighbours, so the alerts rise even as the units fall.",
+      "fate": "spent 2026-10-20 at stage 4: reader 1 re-ran the quality control with the 34 closing stations out of the neighbour pool and landed the call (4.0 at 9 a year, every setting within one of the golden 61/25/9/3); reader 2 replayed the record and filed 3.5 at 9; judge DETERMINISTIC APPROVE. The network re-run is now the first rung of architecture 2."
+    },
+    {
+      "architecture": "v2",
+      "domain": "physical-environmental-sciences",
+      "subdomain": "sensor-calibration-measurement",
+      "objective": "data-quality-monitoring",
+      "shape": "04",
+      "decision_type": "dial_setting",
+      "gap": [
+        "time",
+        "population"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G12",
+        "G3",
+        "G17"
+      ],
+      "gate_g": "forecasting",
+      "calibration_form": "none",
+      "stump_strategy": "maturity_censoring",
+      "context_artifact": "monitoring_export",
+      "driver": "The decisive quantity is a count of alerts a less sensitive limit will raise, read from a record the current limit produced: every fault the current limit caught was repaired within days, so the record holds those faults cut short below the higher limit they would otherwise have reached, and the count is the record re-run on the units and estimate sources the next period will have plus one alert for every caught fault the re-run never alerted before its repair.",
+      "stump": "A competent solver re-runs the quality control on the 2025 to 2027 export with the 131 stations the network keeps and files 3.5 at 23 drift alerts a year, inside the field plan's 28 visits (22 with the cut-short drifts added to the record as it ran, 12 on the record replayed); 30 of the 35 drifts the sensor history shows repaired at kept stations never reached the 3.5 limit before their repair and would have kept growing until they did, which puts 3.5 at 33 and files 4.0 at 18.",
+      "forum": "line_manager_or_team",
+      "forcing_event": "cutover_or_migration",
+      "org_family": "cooperative_or_member_body",
+      "role_family": "capacity_planner",
+      "deliverables": [
+        "drift_alert_setting_2028.xlsx",
+        "alerts_by_setting_2028.png"
+      ],
+      "question_form": "which",
+      "fate": "spent 2026-10-31 at the batch 1 repair: the determinism judge sent it back (NOT_DETERMINISTIC, SEND_BACK): the 4.0 call counted every repaired drift the re-run never reached as one later alert, which no shipped file forces; a rate model from the sensor history (onset at the previous clean check) gives 14 to 16 a year at 4.0, not 18, and the new contractor's visit day rested on an inference",
+      "shell": {
+        "question form": "how-many",
+        "second-sentence opener": "in",
+        "deliverable set": "png+xlsx"
+      }
+    },
+    {
+      "domain": "supply-chain-logistics",
+      "subdomain": "transportation-network",
+      "objective": "data-quality-monitoring",
+      "shape": "10",
+      "decision_type": "designation_set",
+      "gap": [
+        "time",
+        "population"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G17",
+        "G3",
+        "G12"
+      ],
+      "gate_g": "decomposition_attribution",
+      "calibration_form": "none",
+      "stump_strategy": "population_selection",
+      "context_artifact": "operations_log",
+      "forum": "committee_or_panel",
+      "forcing_event": "season_or_peak",
+      "org_family": "logistics_or_3pl",
+      "role_family": "operations_director",
+      "deliverables": [
+        "tracking_scorecard_2026-10.xlsx",
+        "scan_alerts_2026-10.pptx"
+      ],
+      "question_form": "whether",
+      "driver": "The decisive quantity is each node's share of the units that passed through it unrecorded, when which node an unrecorded unit passed is itself unrecorded: the plan of record assigns every unit a node, but on the nights one node overflowed part of its flow went through a second node and was handled there by hand, so that night's unrecorded units belong partly to each and only the batch a unit was unloaded in at its destination, whose recorded members all passed one node, says which; charged by the plan the overflowing node carries the second node's misses, and charged by the nights' excess over its usual rate the overflowing node sheds the misses its own overload caused.",
+      "stump": "A competent solver takes each parcel's hub from its sort scan or, where it has none, from the sort plan of its night and fires Sosnowiec and Pruszkow; Strykow sorted Pruszkow's overflow by hand on the heavy nights and sent it to the Warsaw depots on its own trailers, so the unscanned overflow parcels that route charges to Pruszkow came off Strykow's trailers, and only the trailer each unscanned parcel came off at its delivery depot fires Strykow as well.",
+      "shell": {
+        "question form": "whether",
+        "second-sentence opener": "the",
+        "rounding opener": "rates",
+        "deliverable set": "pptx+xlsx"
+      },
+      "architecture": "v3",
+      "fate": "spent 2026-11-08 on the platform: both runs reached the golden's call (alerts at HKTW, HLDZ and HWAW) and every graded figure, so the platform returned not stumped before any rubric; each read the Warsaw overflow off the observed hub within each delivery-depot, door and night cohort by a plan-against-observed cross-check, a work order rather than a judgment"
+    },
+    {
+      "architecture": "v4",
+      "domain": "supply-chain-logistics",
+      "client_domain": "urban-regional-science",
+      "subdomain": "transportation-network",
+      "objective": "forecasting",
+      "shape": "other",
+      "decision_type": "designation_set",
+      "gap": [
+        "objective",
+        "population"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G5",
+        "G8",
+        "G16"
+      ],
+      "gate_g": "forecasting",
+      "calibration_form": "none",
+      "stump_strategy": "decomposition_attribution",
+      "context_artifact": "register",
+      "driver": "The decisive quantity is what handing a set of members of shared sequences to an outside provider saves, the time the sequences would no longer take: a member the sequence passes through on its way to others saves only its own stops beyond the direct run between its neighbours, and on a branch the near member saves the branch only when the members beyond it go too, so pricing each member at the time its own stops and the run into them take credits passed-through members with travel the sequences still make and, member by member, keeps the near member of a branch.",
+      "stump": "A competent solver prices each offered district at the van time its stops take and hands Leenane and Letterfrack to the courier with Mulranny, Achill, Bangor Erris, Belmullet, Louisburgh and Ballycastle, claiming about EUR 20,000; the Connemara van drives through Leenane and Letterfrack to reach Clifden, which stays, so they save only their own stops, and the solver who prices the run without them but one district at a time keeps Mulranny and Bangor Erris, which end the Achill and Erris runs once Achill and Belmullet go: only every combination priced on the run hands over Mulranny, Achill, Bangor Erris, Belmullet, Louisburgh and Ballycastle, about EUR 50,000 net in 2027.",
+      "forum": "committee_or_panel",
+      "forcing_event": "vote_or_meeting",
+      "org_family": "retailer_or_ecommerce",
+      "role_family": "operations_director",
+      "deliverables": [
+        "district_handover_2027.xlsx",
+        "handover_2027.png"
+      ],
+      "question_form": "which",
+      "shell": {
+        "question form": "which",
+        "second-sentence opener": "i'd",
+        "deliverable set": "png+xlsx"
+      },
+      "fate": "spent 2026-11-08 on the platform: the author reports both runs not stumped (the call landed); run texts not supplied to the repo. The counterfactual run time priced set by set is a mechanism the stop sequences visibly carry, modelled on sight."
+    },
+    {
+      "architecture": "v5",
+      "spent": "2026-11-09 portal return (reward 68.5, not stumped): the order rested on one recognition, the declared payloads' dilution, with Tabergs Travaror's exact declarations a free check; the cold form never moved a duty",
+      "driver": "single deep step"
+    },
+    {
+      "architecture": "v6",
+      "spent": "2026-11-09 platform run 1 landed every graded result by three reflexes (measured error-variance correction, a temperature quadratic, a temperature-controlled capacity regression), naming the distance transfer as an untested assumption",
+      "skeleton": {
+        "decision_form": "count_to_standard",
+        "answer_pattern": "count_off_by_a_few",
+        "lessons": [
+          "errors_in_covariate",
+          "extrapolation_beyond_observed_range",
+          "degradation_form"
+        ],
+        "mechanisms": [
+          "shipper_declaration_error",
+          "sub_zero_cold_form",
+          "first_year_battery_loss"
+        ],
+        "detection": [
+          "back_test_on_held_out_period"
+        ],
+        "moves": [
+          "errors_in_variables_correction",
+          "extrapolate_form_chosen_at_edge",
+          "degradation_curve_fit"
+        ],
+        "file_roles": [
+          "primary_record",
+          "reference_register",
+          "exogenous_long_record",
+          "governing_standard",
+          "schedule_or_plan"
+        ]
+      }
+    },
+    {
+      "architecture": "v7",
+      "driver": "A fitted physical model is carried to new units that sit outside its range on one covariate, whose value for the new units is itself an estimate: a planned figure corrected by a weather-dependent ratio the old units show; beside it, a slope under source-specific measurement error, a nonlinear response chosen out of sample and a degradation separated from a reversible seasonal effect.",
+      "driver_concrete": "Each V\u00e4rnamo duty's battery energy on the January design day is forecast from the J\u00f6nk\u00f6ping pilot's telematics, whose payloads are the shippers' declared weights: the furniture and packaging shippers' clerks estimate them (scattered around the weighed load), the dairy declares a standard load the weighed one scatters around, and the timber merchant prints its own weighbridge figure, so the pilot's fitted payload slope is about 0.8 kWh per tonne per 100 km where the loads' true effect is about 2.1, and only each shipper's declarations calibrated on the V\u00e4rnamo weighbridge's weighed loads give the slope that the heavy steel and aggregates duties and the light insulation duty turn on.",
+      "stump": "The careful pass that makes the platform run's three corrections (2.1 kWh per tonne per 100 km, a curved cold form, 3.8 per cent loss) forecasts in proportion to distance at the pilot's speeds and orders 9 (V03, V11, V30 in), every energy 9 to 21 kWh low; adding speed at the routing tool's figure orders 3 and at the year's actual-to-planned ratio 5; only the ratio read at -5 C (0.82) lands the six.",
+      "answer": "Order 6 battery-electric tractors for V\u00e4rnamo duties V02, V05, V09, V14, V16 and V18; V03, V07, V11, V21, V24, V27, V30 and V33 stay on diesel",
+      "chain_signature": [
+        "missingness-measurement",
+        "modeling",
+        "forecasting",
+        "synthesis"
+      ],
+      "weight": "measurement",
+      "answer_shape": "allocation-sensitivity",
+      "fate": "spent 2026-11-09 on the platform: both runs earned the payload term (1.98, 1.97), the loss (3.75) and the cold curve, fitted squared routing-tool speed (the year's ratio absorbed) and ordered 5, V14 excluded at 444.4 and 443.0 kWh against a 442 kWh limit (golden 435.4); one duty, one judgment, a knife-edge margin, and the 10 kWh band held both verdicts. Re-rooted in the same world as architecture 8.",
+      "skeleton": {
+        "decision_form": "count_to_standard",
+        "answer_pattern": "count_off_by_a_few",
+        "lessons": [
+          "extrapolation_beyond_observed_range",
+          "errors_in_covariate",
+          "degradation_form"
+        ],
+        "mechanisms": [
+          "faster_runs_speed_term",
+          "shipper_declaration_error",
+          "first_year_battery_loss"
+        ],
+        "detection": [
+          "back_test_on_held_out_period"
+        ],
+        "moves": [
+          "extrapolate_form_chosen_at_edge",
+          "errors_in_variables_correction",
+          "degradation_curve_fit"
+        ],
+        "file_roles": [
+          "primary_record",
+          "reference_register",
+          "exogenous_long_record",
+          "governing_standard",
+          "schedule_or_plan"
+        ]
+      }
+    },
+    {
+      "architecture": "v8",
+      "driver": "A fitted physical model is carried to new units through covariates the old units' own records reveal only by joins to other registers: each new unit's speed (a planned figure corrected by a weather-dependent ratio), its whole moving mass on every leg (an equipment register's tare, read by item), the share of its route the load actually rides (each consignment taken off at its stop), and a time-based auxiliary draw present only on items whose equipment code says they take power from the unit; beside them a slope under source-specific measurement error and a degradation separated from a reversible seasonal effect.",
+      "driver_concrete": "Each V\u00e4rnamo duty's January design-day energy is forecast from the J\u00f6nk\u00f6ping pilot: the declared payloads calibrated on the weighbridge, the combination's tare carried on every leg from the trailer register (double decks 22.5 to 22.7 t with the 2027 tractor against the pilot's 20.3), each note taken off at its stop (V03 and V11's loads ride 0.60 and 0.57 of their loaded km), the SR-60e ePTO fridge units drawing 4.4 kW for the whole duty (V24, V30) while the diesel and axle-generator units draw nothing (V33), and each duty's speed at the pilot's -5 C actual-to-planned ratio (0.77, against 0.89 over the year).",
+      "stump": "The careful pass the architecture 7 runs made (calibrated payloads, the curved cold form, the loss net of the cold, squared speed at the year's ratio, energy per km and per departing tonne) orders 5, pricing V03 and V11 near 500 kWh on a payload term of 2.9; with the trailer left out it orders 9 (V02, V14 in), with every load to the last drop 5 (V03, V11 out), without the fridge term 9 (V24, V30 in), with every reefer drawing 7 (V30 in, V33 out), at the routing tool's speed 0, at the year's ratio 4; only all of them lands the seven.",
+      "answer": "Order 7 battery-electric tractors, for V03, V05, V09, V11, V16, V18 and V33; V02, V07, V14, V21, V24, V27 and V30 stay on diesel",
+      "chain_signature": [
+        "missingness-measurement",
+        "modeling",
+        "data-discovery",
+        "forecasting",
+        "assembly-reconciliation",
+        "forecasting",
+        "synthesis",
+        "synthesis"
+      ],
+      "weight": "measurement",
+      "answer_shape": "allocation-sensitivity",
+      "fate": "spent 2026-11-09 on the platform: both runs landed the golden exactly (order 7, V03 V05 V09 V11 V16 V18 V33; payload 2.24 and 2.23 against 2.2, loss 3.78 and 3.79 against 3.8, every energy within about 3 kWh). The hourly ePTO term made both runs time the design day, which is the winter speed correction; every new step was one join to a register the runs already read, announced by the new files, sheet and quotation line. Re-rooted in the same world as architecture 9.",
+      "shell": {
+        "question form": "how-many",
+        "second-sentence opener": "for",
+        "rounding opener": "energies",
+        "deliverable set": "docx+xlsx"
+      },
+      "skeleton": {
+        "decision_form": "count_to_standard",
+        "answer_pattern": "count_off_by_a_few",
+        "lessons": [
+          "inherited_attribute_from_other_unit",
+          "extrapolation_beyond_observed_range"
+        ],
+        "mechanisms": [
+          "trailer_tare_each_leg",
+          "drops_per_leg",
+          "epto_fridge_unit",
+          "winter_speed"
+        ],
+        "detection": [
+          "second_source_at_other_grain"
+        ],
+        "moves": [
+          "link_records_by_parsed_key",
+          "extrapolate_form_chosen_at_edge"
+        ],
+        "file_roles": [
+          "primary_record",
+          "reference_register",
+          "exogenous_long_record",
+          "governing_standard",
+          "schedule_or_plan"
+        ]
+      }
+    },
+    {
+      "architecture": "v9",
+      "driver": "A fitted model is carried to new units through three estimates the old units' records support only after diagnostics: a slope on a covariate known through third-party reports whose error model transfers between two populations but whose calibration line does not, because the populations' true levels differ; a permanent decline whose early part a straight line misses and a checks-at-a-year-apart reading confirms wrongly; and a speed set by a planned figure corrected at the design condition rather than on average.",
+      "driver_concrete": "Each V\u00e4rnamo duty's January design-day energy is forecast from the J\u00f6nk\u00f6ping pilot: the pilot's regional duties carry 75 to 89 per cent of the loads the same shippers declare at V\u00e4rnamo, so each pilot duty's loads come from its own declarations with the shipper's declaration error read on the V\u00e4rnamo weighbridge (payload term 1.9; the terminal's line gives 1.5, and Gr\u00e4nna Dryckes' scale days confirm the duties' own loads); the batteries lose 4.6 per cent in the first year, most of it in the first four months (a straight line gives 3.1, the same months a year apart 2.8); each duty runs at 0.76 of the routing tool's speed at -5 C (0.89 over the year).",
+      "stump": "The careful pass (the union of the recorded runs) orders 5, pricing V02, V14 and V18 at 450 kWh against its own 445 kWh limit; at the design-day speed it orders 10 (V07, V21 in on a payload term of 1.5); each of the three estimates put right alone still orders wrongly (2, 3 or 10 duties); only all three land the eight.",
+      "answer": "Order 8 battery-electric tractors, for V02, V03, V05, V09, V11, V14, V16 and V18; V07, V21, V24, V27, V30 and V33 stay on diesel",
+      "chain_signature": [
+        "missingness-measurement",
+        "modeling",
+        "forecasting",
+        "synthesis",
+        "synthesis"
+      ],
+      "weight": "measurement",
+      "answer_shape": "allocation-sensitivity",
+      "shell": {
+        "question form": "which",
+        "second-sentence opener": "each",
+        "rounding opener": "energies",
+        "deliverable set": "docx+xlsx"
+      },
+      "fate": "spent 2026-11-10 on the platform: both runs landed the golden (order 8: V02 V03 V05 V09 V11 V14 V16 V18; run 1 payload 2.00, loss 5.08 by a square-root-age model, a separate winter driving-time model, unloading by pallet share, per-shipper calibration, 400 weekly bootstraps; run 2 payload 1.92, loss 4.51, a routing-hours-to-January-driving-hours model, a declaration regime split at 17 August 2026 found from the error, 600 bootstraps). Every estimate the design priced as a step the runs named and did not take was taken: the calibration's transfer to the pilot's part loads, the early-life loss and the winter speed were each a mechanism one file's plot or one join carried. The world is left after architectures 5 to 9.",
+      "skeleton": {
+        "decision_form": "count_to_standard",
+        "answer_pattern": "count_off_by_a_few",
+        "lessons": [
+          "errors_in_covariate",
+          "degradation_form",
+          "extrapolation_beyond_observed_range"
+        ],
+        "mechanisms": [
+          "terminal_declaration_error",
+          "early_life_battery_loss",
+          "winter_speed"
+        ],
+        "detection": [
+          "back_test_on_held_out_period"
+        ],
+        "moves": [
+          "errors_in_variables_correction",
+          "degradation_curve_fit",
+          "extrapolate_form_chosen_at_edge"
+        ],
+        "file_roles": [
+          "primary_record",
+          "reference_register",
+          "exogenous_long_record",
+          "governing_standard",
+          "schedule_or_plan"
+        ]
+      }
+    },
+    {
+      "architecture": "v10",
+      "fate": "landed by both platform runs on 2026-11-11 (order 17 exact; every graded figure in band): the diesel bridge, the heater-out days as the all-electric heating record and the charging split were each one recognition and a routine fit",
+      "driver": "The decisive quantity is a count over many units of a per-unit forecast held against a limit and a shared nightly supply, where the units the forecast was fitted on were chosen for being the cheapest on the old technology, so the fit's covariates miss the difficulty the chooser selected on; that difficulty survives only in the old technology's consumption record, which the forecast's own data never mention and a solver dismisses as not measuring the new quantity, and the old units also took part of a load from a second energy source the new units take from the first; each unit's shortfall is small, the shortfalls all point one way, and the count comes out several units over.",
+      "stump": "The careful pass (graded up: the heaters read from the HVO fills) carries the pilot's fit on kilometres, climb and hours per km, forecasts the hard blocks about 33 kWh light, passes 29 blocks, charges the night at the sessions' pooled ratio (0.920) and orders 18 under the night's capacity (29 without it); the pilot's cold-day consumption times kilometres orders 33; the diesel bridge put right alone orders 18, the conditioning alone 17 of another set, the heaters' share left out 19; the verdicts summed order 23, the night on battery energy 19",
+      "skeleton": {
+        "decision_form": "count_to_standard",
+        "answer_pattern": "count_off_by_a_few",
+        "lessons": [
+          "pilot_unrepresentative_selection",
+          "unmetered_component",
+          "degradation_form",
+          "extrapolation_beyond_observed_range"
+        ],
+        "mechanisms": [
+          "planner_picked_thrifty_blocks",
+          "fuel_heater_cabin_heat",
+          "first_winter_capacity_loss",
+          "battery_conditioning_on_charge"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "selection_rule_in_the_record"
+        ],
+        "moves": [
+          "transport_by_effect_modifiers",
+          "impute_by_model_at_own_drivers",
+          "degradation_curve_fit",
+          "extrapolate_form_chosen_at_edge"
+        ],
+        "file_roles": [
+          "primary_record",
+          "second_grain_source",
+          "governing_standard",
+          "schedule_or_plan",
+          "reference_register",
+          "exogenous_long_record",
+          "unused_distractor"
+        ]
+      },
+      "gap": [
+        "population",
+        "objective"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "decision_type": "quantity_figure",
+      "gate_g": "binding_constraint"
+    },
+    {
+      "architecture": "v11",
+      "fate": "landed on the platform on 2026-11-11 (the author's paste, runs/arch11/run1.md): the run opened the evening shift in weeks 47 to 50 in both small-parts zones exactly as the golden, modelled the aisle congestion with a logged density term, re-keyed the 53-week calendar and read Huippu Sport at comparable zone and density (+0.129 against 0.13); it lost only the overstatement conditioned on the budget's planned growth (pooled 9.97 per cent, confirmed by its own held-out WAPE) and the agency hours (7,744 against 8,390); three of four judgments were one recognition and a routine fit",
+      "driver": "A forward workload is forecast through a per-unit rate that rises once more workers share a fixed space, a rise the coarse record hides because the busy periods carry lighter units, so a proportional scaling its own back-test confirms plans the busy periods short; the forward volume comes from a forecaster whose overstatement grows with the growth it plans and whose period profile is keyed to a calendar grid that a long year moves a whole step against the events driving demand, and a new stream's per-unit work is measured on a pilot whose units were drawn from its lightest class, so which periods need a second shift and how many extra hours to book come out only when every correction is carried together.",
+      "driver_concrete": "Saarnela's 2027 peak plan forecasts each small-parts zone's paid picker hours from Kotikaari Oy's year-ahead weekly forecast, which overstates by a share that grows with the growth it plans and copies 2025's week numbers into a calendar shifted a week by 2026's 53 ISO weeks (Black Friday falls in week 47 of 2027), through a time per line by handling class and units with an aisle-congestion term that the peak's lighter lines hide in the weekly record, and with Huippu Sport's lines at its full peak assortment (footwear boxes, multi-unit lines) where the September pilot stocked only polybag apparel; the day shift's capacity at each zone's limit of pickers on the floor decides the evening-shift weeks and the remainder sets the agency booking; on the cut pack the golden opens the evening shift in weeks 47 to 50 in both zones (week 46 at 0.84 and 0.87 of the day shifts' capacity, weeks 47 to 50 at 1.17 to 1.30), the draft's route in week 48 only.",
+      "stump": "The careful pass measures the pooled overstatement (right) and applies it to every week of the client's 2027 forecast, keeping the forecast's week-numbered profile (Black Friday a week late) and pricing its planned growth at the pooled rate; it fits time per line on the handling-class mix at the weekly or shift grain, where the peak's lighter lines hide the aisle congestion, so the 2025 peak's rate carries to 2027's denser floor and the draft's back-test confirms it; and it reads Huippu Sport's time per line off the pilot, whose polybag assortment picks quicker than Kotikaari's lines: it books too few agency hours in the busiest weeks and opens the evening shift in the wrong weeks.",
+      "skeleton": {
+        "decision_form": "timing_or_schedule_choice",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "scaling_diminishing_returns",
+          "pilot_unrepresentative_selection",
+          "calendar_grid_shift",
+          "record_check_reporter_error",
+          "validation_cannot_see_condition",
+          "composition_versus_behaviour",
+          "forward_window_structure_change"
+        ],
+        "mechanisms": [
+          "aisle_congestion_in_shared_pick_zones",
+          "peak_mix_masks_congestion",
+          "pilot_assortment_polybag_only",
+          "forecast_optimism_grows_with_planned_growth",
+          "week_number_profile_after_53_week_year",
+          "zone_picker_limit_sets_evening_shift"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "naive_ignores_what_it_should_depend_on",
+          "back_test_on_held_out_period",
+          "record_time_against_event_time"
+        ],
+        "moves": [
+          "fixed_plus_covariate_fit",
+          "stratify_by_mix_and_reweight_to_target",
+          "analog_calibration_loo",
+          "rekey_profile_to_event_dates",
+          "back_test_select_estimator",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "schedule_or_plan",
+          "governing_standard",
+          "incumbent_figure_or_method",
+          "quotes_or_costs",
+          "unused_distractor"
+        ]
+      },
+      "gap": [
+        "time",
+        "population"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G16",
+        "G6",
+        "G13"
+      ],
+      "decision_type": "schedule_or_sequence",
+      "gate_g": "method_or_model_selection",
+      "answer_shape": "schedule-capacity",
+      "weight": "modeling",
+      "chain_signature": [
+        "assembly-reconciliation",
+        "missingness-measurement",
+        "modeling",
+        "modeling",
+        "validation",
+        "forecasting",
+        "forecasting",
+        "uncertainty",
+        "synthesis",
+        "synthesis"
+      ],
+      "world": {
+        "geography": "Finland (Saarnela, an invented logistics park town in Uusimaa)",
+        "currency": "EUR",
+        "org_type": "a third-party logistics provider running an e-commerce fulfilment centre for one online retailer, which is moving the brand it acquired into the same centre",
+        "invented_names": [
+          "Telkk\u00e4 Logistics Oy",
+          "Saarnela fulfilment centre",
+          "Kotikaari Oy",
+          "Huippu Sport",
+          "Ty\u00f6piste Henkil\u00f6st\u00f6 Oy"
+        ],
+        "people": [
+          "Helena Korhonen",
+          "Tapio Nieminen",
+          "Tarja Huhtala",
+          "Marko Autio",
+          "Anja Kanerva",
+          "Marika Sutinen",
+          "Juho Kivinen",
+          "the roster's 31 own pickers (guard.py names --geo FI --seed 1104)"
+        ]
+      },
+      "niche": "peak-season picker-hour planning at an e-commerce fulfilment centre taking a second brand into its small-parts zones: each 2027 peak week's paid picker hours by zone from the client's year-ahead weekly forecast, corrected for an optimism that grows with the growth it plans and re-keyed from its week-numbered profile to the dates that drive the peak, through a time per line by handling class with an aisle-congestion term the peak's lighter lines hide, the new brand at its full assortment's mix rather than its pilot's, and the zone limit deciding which weeks need the evening shift"
+    },
+    {
+      "architecture": "v12",
+      "domain": "supply-chain-logistics",
+      "subdomain": "inventory-demand-planning",
+      "objective": "forecasting",
+      "shape": "10",
+      "decision_type": "designation_set",
+      "gap": [
+        "time",
+        "population"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G2",
+        "G16",
+        "G17"
+      ],
+      "gate_g": "forecasting",
+      "calibration_form": "existing_book_actuals",
+      "stump_strategy": "forecast_method_backtest",
+      "context_artifact": "filed_model",
+      "driver": "Each unit's forward demand is the sum of event streams that follow different exposures, and the record's exposures moved together, so every in-sample check passes on the conventional one while the forward plan decouples them; part of the stream is repeated swaps driven by a fault in the host rather than the item, so the items flagged by their own counts are mostly the host's victims or chance and regress; a fix converts the population item by item at each item's own visit; every line's turnaround runs through one shared queue that lengthens nonlinearly as the forward load rises; and demand clusters in shared shocks, so the stock each line needs is set by the clustered, queue-lengthened pipeline, never by its average.",
+      "skeleton": {
+        "decision_form": "per_unit_diagnosis",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "exposure_basis_decoupled",
+          "inherited_attribute_from_other_unit",
+          "selection_on_noisy_means",
+          "staggered_conversion_at_renewal",
+          "queue_or_capacity_replay"
+        ],
+        "mechanisms": [
+          "landing_and_start_driven_wear_under_hour_based_mtbur",
+          "helgeland_short_sectors_from_april_2027",
+          "nff_swaps_on_intermittent_aircraft_faults",
+          "watch_list_by_serial_removal_count",
+          "bulletin_embodied_at_shop_visit",
+          "bodo_shop_queue_shared_by_in_house_lines",
+          "cold_snap_clustered_removals",
+          "outstation_swap_practice"
+        ],
+        "detection": [
+          "natural_experiment_in_record",
+          "second_source_at_other_grain",
+          "selection_rule_in_the_record",
+          "units_move_together",
+          "naive_ignores_what_it_should_depend_on"
+        ],
+        "moves": [
+          "rate_on_driver_exposure",
+          "comparison_group_same_selection",
+          "shrinkage_or_credibility_weighting",
+          "replay_event_by_event",
+          "simulate_with_fitted_inputs",
+          "cluster_resample_shared_unit",
+          "stratify_by_mix_and_reweight_to_target"
+        ],
+        "file_roles": [
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "schedule_or_plan",
+          "governing_standard",
+          "incumbent_figure_or_method",
+          "exogenous_long_record",
+          "quotes_or_costs",
+          "unused_distractor"
+        ]
+      },
+      "answer_shape": "flagged-set",
+      "weight": "triage",
+      "chain_signature": [
+        "modeling",
+        "investigation-loops",
+        "decomposition-attribution",
+        "forecasting",
+        "forecasting",
+        "modeling",
+        "uncertainty",
+        "synthesis",
+        "synthesis"
+      ],
+      "fate": "spent 2026-11-12 on the author's word after two holistic audits: the per-part holdings rode a shop queue calibrated near saturation (a knife-edge estimand the audit's replay moved from 29 to 12-17 days) and the avionics rates on an unfiled window; both platform runs found the landings driver and the watch list's aircraft-driven removals (runs/arch12). Re-rooted to a new world, dataset and shell."
+    },
+    {
+      "domain": "supply-chain-logistics",
+      "subdomain": "inventory-demand-planning",
+      "objective": "forecasting",
+      "shape": "07",
+      "decision_type": "quantity_figure",
+      "answer_unit": "count",
+      "gap": [
+        "population",
+        "time"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G5",
+        "G3",
+        "G2"
+      ],
+      "gate_g": "decomposition_attribution",
+      "driver": "A pool of returnable containers circulates between a plant and many holders; the quantity to buy is the busiest week's need less the usable pool, and neither is recorded: the pool's losses are the residual of counts that also carry other owners' containers and own containers coming back by another route, the usable pool is a register that still holds every container lost since its last reconciliation, a holder's stock is one container in use per dispense point plus cover for its delivery interval rather than a share of its throughput, and a plant's full stock of small items made in fixed lots scales with the lot and the number of items rather than with throughput, so a pool-wide turns ratio that back-tests well on the record misplaces every part of the forward need.",
+      "driver_concrete": "Wrenfold's 2027 keg order by size is the kegs the fleet must cover in each size's busiest week (circulation plus two days' season fills) less the fleet then: the usable fleet at 30 November 2026 is the stocktake's kegs on site plus the tagged kegs out that will come back (18,530, 10,880, 4,290 against the register's 21,897, 12,860, 4,787), the year's loss the fills less own kegs back at the washer less the rise in kegs out (1,210, 630, 170 against the gates' 318, 155, 15), the Maplestead pubs' lines hold a keg on tap and their cover (1,180 and 2,240 kegs), the 2027 Foundry cold store walks to 2,280 kegs through 200-keg lots, and the order is 2090, 3230 and 1130",
+      "stump": "A careful but hurried analyst reconciles the gate counters for the loss (foreign kegs in the empties and own kegs returned through the exchange hide most of it), takes the register as the usable fleet (it still holds every keg lost since the November 2023 reconciliation), carries 2026's keg turns to the Maplestead estate's lines (each holds one keg on tap and a week's cover whatever it sells) and to the Foundry range's 18 small-batch beers (each brew fills its whole lot at once), and lands a different wrong order on each size",
+      "stump_strategy": "other",
+      "forum": "operations_desk",
+      "forcing_event": "purchase_order_or_contract",
+      "org_family": "manufacturer",
+      "role_family": "operations_director",
+      "drawn": "2026-11-12",
+      "layer2_family": "field_method",
+      "layer2_pattern": "own:rotable-removals-on-their-driving-exposure-through-a-shared-shop",
+      "answer": "order 2090 fifty-litre, 3230 thirty-litre and 1130 twenty-litre kegs for summer 2027 (the register's active kegs overstate the fleet by about 3367, 1980 and 497; the Maplestead pubs' slow 30 litre lines and the 2027 Foundry range's 200-keg lots need far more kegs than their volume at the fleet's turns)",
+      "deliverables": [
+        "wrenfold_keg_fleet_2027.xlsx",
+        "wrenfold_keg_order_2027.pdf"
+      ],
+      "question_form": "how-many",
+      "shell": {
+        "question form": "how-many",
+        "second-sentence opener": "for",
+        "deliverable set": "pdf+xlsx"
+      },
+      "world": {
+        "geography": "England (West and North Yorkshire)",
+        "currency": "GBP",
+        "org_type": "a regional brewer filling 50, 30 and 20 litre kegs for about 1,900 pubs, clubs and restaurants from four depots",
+        "invented_names": [
+          "Wrenfold Brewery Ltd",
+          "Maplestead Inns",
+          "the Northern Keg Exchange"
+        ],
+        "people": [
+          "Kim Taylor",
+          "Justin Francis",
+          "Edward Moss",
+          "Louise White",
+          "Amelia Hodgson",
+          "Toby Morley"
+        ]
+      },
+      "answer_shape": "bridge",
+      "weight": "attribution",
+      "chain_signature": [
+        "assembly-reconciliation",
+        "missingness-measurement",
+        "forecasting",
+        "uncertainty",
+        "modeling",
+        "modeling",
+        "decomposition-attribution",
+        "synthesis"
+      ],
+      "skeleton": {
+        "decision_form": "count_to_standard",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "conservation_residual_attribution",
+          "stock_flow_accounting",
+          "fixed_nuisance_component",
+          "lot_size_cycle_stock",
+          "seasonal_shift_calibration",
+          "open_follow_up_censoring"
+        ],
+        "mechanisms": [
+          "foreign_kegs_counted_in_depot_empties",
+          "own_kegs_back_through_the_exchange_and_recovery",
+          "register_holds_untraced_kegs_since_reconciliation",
+          "one_keg_on_tap_plus_delivery_cover_per_line",
+          "small_batch_brew_fills_whole_lot",
+          "summer_dwell_shorter_than_annual_turns",
+          "seasonal_holders_keep_kegs_over_winter"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "control_total_gap",
+          "residual_by_subgroup",
+          "naive_ignores_what_it_should_depend_on"
+        ],
+        "moves": [
+          "weighted_balance_reconciliation",
+          "fixed_plus_covariate_fit",
+          "simulate_with_fitted_inputs",
+          "censored_survival_model",
+          "long_record_normalisation"
+        ],
+        "file_roles": [
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "schedule_or_plan",
+          "governing_standard",
+          "panel_or_survey_sample",
+          "exogenous_long_record",
+          "quotes_or_costs",
+          "unused_distractor"
+        ]
+      },
+      "architecture": "v13",
+      "fate": "READY on 2026-11-12 and never uploaded; set aside on 2026-11-17 under the open-members and rubric rules that came after it (three keg sizes gave three members, the order was a count read against no line, and asks sited on the usable fleet and the busiest week's fills were figures a run that lost one stump still earned); its gate-counter loss residual was a netting of two records, which the house no longer prices"
+    },
+    {
+      "architecture": "v14",
+      "domain": "supply-chain-logistics",
+      "client_domain": "general-statistics-data-science",
+      "subdomain": "inventory-demand-planning",
+      "objective": "forecasting",
+      "shape": "10",
+      "decision_type": "quantity_figure",
+      "answer_unit": "count",
+      "gap": [
+        "population",
+        "time"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G2",
+        "G13",
+        "G12"
+      ],
+      "gate_g": "forecasting",
+      "driver": "Several pools of returnable containers circulate between a plant and many holders, and each pool's shortfall in its worst forward week decides whether it is bought, hired or left alone; no record holds what the holders have, how many containers are still alive, or what the plant's store will hold. The field team's counts at the holders see the full containers on the day an order is taken and never the emptied ones waiting to be collected, so what a holder has must be rebuilt from its own deliveries before any relation to its throughput is fitted; the store takes each item a whole production run at a time, so its stock follows the runs and the number of items on sale, which the forward plan changes; and the register never loses a container, so the yearly loss has to be estimated from how the share of each purchase lot still found on site falls with the lot's age. The counts fitted as they stand, days of cover and the register as the fleet pass every check the record allows and understate every pool.",
+      "stump": "A careful but hurried analyst fits what a line holds on the cellar counts as they stand (the 50 litre shortfall then falls under the maker's minimum run where it clears it), carries 2026's store cover in weeks to 2027's deliveries (the 20 litre pool then has kegs to spare where it is hundreds short under the summer range's 200-keg runs), and takes the fleet at the count forward with no loss, because the register shows none (the firkins' shortfall then falls under the maker's minimum run where it clears it).",
+      "answer_shape": "reconciled-table",
+      "weight": "measurement",
+      "chain_signature": [
+        "assembly-reconciliation",
+        "missingness-measurement",
+        "modeling",
+        "forecasting",
+        "forecasting",
+        "uncertainty",
+        "synthesis"
+      ],
+      "skeleton": {
+        "decision_form": "banded_call_on_figure",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "uncounted_state_rebuilt_from_own_cycle",
+          "attrition_from_age_structure_of_survivors",
+          "lot_size_cycle_stock",
+          "forward_window_structure_change",
+          "fixed_nuisance_component"
+        ],
+        "mechanisms": [
+          "rep_counts_full_containers_on_the_order_day",
+          "empties_wait_in_the_cellar_for_the_dray",
+          "register_never_loses_a_container",
+          "older_purchase_lots_are_thinner_on_site",
+          "store_takes_each_beer_a_whole_racking_run_at_a_time",
+          "summer_plan_lengthens_runs_and_widens_the_range",
+          "cask_ale_sells_best_in_the_cold_months"
+        ],
+        "detection": [
+          "document_defines_estimand",
+          "second_source_at_other_grain",
+          "record_time_against_event_time",
+          "naive_ignores_what_it_should_depend_on",
+          "split_half_replication"
+        ],
+        "moves": [
+          "invert_recording_algorithm",
+          "fixed_plus_covariate_fit",
+          "per_cohort_curves",
+          "simulate_with_fitted_inputs",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "primary_record",
+          "panel_or_survey_sample",
+          "reference_register",
+          "schedule_or_plan",
+          "governing_standard",
+          "exogenous_long_record",
+          "quotes_or_costs",
+          "field_legend_or_dictionary",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "how-many",
+        "second-sentence opener": "nobody",
+        "deliverable set": "pptx+xlsx"
+      },
+      "fate": "retired 2026-12-14 before upload: built 2026-11-25 under pre-12-07 rules, failed four mandatory 2026-12-11/12-13 fingerprint blockers (OS-03 closed survivorship, Fellow-ID method reuse against task34 and ag_task5, saturated banded_call_on_figure shell) and used supply-chain-logistics framing rather than pure General Statistics & Data Science"
+    },
+    {
+      "architecture": "v15",
+      "domain": "general-statistics-data-science",
+      "client_domain": "general-statistics-data-science",
+      "subdomain": "resampling-simulation-monte-carlo-methods",
+      "objective": "forecasting",
+      "shape": "02",
+      "decision_type": "schedule_or_sequence",
+      "answer_unit": "date_or_period",
+      "gap": [
+        "objective",
+        "time"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G14",
+        "G13",
+        "G17"
+      ],
+      "gate_g": "forecasting",
+      "calibration_form": "none",
+      "stump_strategy": "forecast_method_backtest",
+      "context_artifact": "filed_model",
+      "driver": "A forward multi-horizon risk trajectory combines three independent statistical quantities non-additively (a conditional short-horizon tail multiplier times the root-sum-of-squares of cross-sectional common-mode variance and cumulative longitudinal drift variance) across four future checkpoints; each input defeats standard diagnostics for a distinct mathematical-statistics reason: an anticipative non-Gaussian series mimics causal ARCH volatility while concealing heavy-tailed surge continuation, a proportional high-dimensional residual matrix (p/n = 0.85) makes sample PCA overstate and both K-fold CV PCA and linear shrinkage understate true spiked eigenvalues, and stationary fractional long memory across short panels makes short-memory ARMA/HAC understate and static random-intercept mixed models overstate two-year cumulative uncertainty.",
+      "driver_concrete": "Aldercrest evaluates four semi-annual SLA checkpoints (H1 2027 through H2 2028) by E_h = (1 + delta_h * Q95_72h / 10) * sqrt(w_h^2 * Lambda3_pop + s_h^2 * sigma_cum(H_h)^2) against ceilings 195, 418, 470, and 300 SRU: non-causal MAR(1,1)-t MLE plus importance resampling yields Q95_72h = 19.40 and P(>12.5) = 22.16% where causal AR(2)-GARCH-t yields 12.63 and 5.36% (missing H1 2027); RMT/BBP spectral deconvolution yields Lambda3_pop = 33.59 DU^2 (lam1 = 12.15) where 5-fold CV PCA yields 20.87, Ledoit-Wolf linear yields 12.85 (missing H2 2027), and sample PCA yields 49.42 (falsely tripping H1 2028); pooled Toeplitz ARFIMA(0,d,0) yields d = 0.334 and sigma_cum(730) = 280.8 DU (sigma_cum(365) = 157.5) where ARMA(1,1) yields 105.2 and empirical sqrt scaling yields 183.9 (missing H2 2028) while MixedLM RE+AR(1) yields 359.4 (falsely tripping H1 2028).",
+      "stump": "The rigorous standard statistical workflow (causal AR(2)-GARCH(1,1)-t on the surge index, 5-fold CV PCA or Ledoit-Wolf linear shrinkage on the 700x595 model panel, and BIC-selected ARMA(1,1) or Newey-West HAC on the 120x180 drift streams) misses all three SLA reserve overrides (H1 2027, H2 2027, H2 2028), while naive raw sample PCA or MixedLM random intercepts over-correct and falsely trigger H1 2028.",
+      "answer": "Trigger SLA reserve overrides for H1 2027, H2 2027, and H2 2028; retain standard automated operation for H1 2028 (envelopes 220.0 vs 195.0 SRU, 442.0 vs 418.0 SRU, 433.5 vs 470.0 SRU, 354.5 vs 300.0 SRU; submission.md and generator/figures.json)",
+      "answer_shape": "forecast-bands-drivers",
+      "weight": "attribution",
+      "chain_signature": [
+        "assembly-reconciliation",
+        "modeling",
+        "uncertainty",
+        "exploration-triage",
+        "validation",
+        "forecasting",
+        "synthesis"
+      ],
+      "forum": "line_manager_or_team",
+      "forcing_event": "period_close",
+      "org_family": "software_or_platform",
+      "role_family": "research_desk",
+      "deliverables": [
+        "aldercrest_predictive_risk_model_2027_2028.xlsx",
+        "aldercrest_governance_brief_2027_2028.pptx"
+      ],
+      "question_form": "when",
+      "world": {
+        "geography": "Canada (Toronto, Ontario)",
+        "currency": "CAD",
+        "org_type": "an enterprise probabilistic forecasting and statistical modeling software provider operating AtlasForecast 4 under SLA reserve governance",
+        "invented_names": [
+          "Aldercrest Statistical Systems Inc.",
+          "AtlasForecast 4",
+          "Predictive Risk Governance Standard PRG-2027"
+        ],
+        "people": [
+          "Janice Bailey",
+          "Charles Anderson",
+          "Carrie Moran",
+          "Deborah Cox",
+          "Jasmin Rivera",
+          "Sabrina Robbins"
+        ]
+      },
+      "niche": "statistical risk envelope forecasting for an enterprise probabilistic forecasting engine (AtlasForecast 4 at Aldercrest Statistical Systems Inc.): deciding which semi-annual 2027-2028 review checkpoints require SLA reserve overrides from a non-additive predictive envelope combining non-causal 72-hour surge tail peaks, high-dimensional common-mode spectral variance across 595 sub-models, and multi-year fractional long-memory cumulative baseline drift volatility",
+      "skeleton": {
+        "combination_structure": "multi_period_trajectory_or_timing",
+        "decision_form": "forecast_figure_with_range",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "noncausal_nongaussian_mar_tail",
+          "rmt_bbp_spiked_covariance_deconvolution",
+          "fractional_long_memory_horizon_scaling"
+        ],
+        "mechanisms": [
+          "anticipative_mar11_t_spurious_arch_continuation",
+          "bbp_highdim_spiked_covariance_angle_attenuation",
+          "panel_arfima_hyperbolic_horizon_variance_scaling"
+        ],
+        "detection": [
+          "naive_ignores_what_it_should_depend_on",
+          "naive_depends_on_what_it_should_not",
+          "split_half_replication"
+        ],
+        "moves": [
+          "noncausal_mar_mle_and_sir_forecast",
+          "rmt_bbp_stieltjes_spectral_deconvolution",
+          "panel_arfima_toeplitz_whittle_scaling",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "primary_record",
+          "second_grain_source",
+          "panel_or_survey_sample",
+          "schedule_or_plan",
+          "governing_standard",
+          "changeover_note",
+          "incumbent_figure_or_method",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "when",
+        "second-sentence opener": "prepare",
+        "deliverable set": "pptx+xlsx"
+      },
+      "fate": "spent 2026-12-15 on the platform (Response 1 scored 75.0/100, REDESIGN): exact 4-checkpoint override call O/O/S/O landed; Response 1 cracked Step 2 RMT+BBP (12.17/33.78 vs 12.15/33.59 DU^2, R229) and Step 3 panel ARFIMA ReML (154.7/275.3 vs 157.5/280.8 DU, R230) dead-center and approximated Step 1 MAR(1,1)-t tail to ~3% via K=4 MS-AR(2)-t Hamilton EM (20.07 vs 19.40, R231). Re-rooted to Architecture 16."
+    },
+    {
+      "architecture": "v16",
+      "domain": "general-statistics-data-science",
+      "subdomain": "regression-classification-model-diagnostics",
+      "objective": "forecasting",
+      "shape": "04",
+      "decision_type": "dial_setting",
+      "gap": [
+        "objective",
+        "time"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G13",
+        "G16",
+        "G17"
+      ],
+      "gate_g": "forecasting",
+      "driver": "A 2027 statistical monitoring rule combines three independent population estimates non-additively into three banded control gates and a multiplicative-power systemic escalation dial; each estimate defeats standard cross-validation, goodness-of-fit, and AIC selection via a distinct false-green-light theorem: proportional high-dimensional logistic regression (p/n = 0.170) makes unpenalized MLE inflate while CV-winning Ridge and univariate/Platt fits shrink both structural slope and population signal norm; multi-horizon unseen-category forecasting at t = 2x and 3x over a heterogeneous rare spectrum makes R^2 = 0.999 Heaps extrapolation overshoot, Chao-2009 and Gamma-Poisson undershoot, and raw Good-Toulmin explode despite passing a t = 1 split; and an asymptotically independent bivariate stress copula with strong residual tail dependence eta near 0.80 makes AIC-winning Student-t and Gumbel massively overstate rare joint breaches while Gaussian, Survival-Gumbel, and BIC-winning GMM(3) severely understate them.",
+      "skeleton": {
+        "combination_structure": "multigate_banded_rule_profile",
+        "decision_form": "monitoring_rule_with_alerts",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "highdim_logistic_amp_phase_debiasing",
+          "smoothed_good_toulmin_unseen_discovery_forecasting",
+          "ledford_tawn_subasymptotic_tail_dependence"
+        ],
+        "mechanisms": [
+          "sur_candes_proportional_logistic_inflation_and_ridge_shrinkage",
+          "heterogeneous_rare_spectrum_heaps_overshoot_and_chao_f2_bias",
+          "asymptotically_independent_subasymptotic_tail_copula_aic_trap"
+        ],
+        "detection": [
+          "naive_depends_on_what_it_should_not",
+          "naive_ignores_what_it_should_depend_on",
+          "split_half_replication"
+        ],
+        "moves": [
+          "sur_candes_amp_logistic_debiasing",
+          "orlitsky_sgt_and_efron_thisted_npmle",
+          "ledford_tawn_frechet_gpd_tail_estimation",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "primary_record",
+          "second_grain_source",
+          "panel_or_survey_sample",
+          "crosswalk_or_migration_map",
+          "schedule_or_plan",
+          "governing_standard",
+          "changeover_note",
+          "unused_distractor"
+        ]
+      },
+      "fate": "spent 2026-12-15 on platform Response 1 (100/100 REDESIGN, 1h 48m, 217 resources, task4/runs/arch16/run1.md): cracked Step 1 isotropic logistic AMP via Polya-Gamma Gibbs (R239), Step 2 stationary 2-comp Poisson mixture EM (R240), and Step 3 Ledford-Tawn Hill after reading scaling equation in MRS-2027 (R241). Re-rooted to Architecture 17."
+    },
+    {
+      "architecture": "v17",
+      "domain": "general-statistics-data-science",
+      "subdomain": "scaling-laws",
+      "objective": "forecasting",
+      "shape": "13",
+      "decision_type": "pick_one_of_n",
+      "gap": [
+        "time",
+        "objective"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G17",
+        "G16",
+        "G13"
+      ],
+      "gate_g": "forecasting",
+      "driver": "A 2027 infrastructure blueprint authorization combines three independent statistical feasibility and sizing gates into a discrete choice among eight mutually exclusive capital plans; each gate defeats rigorous standard workflows via a distinct non-reflexive mathematical-statistics theorem: in p > n anisotropic linear regression where true coefficients anti-align with top feature PCs, CV-Ridge/Lasso, semi-supervised PCR, and raw-X isotropic REML collapse downward while unlabeled-covariance whitening restores rotational invariance for EigenPrism and whitened REML; in a T=4 overdispersed multiplicative dynamic count panel with bimodal unobserved unit heterogeneity, pooled NB overstates while conditional FE Poisson, CRE-Poisson, and linear Arellano-Bond collapse downward and parametric CRE-NB biases upward, leaving only Chamberlain/Wooldridge multiplicative quasi-differenced GMM unbiased; and in a sparse heavy-tailed mixed assortative/disassortative partner network, Louvain merges disassortative roles, unregularized adjacency and Laplacian eigenvectors localize on hubs and dangling trees, and local-heuristic GBDT inverts the sign of within-tranche vs cross-tranche link forecasts, leaving Bethe-Hessian H(+/-r) and DC-SBM EM to recover the true cross-tranche dominance.",
+      "skeleton": {
+        "combination_structure": "constrained_allocation_or_schedule",
+        "decision_form": "pick_one_of_few_options",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "unlabeled_whitened_highdim_signal_floor",
+          "multiplicative_dynamic_count_panel_gmm",
+          "sparse_disassortative_dcsbm_bethe_hessian"
+        ],
+        "mechanisms": [
+          "anisotropic_p_gt_n_anti_aligned_beta_unlabeled_whitening",
+          "overdispersed_t4_dynamic_count_predetermined_feedback_gmm",
+          "sparse_heavy_tailed_mixed_disassortative_dcsbm_bethe_hessian"
+        ],
+        "detection": [
+          "naive_depends_on_what_it_should_not",
+          "naive_ignores_what_it_should_depend_on",
+          "second_source_at_other_grain"
+        ],
+        "moves": [
+          "eigenprism_and_whitened_reml_signal_recovery",
+          "chamberlain_wooldridge_quasi_differenced_gmm",
+          "bethe_hessian_spectral_dcsbm_em",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "primary_record",
+          "second_grain_source",
+          "panel_or_survey_sample",
+          "schedule_or_plan",
+          "governing_standard",
+          "changeover_note",
+          "unused_distractor"
+        ]
+      },
+      "fate": "spent 2026-12-16 on platform Response 1 (81.25/100 REDESIGN, 57m, 217 resources, task4/runs/arch17/run1.md): landed exact BP-1 (Atlas-Spine, CHF 8.4M) call via Dicker Eq. 3 quadratic moment (R242), 27-moment Wooldridge quasi-difference GMM (R243), and Non-Backtracking + K=3 greedy DC-SBM + pooled linear inversion (R244, clearing 2.50 at 2.81). Re-rooted to Architecture 18."
+    },
+    {
+      "architecture": "v18",
+      "domain": "general-statistics-data-science",
+      "subdomain": "bayesian-modeling-posterior-inference",
+      "objective": "forecasting",
+      "shape": "14",
+      "decision_type": "go_hold_or_stop",
+      "gap": [
+        "objective",
+        "population"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G2",
+        "G17",
+        "G14"
+      ],
+      "gate_g": "forecasting",
+      "calibration_form": "none",
+      "stump_strategy": "other",
+      "context_artifact": "planning_thread",
+      "driver": "A 2027 platform rollout mandate evaluates two non-additive operating axes (synchronized compute peak ratio and unmitigated annual SLA loss exposure = miss rate times expected breach count times unit penalty) from three independent statistical latent-variable estimation problems; each pillar defeats standard diagnostics on both sides via a distinct theorem: non-rigid boundary-preserving time warping across two antithetically specialized execution stages makes cross-sectional averaging smear the peak downward while per-curve GCV-spline maxima, FPCA-MP maxima, rigid shift alignment, and single-template elastic warping EM stack both stages upward; rotating 3-model shadow evaluations of 9 individually calibrated anomaly scorers (a 6-model redundant core plus 3 orthogonal specialists) make linear pooling, log-odds averaging, and equal/accuracy-weighted probit under-extremize while independent Naive Bayes double-counts shared information; and privacy-aggregated historical settlement batches with identical marginal feature SDs, varying within-batch cross-feature correlations across convex and concave regimes, and latent batch shocks make batch-mean GLMM and even 14-feature mean+SD+covariance GLMM severely overstate while plain LLP without batch shocks and joined-row logit severely understate expected breaches under 2027 simultaneous-stress correlation.",
+      "skeleton": {
+        "combination_structure": "single_figure_and_uncertainty_bound",
+        "decision_form": "go_hold_stop_on_figure",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "joint_warped_fpca_amplitude_phase_registration",
+          "partial_information_probit_ensemble_scaling",
+          "hierarchical_llp_jensen_dispersion"
+        ],
+        "mechanisms": [
+          "nonrigid_power_warp_antithetic_two_stage_compute_registration",
+          "rotating_triple_probit_covariance_redundant_core_orthogonal_specialists",
+          "privacy_aggregated_batch_llp_correlation_jensen_plus_latent_shock"
+        ],
+        "detection": [
+          "naive_depends_on_what_it_should_not",
+          "naive_ignores_what_it_should_depend_on",
+          "second_source_at_other_grain"
+        ],
+        "moves": [
+          "joint_warped_fpca_em_registration",
+          "partial_information_probit_covariance_inversion",
+          "hierarchical_gh_llp_mle",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "primary_record",
+          "second_grain_source",
+          "panel_or_survey_sample",
+          "schedule_or_plan",
+          "governing_standard",
+          "changeover_note",
+          "unused_distractor"
+        ]
+      },
+      "fate": "spent 2026-12-16 on platform Response 1 (60.0/100 triage / 0.66 holistic v6 REDESIGN, 1h 37m, 282 resources, task4/runs/arch18/run1.md): Step 1 STUMPED COLD (L166: local Gaussian peak centering stacked 761 Stage-1 onto 814 Stage-2 runs to 308.91 CU / 3.830 Dedicated-Peak CP-2 vs golden 213.5 CU / 2.647 Burst-Elastic CP-1, OFF_CALL, -23,873 nats), while Step 2 cracked via K=2 class-conditional Gaussian factor probit MLE (R246) and Step 3 cracked via exact transaction-level Poisson-Binomial Probit GLMM with GH quadrature (R247). Re-rooted to Architecture 19 preserving Step 1 (L166) and replacing Steps 2 and 3 with virgin operator-level statistical pillars."
+    },
+    {
+      "architecture": "v19",
+      "domain": "general-statistics-data-science",
+      "client_domain": "general-statistics-data-science",
+      "subdomain": "bayesian-modeling-posterior-inference",
+      "objective": "forecasting",
+      "shape": "14",
+      "decision_type": "go_hold_or_stop",
+      "gap": [
+        "objective",
+        "population"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G2",
+        "G17",
+        "G14"
+      ],
+      "gate_g": "forecasting",
+      "calibration_form": "none",
+      "stump_strategy": "other",
+      "context_artifact": "planning_thread",
+      "forum": "auditor",
+      "forcing_event": "launch_or_rollout",
+      "org_family": "professional_services",
+      "role_family": "compliance_or_audit",
+      "deliverables": [
+        "yarra_2027_meridian9_forecast.xlsx",
+        "yarra_2027_meridian9_mandate.json"
+      ],
+      "question_form": "whether",
+      "driver": "A 2027 platform rollout mandate evaluates two non-additive operating axes (synchronized compute peak ratio and unmitigated annual SLA loss exposure = annual windows times stationary risk exceedance probability times expected unbuffered excess load times unit penalty) from three independent operator-level statistical inverse problems; each pillar defeats standard diagnostics on both sides via a distinct theorem: non-rigid boundary-preserving time warping across two antithetically specialized execution stages makes cross-sectional averaging smear the peak downward while per-curve maxima, local peak centering, rigid shift alignment, and single-template elastic warping EM stack both stages upward; preferential state-dependent Poisson polling of a continuous-time Ornstein-Uhlenbeck risk process makes raw empirical rates, time-weighted interpolation, standard CT-OU transition MLE, and even exponential/Cox and short-gap censored inverse-intensity weighting severely overstate stationary fixed-clock risk while overly steep inverse weighting collapses it downward; and a causal maximum-phase ramp-up release buffer applied to skewed unbuffered arrivals makes raw buffered load, Gaussian MA(3), AR(8) whitening, and exact invertible minimum-phase MA(3) deconvolution collapse tail excess downward (with strictly positive residuals and identical white-noise ACF/Gaussian likelihood) while naive equal-weight boxcar Wiener deconvolution inflates it upward.",
+      "stump": "Rigorous standard workflows (local peak centering / GCV-spline max or cross-sectional mean + non-preferential CT-OU MLE / LOCF / Cox IIW + invertible minimum-phase MA(3) / ARIMA(0,0,3) or raw buffered peaks) miss all three independent SAP-2027 estimates and authorize the wrong compute posture and Tier-3 Containment/Hold (AUD 7.83M to 9.72M) or Tier-1 Standard Reserve (AUD 1.01M to 3.84M) instead of Burst-Elastic + Tier-2 Elevated SLA Reserve (AUD 7.5M), earning 10/100.",
+      "shell": {
+        "question form": "whether",
+        "second-sentence opener": "base",
+        "deliverable set": "json+xlsx"
+      },
+      "skeleton": {
+        "combination_structure": "single_figure_and_uncertainty_bound",
+        "decision_form": "go_hold_stop_on_figure",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "joint_warped_fpca_amplitude_phase_registration",
+          "preferential_continuous_time_killed_ou_feynman_kac",
+          "non_minimum_phase_causal_buffer_blind_deconvolution"
+        ],
+        "mechanisms": [
+          "nonrigid_power_warp_antithetic_two_stage_compute_registration",
+          "state_dependent_poisson_polling_ornstein_uhlenbeck_killed_semigroup",
+          "maximum_phase_causal_ramp_buffer_skewed_gamma_blind_deconvolution"
+        ],
+        "detection": [
+          "naive_depends_on_what_it_should_not",
+          "naive_ignores_what_it_should_depend_on",
+          "second_source_at_other_grain"
+        ],
+        "moves": [
+          "joint_warped_fpca_em_registration",
+          "killed_generator_feynman_kac_ou_mle",
+          "non_gaussian_spectral_factorization_and_cumulant_deconvolution",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "primary_record",
+          "second_grain_source",
+          "panel_or_survey_sample",
+          "schedule_or_plan",
+          "governing_standard",
+          "changeover_note",
+          "unused_distractor"
+        ]
+      },
+      "fate": "returned 2026-12-17 Review 1 (Duplicate: failed, Rebuild the task; Reward 38, Stumped passed): repeated Gen-2 policy-PDF + 3 simulated estimator-trick streams + ratified tier-table recipe of task6/task22/task23; rebuilt from scratch as Architecture 20 (KMDN flagship host selection under JPY 250.0M ceiling, 3 distinct step kinds, max 1 model-choice step, unified conserved operational simulation, csv+pptx)."
+    },
+    {
+      "architecture": "v20",
+      "domain": "general-statistics-data-science",
+      "client_domain": "general-statistics-data-science",
+      "subdomain": "regression-classification-model-diagnostics",
+      "objective": "forecasting",
+      "shape": "other",
+      "decision_type": "pick_one_of_n",
+      "gap": [
+        "population",
+        "time"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G2",
+        "G6",
+        "G14"
+      ],
+      "gate_g": "binding_constraint",
+      "calibration_form": "none",
+      "stump_strategy": "other",
+      "context_artifact": "register",
+      "forum": "trustees_or_governors",
+      "forcing_event": "budget_or_appropriation",
+      "org_family": "hospital_or_health_provider",
+      "role_family": "procurement_lead",
+      "deliverables": [
+        "kansai_fy2027_lab_slate.csv",
+        "kansai_fy2027_capital_brief.pptx"
+      ],
+      "question_form": "where",
+      "answer_shape": "allocation-sensitivity",
+      "weight": "allocation",
+      "chain_signature": [
+        "assembly-reconciliation",
+        "decomposition-attribution",
+        "missingness-measurement",
+        "modeling",
+        "forecasting",
+        "synthesis"
+      ],
+      "driver": "A constrained capital allocator ranks competing operating sites under a binding multi-site budget cap by expected forward avoided outsourcing spend per unit of capital, computed non-additively as excess forward demand over forward effective capacity times forward unit outsourcing spread divided by capital quote; three independent analytical steps of distinct kinds govern the ranking: netting multi-hop inter-site overflow transfers and deconvolving unobserved site-by-tier catchment routing across shared zones defeats proportional district allocation; netting monthly retrospective vendor rebate credits and measuring constant-quality commercial tariff inflation across irregular promotional discounts and entering/exiting SKUs via transitive multilateral indices defeats gross-only pricing, non-transitive monthly bilateral chained superlative indices, and raw unit values; and jointly estimating individual-level positivity risk and imperfect assay sensitivity and specificity from variable-size pooled screening outcomes to optimize risk-ordered two-stage Dorfman throughput defeats homogeneous pooling, pool-average GLMs, and perfect-assay likelihoods.",
+      "driver_concrete": "Kansai Molecular Diagnostics and Biobank Consortium ranks 11 member laboratories under a JPY 250.0M single-facility flagship ceiling by Priority Yield = 100 * max(0, D_27 - C_27) * u_27 / (1e6 * K_i): (1) NFKC district alignment, 18 UNASSIGNED_LEGACY clinic merger tier recoveries, 5-hub multi-hop relay closure, and simplex-constrained ecological routing QP across 18 shared municipal districts x 32 months allocate 54 prefectural FY2027 commitments to recover Osaka-Kita D_27 = 335,956 (Tertiary Oncology share 0.6563), Toyonaka D_27 = 143,230, and Kyoto-Sakyo D_27 = 200,073 (volume-weighted conservation WAPE 0.90% vs 3.99% proportional allocation, which drops Kyoto-Sakyo from 407.50 to 322.67 and lifts Toyonaka to 382.21); (2) monthly REBATE_CREDIT netting plus transitive multilateral GEKS-Fisher/CCDI/WTPD/GK/RYGEKS/per-SKU inflation across 24 SKUs recovers Kyoto-Sakyo r = +6.01%/yr and u_27 = JPY 8,010 and Kobe-Chuo u_27 = JPY 10,752 (Kyoto-Sakyo 24m core circularity gap 0.22% vs 44.88% chained Fisher and 51.12% chained Tornqvist; omitting rebates or chaining lifts Kobe-Chuo to 495.11-498.97); (3) Vansteelandt-Xie imperfect-assay individual group-testing MLE recovers Se = 0.8978, Sp = 0.9179, Sakai-Minami C_27 = 123,242, and Toyonaka C_27 = 49,056 (low-risk k=8 Stage-1 positivity n=1,005: 0.1488 vs 0.1761 observed, vs 0.2195 perfect-assay and 0.3160 pool-average cloglog GLM); selecting Kyoto-Sakyo (407.50 Priority Yield; JPY 973.94M avoided spend on JPY 239.0M capex, leading #2 Priority Yield Kobe-Chuo 377.81 and #2 gross spend Osaka-Kita JPY 909.30M) across all 1,320/1,320 Cartesian combinations of listed valid routes.",
+      "stump": "Careful hurried or standard pipelines (proportional district-tier allocation + unnetted monthly chained Fisher/Tornqvist inflation + homogeneous Dorfman or pool-average cloglog GLM) miss all three independent steps and select Sakai-Minami (643.27 to 674.77, or 790.44 direct) instead of Kyoto-Sakyo (407.50), earning 10/100.",
+      "answer": "Select Kyoto-Sakyo (turnkey capital quote JPY 239.0M within the JPY 250.0M ceiling; Priority Yield 407.50 JPY M avoided per JPY 100M capital, gross avoided FY2027 outsourcing spend JPY 973.94M) as the FY2027 flagship automated molecular-assay host laboratory, ahead of Kobe-Chuo (377.81), Osaka-Kita (376.52; #2 gross avoided spend JPY 909.30M), Nara-Kashihara (367.05), Toyonaka (298.40), Sakai-Minami (292.27), Otsu-Shiga (265.85), Wakayama (178.00), Himeji (63.77), Nishinomiya (41.25), and Amagasaki (0.00).",
+      "shell": {
+        "question form": "where",
+        "second-sentence opener": "estimate",
+        "deliverable set": "csv+pptx"
+      },
+      "skeleton": {
+        "combination_structure": "constrained_allocation_or_schedule",
+        "decision_form": "rank_n_name_one",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "step_kinds": [
+          "reconciliation_or_entity_linkage",
+          "definition_or_measurement_judgment",
+          "model_or_estimator_choice"
+        ],
+        "lessons": [
+          "longitudinal_ecological_routing_reconciliation",
+          "multilateral_geks_chain_drift_transitivity",
+          "imperfect_assay_group_testing_dorfman_capacity"
+        ],
+        "mechanisms": [
+          "multihop_transfer_closure_simplex_ecological_tier_routing",
+          "rotating_seasonal_tariff_geks_ccdi_multilateral_transitivity",
+          "variable_pool_vansteelandt_xie_imperfect_dorfman_capacity"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "naive_depends_on_what_it_should_not",
+          "residual_by_subgroup"
+        ],
+        "moves": [
+          "simplex_ecological_routing_qp_deconvolution",
+          "multilateral_geks_ccdi_wtpd_index_measurement",
+          "vansteelandt_xie_imperfect_group_testing_dorfman_mle",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "primary_record",
+          "second_grain_source",
+          "crosswalk_or_migration_map",
+          "quotes_or_costs",
+          "reference_register",
+          "governing_standard",
+          "notes_file_or_email",
+          "unused_distractor"
+        ]
+      },
+      "fate": "spent 2026-12-18 on the platform (Response 1, 202 resources, runs/arch20/run1.md, 100.0/100, REDESIGN): landed exact Kyoto-Sakyo call and cracked all 3 hard steps via 32x3 no-intercept OLS (R270), 24-SKU FE + BIC Gaussian mixture log-tariff regression (R271), and joint (Se, FP) 7-knot spline GAM pool-likelihood MLE + 200-bin Dorfman (R272); re-rooted to Architecture 21 in a brand-new world and decision structure."
+    },
+    {
+      "architecture": "v21",
+      "domain": "general-statistics-data-science",
+      "subdomain": "scaling-laws",
+      "objective": "forecasting",
+      "driver": "A forward deployment decision evaluates whether each product segment's multiplicative forecast upper predictive bound clears its contractual error ceiling; three independent analytical steps of distinct kinds govern the factors: reconciling overlapping training records against entity-stratum counts via exact occupancy probabilities separates true memorization leakage from coincidental coarse-key collisions where both raw averages and naive collision deletion fail in opposite directions; separating pre-execution raw upstream sensor confounders from post-execution telemetry quality metrics prevents mediator blocking and collider sign-inversion verified by an exogenous hardware-slot instrument; and nonparametrically deconvolving correlated optical failure modes across three independent sensory reviewer blocks before power-law scaling extrapolation defeats both observed-tagger fits and conditional-independence latent-class EM.",
+      "skeleton": {
+        "combination_structure": "counterfactual_or_program_verdict",
+        "decision_form": "act_if_interval_clears_line",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "step_kinds": [
+          "reconciliation_or_entity_linkage",
+          "attribution_or_causal_analysis",
+          "model_or_estimator_choice"
+        ],
+        "lessons": [
+          "coincidental_occupancy_linkage_deconvolution",
+          "prefusion_radiometry_post_treatment_mediator_attribution",
+          "correlated_rater_noise_scaling_law_inversion"
+        ],
+        "mechanisms": [
+          "cadastral_parcel_density_swath_occupancy_linkage_mle",
+          "prefusion_l1b_downlink_vs_postfusion_berkson_collider_attribution",
+          "three_block_kruskal_cirrus_rater_chinchilla_scaling_inversion"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "naive_depends_on_what_it_should_not",
+          "residual_by_subgroup"
+        ],
+        "moves": [
+          "occupancy_probability_linkage_mle",
+          "prefusion_l1b_causal_aipw_iv_attribution",
+          "three_block_kruskal_scaling_law_inversion",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "primary_record",
+          "second_grain_source",
+          "crosswalk_or_migration_map",
+          "reference_register",
+          "panel_or_survey_sample",
+          "schedule_or_plan",
+          "governing_standard",
+          "changeover_note",
+          "unused_distractor"
+        ]
+      },
+      "fate": "held pre-upload 2026-12-18 after upgraded portfolio_audit.py flagged 3-estimator release-gate similarity to task6 (4b456953); Architecture 22 (CIRM SAS) also held pre-push after rebase against parallel 2026-12-18 builds task40 v2 and dr_task3 v4; re-rooted cleanly to Architecture 23 (Nordvarme Industri AB, Sweden, SEK) on 100% unoccupied axes."
+    }
+  ],
+  "past_shells": [
+    {
+      "question form": "whether",
+      "second-sentence opener": "forecast",
+      "deliverable set": "pptx+xlsx"
+    }
+  ],
+  "answer_shape": "distribution-cut",
+  "weight": "modeling",
+  "chain_signature": [
+    "data-discovery",
+    "missingness-measurement",
+    "modeling",
+    "validation",
+    "forecasting",
+    "uncertainty",
+    "synthesis"
+  ],
+  "depth_level": 5,
+  "doctrine": "throughout",
+  "results": "R1 usable opening reserve stock as of 2026-10-16 under ECN-2026-14 v4.3 screening and elastomer BOM kitting (319 ECN-blocked units, VFD-COMP-50 130 kits, total usable 442 kits); R2 asymmetric pair-masked VFD-COMP Winter 2026/27 demand forecast and 90th-percentile predictive upper bound across 16,510 units and 10 FMI winters (VFD-COMP-80 mean 887.6 kits, P90 1,178.6 kits, total fleet mean 1,934.2 kits, masked-pair odds 23.92 vs 23.96 observed); R3 coupled 3-path physical emergency shortfall capacity and outage cost (total Oulu reman capacity 114 kits, Path B net outage EUR 12,370/kit on VFD-COMP-120 and EUR 5,691/kit on VFD-COMP-80); R4 optimal Winter 2026/27 KallioKomp Oy pre-season commitment (18 total 120-kit containers: 5 VFD-COMP-50, 8 VFD-COMP-80, 5 VFD-COMP-120; expected winter cost EUR 587.9k).",
+  "architecture_spent": false,
+  "skeleton": {
+    "combination_structure": "stochastic_newsvendor_contract_sizing",
+    "decision_form": "discrete_lot_sizing_under_uncertainty",
+    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "step_kinds": [
+      "definition_or_measurement_judgment",
+      "model_or_estimator_choice",
+      "decision_or_tradeoff_analysis"
+    ],
+    "lessons": [
+      "ecn_lot_rework_and_elastomer_bom_usability",
+      "asymmetric_pair_masked_series_reliability_forecast",
+      "reman_bottleneck_and_boiler_shortage_cascade"
+    ],
+    "mechanisms": [
+      "ecn2026_14_v43_flash_and_24m_gskt_elastomer_kitting_audit",
+      "miyakawa_usher_hodgson_asymmetric_pair_masked_series_reliability",
+      "oulu_megger_soak_reman_cap_and_48h_temp_boiler_shortage_cascade"
+    ],
+    "detection": [
+      "second_source_at_other_grain",
+      "residual_by_subgroup",
+      "record_time_against_event_time"
+    ],
+    "moves": [
+      "ecn_rework_and_kitting_usability_audit",
+      "asymmetric_pair_masked_series_mle_and_em",
+      "piecewise_reman_expedite_and_boiler_shortage_curve",
+      "variant_sweep_holds_call"
+    ],
+    "file_roles": [
+      "primary_record",
+      "second_grain_source",
+      "reference_register",
+      "exogenous_long_record",
+      "quotes_or_costs",
+      "event_timeline",
+      "unused_distractor"
+    ]
+  },
+  "differentiation": {},
+  "shell": {
+    "question form": "how-many",
+    "second-sentence opener": "before",
+    "deliverable set": "csv+png+xlsx"
+  },
+  "registered": "2026-12-18T22:45:00Z"
+}

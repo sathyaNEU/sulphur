@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """template_check.py -- Mandatory post-architect structural clone, anti-template & contest gate (2026-12-13 / 2026-12-17).
 
-    python3 .claude/skills/fingerprint/template_check.py taskNN [--enforce]
-    python3 .claude/skills/fingerprint/template_check.py --all
-    python3 .claude/skills/fingerprint/template_check.py --selftest
+    python3 .agents/skills/fingerprint/template_check.py taskNN [--enforce]
+    python3 .agents/skills/fingerprint/template_check.py --all
+    python3 .agents/skills/fingerprint/template_check.py --selftest
 
 Run immediately after stump-architect finishes Stages 0-2 (before Stage 3 pack generation) and again
 inside precut.py and gates.py. Refuses any draw that:
@@ -761,7 +761,7 @@ def evaluate(task_arg, enforce_all=False):
 
     if card is None:
         add("BLOCK", "template.missing_card",
-            "no fingerprint card at .claude/skills/fingerprint/cards/%s.json" % task,
+            "no fingerprint card at .agents/skills/fingerprint/cards/%s.json" % task,
             "register the card via guard.py register before leaving stage 2")
         return {"task": task, "enforce": enforce, "vector": {}, "nearest": [], "findings": findings}
 

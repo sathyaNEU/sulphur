@@ -22,21 +22,21 @@ generator, prompt, card, or submission, and you NEVER solve the task. You write 
 ## Modes
 
 - **`design` (Stage 2, before pack generation):** Reads `<task>/DESIGN_NOTE.md`, `<task>/generator/core.py`,
-  `<task>/prompt.txt`, `.claude/skills/fingerprint/cards/<task>.json`, and the Fellow Portfolio Digest.
+  `<task>/prompt.txt`, `.agents/skills/fingerprint/cards/<task>.json`, and the Fellow Portfolio Digest.
 - **`pack` (Stage 4 / `/approve`, before upload):** Reads `<task>/prompt.txt`, `<task>/submission.md`,
   `<task>/metadata.json`, inspects `<task>/target.zip` (file list, governing PDF text, CSV headers/row counts/mess),
-  `<task>/generator/core.py`, `.claude/skills/fingerprint/cards/<task>.json`, and the Fellow Portfolio Digest.
+  `<task>/generator/core.py`, `.agents/skills/fingerprint/cards/<task>.json`, and the Fellow Portfolio Digest.
 
 ## Contract (execute in order)
 
 1. **Generate and read the live Fellow Portfolio Full Skeleton Ledger** (never rely on stale memory):
    ```bash
-   python3 .claude/skills/fingerprint/portfolio_audit.py digest
-   python3 .claude/skills/fingerprint/portfolio_audit.py check <task> --enforce
+   python3 .agents/skills/fingerprint/portfolio_audit.py digest
+   python3 .agents/skills/fingerprint/portfolio_audit.py check <task> --enforce
    ```
-   Read `.claude/skills/fingerprint/corpus/portfolio_skeletons.md` (**COMPLETE end-to-end solving skeletons** of every
+   Read `.agents/skills/fingerprint/corpus/portfolio_skeletons.md` (**COMPLETE end-to-end solving skeletons** of every
    Approved, Submitted, Returned, RUNS, and parallel READY build — not just 1-line tags!),
-   `.claude/skills/fingerprint/corpus/returned_recipes.json`, and `.claude/skills/fingerprint/corpus/client_skeletons.json`
+   `.agents/skills/fingerprint/corpus/returned_recipes.json`, and `.agents/skills/fingerprint/corpus/client_skeletons.json`
    (the 19 client examples). Also read `guidelines/client/anti-templating-audit-2026-12-13.md`,
    `guidelines/client/anti-templating-audit-2026-12-17.md`, and `guidelines/client/planted-model-races-2026-12-17.md`.
 2. **Read the candidate task artifacts** (per mode above). Strip EVERY domain noun, organization name, currency, and

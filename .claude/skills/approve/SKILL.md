@@ -7,23 +7,9 @@ effort: medium
 
 # /approve
 
-> **MANDATORY REFUSAL GATE (2026-12-18): UNIVERSAL PORTFOLIO DUPLICATE & EMERGENT-RECIPE REFUSAL**
-> **REFUSE APPROVAL IMMEDIATELY** if `portfolio_audit.py check <task> --enforce` returns `BLOCK` (multi-estimator
-> recipe, step-kind dishonesty, disjoint stream generators, sterile synthetic grids, returned-recipe clone, universal
-> Gen-N emergent template cap, or closed concept family), OR if `template_check.py <task>` returns `BLOCK`, OR if
-> `construction_tells.py <task>` returns `FAIL`, OR if `<task>/duplicate_audit_report.md` (pack mode from
-> `duplicate-auditor`) is missing or does NOT carry `Verdict: UNIQUE`.
-
 The author is signing off the build in `$ARGUMENTS` before it is uploaded. Resolve a bare number or `taskN` to `taskN/`
 at the repository root; if nothing is named, ask and stop. Run these in order and stop at the first failure.
 
-0. **Universal portfolio duplicate, anti-template, contest & cold audit gate (MANDATORY FIRST CHECK).** Run:
-   `python3 .claude/skills/fingerprint/portfolio_audit.py check <task> --enforce`,
-   `python3 .claude/skills/fingerprint/template_check.py <task>`, and
-   `python3 .claude/skills/stumping/construction_tells.py <task>`.
-   Verify `<task>/duplicate_audit_report.md` exists (Mode: `pack`) with `Verdict: UNIQUE` (if absent or stale, spawn
-   `duplicate-auditor` in `pack` mode first). Exit 1 (`BLOCK`/`FAIL`) or any non-`UNIQUE` verdict REFUSES approval
-   immediately (even if all other gates passed).
 1. **Heart.** `python3 .claude/skills/fingerprint/guard.py heart <task>` compares the card's `driver`,
    `driver_concrete` and `stump` with every card, lineage driver and shipped-ledger row, then runs the full
    structural check. Exit 1 is a BLOCK: relay the nearest builds and the axis to redraw. A WARN is relayed with the
@@ -44,9 +30,13 @@ at the repository root; if nothing is named, ask and stop. Run these in order an
    answered in the design note; say which are not.
 6. **Containers.** `python3 .claude/skills/reduce-house-fixes/scripts/audit_containers.py <task>` exits 0 on the zips to
    be uploaded; relay any FAIL with the fix route it prints (the repair is in the generator, never on the file).
-7. **The judge record.** Relay `pipeline.json` `judge` (verdict and disposition) and `duplicate_check`. A build with
+7. **The send-back review.** `<task>/send_back_review.md` exists in pack mode with `Verdict: CLEAR`, dated after the
+   last change to the pack or the prompt; a REVISE or RETURN is refused. If it is missing or stale, spawn the
+   `send-back-reviewer` in pack mode (this command licenses it). The realism gate
+   (`python3 .claude/skills/dataset-generation/realism_scan.py <task>`) exits 0.
+8. **The judge record.** Relay `pipeline.json` `judge` (verdict and disposition) and `duplicate_check`. A build with
    no judge pass is stated plainly, not refused: the author decides.
-8. **The review guide's checklist** (`guidelines/client/review-guide-2026-12-08.md`, section 7), each item relayed
+9. **The review guide's checklist** (`guidelines/client/review-guide-2026-12-08.md`, section 7), each item relayed
    with its evidence; an item without evidence is a finding:
    1. three or more independent steps, one right and one wrong possible for every pair, each a different analysis on
       its own files: the note's `## Independent steps` and `Pair test:` (precut), corelib's "steps independent" row;

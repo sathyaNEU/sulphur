@@ -708,10 +708,10 @@
           "Slatina loop"
         ],
         "people": [
-          "Anton\u00edn Kratochv\u00edl",
-          "Helena Petrov\u00e1",
-          "Kamila Valentov\u00e1",
-          "J\u00e1n Kraus"
+          "Antonín Kratochvíl",
+          "Helena Petrová",
+          "Kamila Valentová",
+          "Ján Kraus"
         ]
       },
       "fate": "spent 2026-12-10 on its single-response platform run (runs/v5_run1.md, triage runs/v5_triage.md): response 1 filed the golden's three loops, made Step 1 (trunk loss carried to the climate normal, now reflex R130) and Step 2 (the low-temperature return pinch, now reflex R131), both checkable on shipped held-out years, and lost only Step 3 (valve bypass under state-dependent visits and the forward conversion wave), which moved only the runner-up: one hard step, about 60; re-rooted to architecture 6 in a new world (an electricity operator's commercial-loss cover) with a new decision form and three steps nothing shipped can score"
@@ -1637,5 +1637,11 @@
     "question form": "how-much",
     "second-sentence opener": "capital",
     "deliverable set": "xlsx"
+  },
+  "portal": {
+    "task_id": "18327116-b08b-4cd9-a922-49bee882e26a",
+    "status": "returned",
+    "date": "2026-12-19",
+    "verdict": "Rebuild (Duplicate failed)"
   }
 }

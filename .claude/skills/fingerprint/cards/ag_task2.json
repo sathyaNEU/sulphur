@@ -466,5 +466,11 @@
     "question form": "what",
     "second-sentence opener": "what",
     "deliverable set": "json+xlsx"
+  },
+  "portal": {
+    "task_id": "fac646a6-d610-4695-9aa5-4263a35acb5f",
+    "status": "returned",
+    "date": "2026-12-19",
+    "verdict": "Rebuild (Duplicate failed)"
   }
 }

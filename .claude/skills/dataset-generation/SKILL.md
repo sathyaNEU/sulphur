@@ -5,77 +5,62 @@ description: Build the input pack under target/ from a generator that simulates 
 
 # Building the input pack
 
-> **DATA REALISM & ANTI-TEMPLATE RULE (2026-12-17):**
-> **Unique synthetic data is completely fine** (as are real public datasets) provided it **mirrors real production data
-> closely and is business-realistic** (calibrated scales, realistic distributions, organic entity lifecycles, cross-table
-> conservation, and authentic operational mess). **NEVER build random/toy generated datasets, disjoint per-step
-> math-trick simulators, or planted model-selection contests** (holdout RMSE/MAPE/Brier, BIC, CV, or diagnostic-test
-> races in governing docs, blocked by `template.planted_model_race_contest` and `template.gen2_three_stream_recipe`).
-
 The prompt names the decision; the pack is the task. Every graded figure reproduces from the bundle at zero drift,
 and every defensible rival lands in its band or is ruled out by a shipped fact.
 
-**Before you start.** The card is registered clear of BLOCK, `DESIGN_NOTE.md` passes `stumping/precut.py` and
-`fingerprint/template_check.py` (0 BLOCK), and its `## Tried and rejected` is read. The build is boxed at 1.5 hours:
-fix every finding in one generator pass, re-run only what a fix touched, and run every free gate at once with
-`python3 .claude/skills/build-pipeline/gates.py taskNN`.
+**Before you start.** The card is registered clear of BLOCK, `DESIGN_NOTE.md` passes `stumping/precut.py` and its
+`## Tried and rejected` is read. The build is boxed at 1.5 hours: fix every finding in one generator pass, re-run
+only what a fix touched, and run every free gate at once with `python3 .claude/skills/build-pipeline/gates.py taskNN`.
 
 ## 1. Scope
 
-One domain, one task type, the assigned analysis type. The pack ships the raw material the field's own analysis runs on,
-at row level (multi-source extracts, official registers, operational time series, transactional ledgers, crosswalks, and
-codebooks or governing business policy docs). A deciding computation that is a sort, filter, join or stated score over
-shipped columns goes back to design.
+One domain, one task type, the assigned analysis type. The pack ships the raw material the field's own analysis runs
+on, at row level (both groups and the totals a bridge reconciles to; a baseline and an ops log; assignment records
+and the confounder as a column; history to hold out; disagreeing sources with crosswalks; a pipeline's own records).
+A deciding computation that is a sort, filter, join or stated score over shipped columns goes back to design.
 
-## 2. Sourcing: Unique Production-Mirroring Synthetic Data OR Real Public Data (Never Random/Toy Generation)
+## 2. Sourcing: data that behaves like the real thing throughout
 
-Synthetic data is completely acceptable as long as the task and dataset are **unique**, **mirror real production data
-closely**, and are **business-realistic**. Choose whichever source route best serves the assigned domain and analytical
-question:
-- **Route A (Production-mirroring synthetic operational generation):** generate the pack from ONE coupled, unique,
-  business-realistic operational process engine calibrated to real production schemas, empirical industry benchmarks,
-  physical or accounting conservation laws, and authentic institutional workflows.
-- **Route B (Real public / empirical data):** package credible public agency or publisher releases (EIA, FERC, ENTSO-E,
-  US Census, BLS, SEC EDGAR, CMS, NOAA, Eurostat, USGS, FAA/BTS, OECD, World Bank, UK ONS, national registries) with
-  their real quirks intact and exact URL/identifier, pull date, and license in `metadata.json`.
+The client's line: "Start from real data where the difficulty already exists", and its reviewers returned six tasks
+on 2026-12-19 because the data were generated from the formula each step's method recovers. They accept "real or
+realistic records with their mess". The house route (the author's ruling of 2026-12-19): **every pack is generated
+locally, nothing is downloaded**, and it is built to read as a real release would.
+1. **Modelled on a named real release.** Pick the real publisher and product the records would come from (a
+   statistics office's register-based census tables, a water agency's gauging and event-sampling exports, a market
+   operator's settlement files, a regulator's filing template) and reproduce its look from what you know of it: its
+   file formats and delimiters, column names and code lists, region and station codes, units, footnote flags and
+   confidentiality marks, revision and vintage habits, release calendar. `metadata.json` names the release it is
+   modelled on and states that the records are generated.
+2. **Calibrated to real magnitudes.** Scales, distributions, seasonality and rates come from the real field (what a
+   catchment's storm flows look like, how many dwellings a region holds, how late filings arrive), never round numbers
+   chosen for the task.
+3. **One coupled simulation of the operation**, never one generator per step. The organisation's systems write
+   every file from one world: the same customers, assets, stations and dates appear across files, totals conserve
+   across tables, and each step's deciding fact is a consequence of how the records were made.
 
-When generating production-mirroring synthetic data (Route A), the generator MUST mirror how real-world organisations
-actually produce data and remain business-realistic, **never random or toy generation**:
-
-1. **One coupled real-world operational universe (never disjoint stream toys):** model a single shared universe of
-   entities (facilities, accounts, customers, assets, contracts, counterparties, depots, clinics, grids) evolving over
-   real calendar dates. Every table in `target/` (`ERP`, `billing`, `telemetry/dispatch`, `claims/orders`, `audit
-   restatements`, `registries`) must be an export of that same coupled operational history so cross-table keys,
-   balances, capacities, and event timelines tie out organically. NEVER build disjoint `simulate_world1/2/3` mini-datasets
-   bolted together solely to hide separate math tricks (`construction_tells.py` FAIL).
-2. **Real-world empirical distributions and dependence (never textbook i.i.d. random draws):**
-   - Use empirically grounded skewed/heavy-tailed or zero-inflated scales (lognormal, Pareto/Zipf firm or site size
-     mix, overdispersed counts, real price/wage/load/cost magnitudes in proper units) calibrated to published industry
-     figures.
-   - Build genuine temporal and structural dependence: weekday/weekend and seasonal calendars, fiscal-quarter and
-     year-end spikes, holiday effects, macro/weather/supply shocks, autocorrelation, cohort/vintage aging, and natural
-     cross-variable correlations (e.g., volume driving staffing, queues, utilization, and unit cost).
-   - **NEVER emit textbook random arrays:** zero `N(0,1)` latent indices (`mu=0.0`, `sd=1.0`), zero exact round
-     dimensions (`1,600 x 60`, `800 x 160`, `20,000` exact intervals), zero identical row counts per entity or period,
-     and zero round totals, shares, or rates (`construction_tells.py` FAIL + realism sweep).
-3. **Organic entity lifecycle and cross-system conservation:** entities enter, expand, merge, split, change billing
-   systems, or go inactive over the history, producing naturally uneven row counts and partial-period coverage. Quantities
-   that conserve in real life (cash flows, inventory ins/outs, energy balances, patient admissions/discharges, claims
-   paid/reserved, shipment weights) must conserve across the underlying records up to real operational discrepancies
-   (timing lags, accrual cutoffs, restatements, unbilled items) that the analyst reconciles.
-4. **Authentic operational mess (never random corruption or boilerplate):** every quirk must have a real operational
-   origin (restated snapshots with later `pull_date`, fiscal-vs-calendar rollover boundaries, mid-history system or unit
-   migrations, M&A/rebranding crosswalk gaps, multi-timezone/DST logging, partial-year onboarding, source-system schema
-   drift). Never dump boilerplate `TEST`/`CANCELLED`/`SANDBOX` rows + batch-retry duplicates + mixed ISO/DMY dates +
-   generic fuel/facilities CSV distractors (`template.cleaning_boilerplate` BLOCK) or the retired Gen-2
-   cutover/SQLite/Provisional-vs-Ratified wrapper (`template.gen2_three_stream_recipe` BLOCK).
-5. **No planted model contests:** governing PDFs/memos pin ONLY business WHAT definitions (decision rule, threshold,
-   population, window, scope, exclusions, cost/price basis). NEVER write holdout RMSE/MAPE/Brier, BIC, CV, or
-   diagnostic-test model-selection rules (`template.planted_model_race_contest` BLOCK).
-6. **Transparent provenance and construction-tell checks:** record empirical calibration references, operational process
-   mechanics, and deterministic build parameters (Route A) or exact public URLs/licenses (Route B) in `metadata.json`
-   outside `target/` (never leaking "synthetic", "simulated", "seed=", or "trap" inside `target/`). Run
-   `construction_tells.py taskNN` and the Section 7 realism sweep on every build.
+Asserted in the generator, whichever route:
+- **Process first.** How each file's rows come to exist (who records them, when, by which route, what they cannot
+  see) is simulated; difficulty falls out of the process, never out of an effect placed for a result.
+- **No outcome written from a step's method.** No column is drawn from the very functional form a step's golden then
+  fits (a planted kink, decay, mixing matrix, causal ordering or econometric specification). The process makes the
+  records; the golden reads them. This is the client's question of 2026-12-17: "Did I generate the data the answer
+  depends on, using a formula I chose?"
+- **Many genuine patterns and noise** (seasonality, trend, overdispersion, unit heterogeneity, correlated shocks):
+  three or more, named in the note's `Genuine patterns:` line, across the whole dataset.
+- **Several genuine problems of different kinds**, each from a process step (a meter swap, a gauge rerated, a schema
+  change, a late filing, a revised vintage, a unit or definition change), plus benign oddities that decide nothing.
+- **Nothing only where it decides.** Every factor a result needs sits across the units the way its process would put
+  it; `checks.py` asserts its footprint outside the deciding units. Breadth is real: many units or series.
+- **The reviewers' generator signs are absent** (`realism_scan.py taskNN`, a gate): no round row count (an export of
+  20,000 or 18,000 rows), no round count or exact baseline stated in a document ("420.0 thousand dwellings", "an
+  exact 380.0 t"), no unit holding exactly the same number of rows as every other, no clock without a gap, a repeat or
+  an outage, no large file with nothing missing, no positive amount that is textbook normal, no fitted parameter
+  that lands next to a round value (0.4965 against 0.5). Row counts come out of the process (who was active, what was
+  filed), never from a parameter.
+- **No generator setting in sight.** Effects ramp and vary by unit; physical limits hold in every row; a recording
+  window cuts and never clamps. `construction_tells.py taskNN` screens the pack for the coded tells.
+- **Never fabricate, corrupt, pad or truncate** to make difficulty. A constructed document runs two to four pages;
+  AI writes simulators and transforms, never the empirical records.
 
 ## 3. Roles and the input gates
 
@@ -120,21 +105,12 @@ parameter change. A disagreement two fields must show (date against label) is bu
 ## 7. Mess and realism (Layer 1)
 
 `references/layer1-messiness.md` is the library; the card's `layer1` lists what the pack carries. Mess is texture,
-never the decider: each hard step turns on a method or estimator choice, never on catching a planted fact or a
-decoy. Test: would the export look exactly like this if nobody had designed a task?
+never the decider: each hard step turns on a judgment about the records (a linkage, a count under the filed
+definition, a comparison, the one estimate), never on catching a planted fact or a decoy. Test: would the export look exactly like this if nobody had designed a task?
 - A messy choice that could move a graded figure beyond its own assembly result is cut. Clean-data test: with every
   file clean, the task is still hard.
 - **Good mess:** re-pulls with a later `pull_date`, catch-up transfers, mixed date formats, dated schema drift,
   visible sentinels. **Bad mess:** corruption, unreadable files, filler, decorative documents.
-- **Vary the pack architecture AND cleaning role across tasks (`template_check.py` enforces this as a BLOCK).** Never
-  default to the client-banned boilerplate opening (mixed ISO/day-first dates + exact batch-retry duplicate rows +
-  `TEST`/`CANCELLED`/`SANDBOX` status rows + two generic fleet/fuel/vegetation/facilities CSV distractors) or the
-  old boilerplate kit (5 to 8 hyphenated unit codes + legacy crosswalk CSV + `DRAFT_2026` plan XLSX + Standard/Charter
-  PDF pair). Let the pack look like the actual domain's real exports: include a 3rd domain-native format (SQLite `.db`,
-  JSON/NDJSON, multi-sheet `.xlsx` agency tables, semicolon/TSV exports, XML/HTML, or plain-text operational logs)
-  alongside the two required large messy CSVs, and use varied process-native hygiene (schema cutovers, vintage
-  restatements, unaligned fiscal/reporting calendars, partial-period extracts, unit/basis transitions, irregular
-  timestamps, or natural-language log notes). `template_check.py` and `surface.house_template` BLOCK boilerplate packs.
 - **A governing definition says what a row is, never what it explains.**
 - **Two files that observe one event stream need two detection logics**; no two producers share a bound set.
 - **The file a hard step reads carries its genre's spread**, and the rows the step uses are a minority of it.

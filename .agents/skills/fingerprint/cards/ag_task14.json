@@ -1,0 +1,732 @@
+{
+  "task": "ag_task14",
+  "project": "sulfur",
+  "architecture": "v15",
+  "doctrine": "v6-2026-12-07",
+  "depth_level": 5,
+  "drawn": "2026-12-18",
+  "domain": "energy-systems-utilities",
+  "subdomain": "grid-reliability-outage-analysis",
+  "client_domain": "energy-systems-utilities",
+  "client_subdomain": "grid-reliability-outage-analysis",
+  "niche": "New Zealand North Island Winter 2028/29 Bulk-System Loss-of-Load Expectation (LOLE <= 0.10 days/year) and Incremental Firm Capacity Procurement Sizing combining real 31-year NOAA GHCN-Daily NZ winter weather with a coupled gas-electric fuel, industrial GXP/HVDC, and 8-station Waikato River hydro operational archive",
+  "objective": "etl",
+  "shape": "09",
+  "answer_shape": "schedule-capacity",
+  "weight": "allocation",
+  "chain_signature": [
+    "assembly-reconciliation",
+    "causal-reasoning",
+    "modeling",
+    "forecasting",
+    "uncertainty"
+  ],
+  "results": [
+    "R1: Conformed multi-format North Island bulk-grid archive across 6 formats (6 real NOAA stations 4,737 winter days, 570 field-months, 22,032 GXP hours, 43,824 Waikato hours, 3 distractors excluded) (10 pts IF)",
+    "R2: Winter 2028/29 gas-to-power fuel deliverability closure: 256.35 TJ/d projected wellhead, 117.83 TJ/d net power gas, and 833.88 MW deliverable thermal capacity (Step 1 hard, 25 pts)",
+    "R3: Sustained-scarcity industrial curtailment reconstitution and 31-year NOAA demand replay: -0.7529 MW per NZD/MWh sustained slope, 376.88 MW dry-peak curtailment, and 4,829.10 MW Winter 2028 P90 native peak (Step 2 hard, 25 pts)",
+    "R4: Dry-winter 5-day Waikato 8-station cascade hydraulic dispatch: 152.77 m3/s dry-year Taupo sluice cap at 356.05 m, 13.03% tailwater head loss, and 808.19 MW sustained evening-peak output (Step 3 hard, 25 pts)",
+    "R5: Winter 2028/29 bulk adequacy call: budgeted 600 MW FAILS (LOLE_U90 = 0.9041 > 0.10 days/yr); PROCURE 900 MW (9 x 100 MW blocks; CONT_REQ_MW = 832.05 MW) via Python ETL, Excel workbook, and PowerPoint brief (REC, 15 pts)"
+  ],
+  "decision_type": "quantity_figure",
+  "answer_unit": "count",
+  "scoring_unit": "per certified output",
+  "answer": "The budgeted 600 MW Winter 2028/29 peaking program FAILS the 0.10 days/year statutory LOLE standard across its 90% uncertainty interval (LOLE_U90 = 0.9041 days/year, expected 0.7629); procure 900 MW (9 x 100 MW firm peaking blocks; continuous requirement 832.05 MW) to bring LOLE_U90 within 0.10 days/year.",
+  "answer_source": "ag_task14/generator/core.py (v15 real NOAA NZ weather + unified operational grid archive)",
+  "gap": [
+    "rule",
+    "population"
+  ],
+  "pattern": [
+    "none"
+  ],
+  "generators": [
+    "G14",
+    "G18",
+    "G19"
+  ],
+  "gate_g": "binding_constraint",
+  "calibration_form": "none",
+  "context_artifact": "filed_standard",
+  "stump_strategy": "binding_constraint",
+  "decisive_rule_filed": false,
+  "official_decoy": false,
+  "validated_decoy": false,
+  "stump_class": "analytical",
+  "analyst_test": "A careful analyst runs standard bulk-reliability methods on the cleaned archive and concludes the North Island grid clears 0.10 days/year with zero (or severely understated) firm capacity procurement: crediting gas plants at EFORd-adjusted nameplate or flat-UGS/historical-average gas overlooks Taranaki reservoir decline, cold-snap Priority-1 citygate surges, pressure-dependent UGS withdrawal, and unit heat rates; forecasting native demand via Weather-FE OLS, price-augmented OLS (wrong positive sign from simultaneity), or hourly forced-trip 2SLS (strong F but near-zero response due to furnace shutdown adjustment costs) misses ~400 MW of sustained-scarcity industrial curtailment visible on scheduled multi-day HVDC outages; and crediting Waikato hydro from wet-winter peaks, aggregate reservoir energy, or a static-spec cascade LP ignores the dry-year Taupo sluice discharge rating curve, inter-station reach transit lags, finite intermediate headponds, and tailwater head loss.",
+  "domain_test": "Every step turns on physical bulk electric power system conservation laws specific to New Zealand North Island grid reliability: coupled gas-field Arps decline, underground gas storage cushion-pressure physics, Priority-1 citygate heating curtailment, and thermal heat rates (GJ/MWh); wholesale spot-market simultaneity and multi-day industrial furnace shutdown costs identified by Cook Strait HVDC pole outages on real 31-year NOAA NZ temperatures; and 8-station river hydro sluice rating curves, open-channel transit delays, and tailwater backwater net-head losses. Swapping energy-systems nouns into another industry breaks every equation.",
+  "layer2_family": "allocation_constraints",
+  "layer2_pattern": "own:nz_ni_gas_fuel_closure_hvdc_horizon_curtailment_waikato_cascade",
+  "layer1": [
+    "Six real NOAA GHCN-Daily New Zealand North Island climate CSVs (1996-2026) with authentic missing TMAX/TMIN days and tenths-of-degree-C integer encoding",
+    "Multi-format operational grid archive (.csv, .tsv, .xlsx, .json, .xml, .pdf) with authentic NZST/UTC telemetry offsets, mixed GJ/TJ gas energy units across field vs UGS feeds, and SCADA maintenance/sensor-freeze intervals",
+    "Three unlabelled New Zealand energy distractors (retail ICP tariff switching register, commercial EV public-charger utilisation ledger, and residential solar rooftop consent summary)"
+  ],
+  "stakeholder_role": "Chief System Operations Director",
+  "role_family": "operations_director",
+  "forum": "council_or_assembly",
+  "forcing_event": "audit_or_inspection",
+  "org_family": "utility_or_infrastructure",
+  "opening_move": "question-first",
+  "question_form": "how-much",
+  "deliverables": [
+    "ni_winter2028_reliability_etl.py",
+    "ni_winter2028_reliability_brief.pptx",
+    "ni_winter2028_reliability_model.xlsx"
+  ],
+  "shell": {
+    "question form": "whether",
+    "second-sentence opener": "specify",
+    "deliverable set": "pptx+py+xlsx"
+  },
+  "world": {
+    "organisation": "North Island Security of Supply Council",
+    "geography": "New Zealand (North Island bulk power system: 6 NOAA North Island climate stations, Taranaki gas fields, Cook Strait HVDC, Waikato River 8-station cascade; Pacific/Auckland)",
+    "currency": "NZD",
+    "org_type": "regional bulk electricity reliability planning panel",
+    "as_of": "2026-12-15",
+    "invented_names": [
+      "North Island Security of Supply Council",
+      "NISSC-2028 Winter Reliability Terms of Reference"
+    ],
+    "people": [
+      "Samuel Webb",
+      "Nicholas Bradley",
+      "Charlotte Campbell",
+      "Phillip Spelman",
+      "Christina Mann",
+      "Arlo Simmonds"
+    ]
+  },
+  "spine": {
+    "file": "gxp_hourly_demand_and_prices_2021_2026.csv",
+    "rows": 43800,
+    "entity": "one hourly North Island Grid Exit Point demand and wholesale nodal price observation across 2021-2026 winters",
+    "grain": "zone_x_hour_nzst",
+    "source": "real_public + process_mirror: anchored on real NOAA GHCN-Daily New Zealand (1996-2026, https://www.ncei.noaa.gov/data/global-historical-climatology-network-daily/access/) coupled with a unified real-world-mirroring NZ North Island bulk power & gas operational system"
+  },
+  "driver": "Sizing the minimum Winter 2028/29 firm peaking capacity block required to hold the 90% upper uncertainty bound of North Island bulk-system LOLE within 0.10 days/year combines three physically coupled operational analyses across distinct evidence domains: closing the Winter 2028/29 gas-to-power fuel deliverability balance across depleting Taranaki fields, Priority-1 cold-snap citygate heating, cushion-pressure underground storage withdrawals, and thermal unit heat rates; reconstituting sustained-scarcity industrial demand curtailments on real 31-year NOAA NZ temperatures using scheduled multi-day HVDC maintenance outages to overcome spot-price simultaneity and short-horizon trip IV failure; and solving dry-winter 5-day sustained Waikato 8-station cascade hydro peaking under empirically calibrated sluice discharge rating curves, river-reach transit lags, finite intermediate headponds, tailwater head loss, and consent minimum flows.",
+  "driver_concrete": "North Island budgeted 600 MW fails LOLE_U90 <= 0.10 days/yr (0.9041) and requires 900 MW firm peaking (832.05 MW continuous) after closing Taranaki gas deliverability at 833.88 MW (wellhead 256.35 TJ/d, UGS 36.47 TJ/d, citygate 174.99 TJ/d), reconstituting sustained-scarcity industrial curtailment (-0.7529 MW per NZD/MWh, 376.88 MW dry-peak) to 4,829.10 MW 31-year NOAA P90 native peak, and dispatching the dry-year Waikato 8-station cascade at 808.19 MW (Taupo sluice cap 152.77 m3/s, 13h transit lag, 13.03% tailwater loss).",
+  "stump": "Careful standard reliability workflows clear 0.10 days/year with zero or grossly undersized capacity procurement because they credit gas plants on EFORd-adjusted nameplate or flat-UGS averages, accept Weather-FE OLS or high-F hourly-trip 2SLS showing near-zero industrial curtailment despite sustained multi-day furnace stops, and evaluate Waikato hydro from wet-winter peaks, aggregate Taupo energy, or uncalibrated design-spec LPs that ignore sluice rating curves, reach transit lags, and tailwater head loss.",
+  "lineage": [
+    {
+      "architecture": "v2",
+      "drawn": "2026-12-13",
+      "driver": "Allocating a binding annual capital budget across five competing distributed-flexibility remediation programmes turns on three disjoint non-additive telemetry estimation problems: recovering latent heterogeneous misclassification rates across four unlabelled edge-AI event detectors to price Bayes-optimal dispatch under asymmetric clawbacks, deconvolving physically energized versus empty administrative switching holds by reconciling feeder hosting registers against parent substation bay metering, and integrating opposite-signed concave residential versus convex commercial within-cycle calibration drift curves across an accelerated maintenance cadence.",
+      "skeleton": {
+        "decision_form": "allocation_under_budget",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "combination_structure": "constrained_allocation_or_schedule",
+        "lessons": [
+          "noisy_label_information",
+          "capacity_held_for_planned_use",
+          "state_reset_at_inspection"
+        ],
+        "mechanisms": [
+          "unlabelled_four_model_edge_nilm_dawid_skene_bayes_dispatch",
+          "adms_planned_switching_hold_occupancy_deconvolution_against_substation_bay_meter",
+          "inverter_ota_calibration_reset_opposite_signed_concave_res_convex_ci_drift"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "residual_by_subgroup",
+          "conflict_marker_in_linked_pairs"
+        ],
+        "moves": [
+          "em_latent_fit",
+          "joint_fit_of_recording_effects",
+          "measure_response_shape_from_events"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "schedule_or_plan",
+          "reference_register",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "how-much",
+        "second-sentence opener": "capacity",
+        "deliverable set": "csv+py+xlsx"
+      },
+      "fate": "tested 2026-12-13 on platform Response 1 (ag_task14/runs/v2_run1.md): Response 1 landed exact P1+P2 call and cracked all 3 steps unprompted (R202 Dawid-Skene EM, R203 ADMS-minus-bay subtraction, R204 log-log power-law drift), scoring 100/100; retired and re-rooted to v3."
+    },
+    {
+      "architecture": "v3",
+      "drawn": "2026-12-13",
+      "driver": "Identifying the first fiscal year in which a member-owned electricity distribution network breaches a statutory unrecovered energy loss ratio ceiling turns on three disjoint non-additive estimations: self-exciting Hawkes point-process branching pole amplification for cascading MV faults entering both numerator and denominator, Shapiro-Silverman non-uniform Lomb-Scargle sub-Nyquist spectral unfolding for frequency-squared eddy-current losses on irregular SCADA polls, and ASTM E1049 Rainflow closed-loop hysteresis cycle extraction for nonlinear electrochemical BESS impedance fatigue across multi-cycle dispatch profiles.",
+      "skeleton": {
+        "combination_structure": "multi_period_trajectory_or_timing",
+        "decision_form": "timing_or_schedule_choice",
+        "answer_pattern": "each_correction_alone_flips",
+        "lessons": [
+          "hawkes_branching_cascade_amplification",
+          "sub_nyquist_aliasing_lomb_scargle_eddy_loss",
+          "rainflow_hysteresis_cycle_fatigue"
+        ],
+        "mechanisms": [
+          "mv_feeder_self_exciting_hawkes_branching_cascade_pole",
+          "irregular_scada_sub_nyquist_lomb_scargle_slew_eddy_loss",
+          "community_bess_astm_e1049_rainflow_hysteresis_fatigue"
+        ],
+        "detection": [
+          "residual_by_subgroup",
+          "naive_ignores_what_it_should_depend_on",
+          "layout_or_physics"
+        ],
+        "moves": [
+          "hawkes_point_process_mle_and_fano",
+          "non_uniform_lomb_scargle_spectral_unfolding",
+          "astm_rainflow_hysteresis_extraction"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "event_timeline",
+          "schedule_or_plan",
+          "reference_register",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "when",
+        "second-sentence opener": "statutory",
+        "deliverable set": "pptx+py+xlsx"
+      },
+      "fate": "tested 2026-12-13 on platform Response 1 (ag_task14/runs/v3_run1.md): OFF_CALL FY2031 vs golden FY2029; Step 2 (L151) stumped Response 1 while Steps 1 and 3 solved cleanly (60/100); upgraded to v4."
+    },
+    {
+      "architecture": "v4",
+      "drawn": "2026-12-13",
+      "driver": "Identifying the first fiscal year in which a member-owned electricity distribution network breaches a statutory unrecovered energy loss ratio ceiling turns on three disjoint non-additive telemetry-acquisition inverse problems: continuous-time Vanmarcke Ornstein-Uhlenbeck boxcar-integration deconvolution of 15-minute integrating-meter feeder currents for conductor Joule loss, Shapiro-Silverman non-uniform Lomb-Scargle super-Nyquist spectral unfolding for frequency-squared eddy-current loss on irregular SCADA polls, and rank-2 complex 3-phase phasor matrix sensing from unlabeled single-phase lateral currents and scalar substation neutral-bond CT readings for neutral-return loss.",
+      "skeleton": {
+        "combination_structure": "multi_period_trajectory_or_timing",
+        "decision_form": "timing_or_schedule_choice",
+        "answer_pattern": "each_correction_alone_flips",
+        "lessons": [
+          "block_integration_vanmarcke_ou_joule_loss",
+          "sub_nyquist_aliasing_lomb_scargle_eddy_loss",
+          "blind_three_phase_phasor_factorization_neutral_loss"
+        ],
+        "mechanisms": [
+          "scada_15min_boxcar_vanmarcke_ou_conductor_joule_deconvolution",
+          "irregular_scada_sub_nyquist_lomb_scargle_slew_eddy_loss",
+          "unlabeled_48_lateral_rank2_burer_monteiro_3phase_neutral_sensing"
+        ],
+        "detection": [
+          "naive_ignores_what_it_should_depend_on",
+          "residual_by_subgroup",
+          "layout_or_physics"
+        ],
+        "moves": [
+          "vanmarcke_ou_boxcar_deconvolution",
+          "non_uniform_lomb_scargle_spectral_unfolding",
+          "rank2_burer_monteiro_3phase_phasor_sensing"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "event_timeline",
+          "schedule_or_plan",
+          "reference_register",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "when",
+        "second-sentence opener": "statutory",
+        "deliverable set": "pptx+py+xlsx"
+      },
+      "fate": "tested 2026-12-13 on platform Response 1 (ag_task14/runs/v4_run1.md): ON_CALL FY2029, 100.0/100 (R211, R212, R213); retired and re-rooted to v5."
+    },
+    {
+      "architecture": "v5",
+      "drawn": "2026-12-13",
+      "driver": "Certifying a pumped-storage hydropower station's Winter 2028/29 bilateral peak-shaving commitment band via a multiplicative three-stage Net Arbitrage Coverage Ratio combines three structural-vs-predictive identification problems across disjoint nested JSON/SQLite/CSV archives: isolating true hydraulic round-trip efficiency from simultaneous alpine catchment inflow endogeneity using overidentified exogenous HVDC submarine cable derates, inverting Pay-As-Bid strategic bid shading via nonparametric Guerre-Perrigne-Vuong estimation to price forward Uniform Marginal Clearing, and solving a forward-looking Bellman dynamic discrete-choice overhaul policy under escalated winter peak wear and liquidated-damages outage penalties.",
+      "skeleton": {
+        "combination_structure": "multiplicative_or_ratio_composition",
+        "decision_form": "go_hold_stop_on_figure",
+        "answer_pattern": "each_correction_alone_flips",
+        "lessons": [
+          "simultaneous_hydro_inflow_iv_efficiency",
+          "first_price_gpv_auction_bid_inversion",
+          "dynamic_discrete_choice_overhaul_availability"
+        ],
+        "mechanisms": [
+          "vestland_psh_simultaneous_alpine_inflow_overidentified_hvdc_2sls",
+          "nordpool_no5_first_price_pay_as_bid_gpv_uniform_clearing_inversion",
+          "francis_pump_turbine_rust_bellman_dynamic_overhaul_availability"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "naive_ignores_what_it_should_depend_on",
+          "residual_by_subgroup"
+        ],
+        "moves": [
+          "overidentified_hvdc_2sls_gmm",
+          "nonparametric_gpv_bid_shading_inversion",
+          "bellman_nfxp_ccp_structural_overhaul"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "event_timeline",
+          "second_grain_source",
+          "schedule_or_plan",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "which",
+        "second-sentence opener": "trading",
+        "deliverable set": "json+py+xlsx"
+      },
+      "fate": "tested 2026-12-14 on platform Response 1 (1h 29m, 217 resources): OFF_CALL COMMIT_FULL (ACR=1.3413 vs golden COMMIT_REDUCED 1.0812); Step 3 Rust Bellman DDC stumped Response 1 while Steps 1 and 2 were cracked unprompted; upgraded to v6."
+    },
+    {
+      "architecture": "v6",
+      "drawn": "2026-12-14",
+      "driver": "Certifying a pumped-storage hydropower station's Winter 2028/29 bilateral peak-shaving commitment band via a multiplicative three-stage Net Arbitrage Coverage Ratio combines Lewbel/Rigobon heteroskedasticity-based hydraulic efficiency identification on 12-hour shifts, Krasnokutskaya/Kotlarski common-auction-shock deconvolution, and Rust Bellman DDC overhaul availability.",
+      "skeleton": {
+        "combination_structure": "multiplicative_or_ratio_composition",
+        "decision_form": "go_hold_stop_on_figure",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "heteroskedasticity_iv_structural_efficiency",
+          "auction_unobserved_heterogeneity_kotlarski_inversion",
+          "dynamic_discrete_choice_overhaul_availability"
+        ],
+        "mechanisms": [
+          "vestland_psh_lewbel_rigobon_heteroskedasticity_second_moment_efficiency",
+          "nordpool_no5_krasnokutskaya_kotlarski_common_shock_auction_deconvolution",
+          "francis_pump_turbine_rust_bellman_dynamic_overhaul_availability"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "units_move_together",
+          "residual_by_subgroup"
+        ],
+        "moves": [
+          "lewbel_rigobon_heteroskedasticity_iv",
+          "kotlarski_re_mle_auction_deconvolution",
+          "bellman_nfxp_ccp_structural_overhaul"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "event_timeline",
+          "second_grain_source",
+          "schedule_or_plan",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "which",
+        "second-sentence opener": "trading",
+        "deliverable set": "json+py+xlsx"
+      },
+      "fate": "tested 2026-12-14 on platform Response 1 (1h 50m, 264 resources, ag_task14/runs/v6_run1.md): ON_CALL COMMIT_REDUCED, 100/100 (cracked via R229 pairwise hourly cross-product IV + paired-day diff, R230 prose-telegraphed GH RE-MLE, R231 prose-telegraphed Rust NFXP); completely re-rooted to v7 with zero-prose-hint data-engineering conformation architecture."
+    },
+    {
+      "architecture": "v7",
+      "drawn": "2026-12-14",
+      "driver": "Setting an Iberian grid-storage operator's 2028/29 Fast-Reserve Allocation Dial and VPP Firm Accreditation Tier turns on upgrading three independent conformation modules of a 1,920-line legacy telemetry ETL: recovering continuous-time wind-to-imbalance-price quadratic covariation directly on asynchronous event timestamps via Hayashi-Yoshida / high-pass Malliavin-Mancino Fourier estimation without bucket-resampling Epps bias or coarse-bar OU/diurnal distortion, separating smooth synoptic log-OU wind-ramp volatility from submerged storm-coupled contingency trips via Smooth-SVJ EM / ECF deconvolution instead of static or rolling Z-score thresholds, and estimating within-substation VPP firm response across GDPR-anonymized DSO and OEM registries via exact bipartite-permutation Lahiri-Larsen / Joint EM fixed effects instead of greedy, Hungarian 1-to-1, or between-block matching.",
+      "skeleton": {
+        "combination_structure": "policy_dial_or_rule_optimization",
+        "decision_form": "reconciled_record_or_table",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "asynchronous_epps_hayashi_yoshida_covariation",
+          "stochastic_vol_submerged_jump_deconvolution",
+          "bipartite_record_linkage_lahiri_larsen_fe"
+        ],
+        "mechanisms": [
+          "iberred_async_scada_mibel_epps_hayashi_yoshida_fourier_covariation",
+          "ree_10min_ace_log_ou_svj_submerged_contingency_deconvolution",
+          "gdpr_dso_oem_bipartite_permutation_lahiri_larsen_within_fe"
+        ],
+        "detection": [
+          "naive_depends_on_what_it_should_not",
+          "residual_by_subgroup",
+          "conflict_marker_in_linked_pairs"
+        ],
+        "moves": [
+          "hayashi_yoshida_fourier_async_covariation",
+          "svj_kernel_ecf_deconvolution",
+          "lahiri_larsen_bipartite_permutation_fe"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "event_timeline",
+          "reference_register",
+          "schedule_or_plan",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "what",
+        "second-sentence opener": "dispatch",
+        "deliverable set": "csv+py+xlsx"
+      },
+      "fate": "tested 2026-12-15 on platform Response 1 (ag_task14/runs/v7_run1.md): OFF_CALL FCR_30MW|VPP_30MW|MID vs golden FCR_50MW|VPP_30MW|MID; Step 2 (L161 smooth log-OU SVJ submerged contingency jump deconvolution) defeated Response 1 completely (0/25; 24-tick MAD 4.0-sigma 11.99 MW + Bipower 13.26 MW vs golden 29.10 MW; Holistic Audit v6 correctness=passed & determinism=pinned), while Step 1 (R233 plain Hayashi-Yoshida) and Step 3 (R234 small-block m<=6 all-permutation bipartite EM) were cracked unprompted for 60.0/100 triage / 0.61 holistic v6 (>= 0.50 bar); upgraded to v8 retaining L161, IberRed world, sealed ETL, and convex dial spine while replacing Steps 1 & 3 with coupled continuous-time bivariate OU embedding and Maddala-Nelson two-sided stochastic short-side disequilibrium."
+    },
+    {
+      "architecture": "v8",
+      "drawn": "2026-12-15",
+      "driver": "Setting an Iberian grid-storage operator's 2028/29 Fast-Reserve Allocation Dial and VPP Firm Accreditation Tier turns on upgrading three independent conformation modules of a ~1,960-line legacy telemetry ETL: recovering instantaneous continuous-time wind-to-imbalance-price diffusion covariance from 15-minute point-sampled telemetry via coupled bivariate OU matrix-logarithm and Lyapunov embedding instead of discrete VAR(1)/VAR(4) or diagonal OU, separating smooth synoptic log-OU wind-ramp volatility from submerged storm-coupled contingency trips via Smooth-SVJ EM / ECF deconvolution instead of local MAD truncation or Bipower Variation, and estimating structural VPP peak-shaving capability prior to stochastic local feeder thermal curtailment via Maddala-Nelson two-sided short-side disequilibrium MLE / exact truncated-normal EM instead of OLS, low-load slicing, polynomial interactions, quantile regression, SFA, or ordinary mixtures of experts.",
+      "skeleton": {
+        "combination_structure": "policy_dial_or_rule_optimization",
+        "decision_form": "reconciled_record_or_table",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "continuous_time_coupled_ou_embedding",
+          "stochastic_vol_submerged_jump_deconvolution",
+          "maddala_nelson_short_side_disequilibrium"
+        ],
+        "mechanisms": [
+          "iberred_15min_coupled_bivariate_ou_matrix_log_lyapunov_diffusion",
+          "ree_10min_ace_log_ou_svj_submerged_contingency_deconvolution",
+          "dso_vpp_maddala_nelson_two_sided_stochastic_short_side_disequilibrium"
+        ],
+        "detection": [
+          "naive_depends_on_what_it_should_not",
+          "residual_by_subgroup",
+          "layout_or_physics"
+        ],
+        "moves": [
+          "coupled_ou_matrix_log_lyapunov_embedding",
+          "svj_kernel_ecf_deconvolution",
+          "maddala_nelson_short_side_mle"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "event_timeline",
+          "reference_register",
+          "schedule_or_plan",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "what",
+        "second-sentence opener": "dispatch",
+        "deliverable set": "csv+py+xlsx"
+      },
+      "fate": "tested 2026-12-15 on platform Response 1 (ag_task14/runs/v8_run1.md) and real platform Holistic Audit v6: OFF_CALL FCR_30MW|VPP_20MW|MID vs golden FCR_50MW|VPP_30MW|MID, scored 0.38 (< 0.50 PASS on difficulty: Step 2 L162 0/25, Step 3 L163 0/22 & platform-certified pinned, Recommendation 0/15; Step 1 R238 CT-OU cracked 25/25); platform Holistic Audit v6 returned failed solely on Part B determinism at Step 2 (not_pinned because Schedule Sec. 2.2 lacked a held-out business acceptance test and uniform-p SVJ landed at 23.45 MW < 25.1 MW); upgraded to v9 fixing Step 2 determinism per platform prescription (constant-rate smooth 30h synoptic fronts + Exact State-Space HMM-SVJ + held-out Q4 2027 Gaussian diffusion acceptance test in Schedule Sec. 2.2) and replacing cracked Step 1 (R238) with rational-expectations storage Euler equilibrium and Lucas-critique permanent lock-up."
+    },
+    {
+      "architecture": "v9",
+      "drawn": "2026-12-16",
+      "driver": "Setting an Iberian grid-storage operator's 2028/29 Fast-Reserve Allocation Dial and VPP Firm Accreditation Tier turns on upgrading three independent conformation modules of a ~1,978-line legacy telemetry ETL: recovering the Lucas-critique permanent storage lock-up price impact from 15-minute wind-SCADA and MIBEL imbalance prices via forward-looking rational-expectations storage Euler GMM / predetermined-supply 2SLS / LIML / lagged-state Campbell-Shiller projection instead of backward-looking OLS, ARDL, VAR(3) IRF, naive forward OLS, or 2-step VAR plug-in; separating smooth 30-hour synoptic log-OU wind-ramp volatility from submerged discrete contingency trips via Exact State-Space HMM-SVJ / converged smooth-kernel SVJ-EM pinned by held-out Q4 2027 Gaussian diffusion calibration instead of Bipower, MedRV, MinRV, Tripower, or local truncation; and estimating structural VPP peak-shaving capability prior to stochastic local feeder thermal curtailment via Maddala-Nelson two-sided short-side disequilibrium MLE / exact truncated-normal EM instead of OLS, deterministic-kink NLLS, polynomial interactions, quantile regression, SFA, or ordinary mixtures of experts.",
+      "skeleton": {
+        "combination_structure": "policy_dial_or_rule_optimization",
+        "decision_form": "reconciled_record_or_table",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "rational_expectations_storage_euler",
+          "stochastic_vol_submerged_jump_deconvolution",
+          "maddala_nelson_short_side_disequilibrium"
+        ],
+        "mechanisms": [
+          "iberred_15min_rational_expectations_storage_euler_permanent_lockup",
+          "ree_10min_ace_hmm_svj_q4_calibrated_submerged_contingency_deconvolution",
+          "dso_vpp_maddala_nelson_two_sided_stochastic_short_side_disequilibrium"
+        ],
+        "detection": [
+          "back_test_on_held_out_period",
+          "residual_by_subgroup",
+          "layout_or_physics"
+        ],
+        "moves": [
+          "rational_expectations_euler_gmm_inversion",
+          "svj_kernel_ecf_deconvolution",
+          "maddala_nelson_short_side_mle"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "event_timeline",
+          "reference_register",
+          "schedule_or_plan",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "what",
+        "second-sentence opener": "dispatch",
+        "deliverable set": "csv+py+xlsx"
+      },
+      "fate": "tested 2026-12-16 on platform Response 1 (3h 3m, 297 resources, ag_task14/runs/v9_run1.md) and real platform Holistic Audit v6: passed Part A correctness, Step 2 determinism (pinned, R245 solved 28.32 MW), and Step 3 determinism + stumping (2-for-2 stump 4/26 via IRW-NLLS 24.71 MW VPP_20MW + Rec 0/15, minor non-blocking note to state Sec. 2.3 selection rule), but failed on Step 1 Part B determinism (not_pinned: ARDL 124.95 LOW and expected-wind 136.7 LOW passing Q4 p=0.77 vs Euler 195.6 MID; Strategy #49 proximity note) yielding provisional 0.63 (0.49 if Step 1 pinned); upgraded to v10 replacing Step 1 with virgin Morley-Nelson-Zivot correlated UC-UR trend-cycle decomposition pinned by joint BIC + Ljung-Box(24) whiteness."
+    },
+    {
+      "architecture": "v10",
+      "drawn": "2026-12-16",
+      "driver": "Setting an Iberian grid-storage operator's 2028/29 Fast-Reserve Allocation Dial and VPP Firm Accreditation Tier turns on upgrading three independent conformation modules of a ~1,978-line legacy telemetry ETL: recovering the stationary population dispersion of the intraday arbitrageable price cycle via joint Morley-Nelson-Zivot correlated unobserved-components (UC-UR) maximum likelihood (exact Kalman/ARIMAX(2,1,2) bijection & Whittle spectral MLE pinned by joint BIC + Ljung-Box(24) whiteness) instead of orthogonal UC-0 state-space defaults, Beveridge-Nelson filtered SD, legacy OLS residuals, or ad-hoc filters; separating smooth 30-hour synoptic log-OU wind-ramp volatility from submerged discrete contingency trips via Exact State-Space HMM-SVJ / converged smooth-kernel SVJ-EM pinned by held-out Q4 2027 Gaussian diffusion calibration instead of Bipower, MedRV, MinRV, Tripower, or local truncation; and estimating structural VPP peak-shaving capability prior to stochastic local feeder thermal curtailment via Maddala-Nelson two-sided short-side disequilibrium MLE / exact truncated-normal EM pinned by BIC and unbiased crossing-region residuals instead of OLS, deterministic-kink NLLS, IRW-NLLS, polynomial interactions, quantile regression, SFA, or ordinary mixtures of experts.",
+      "skeleton": {
+        "combination_structure": "policy_dial_or_rule_optimization",
+        "decision_form": "reconciled_record_or_table",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "correlated_trend_cycle_uc_ur",
+          "stochastic_vol_submerged_jump_deconvolution",
+          "maddala_nelson_short_side_disequilibrium"
+        ],
+        "mechanisms": [
+          "iberred_15min_morley_nelson_zivot_correlated_uc_ur_arbitrage_cycle",
+          "ree_10min_ace_hmm_svj_q4_calibrated_submerged_contingency_deconvolution",
+          "dso_vpp_maddala_nelson_two_sided_stochastic_short_side_disequilibrium"
+        ],
+        "detection": [
+          "back_test_on_held_out_period",
+          "residual_by_subgroup",
+          "layout_or_physics"
+        ],
+        "moves": [
+          "morley_nelson_zivot_correlated_uc_mle",
+          "svj_kernel_ecf_deconvolution",
+          "maddala_nelson_short_side_mle"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "event_timeline",
+          "reference_register",
+          "schedule_or_plan",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "what",
+        "second-sentence opener": "dispatch",
+        "deliverable set": "csv+py+xlsx"
+      },
+      "fate": "tested 2026-12-16/17 on platform Response 1 (v10 Pass 1 scored 0.45 widened / 0.32 golden band with Step 2 unpinned; after SF10 PDF pin, Pass 2 cracked Step 1 UC-UR via JAX Kalman MLE R250 and Step 2 via cap-constrained multiplicative SV R251 to ~50-57/100 while refusing to certify on Q4 hard-removal semantics); retired completely and re-rooted fresh to v11 (Mittelland Netzwerke AG, Switzerland, CHF, root_cause_reconciled_bridge / ranked_causes_bridge)."
+    },
+    {
+      "architecture": "v11",
+      "drawn": "2026-12-17",
+      "driver": "Ranking a Swiss distribution utility's three FY2028/29 reliability-penalty root causes and assigning each subsystem's capital posture band turns on upgrading three independent estimation modules of a ~1,250-line legacy conformation ETL: disaggregating behind-the-meter Heat-Pump, Commercial HVAC, and Night-EV substation loads via three-way nonnegative CP/PARAFAC tensor factorization (Kruskal uniqueness) instead of rotationally non-unique 2D NMF or confounded HDD-OLS; recovering frictionless commercial peak-demand elasticity at a 500 kW lump-sum capacity notch via Kleven-Waseem dominated-region optimization-friction inversion instead of uncorrected Saez bunching or tariff-tier OLS; and recovering rural feeder >3.0-hour statutory outage exceedance exposure from polled active-fault counts via non-homogeneous M_t/G/infinity storm-convolved duration-tail deconvolution instead of Little-law Exponential M/M/inf, contemporaneous weather GLMs, or stationary/calendar-detrended autocovariance.",
+      "skeleton": {
+        "combination_structure": "root_cause_reconciled_bridge",
+        "decision_form": "ranked_causes_bridge",
+        "answer_pattern": "naive_leader_drops_winner_climbs",
+        "lessons": [
+          "three_way_parafac_enduse_unmixing",
+          "tariff_notch_bunching_dominated_region_friction",
+          "nonhomogeneous_mginf_duration_tail_deconvolution"
+        ],
+        "mechanisms": [
+          "mittelland_substation_3way_cp_parafac_heatpump_unmixing",
+          "swiss_500kw_leistungstarif_kleven_waseem_dominated_region_friction",
+          "alpine_foehn_nonhomogeneous_mginf_storm_convolved_outage_tail"
+        ],
+        "detection": [
+          "layout_or_physics",
+          "selection_rule_in_the_record",
+          "second_source_at_other_grain"
+        ],
+        "moves": [
+          "three_way_nonnegative_cp_parafac_unmixing",
+          "kleven_waseem_notch_bunching_friction_inversion",
+          "nonhomogeneous_mginf_convolution_autocov_deconvolution"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "schedule_or_plan",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "which",
+        "second-sentence opener": "engineering",
+        "deliverable set": "csv+py+xlsx"
+      },
+      "fate": "tested 2026-12-17 on platform Response 1: not stumped across Mittelland CP/PARAFAC, Kleven-Waseem 500 kW notch, and M_t/G/inf; retired completely and re-rooted fresh to v12 (Warta-Baltyk Sieci S.A., Poland, PLN, multigate_banded_rule_profile / dial_or_cap_setting)."
+    },
+    {
+      "architecture": "v12",
+      "drawn": "2026-12-17",
+      "driver": "Setting a Polish regional transmission operator FY2028/29 firm reserve escalation dial and three-gate adequacy profile requires upgrading three independent analytical modules of a legacy conformation ETL: recovering grid-scale BESS marginal cycling-degradation cost at rated 0.80 C discharge via exact Pontryagin KKT complementary-slackness arcs and Keshavarz-Wang-Boyd convex KKT inverse QP instead of realized daily arbitrage spreads, all-cycle regressions, or low-quantile spread cutoffs; recovering causal nodal congestion relief and peaking-capacity offset from a uniform 18-of-72 220 kV trunk-line permitting lottery via Borusyak-Hull counterfactual multi-hop graph permutation recentering instead of exogenous-lottery OLS, rich static graph controls, or linear endpoint interpolation; and recovering the designated strategic thermal reserve fleet physical avoidable generation cost and heat rate via Hortacsu-Puller multi-unit uniform-price residual-demand slope inversion instead of fuel/CO2 offer regressions, single-unit Pay-As-Bid GPV, sister-unit outage slicing, linear inframarginal-MW extrapolation, or fringe benchmarks.",
+      "skeleton": {
+        "combination_structure": "multigate_banded_rule_profile",
+        "decision_form": "reconciled_record_or_table",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "inverse_convex_qp_bess_kkt_degradation",
+          "recentered_multihop_transmission_lottery_exposure",
+          "multi_unit_uniform_auction_residual_demand_inversion"
+        ],
+        "mechanisms": [
+          "warta_baltyk_bess_pontryagin_kkt_kwb_inverse_qp_cycling_wear",
+          "pomerania_220kv_multihop_lottery_borusyak_hull_graph_recentering",
+          "tge_regional_multi_unit_uniform_auction_hortacsu_puller_rd_inversion"
+        ],
+        "detection": [
+          "layout_or_physics",
+          "selection_rule_in_the_record",
+          "naive_depends_on_what_it_should_not"
+        ],
+        "moves": [
+          "pontryagin_kkt_and_kwb_inverse_qp",
+          "borusyak_hull_graph_permutation_recentering",
+          "hortacsu_puller_residual_demand_slope_inversion"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "schedule_or_plan",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "what",
+        "second-sentence opener": "planners",
+        "deliverable set": "json+py+xlsx"
+      },
+      "fate": "tested 2026-12-17 on platform Response 1 (43m, 216 resources, ag_task14/runs/v12_run1.md): ON_CALL DIAL_220MW (Gate A cracked via interior-pair Pontryagin KKT OLS R259 at 180.16 vs 180.80; Gate B cracked via 4,000-draw MC Borusyak-Hull 2SLS R260 at 160.65 vs 153.95; Gate C estimator stumped via flat high-wind base-shift shortcut L173 at 352.93 vs 333.52 (+19.4 PLN/MWh, outside band) yet rescued on call by overly wide +-40 Tier-2 bucket [295, 375)); retired completely and re-rooted fresh to v13 (Reseau Sambre-Meuse S.A., Wallonia Belgium, EUR, single_figure_and_uncertainty_bound / forecast_figure_with_range / how-many)."
+    },
+    {
+      "architecture": "v13",
+      "drawn": "2026-12-17",
+      "driver": "Sizing how many modular 20 MVA primary substation reinforcement bays a Wallonian distribution operator must energize for FY2028/29 to keep regional energy losses within a 5.00 percent ceiling combines three disjoint non-additive structural inferences: recovering true simultaneous AC load-voltage elasticity and voltage-adjusted copper loss via Darmois-Skitovich fourth-order cross-cumulant GMM and non-Gaussian simultaneous MLE instead of high-R-squared OLS, splines, XGBoost, or dead lagged/Lewbel IVs; recovering fleet-average bay loss-reduction yield via Imbens-Newey scale-invariant non-separable control-function ASF integration instead of OLS, overidentified 2SLS/LIML/GMM passing strong F and Hansen J-tests, or naive additive control functions; and recovering winter peak thermal-overload rerouting loss amplification via exact 256-state partition-function Ising-Gibbs MRF MLE with shared-shock Gauss-Hermite integration instead of marginal logit/XGBoost, shared-day-shock GLMM, static-neighbor plug-in, or naive Besag pseudo-likelihood.",
+      "skeleton": {
+        "combination_structure": "single_figure_and_uncertainty_bound",
+        "decision_form": "forecast_figure_with_range",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "nongaussian_simultaneous_voltage_load_ica",
+          "nonseparable_triangular_control_function_asf",
+          "ising_gibbs_mrf_cascade_susceptibility"
+        ],
+        "mechanisms": [
+          "sambre_meuse_nongaussian_simultaneous_voltage_load_cumulant_ica_mle",
+          "wallonia_20mva_bay_imbens_newey_nonseparable_control_function_asf",
+          "hainaut_namur_3regular_8node_ising_gibbs_mrf_shared_shock_cascade"
+        ],
+        "detection": [
+          "layout_or_physics",
+          "residual_by_subgroup",
+          "units_move_together"
+        ],
+        "moves": [
+          "nongaussian_simultaneous_cumulant_ica_mle",
+          "imbens_newey_control_function_asf",
+          "exact_partition_ising_gibbs_gh_mle"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "event_timeline",
+          "reference_register",
+          "schedule_or_plan",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "how-many",
+        "second-sentence opener": "capital",
+        "deliverable set": "csv+py+xlsx"
+      },
+      "fate": "retired prior to upload on 2026-12-17 under the planted model race ban; re-rooted cleanly to v14 on real public EIA+NOAA federal energy datasets."
+    },
+    {
+      "architecture": "v14",
+      "drawn": "2026-12-17",
+      "driver": "Evaluating whether a regional bulk electric grid meets its reference reserve margin under a 1-in-10 summer peak combines three genuinely distinct empirical analyses on public federal archives: cross-agency entity and vintage reconciliation separating non-storage behind-the-fence self-use from wholesale storage charging losses and empirically discounting interconnection queues by realized multi-vintage completion rates; evening net-load peak definition and chronological energy-limited water-filling dispatch for short-duration battery peak-shaving constrained by empirical fleet duration and BA/MWH round-trip efficiency; and coincident multi-zone weather-normalized load growth modeling replayed across three decades of historical weather years to quantify the 90/10 peak demand distribution.",
+      "skeleton": {
+        "decision_form": "forecast_figure_with_range",
+        "combination_structure": "single_figure_and_uncertainty_bound",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "step_kinds": [
+          "reconciliation_or_entity_linkage",
+          "definition_or_measurement_judgment",
+          "model_or_estimator_choice"
+        ],
+        "lessons": [
+          "behind_the_fence_disposition_and_queue_realization",
+          "net_load_coincidence_and_storage_duration_shaving",
+          "coincident_multizone_weather_tail_replay"
+        ],
+        "mechanisms": [
+          "eia_schedule7_nonstorage_btf_and_vintage_queue_rates",
+          "eia930_evening_net_load_solar_and_waterfill_bess",
+          "eia930_8zone_noaa_31yr_weather_normalized_peak"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "naive_ignores_what_it_should_depend_on",
+          "residual_by_subgroup"
+        ],
+        "moves": [
+          "cross_agency_disposition_and_vintage_queue_reconciliation",
+          "net_load_peak_coincidence_and_waterfilling_storage_dispatch",
+          "multizone_weather_normalization_and_empirical_replay"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "exogenous_long_record",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "whether",
+        "second-sentence opener": "resource",
+        "deliverable set": "csv+py+xlsx"
+      },
+      "fate": "tested 2026-12-18 on platform Response 1 (ag_task14/runs/v14_run1.md) and isolated Holistic Audit v6 (ag_task14/runs/holistic_check_v6.md): OFF_CALL MODERATE_DEFICIT/TARGETED_RFP (+9.014% PRM, +4.581 GW) vs golden SEVERE_DEFICIT/EMERGENCY_PROCUREMENT (+3.23%, +10.39 GW), but Holistic Audit v6 returned failed (determinism not_pinned on Step 1 empirical queue attrition; R267 Schedule 7 BTF + battery exemption, R268 EIA-930 net-load + Solar witho coalescing, R269 8-zone NOAA Year-FE OLS weather replay yielded 0.68 counterfactual >= 0.50); retired and re-rooted fresh to v15 (North Island System Reliability Panel, New Zealand, NZD, single_figure_and_uncertainty_bound / act_if_interval_clears_line / docx+py+xlsx)."
+    }
+  ],
+  "differentiation": {},
+  "architecture_spent": false,
+  "skeleton": {
+    "decision_form": "act_if_interval_clears_line",
+    "combination_structure": "single_figure_and_uncertainty_bound",
+    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "step_kinds": [
+      "reconciliation_or_entity_linkage",
+      "attribution_or_causal_analysis",
+      "decision_or_tradeoff_analysis"
+    ],
+    "lessons": [
+      "coupled_gas_electric_fuel_deliverability_closure",
+      "adjustment_cost_horizon_mismatched_iv",
+      "cascaded_hydro_sluice_transit_tailwater_dispatch"
+    ],
+    "mechanisms": [
+      "taranaki_field_decline_priority_citygate_ugs_pressure_heatrate_closure",
+      "nz_hvdc_multiday_maintenance_industrial_furnace_curtailment_reconstitution",
+      "waikato_8station_taupo_sluice_transit_lag_tailwater_cascade_dispatch"
+    ],
+    "detection": [
+      "conservation_residual_sign",
+      "natural_experiment_in_record",
+      "layout_or_physics"
+    ],
+    "moves": [
+      "reservoir_decline_priority_gas_heatrate_closure",
+      "sustained_outage_horizon_curtailment_reconstitution",
+      "hydraulic_rating_transit_tailwater_cascade_dispatch"
+    ],
+    "file_roles": [
+      "governing_standard",
+      "primary_record",
+      "second_grain_source",
+      "reference_register",
+      "exogenous_long_record",
+      "calendar_or_closures",
+      "unused_distractor"
+    ]
+  },
+  "registered": "2026-12-18T07:29:51Z"
+}

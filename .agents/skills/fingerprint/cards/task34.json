@@ -1,0 +1,459 @@
+{
+  "task": "task34",
+  "date": "2026-12-12",
+  "drawn": "2026-12-12",
+  "domain": "banking-credit-financial-risk",
+  "subdomain": "credit-scoring-pd-modeling",
+  "objective": "forecasting",
+  "shape": "05",
+  "answer_shape": "allocation-sensitivity",
+  "weight": "synthesis",
+  "areas": [
+    "assembly-reconciliation",
+    "missingness-measurement",
+    "modeling",
+    "forecasting",
+    "self-verification"
+  ],
+  "chain_signature": [
+    "assembly-reconciliation",
+    "missingness-measurement",
+    "modeling",
+    "missingness-measurement",
+    "modeling",
+    "forecasting",
+    "forecasting",
+    "self-verification"
+  ],
+  "gap": [
+    "population",
+    "time"
+  ],
+  "pattern": [
+    "none"
+  ],
+  "generators": [
+    "G3",
+    "G4",
+    "G13"
+  ],
+  "gate_g": "binding_constraint",
+  "decision_type": "allocation_to_total",
+  "answer_unit": "set_of_items",
+  "stump_strategy": "classification_error",
+  "stump_class": "analytical",
+  "layer2_family": "estimation_fit",
+  "layer2_pattern": "own:wc-cycle-accrual-tl-hmm-cre-prematurity-kernel",
+  "layer1": [
+    "whitespace_and_case_aliases",
+    "duplicate_export_batches",
+    "mixed_date_and_number_formats",
+    "unlabelled_distractor_files"
+  ],
+  "analyst_test": "A strong analyst who cleans every archive and fits a region-FE working-capital scorecard with annual clearing ratios, a 4-quarter lagged term-loan logit, and a parent-linked same-year commercial property shortfall model still misses all three latent structures and funds Jonkoping, Karlstad and Orebro instead of Linkoping, Uppsala and Malmo.",
+  "domain_test": "Pricing 2027 regional SME credit-expansion sleeves against a 200 bps risk-adjusted net credit spread screen turns on overdraft clearing-cycle off-ledger payables, 4-state ordinal credit-rating HMM deconvolution, and commercial property SPV cross-default under Nordic parent debt maturity walls; swapping to non-credit nouns breaks the Basel PD-LGD spread identity and every book's default mechanics.",
+  "forum": "board_of_directors",
+  "forcing_event": "budget_or_appropriation",
+  "org_family": "financial_institution",
+  "role_family": "finance_controller",
+  "calibration_form": "none",
+  "context_artifact": "filed_standard",
+  "decisive_rule_filed": true,
+  "official_decoy": false,
+  "validated_decoy": false,
+  "shell": {
+    "question form": "where",
+    "second-sentence opener": "credit",
+    "deliverable set": "csv+pptx+xlsx"
+  },
+  "lineage_shells": [
+    {
+      "question form": "whether",
+      "second-sentence opener": "the",
+      "deliverable set": "csv+xlsx"
+    },
+    {
+      "question form": "which",
+      "second-sentence opener": "under",
+      "deliverable set": "csv+xlsx"
+    },
+    {
+      "question form": "which",
+      "second-sentence opener": "it",
+      "deliverable set": "csv+xlsx"
+    },
+    {
+      "question form": "where",
+      "second-sentence opener": "each",
+      "deliverable set": "csv+pptx+xlsx"
+    }
+  ],
+  "world": {
+    "geography": "Sweden (seven regional SME commercial lending desks in Uppsala, Linkoping, Malmo, Umea, Orebro, Jonkoping and Karlstad)",
+    "currency": "SEK",
+    "invented_names": [
+      "Svealand Kredit- och Handelsbank AB",
+      "SKH-2027-CAF",
+      "Svealand 2027 SME Credit Allocation Brief",
+      "Nordic Debt Maturity Register",
+      "Svealand SME Expansion Programme"
+    ],
+    "people": [
+      "Oscar Berg",
+      "Marie Stromberg",
+      "Malte Lindqvist",
+      "Dagmar Hansson"
+    ]
+  },
+  "spine": {
+    "entity": "regional_sme_credit_book",
+    "grain": "overdraft_clearing_cycle_and_quarterly_rating_panel_and_spv_parent_group",
+    "horizon": "2022 to 2026 history, 2027 12-month credit book forecast"
+  },
+  "deliverables": [
+    "regional_pd_and_spread_2027.csv",
+    "svealand_sme_allocation_2027.xlsx",
+    "svealand_credit_committee_2027.pptx"
+  ],
+  "niche": "Swedish regional SME commercial lending credit-scoring and 2027 capital-allocation PD forecasting across overdraft clearing-cycle obligations, quarterly internal term-loan ratings, and parent-linked commercial property SPVs",
+  "driver": "Allocating a fixed SEK 900 million 2027 credit budget across seven regional books against a 200 bps net spread screen requires recovering three unobserved risk states from separate records: off-ledger supplier and tax liabilities accrued since each borrower's own clearing dates on year-end overdraft snapshots, true latent credit grades deconvolved from diverging 2026 symmetric ordinal rating misclassification noise, and commercial property SPV cross-default driven by parent-group unrefinanced debt walls 3 to 15 months ahead of maturity.",
+  "stump": "A competent solver fits a standard overdraft scorecard with annual clearing ratios on working capital, a 4-quarter lagged logistic model on noisy 2026 term-loan grades, and a same-year 2027 parent shortfall model on commercial property SPVs, passing historical calibration yet funding Jonkoping, Karlstad and Orebro instead of Linkoping, Uppsala and Malmo.",
+  "differentiation": {
+    "task34": "Architecture 5 is a surgical Step-1-only legal upgrade replacing Architecture 4's closed OS-02/OS-27 deposit-pool depletion with open uncounted_state_rebuilt_from_own_cycle overdraft clearing-cycle accrual reconstruction while freezing proven 0/25 open Steps 2 and 3 byte-for-byte from Architecture 4."
+  },
+  "skeleton": {
+    "decision_form": "top_k_with_screen_runner_up",
+    "answer_pattern": "each_correction_alone_flips",
+    "lessons": [
+      "uncounted_state_rebuilt_from_own_cycle",
+      "transitions_inflated_by_response_error",
+      "response_before_the_trigger"
+    ],
+    "mechanisms": [
+      "sme_overdraft_unbilled_supplier_and_vat_clearing_cycle_accrual",
+      "symmetric_ordinal_rating_noise_hmm_deconvolution",
+      "spv_parent_pre_maturity_refinancing_shortfall_kernel"
+    ],
+    "detection": [
+      "second_source_at_other_grain",
+      "naive_ignores_what_it_should_depend_on",
+      "record_time_against_event_time"
+    ],
+    "moves": [
+      "fit_on_producing_state_read_at_target",
+      "em_latent_fit",
+      "lead_lag_sum_with_robust_errors",
+      "variant_sweep_holds_call"
+    ],
+    "file_roles": [
+      "governing_standard",
+      "primary_record",
+      "second_grain_source",
+      "panel_or_survey_sample",
+      "reference_register",
+      "schedule_or_plan",
+      "early_readout_decoy",
+      "unused_distractor"
+    ]
+  },
+  "architecture": 5,
+  "architecture_spent": false,
+  "lineage": [
+    {
+      "architecture": "v1",
+      "fate": "spent 2026-12-09: platform run 1 of the cut at 7af4d80 filed the golden's six release, hold and top-up actions; it built both stumps on sight (payments in advance as a first passage, R119; the interest-only conversion wave on months since expiry and the reset shock, R120), missed steps 2 and 3 on their figures and still held the call, because the lines were priced against the hurried cohort route and a structural model one notch short landed between the band edge and the line",
+      "driver": "Each unit's forward loss is a rate times a severity, and two of the rate's inputs sit in states the history never held for a full window: an event that counts only after a per-unit reserve is exhausted, so it is a first passage through that reserve at a return rate that falls with the time stopped; and a shock that starts at each unit's own scheduled changeover and scales with the size of its step, so the window's rate follows the changeover schedule and not the stock; the severity is a kinked payoff on a value whose spread around its last measurement widens with the measurement's age, priced on the basis the governing standard files.",
+      "skeleton": {
+        "decision_form": "go_hold_stop_on_figure",
+        "answer_pattern": "naive_set_overfunds",
+        "lessons": [
+          "stopped_units_return",
+          "turnover_not_stock_driver",
+          "support_effect",
+          "nonlinear_functional_of_path"
+        ],
+        "mechanisms": [
+          "payments_in_advance_absorb_missed_repayments",
+          "resume_hazard_falls_with_months_stopped",
+          "interest_only_conversion_wave_at_a_larger_step_up",
+          "value_strays_from_an_ageing_valuation",
+          "shortfall_kinked_in_sale_proceeds"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "naive_ignores_what_it_should_depend_on",
+          "residual_by_subgroup"
+        ],
+        "moves": [
+          "simulate_with_fitted_inputs",
+          "censored_survival_model",
+          "measure_response_shape_from_events",
+          "compute_on_joint_path",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "exogenous_long_record",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "whether",
+        "second-sentence opener": "the",
+        "deliverable set": "csv+xlsx"
+      },
+      "answer": "At 31 December 2026 top up First home (2027 expected credit loss AUD 2.626 million against 1.250 million carried) and Construction and land (0.781 against 0.470), release on Rural and lifestyle (1.983 against 3.200), and hold Variable owner-occupier (0.635 against 0.640), Investor (5.140 against 5.300) and Eastlake legacy (0.357 against 0.380), each inside the policy's 20 per cent tolerance; read straight off the books' default history, 2027 would top up Variable owner-occupier and release Investor, and loss given default read off the loss record instead of on the policy's filed basis would release Eastlake legacy as well."
+    },
+    {
+      "architecture": "v2",
+      "fate": "spent 2026-12-11: platform run 1 of the cut at e6aafa9 filed the golden's set (Eastern district, Agri services and Online personal move); it transported the Northern flood profile on sight (R134), rebuilt each borrower's net foreign-currency share with a lagged dollar response (R135, figures above band) and seasoned the young books on a mature book's hazard with a fitted ratio (R136, figures below band); every fitted route landed on the golden's side of its line, so the call held",
+      "driver": "Each member's forward event rate is a base rate on a shared age curve times a forward factor no history of the member itself shows. For two members a shock's excess builds for more than a year and then fades, so the window's rate is read at months the latest shock has not reached on an earlier shock's whole profile, scaled on the latest shock's first months; a level shift held at its latest value keeps the rising member out and the faded one in. For two others a driver's move acts on each unit in proportion to its own signed exposure, recorded only in a linked transaction record, and multiplicatively, so a member-level linear sensitivity averages the opposite responses to a small net while the member's rate rises.",
+      "skeleton": {
+        "decision_form": "set_over_threshold",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "analog_event_calibration",
+          "customer_specific_response",
+          "exposure_seen_only_in_linked_record",
+          "effect_fade_with_time"
+        ],
+        "mechanisms": [
+          "flood_excess_builds_then_fades_by_months_since_event",
+          "earlier_flood_profile_scaled_on_latest_flood_months",
+          "exporters_and_importers_respond_oppositely_to_the_exchange_rate",
+          "borrower_foreign_currency_share_from_account_flows",
+          "seasoning_curve_read_at_forward_ages"
+        ],
+        "detection": [
+          "natural_experiment_in_record",
+          "residual_by_subgroup",
+          "second_source_at_other_grain"
+        ],
+        "moves": [
+          "excess_hazard_on_base_table",
+          "measure_response_shape_from_events",
+          "rate_on_driver_exposure",
+          "fit_on_producing_state_read_at_target",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "exogenous_long_record",
+          "event_timeline",
+          "unused_distractor"
+        ]
+      },
+      "shell": {
+        "question form": "which",
+        "second-sentence opener": "under",
+        "deliverable set": "csv+xlsx"
+      },
+      "answer": "At 31 December 2026 move the Eastern district, Agri services and Online personal books to lifetime measurement and keep the Northern district, Trade business and Green books on twelve months: the Eastern flood's excess is still building into 2027 on the Northern flood's profile, and Agri services' exporters outweigh its importers after the dollar's 2026 rise; read as a level shift held flat, the floods would move the Northern book and keep the Eastern, and read through one book-wide sensitivity to the dollar, Agri services would stay on twelve months.",
+      "niche": "which of a New Zealand mutual bank's six lending books move to lifetime expected-loss measurement at 31 December 2026, each book's 2027 twelve-month default rate against one and a half times the rate its loans were approved at: two district books after floods, read at the months the latest flood has not reached on the earlier flood's whole profile; two business books after the 2026 rise in the dollar, read borrower by borrower through each one's own share of foreign-currency trade in its business accounts; and two young books read on the bank's seasoning curve",
+      "decision_type": "designation_set",
+      "subdomain": "expected-credit-loss-provisioning",
+      "world": {
+        "geography": "New Zealand; an invented mutual bank, its books and its people are fictional",
+        "currency": "NZD",
+        "org_type": "mutual bank, six lending books, about 52,000 performing loans and NZD 750 million",
+        "invented_names": [
+          "Kowhai Mutual Bank"
+        ],
+        "people": [
+          "Mackenzie Duncan",
+          "Philip Fowler",
+          "Lisa Bird",
+          "Trevor McGrath"
+        ]
+      }
+    },
+    {
+      "architecture": "v3",
+      "date": "2026-12-11",
+      "subdomain": "stress-testing-capital",
+      "objective": "forecasting",
+      "shape": "03",
+      "answer_shape": "composite-score",
+      "weight": "measurement",
+      "areas": null,
+      "gap": [
+        "time",
+        "population"
+      ],
+      "generators": [
+        "G7",
+        "G6",
+        "G3"
+      ],
+      "gate_g": "method_or_model_selection",
+      "decision_type": "pick_one_of_n",
+      "stump_strategy": "forecast_method_backtest",
+      "forum": "executive_team",
+      "forcing_event": "period_close",
+      "org_family": "cooperative_or_member_body",
+      "role_family": "portfolio_manager",
+      "calibration_form": "none",
+      "context_artifact": "published_series",
+      "driver": "Each member's return is a margin less a forward loss rate times a severity, over a tail capital charge set by a correlation; each input is read on a record whose naive reading is biased for a different reason. The forward event rate comes from signals whose class mix moved and one of whose rates within the classes moved with it, so neither a posterior fitted on the history nor the history's class rates carried whole transport, and only a test of which rates carry on the new unlabelled counts identifies the mix; the severity comes from a heavily smoothed value series whose own autocorrelation cannot separate the smoothing from momentum and whose lag is larger locally than on the national pair that identifies the smoothing, so the smoothing transports and the national gap does not; and the correlation comes from event counts whose dispersion is mostly counting noise in the small early years.",
+      "skeleton": {
+        "decision_form": "rank_n_name_one",
+        "answer_pattern": "each_correction_alone_flips",
+        "lessons": [
+          "unlabelled_pool_apportioned_by_varying_mix",
+          "validation_cannot_see_condition",
+          "record_algorithm_inversion",
+          "shared_group_event_covariance",
+          "variance_beyond_sampling_noise"
+        ],
+        "mechanisms": [
+          "distress_share_moves_and_one_trigger_class_rate_moves_with_it",
+          "skip_payment_holiday_suppresses_dishonours_among_the_distressed",
+          "which_class_rates_transport_tested_on_unlabelled_pattern_counts",
+          "appraisal_index_partial_adjustment_confounded_with_market_momentum",
+          "smoothing_identified_on_national_pair_local_lag_larger_than_national",
+          "default_count_dispersion_mostly_binomial_in_small_early_years",
+          "one_factor_asset_correlation_from_binomial_mixture_of_counts"
+        ],
+        "detection": [
+          "naive_ignores_what_it_should_depend_on",
+          "unchanged_signal_diverges",
+          "second_source_at_other_grain",
+          "naive_depends_on_what_it_should_not"
+        ],
+        "moves": [
+          "prior_shift_reestimate_on_unlabelled",
+          "em_latent_fit",
+          "invert_recording_algorithm",
+          "variance_components",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "exogenous_long_record",
+          "quotes_or_costs",
+          "unused_distractor"
+        ]
+      },
+      "world": {
+        "geography": "Saskatchewan, Canada; an invented credit union, its books and its people are fictional",
+        "currency": "CAD",
+        "org_type": "credit union (a member-owned cooperative), five lending books, about 25,000 performing loans",
+        "invented_names": [
+          "Larkspur Prairie Credit Union"
+        ],
+        "people": [
+          "Regina Delacruz",
+          "Kevin Clark",
+          "Monica Johnson",
+          "Richard Porter",
+          "Margaret Bennett",
+          "Matthew Raymond",
+          "Lisa Johnston",
+          "Charles Sparks",
+          "Jacqueline Levy"
+        ]
+      },
+      "outcome": "REDESIGN (arch3 Response 1 scored 0.58; S2 appraisal de-smoothing R144 and S3 Vasicek binomial-mixture MLE R145 solved on sight; only S1 missed)"
+    },
+    {
+      "architecture": "v4",
+      "date": "2026-12-11",
+      "subdomain": "credit-scoring-pd-modeling",
+      "objective": "forecasting",
+      "shape": "13",
+      "answer_shape": "allocation-sensitivity",
+      "weight": "modeling",
+      "gap": [
+        "population",
+        "time"
+      ],
+      "generators": [
+        "G8",
+        "G4",
+        "G13"
+      ],
+      "gate_g": "forecasting",
+      "decision_type": "allocation_to_total",
+      "stump_strategy": "classification_error",
+      "forum": "trustees_or_governors",
+      "forcing_event": "audit_or_inspection",
+      "org_family": "financial_institution",
+      "role_family": "portfolio_manager",
+      "calibration_form": "prior_period_close_out",
+      "context_artifact": "close_out_summary",
+      "driver": "2027 SEK 900M SME credit-expansion allocation across seven Swedish regional books depends on three strictly independent latent PD structures whose standard scorecards pass historical calibration checks yet invert the top-3 allocation: finite-pool cream-skimming depletion across pre-2022 and 2022-2026 unbanked deposit waves, 4-state Hidden Markov deconvolution of diverging 2026 symmetric ordinal rating misclassification noise, and commercial property SPV cross-default driven by parent-group unrefinanced debt walls 3 to 15 months ahead of maturity.",
+      "skeleton": {
+        "decision_form": "allocation_under_budget",
+        "lessons": [
+          "target_subset_selected_by_score",
+          "depleting_stock_of_easy_cases",
+          "transitions_inflated_by_response_error",
+          "response_before_the_trigger",
+          "term_ended_by_another_units_event"
+        ],
+        "detection": [
+          "residual_by_subgroup",
+          "naive_ignores_what_it_should_depend_on",
+          "record_time_against_event_time"
+        ],
+        "moves": [
+          "fit_on_producing_state_read_at_target",
+          "em_latent_fit",
+          "lead_lag_sum_with_robust_errors",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "frame_or_roster",
+          "panel_or_survey_sample",
+          "reference_register",
+          "second_grain_source",
+          "schedule_or_plan",
+          "early_readout_decoy",
+          "unused_distractor"
+        ],
+        "answer_pattern": "each_correction_alone_flips",
+        "mechanisms": [
+          "finite_pool_sme_deposit_cream_skimming_depletion",
+          "symmetric_ordinal_rating_noise_hmm_deconvolution",
+          "spv_parent_pre_maturity_refinancing_shortfall_kernel"
+        ]
+      },
+      "shell": {
+        "question form": "where",
+        "second-sentence opener": "each",
+        "deliverable set": "csv+pptx+xlsx"
+      },
+      "world": {
+        "geography": "Sweden (seven regional SME commercial lending desks in Uppsala, Linkoping, Malmo, Umea, Orebro, Jonkoping and Karlstad)",
+        "currency": "SEK",
+        "invented_names": [
+          "Svealand Kredit- och Handelsbank AB",
+          "SKH-CRD-2027",
+          "Svealand Commercial Credit Standard 2027",
+          "Nordic Debt Maturity Register",
+          "Svealand SME Expansion Programme"
+        ],
+        "people": [
+          "Oscar Berg",
+          "Marie Stromberg",
+          "Kenneth Larsson",
+          "Dagmar Hansson"
+        ]
+      },
+      "fate": "upgraded 2026-12-12 to v5 (surgical Step-1-only legal upgrade): v4 passed Holistic Audit v6 at 5/5 and stumped Response 1 at 22.5/100 (0.08 holistic, 0/3 funded desks matched), with Steps 2 and 3 100% open (0/25 each), but Step 1 relied on closed strategies OS-02/OS-27 under the 2026-12-11 ruling"
+    }
+  ],
+  "notes": "Architecture 5 surgical Step-1-only legal upgrade for task34: replaces closed Step 1 with open lesson uncounted_state_rebuilt_from_own_cycle while freezing proven 0/25 open Steps 2 and 3 byte-for-byte from Arch 4.",
+  "registered": "2026-12-12T04:24:45Z"
+}

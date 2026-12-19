@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """portfolio_audit.py -- Universal artifact-truth Fellow-Portfolio Skeleton & Emergent-Cluster Duplicate Engine.
 
-    python3 .claude/skills/fingerprint/portfolio_audit.py brief [taskNN]       # Stage 0 Portfolio Closure Brief for stump-architect
-    python3 .claude/skills/fingerprint/portfolio_audit.py check taskNN [--enforce]
-    python3 .claude/skills/fingerprint/portfolio_audit.py digest [--out PATH]  # Full Skeleton Ledger for duplicate-auditor subagent
-    python3 .claude/skills/fingerprint/portfolio_audit.py pairs [t1 t2 ...]    # Pairwise skeleton similarity audit (e.g. parallel builds)
-    python3 .claude/skills/fingerprint/portfolio_audit.py scan [--enforce]     # Audit all active tasks across repo
-    python3 .claude/skills/fingerprint/portfolio_audit.py --selftest
+    python3 .agents/skills/fingerprint/portfolio_audit.py brief [taskNN]       # Stage 0 Portfolio Closure Brief for stump-architect
+    python3 .agents/skills/fingerprint/portfolio_audit.py check taskNN [--enforce]
+    python3 .agents/skills/fingerprint/portfolio_audit.py digest [--out PATH]  # Full Skeleton Ledger for duplicate-auditor subagent
+    python3 .agents/skills/fingerprint/portfolio_audit.py pairs [t1 t2 ...]    # Pairwise skeleton similarity audit (e.g. parallel builds)
+    python3 .agents/skills/fingerprint/portfolio_audit.py scan [--enforce]     # Audit all active tasks across repo
+    python3 .agents/skills/fingerprint/portfolio_audit.py --selftest
 
 Core design principles (2026-12-18):
   - Synthetic data mirroring a real production dataset (organic irregular counts, unified entity universe,

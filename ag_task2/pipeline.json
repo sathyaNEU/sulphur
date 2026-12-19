@@ -2,15 +2,17 @@
   "task": "ag_task2",
   "architecture": "v8",
   "doctrine": "independent-steps-2026-12-07",
-  "status": "APPROVED",
+  "status": "RETURNED",
   "stage": 7,
-  "approved": "2026-12-17",
   "portal": {
     "task_id": "fac646a6-d610-4695-9aa5-4263a35acb5f",
-    "status": "APPROVED",
-    "date": "2026-12-17"
+    "status": "RETURNED",
+    "date": "2026-12-19",
+    "verdict": "Rebuild",
+    "duplicate": "failed",
+    "review": "guidelines/client/send-backs-2026-12-19.md"
   },
-  "route": "SUBMIT",
+  "route": "REBUILD",
   "domain": "survey-research-official-statistics",
   "subdomain": "census-register-administrative-data-quality",
   "objective": "etl",
@@ -23,20 +25,12 @@
   ],
   "drawn_at": "2026-12-14T02:10:00Z",
   "ready_at": "2026-12-16T06:16:00Z",
-  "returned": [
-    {
-      "date": "2026-12-15",
-      "task_id": "fac646a6-d610-4695-9aa5-4263a35acb5f",
-      "version": 45,
-      "verdict": "Fix and resubmit",
-      "repair": "determinism",
-      "fork": "SF10: ActiveOcc active vs vacant/idle business definition despite base building utility loads, plus empirical grounding linking the latent ICA occupancy mode to physical occupancy",
-      "move": "Pinned the business definition of active vs vacant/idle dwellings (base building water, frost-protection heating, and standby electrical load do not establish active occupancy) in Parliamentary_Resolution_2027_Housing_Equalization.pdf Sec 2 and statutory_appropriation_bands_2027.json without naming any unmixing method or cutoff, and shipped municipal_occupancy_inspections_2026.json (6 purposive GDPR block-aggregated field verification blocks across 317 dwellings: 213 occupied, 104 vacant/idle) confirming ICA concordance (1.37 pp MAE, 3.32 pp max error on v8c Step-3-hardened build) while refuting all-active, OLS-residual and PCA 1D GMMs, 3D GMM2 (both polarities), 24-bin LCA, 1D water GMM, and naive block-level shortcuts.",
-      "rejudge_report": "determinism_check_report_pass3.md",
-      "rejudge_verdict": "DETERMINISTIC",
-      "rejudge_disposition": "APPROVE"
-    }
-  ],
+  "returned": {
+    "date": "2026-12-19",
+    "architecture": "v8",
+    "verdict": "Rebuild",
+    "reason": "the generated three-stream skeleton of task6 with its prior-shift module repeated and an ICA step repeating task23, formal warning; keep the housing equalization question and the regional reserve tiers; rebuild on public Slovenian dwelling and census releases (non-random audits, dwellings changing use during the year, late filings)"
+  },
   "checksums_md5": {
     "prompt.txt": "f1c01ea25f326a8a1c9d1f7e9f9b2bab",
     "target.zip": "54e2a973054e5e0ddb7c0d4a6775153d",
@@ -317,5 +311,7 @@
       }
     ]
   },
-  "updated": "2026-12-16"
+  "updated": "2026-12-19",
+  "stage_name": "returned",
+  "resume": "/draw ag_task2 (rebuild: new core on the review's direction; the old architecture is spent)"
 }

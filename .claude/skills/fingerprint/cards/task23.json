@@ -205,5 +205,11 @@
     "question form": "what",
     "second-sentence opener": "put",
     "deliverable set": "csv+xlsx"
+  },
+  "portal": {
+    "task_id": "2b769a92-a02b-4eb0-aa4a-34423553d9e7",
+    "status": "returned",
+    "date": "2026-12-19",
+    "verdict": "Rebuild (Duplicate failed)"
   }
 }

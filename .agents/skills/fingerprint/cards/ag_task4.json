@@ -1,0 +1,380 @@
+{
+  "task": "ag_task4",
+  "project": "sulfur",
+  "architecture": "v6",
+  "doctrine": "independent-steps-2026-12-07",
+  "depth_level": 5,
+  "drawn": "2026-12-18",
+  "domain": "urban-regional-science",
+  "subdomain": "accessibility-agglomeration-location-analysis",
+  "client_domain": "urban-regional-science",
+  "niche": "metropolitan binding two-phase corridor mobility-hub capital sequencing in Basel and Nordwestschweiz across 3-way Rhine/Birs screenline KL-IPF OD reconciliation, exact time-expanded Swiss Taktfahrplan and pedestrian-barrier routing, and Grundbuch SPV block-assembly land-value co-financing",
+  "objective": "opportunity-sizing-decision",
+  "shape": "06",
+  "answer_shape": "schedule-capacity",
+  "weight": "hard-to-measure",
+  "decision_type": "schedule_or_sequence",
+  "answer_unit": "date_or_period",
+  "scoring_unit": "other",
+  "answer": "Place Birstal (BCR 2.67, net capex CHF 202.8M) and Rheinfelden (BCR 1.94, net capex CHF 213.4M) in Phase 1 (2027-2028, combined CHF 416.2M against the binding CHF 432.0M ceiling = 96.3% utilization), place Laufental (BCR 1.67, CHF 150.7M) and Wiesental (BCR 1.54, CHF 140.3M) in Phase 2 (2029-2030, combined CHF 291.1M), and defer Ergolz (BCR 0.20) and Leimental (BCR 0.16) past 2030; supported by 3-way screenline-reconciled Basel Core commuter volumes (Rheinfelden 9,441, Ergolz 4,030, Leimental 4,296 trips/day), time-expanded Taktfahrplan and barrier-walkshed time savings (Birstal 13.64, Rheinfelden 13.27, Ergolz 2.11 min/trip), and RPG Art. 5 Mehrwertabgabe co-financing (Laufental CHF 165.3M, Ergolz CHF 62.7M, Birstal CHF 147.2M).",
+  "answer_source": "ag_task4/generator/core.py",
+  "gap": [
+    "population",
+    "objective"
+  ],
+  "pattern": [
+    "none"
+  ],
+  "generators": [
+    "G5",
+    "G7",
+    "G12"
+  ],
+  "gate_g": "signal_vs_noise_or_hold",
+  "calibration_form": "none",
+  "stump_strategy": "population_selection",
+  "decisive_rule_filed": false,
+  "official_decoy": false,
+  "validated_decoy": false,
+  "context_artifact": "capacity_report",
+  "stump_class": "analytical",
+  "analyst_test": "After harmonizing the unified Basel-Nordwestschweiz commuter census, Rhine/Birs screenline logs, Taktfahrplan timetables, pedestrian street network, and Grundbuch/Handelsregister archives, a careful frontier analyst runs standard 2-way (O, D) Furness IPF (matching cantonal origin and workplace totals to 0.00% while violating observed Rhine/Birs screenlines by 20.9% and misstating Rheinfelden at 5,924 vs 9,441 and Ergolz at 7,266 vs 4,030 trips/day), runs textbook frequency-based IVT + H/2 shortest-path Dijkstra with Euclidean walk distances (missing exact Taktfahrplan pulse jumps on Birstal 4.95 vs 13.64 and Rheinfelden 4.65 vs 13.27 min/trip and pulse traps on Ergolz 5.85 vs 2.11 min/trip), and fits a rich 10-feature parcel-level logistic/spline classifier winning 5-fold historical CV without consolidating Swiss Handelsregister SPV trees per city block (understating Laufental co-financing at CHF 101.8M vs CHF 165.3M and overstating Ergolz at CHF 100.3M vs CHF 62.7M), placing Ergolz and Leimental in Phase 1 and deferring Birstal, Rheinfelden, Laufental, and Wiesental.",
+  "domain_test": "Every independent step is a canonical Urban and Regional Science spatial-network and land-economics problem grounded in Basel tri-border geography: 3-way Bregman/Furness KL-IPF commuter OD balancing across physical Rhine and Birs river/rail screenlines, exact time-expanded Swiss Taktfahrplan multimodal accessibility routing over directed rail-underpass and river-bridge pedestrian graphs, and Brooks-Lutz contiguous city-block lot-assembly holdout across Swiss Handelsregister SPV corporate ownership trees for statutory RPG Art. 5 Mehrwertabgabe land-value capture; moving Rhine bridges, Swiss clock-face timetables, and Grundbuch blocks into finance or medicine destroys every spatial mechanism.",
+  "layer2_family": "field_method",
+  "layer2_pattern": "own:three_way_screenline_kl_ipf_taktfahrplan_barrier_routing_spv_block_assembly_holdout",
+  "layer1": [
+    "swiss_german_umlaut_and_ascii_municipality_zone_harmonization",
+    "handelsregister_che_uid_punctuation_and_spv_parent_resolution",
+    "rhine_birs_screenline_public_holiday_and_snow_day_calendar_alignment",
+    "pedestrian_graph_directed_underpass_and_gtfs_clock_minute_joining"
+  ],
+  "stakeholder_role": "Regional Corridor Capacity Planner",
+  "role_family": "capacity_planner",
+  "forum": "council_or_assembly",
+  "forcing_event": "budget_or_appropriation",
+  "org_family": "government_agency",
+  "world": {
+    "geography": "Switzerland (Basel and Nordwestschweiz metropolitan corridors, fictional Nordwestschweizer Verkehrs- und Raumplanungsdirektion / NVRD)",
+    "currency": "CHF",
+    "org_type": "regional public transit and spatial planning infrastructure directorate",
+    "invented_names": [
+      "Nordwestschweizer Verkehrs- und Raumplanungsdirektion",
+      "NVRD",
+      "Nordwestschweizer Agglomerationsprogramm 2027-2030"
+    ],
+    "people": [
+      "Beat Hofstetter",
+      "Urs Kaufmann",
+      "Monika Frei",
+      "Doris Baumann",
+      "Cornelia Schmid",
+      "Matthias Studer"
+    ]
+  },
+  "spine": {
+    "file": "rhine_birs_screenline_counts_2026.csv",
+    "rows": 46224,
+    "entity": "one weekday morning-peak transit screenline or scheduled timetable trip observation across Basel corridors (2026)",
+    "grain": "corridor weekday screenline and timetable trip",
+    "source": "process_mirror: calibrated to Swiss VSS SN 641 820, Federal ARE Agglomerationsprogramm, BFS Pendlerstatistik, SBB Taktfahrplan, and RPG Art. 5 Mehrwertabgabe benchmarks"
+  },
+  "deliverables": [
+    "basel_corridor_phasing_dashboard.html",
+    "basel_corridor_appraisal_schedule.xlsx"
+  ],
+  "opening_move": "question-first",
+  "question_form": "where",
+  "driver": "Solving a binding two-phase 0-1 integer capital knapsack over six Basel metropolitan mobility-hub corridors under a statutory federal viability floor and binding CHF 432M Phase-1 net public capex ceiling requires resolving three genuinely distinct urban-systems problems across one coupled regional universe: reconciling 2020-to-2026 interior metropolitan commuting circulation shifts via 0-parameter 3-way screenline-constrained KL-IPF across six physical Rhine and Birs transit screenlines; measuring exact 0-queue time-expanded Swiss Taktfahrplan multimodal door-to-door travel-time savings over directed river-bridge and rail-underpass pedestrian barrier graphs; and modeling statutory RPG Art. 5 Mehrwertabgabe station-area co-financing via contiguous city-block lot-assembly holdout after consolidating Swiss Handelsregister corporate SPV subsidiaries to ultimate parent owners.",
+  "driver_concrete": "Optimizing the Nordwestschweizer Agglomerationsprogramm 2027-2030 build schedule (Phase 1: Birstal BCR 2.67 and Rheinfelden BCR 1.94, CHF 416.2M / CHF 432.0M binding cap = 96.3% util across 4 viable corridors totaling CHF 707.3M; Phase 2: Laufental BCR 1.67 and Wiesental BCR 1.54, CHF 291.1M; Defer: Ergolz BCR 0.20 and Leimental BCR 0.16) combines three independent Basel records analyses: 0-parameter 3-way KL-IPF OD balancing closing 6 Rhine/Birs screenlines to 0.000% MAPE (Rheinfelden 9,441, Ergolz 4,030, Leimental 4,296 Core trips/day); 0-queue time-expanded Taktfahrplan + pedestrian-barrier routing matching 180 baseline 2026 journey audits to 0.304 min RMSE (Birstal 13.64, Rheinfelden 13.27, Ergolz 2.11 min/trip); and footprint-gated ultimate-parent block-fragmentation MLE across 4,092 historical and 2,416 candidate Grundbuch parcels (Laufental CHF 165.3M, Ergolz CHF 62.7M, Birstal CHF 147.2M).",
+  "stump": "Careful frontier solvers run standard 2-way (O, D) Furness IPF ignoring Rhine/Birs screenlines or apply corridor pro-rata screenline ratios breaking marginal conservation (missing Rheinfelden 5,924-6,349 vs 9,441 and Ergolz 6,791-7,266 vs 4,030 trips/day), compute textbook frequency-based IVT + H/2 Dijkstra or time-expanded routing with Euclidean walk times ignoring rail/river barriers (missing Birstal 1.08-4.95 vs 13.64, Rheinfelden 1.09-4.65 vs 13.27, and Ergolz 5.85-11.54 vs 2.11 min/trip), and fit parcel-level logistic/spline models winning 5-fold CV or raw Handelsregister UID counts without SPV parent consolidation (missing Laufental CHF 89.4M-101.8M vs CHF 165.3M and Ergolz CHF 90.4M-100.3M vs CHF 62.7M), reversing the binding Phase-1 capital knapsack.",
+  "chain_signature": [
+    "assembly-reconciliation",
+    "data-discovery",
+    "modeling",
+    "validation",
+    "synthesis"
+  ],
+  "results": "R1 harmonized Basel-Nordwestschweiz commuter census, Rhine/Birs screenlines, Taktfahrplan timetable/pedestrian graph, and Grundbuch/Handelsregister archives; R2 3-way screenline-constrained KL-IPF Core commuter origins (Rheinfelden 9,441, Ergolz 4,030, Leimental 4,296 trips/day); R3 time-expanded Taktfahrplan and pedestrian-barrier door-to-door time savings (Birstal 13.64, Rheinfelden 13.27, Ergolz 2.11 min/trip); R4 RPG Art. 5 Mehrwertabgabe co-financing via contiguous block assembly and SPV parent consolidation (Laufental CHF 165.3M, Ergolz CHF 62.7M, Birstal CHF 147.2M); R5 non-target operational validation checks (0.000% vs 20.92% screenline MAPE, 0.304 vs 11.75 min baseline audit RMSE, 0.015 vs 0.505 historical SPV gap error); R6 binding 2-phase 0-1 integer knapsack build schedule (Phase 1: Birstal and Rheinfelden at CHF 416.2M / CHF 432M; Phase 2: Laufental and Wiesental; Defer: Ergolz and Leimental).",
+  "one_fact_test": "Naming 3-way screenline balancing, Taktfahrplan clock-face pulse routing, or city-block SPV lot assembly alone rescues at most one step (+25 pts); coded one-fact shortcuts (corridor pro-rata screenline ratio on S1, time-expanded Taktfahrplan using Euclidean walk distances on S2, and raw distinct owner_uid counts without Handelsregister parent consolidation on S3) each earn 0% of their step and flip the binding Phase-1 knapsack.",
+  "strategy_label": "UNTESTED",
+  "mechanism_source": "design_note",
+  "differentiation": {
+    "ag_task4": "Complete v6 Basel/Nordwestschweiz CHF re-root after retiring v5 Prague/CZK Gen-2 GMM factory (5f7affd1) and resolving all Stage-2 duplicate-auditor findings: fresh Switzerland/CHF geography, genuinely non-regression 0-param 3-way KL-IPF reconciliation (Step 1), genuinely non-queue 0-param non-OS-49 Taktfahrplan + pedestrian-barrier network routing (Step 2, definition_or_measurement_judgment), sole parametric Brooks-Lutz SPV block-assembly MLE (Step 3), canonical constrained_allocation_or_schedule combine with genuinely binding CHF 432M Phase-1 0-1 integer knapsack (96.3% util, 4 viable corridors competing), html+xlsx deliverables, and Where question form."
+  },
+  "skeleton": {
+    "combination_structure": "constrained_allocation_or_schedule",
+    "decision_form": "phased_corridor_build_schedule",
+    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "step_kinds": [
+      "reconciliation_or_entity_linkage",
+      "definition_or_measurement_judgment",
+      "model_or_estimator_choice"
+    ],
+    "lessons": [
+      "screenline_constrained_biproportional_od_reconciliation",
+      "taktfahrplan_timetable_pulse_and_barrier_walkshed_routing",
+      "contiguous_block_assembly_spv_holdout_fragmentation"
+    ],
+    "mechanisms": [
+      "basel_rhine_birs_three_way_screenline_kl_ipf_od_reconciliation",
+      "basel_taktfahrplan_time_expanded_pedestrian_barrier_walkshed_routing",
+      "basel_grundbuch_handelsregister_spv_block_assembly_holdout_mle"
+    ],
+    "detection": [
+      "control_total_gap",
+      "layout_or_physics",
+      "second_source_at_other_grain"
+    ],
+    "moves": [
+      "three_way_screenline_kl_ipf_balancing",
+      "time_expanded_taktfahrplan_barrier_shortest_path",
+      "ultimate_parent_block_assembly_mle",
+      "variant_sweep_holds_call"
+    ],
+    "file_roles": [
+      "decision_minute",
+      "primary_record",
+      "second_grain_source",
+      "reference_register",
+      "crosswalk_or_migration_map",
+      "schedule_or_plan",
+      "unused_distractor",
+      "notes_file_or_email"
+    ]
+  },
+  "shell": {
+    "question form": "where",
+    "second-sentence opener": "summary",
+    "deliverable set": "html+xlsx"
+  },
+  "lineage": [
+    {
+      "architecture": 1,
+      "fate": "redesign_pre_1207 (Kattegat Metropolitan Mobility Agency Gothenburg SEK build from 2026-12-05 under pre-v6 schema; retired without platform runs)",
+      "driver": "Allocating a fixed capital envelope across infrastructure corridors requires correcting three independent observation distortions: periodic snapshots catch operating assets mid-cycle rather than at end-of-cycle depletion peak so end-state demand must be rebuilt from phase-dependent trajectory curves; planned commissioning schedules ignore covariate-driven permitting delays whose historical record is right-censored by ongoing works; and a field experiment reached only one transaction reader channel so full-rollout demand must bridge that single reader's measured response to untreated channels via independent price-change episodes.",
+      "skeleton": {
+        "decision_form": "allocation_under_budget",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "uncounted_state_rebuilt_from_own_cycle",
+          "scheduled_completion_slippage",
+          "experiment_reaches_one_reader"
+        ],
+        "mechanisms": [
+          "clock_hour_cycle_phase_winter_battery_discharge_reconstruction",
+          "right_censored_aft_substation_commissioning_slippage",
+          "single_reader_smart_card_pilot_tariff_elasticity_channel_bridge"
+        ],
+        "detection": [
+          "record_time_against_event_time",
+          "residual_by_subgroup",
+          "natural_experiment_in_record",
+          "naive_ignores_what_it_should_depend_on"
+        ],
+        "moves": [
+          "fit_on_producing_state_read_at_target",
+          "empirical_completion_from_past_works",
+          "add_each_readers_loss_from_its_own_record",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "primary_record",
+          "second_grain_source",
+          "test_or_trial_register",
+          "event_timeline",
+          "governing_standard",
+          "schedule_or_plan",
+          "unused_distractor"
+        ]
+      },
+      "shell": "which | build | xlsx"
+    },
+    {
+      "architecture": 2,
+      "fate": "returned_domains_fit_and_closed_strategies_2026-12-16 (Moreton Bay Brisbane AUD build from 2026-12-11: rejected on Domains Fit as threshold lookup on pre-tabulated model plus three OS-closed lessons and retired additive-channel house template)",
+      "driver": "Ranking metropolitan corridor upgrades under a capital envelope requires correcting three independent urban appraisal distortions across disjoint archives: transit-priority arterial upgrades divert through-traffic onto adjacent local streets whose travel delay escalates nonlinearly along a convex volume-capacity curve; voluntary employer mobility rebates suffer selection on unobserved baseline car dependence and a declining marginal treatment effect across take-up tiers; and subsurface stormwater culverts migrated into a unified asset register after a municipal merger are left-truncated at migration age and detected only within periodic inspection intervals across distinct soil corrosion zones.",
+      "skeleton": {
+        "decision_form": "ranked_list_under_cap",
+        "answer_pattern": "naive_set_swaps_members",
+        "lessons": [
+          "displacement_netting",
+          "adverse_selection_into_option",
+          "left_truncated_ages"
+        ],
+        "mechanisms": [
+          "sutva_clean_did_and_convex_bpr_feeder_spillover",
+          "einav_finkelstein_local_iv_mte_voluntary_rebate_selection",
+          "tri_council_cmms_left_truncated_cctv_interval_censored_culvert_survival"
+        ],
+        "detection": [
+          "natural_experiment_in_record",
+          "residual_by_subgroup",
+          "record_time_against_event_time",
+          "back_test_on_held_out_period"
+        ],
+        "moves": [
+          "net_displacement",
+          "instrument_on_assignment",
+          "censored_survival_model",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "test_or_trial_register",
+          "reference_register",
+          "schedule_or_plan",
+          "unused_distractor"
+        ]
+      },
+      "shell": "what | the | pptx+xlsx"
+    },
+    {
+      "architecture": 3,
+      "fate": "hardened_to_v4_after_platform_run_2026-12-17 (6h 1m post-fix run in runs/v3_post_fix/ missed S1 90.51k vs 46.58k and filed wrong Plan P3-1-1, but leaked +11 pts on F1b hours-saved pivot, landed Band 1 on S2 via Binary Heckman ML R250, and bypassed S3 25/25 via LOO-mean OLS R251 -> failed platform Holistic Audit v6)",
+      "driver": "Sizing a metropolitan rapid-rail and station-area zoning programme across three independent spatial archives requires resolving three structural equilibrium distortions: unobserved worker commute-aversion heterogeneity breaks IIA across clustered new outer stations in nonlinear PPML gravity; unrestricted mixed-use land auction prices reflect the competing-sector upper envelope rather than single-use bid-rent surfaces; and open-economy inter-regional cross-hauling combined with bidirectional Leontief supply loops biases both location-quotient multipliers and equation-by-equation intermediate-demand OLS.",
+      "skeleton": {
+        "decision_form": "pick_one_of_few_options",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "non_iia_random_coefficient_commuting_sorting",
+          "alonso_bid_rent_upper_envelope_selection",
+          "leontief_covariance_cross_hauling_inversion"
+        ],
+        "mechanisms": [
+          "mixed_logit_non_iia_outer_polder_commuting_sorting",
+          "alonso_three_sector_upper_envelope_tod_land_auction",
+          "structural_leontief_precision_matrix_cross_hauling_io"
+        ],
+        "detection": [
+          "naive_depends_on_what_it_should_not",
+          "second_source_at_other_grain",
+          "layout_or_physics"
+        ],
+        "moves": [
+          "mixed_logit_random_coefficient_gravity",
+          "alonso_competing_bid_upper_envelope_mle",
+          "structural_leontief_covariance_mle",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "exogenous_long_record",
+          "schedule_or_plan",
+          "unused_distractor"
+        ]
+      },
+      "shell": "which | capital | csv+pptx+xlsx"
+    },
+    {
+      "architecture": 4,
+      "fate": "rerooted_to_v5_after_55m_platform_run_2026-12-17 (runs/v4/run1.md: AG4 landed exact Plan P2-Standard (1,1,1) in 55 minutes, cracking Step 2 open ascending-auction B_(2) MLE to 4 decimals [R258], hitting Band 1 on Step 1 via destination-zone power gravity at 51.01k, and hitting Band 1 on Step 3 via accidental macro-correlation variance-ratio proxy at 1.508; world retired)",
+      "driver": "Sizing a metropolitan rapid-rail and station-area zoning programme across three independent spatial archives requires resolving three structural equilibrium distortions: unobserved worker commute-aversion heterogeneity breaks IIA across clustered new outer stations in nonlinear PPML gravity and observed-flow pivots; unrestricted mixed-use open ascending municipal land auctions close at the final rival's withdrawal bid rather than the winner's private valuation so OLS, binary Heckman, and first-price selection models recover runner-up prices rather than unconditional single-use bid surfaces; and open-economy inter-regional cross-hauling combined with heterogeneous sectoral cyclicality biases both location quotients and leave-one-out or row-normalized panel OLS regressions upward.",
+      "skeleton": {
+        "combination_structure": "multi_period_trajectory_or_timing",
+        "decision_form": "pick_one_of_few_options",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "non_iia_random_coefficient_commuting_sorting",
+          "ascending_auction_second_order_bid_recovery",
+          "leontief_covariance_cross_hauling_inversion"
+        ],
+        "mechanisms": [
+          "mixed_logit_non_iia_outer_polder_commuting_sorting",
+          "ascending_english_auction_second_order_statistic_land_valuation",
+          "structural_leontief_precision_matrix_cross_hauling_io"
+        ],
+        "detection": [
+          "naive_depends_on_what_it_should_not",
+          "second_source_at_other_grain",
+          "layout_or_physics"
+        ],
+        "moves": [
+          "mixed_logit_random_coefficient_gravity",
+          "ascending_auction_competing_risks_order_stat_mle",
+          "structural_leontief_covariance_mle",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "exogenous_long_record",
+          "schedule_or_plan",
+          "unused_distractor"
+        ]
+      },
+      "shell": "which | capital | csv+pptx+xlsx"
+    },
+    {
+      "architecture": 5,
+      "fate": "returned_rebuild_2026-12-18_5f7affd1 (Prague/CZK VLMURA water-surcharge Gen-2 policy-PDF + 3 disjoint simulated econometric GMM panels + ratified tier-table recipe returned as duplicate Fellow-ID task; retired permanently)",
+      "driver": "Setting an optimal municipal volumetric water-security surcharge across eight discrete statutory tariff tiers via a concave public-economics welfare formula turns on three independent asymptotic identification distortions across disjoint archives: adaptive year-ahead rate-setting feedback breaks strict exogeneity in a short linear panel so within-FE, first-differenced OLS, and random effects overstate demand curtailment while passing Hausman tests; unobserved subsurface vulnerability behind noisy pre-program exposure proxies and unaffected dry-weather outcome proxies biases kitchen-sink OLS, gradient-boosted Double ML, and classical 2SLS while winning 5-fold cross-validation; and forward-looking intertemporal scarcity pricing across three fungible supply sources with differing persistence causes total-supply OLS, ARDL long-run multipliers, and persistent-component OLS to severely understate the permanent-shift equilibrium shadow price.",
+      "skeleton": {
+        "combination_structure": "multiplicative_or_ratio_composition",
+        "decision_form": "pick_one_of_few_options",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "predetermined_regressor_feedback_strict_exogeneity_bias",
+          "proximal_negative_control_bridge_confounding",
+          "rational_expectations_storage_euler"
+        ],
+        "mechanisms": [
+          "municipal_water_tariff_predetermined_feedback_fod_gmm",
+          "urban_stormwater_retrofit_proximal_negative_control_bridge_gmm",
+          "bulk_water_storage_rational_expectations_euler_hac_gmm"
+        ],
+        "detection": [
+          "naive_depends_on_what_it_should_not",
+          "second_source_at_other_grain",
+          "layout_or_physics"
+        ],
+        "moves": [
+          "sequential_exogeneity_fod_or_predet_gmm",
+          "proximal_negative_control_2sls_bridge",
+          "rational_expectations_euler_gmm_inversion",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "exogenous_long_record",
+          "schedule_or_plan",
+          "unused_distractor"
+        ]
+      },
+      "shell": "how-much | prepare | csv+xlsx"
+    }
+  ],
+  "lineage_shells": [
+    {
+      "question form": "which",
+      "second-sentence opener": "build",
+      "deliverable set": "xlsx"
+    },
+    {
+      "question form": "what",
+      "second-sentence opener": "the",
+      "deliverable set": "pptx+xlsx"
+    },
+    {
+      "question form": "which",
+      "second-sentence opener": "capital",
+      "deliverable set": "csv+pptx+xlsx"
+    },
+    {
+      "question form": "how-much",
+      "second-sentence opener": "prepare",
+      "deliverable set": "csv+xlsx"
+    }
+  ],
+  "notes": "Architecture v6 (Basel/Nordwestschweiz CHF revision 2026-12-18): 0-param 3-way KL-IPF OD reconciliation + 0-queue non-OS-49 Taktfahrplan/pedestrian-barrier routing (definition_or_measurement_judgment) + sole parametric Brooks-Lutz SPV block-assembly MLE + genuinely binding CHF 432M Phase-1 0-1 integer knapsack (96.3% util); verified 5/5 seeds CORE PASS level 5, 12/12 binding knapsack flips, and 0/1,728 Cartesian flips.",
+  "registered": "2026-12-18T23:59:00Z"
+}

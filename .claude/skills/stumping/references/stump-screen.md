@@ -1,33 +1,19 @@
 # The stump screen: a checklist on paper, before any code
 
-> **MANDATORY SCREENING GATE (2026-12-17):**
-> **KILL ANY CANDIDATE IMMEDIATELY ON PAPER** if it:
-> 1. Relies on a holdout RMSE/MAPE/Brier, BIC, CV, or diagnostic-test model-selection contest (`template.planted_model_race_contest`);
-> 2. Repeats Gen-1 additive channels, the Gen-2 policy-PDF + 3 disjoint estimator-trick streams + tier-table factory, or
->    any closed/approved/retired Fellow-ID lesson (including renamed aliases);
-> 3. Uses >1 `model_or_estimator_choice` step or disjoint `simulate_world1/2/3` random toy streams (`N(0,1)` round grids).
->
-> Every surviving candidate MUST rest on **real public data OR ONE coupled real-world-mirroring operational system**
-> with **steps of genuinely different kinds** (definition/measurement, cross-record linkage/reconciliation, attribution/
-> causal analysis, decision trade-off, and at most ONE process-grounded model choice).
+Run at the draw, before the card is registered. Write three candidates, one line each, from the stump library's menu
+(`client-examples-2026-12-08.md`) or the open dimensions (`../SKILL.md`), placed where this world's process produces
+them: the part of the estimand no record holds, the parameter a run must set and its default, the second record that
+refutes the default without scoring the parameter, and what each route files. A paper NO is final on two grounds only:
+the fix is complete once named (a catch), or one sentence rescues two candidates. Any other doubt is a route, coded in
+`generator/core.py` and priced; the candidate dies only where it files the golden's call or earns over the bar. Keep
+the two or three strongest no one sentence rescues together, and build the first set that clears level 4 with its
+margin designed in (the table may go in the note's optional `## Stump screen`).
 
-Run at the draw, before the card is registered. Invent three virgin candidates from first principles in this assigned
-domain's real operational process (never pick from a shared menu, never copy from `client-examples-2026-12-08.md`, and
-**never read or port another build's `runs/` or winning `L###` stumps**): name the operational world (or public
-source(s)), the definition/reconciliation/attribution/modeling challenge, the default or hurried route, and what each
-route files. A paper NO is final on three grounds: it fails the 2026-12-17 screening gate above, the fix is complete
-once named (a catch), or one sentence rescues two candidates. Any other doubt is a route, coded in `generator/core.py`
-and priced; the candidate dies only where it files the golden's call or earns over the bar. Keep the two or three
-strongest no one sentence rescues together, and build the first set that clears level 4 (default level 5) with its
-margin and mathematical identifiability proved (the table may go in the note's optional `## Stump screen`).
-
-**0. The real operational world and data.** Name the public source(s) or unified real-world-mirroring operational system
-(empirical calibration, coupled entities, cross-table conservation) and the estimand (population, outcome, window,
-unit). It dies immediately if (a) a shipped table directly prints the deciding figure, (b) a simple sum of shipped
-records closes the call without genuine analytical work, (c) the pack bolts together disjoint random simulator toys, or
-(d) the task repeats model selection across streams. It lives where coupled operational records force distinct
-analytical steps (definition, cross-source reconciliation gap, attribution, decision trade-off, and at most one
-process-grounded model estimate) that each change the call.
+**0. The world.** Name the estimand (population, members not yet observed, outcome, window, unit). It dies if (a) a
+shipped monitor, register or routine sample observes the outcome at a deciding member, or a quantity the field's
+reference method turns into it; (b) an account or a simple sum of shipped records closes on a deciding member's total;
+or (c) the option's lever is a shipped series and the outcome is observed at the deciding members. It lives only where
+each instrument sees a different part and none closes the whole (a network total ships only as the falsification check).
 
 Every kept candidate answers yes to each line:
 - [ ] 1. **A move the runs lose, not a fix they know.** The step left once named, in one clause, still needs a fitted
@@ -71,88 +57,73 @@ Every kept candidate answers yes to each line:
   deterministic count inequality, near-noiseless fit or high-SNR step cliff; realistic noise, overlapping rivals.
 - [ ] 22. **The coded one-fact shortcut fails**: the obvious one-step fix once the mechanism is named
   (`one_fact_shortcut` in core.py) misses the call or its step's band.
-- [ ] 23. **Survives a 2.5-hour multi-agent JAX/SciPy frontier solver (`R113-R201` screen)**: ask explicitly *"If a
-  solver spawns dedicated specialist subagents for up to 2.5 hours with JAX/SciPy/statsmodels, plots every column and
-  covariance matrix, and runs AIC/BIC grids over splines, hinges, mixtures, frailty survival, Markov chains, and
-  numerical convolutions, WHY does it still miss this step?"* A candidate passes ONLY if a sophisticated in-file model
-  passes its own AIC/CV/RMSE checks cleanly while resting on a false structural assumption refuted by a genuinely novel
-  cross-record or statistical-inference structure. Never rely on curve-fitting complexity alone, and never leave
-  low-exposure control units earning free partial credit inside naive bands.
-- [ ] 24. **Cross-task isolation & mathematical identifiability (zero observational equivalence)**: confirm ZERO lesson,
-  mechanism, or combination-structure borrowing from any other task in our corpus (`skeleton.py check` and
-  `template_check.py` both 0 BLOCK), AND prove mathematically that no observationally equivalent latent-variable, SEM
-  (e.g., cross-sensor error covariance vs idiosyncratic target error), unanchored shift/scale, or collinear-support
-  model matches observed-data likelihood while flipping the call.
+- [ ] 23. **Survives a 90-minute JAX/SciPy frontier solver (`R113-R127` screen)**: ask explicitly *"If a solver runs
+  for 90 minutes with JAX/SciPy/statsmodels, plots every column of each file against the outcome, and fits nonlinear
+  splines, saturation/hinge NLS, latent mixtures, left-truncated/interval-censored Weibulls, or 120-state Markov chains,
+  WHY does it still miss this step?"* A candidate passes ONLY if a sophisticated in-file model passes its own AIC/RMSE
+  checks while relying on a false structural assumption refuted by a non-obvious axis or cross-file record (e.g.
+  non-proportional competing-risk duration hazards under `route_pre_emption` `L121`, an operational calendar/audit-lock
+  timeline actively dismissed as non-parameter context `L120`, a calendar-time structural break hidden inside a high-AIC
+  pooled model, or wrong conditioning / reverse-Bayes / length-bias / joint-move cross-elasticity / clock-alignment
+  traps `L82-L119`). Never rely on curve-fitting complexity alone, and never leave low-exposure control units earning
+  free partial credit inside naive bands.
 
-**Measured dead (`R105-R201`)**, refused at the screen:
-- pure 1D/2D nonlinear saturation, hinge, cubic-spline, bimodal discontinuity, or logistic-ramp spillover NLS on cleanly
-  joined explicit covariates (`R105-R108`, `R127`, `R189`, `R194`, `R195`);
-- explicit linear pricing-grid stripping + latent two/three-class mixture MLE (`R126`, `R137`);
-- single-table survival / Weibull / NHPP / left-truncated renewal / interval-censored / Gauss-Hermite & split-half EIV /
-  120-state duration Markov / full-window 2-state MMPP / covariate-adjusted Weibull+Gamma shared-frailty EB cyclic
-  renewal (`R110-R125`, `R133`, `R148`, `R173`, `R182`, `R200`);
-- heteroskedastic variance-component MLE, 2D covariance-contraction factor inversion, reflected-Gamma + K3 GMM numerical
-  convolution MLE, deadband-historian AR(1), and PC1 common-mode stripping (`R181`, `R190`, `R191`, `R199`, `R201`);
+**Measured dead (`R105-R133`)**, refused at the screen:
+- pure 1D/2D nonlinear saturation, hinge, cubic-spline, or logistic-ramp spillover NLS on cleanly joined explicit
+  covariates (`R105-R108`, `R127`);
+- explicit linear pricing-grid stripping + latent two-class offer-selection mixture MLE when offers, macro benchmarks,
+  and the exact pricing rule ship together (`R126`);
+- single-table survival / Weibull / NHPP / left-truncated / interval-censored / Gauss-Hermite EIV / 120-state duration
+  Markov / status-quo Aalen-Johansen CIF fits when the truncation column, audit-sensor role, inspection rounds, reset
+  clock, or statutory competing-exit horizon ship explicitly (`R110-R125`, `R133`);
 - a hidden operational cutoff with a dead zone and step cliffs (tests 21, 22);
 - the field's textbook chain with its ingredients shipped, such as a trial carried to every unit by survey makeup (2);
 - a record to be found, merged or re-keyed (4); dated works at the organisation's own record of slips (2); a device step
   size one value count shows (8); a response from natural step events too loose to pin (11); a split of flows that a
   gateway's net balance or a clock slice gives with no model (12).
 
-**Closed, Fellow-spent, and structurally banned at the screen:**
-- **All 55 Overused Stumping Strategies** (`guidelines/client/overused-stumping-strategies-2026-12-11.md`,
-  `skeleton.py closed`): NO independent step may rely on any closed strategy to decide whether that step passes or fails.
-  A closed phenomenon may appear only as secondary texture inside a step decided by an open lesson.
-- **Fellow-spent lessons and own approved/submitted method families** (`skeleton.own_approved_lesson`):
-  **`state_dependent_observation_intensity` (MMPP) is permanently retired and BLOCKED** after client returns on
-  repeating observation intensity that depends on state, alongside every method family already used in
-  `corpus/approved.json` or `SUBMITTED` builds.
-- **Closed settings**: wind farm direction-sector stops and their lost-energy calls (`OS` closed setting).
-- **The retired additive-channels-vs-threshold house template** (`skeleton.banned_house_template`,
-  `surface.house_template` BLOCK at 3/8 tells or additive-channels + grid/F1-F3/coded-units): NEVER repeat
-  coded/named symmetric units + cleaning layer -> three parallel additive same-unit channels summed against a threshold
-  -> uniform closed-archive `F1/F2/F3` checks -> drop-one factorial + Cartesian method grid closeout. Choose a fresh
-  non-additive `skeleton.combination_structure` (`policy_dial_or_rule_optimization`,
-  `multiplicative_or_ratio_composition`, `root_cause_reconciled_bridge`, `constrained_allocation_or_schedule`,
-  `single_figure_and_uncertainty_bound`, `multi_period_trajectory_or_timing`, `counterfactual_or_program_verdict`,
-  `entity_or_schema_conformance_audit`) and vary refutation roles across steps.
+**Where to look first (proven to hold against frontier runs, aiming for score `< 40`):**
+- **Competing-risk / route pre-emption counterfactual traps (`L121`)**: discontinued exit route where naive row deletion
+  or exit-time conditioning passes balance checks while opposite-signed non-proportional duration hazards flip the call
+  once the exit is removed (contrast with status-quo Aalen-Johansen CIF `R133`, which frontier runs now solve on sight);
+- **Cross-file operational timelines dismissed as "context" (`L120`)**: audit locks, shift/policy calendars, staffing or
+  inspection-intensity regimes that silently modulate capture, reporting, or hazard homogeneity across time while 1D
+  workload surges mask raw calendar splits;
+- **Unconditional-vs-conditional cancellation (`L127`)**: historical balanced covariate means across units make pooled
+  unit-level checks agree within ~1 pp and hide a steep conditional interaction until forward policy levers diverge;
+- **Operational-time vs calendar-time re-indexing (`L126`)**: opposing throughput/capacity shifts break calendar-lag
+  extrapolations even when the solver spots the shift and retreats to grafting a historical tail ("do not manufacture a
+  factor"), whereas re-indexing onto process/operational completion stays strictly inside observed support;
+- **Hidden ongoing cohort attrition / stock leakage (`L125`, `L124`)**: active end-of-period rosters aged forward with
+  zero future exits even when the permanent historical register visibly holds departed members and no future turnover
+  schedule is filed;
+- **Structural breaks hidden inside high-AIC pooled parametric fits (`ag_task12 v3` Step 3, `L100`)**: pooled models
+  that beat simpler baselines on overall AIC while missing a sharp subgroup x calendar-time regime shift;
+- **Instruments with different blind spots, wrong conditioning / reverse-Bayes (`L86`), length-biased counts (`L97`),
+  joint-move cross-elasticities (`L118`), and lagged vs same-day clocks (`L115`)**.
 
-**Where to look first (genuinely OPEN lessons from `skeleton.py open`, anchored in undefeated frontier losses `L136-L147`):**
-- **Opposite-signed unit-level cancellation (`customer_specific_response`, `L136`)**: units responding in opposite
-  directions to a signed physical/economic driver from a separate table so pooled/unsigned fits pass 5-fold CV until
-  the directional interaction is joined from the second grain;
-- **Earliest-onset propagation behind common-mode drift + partial alarm decoy (`propagation_source_vs_victim`, `L147`)**:
-  explicit alarms catch a fraction of upstream cascades while precursor residual asymmetry exposes the silent majority;
-- **Off-ledger accrued state rebuilt from each unit's own clearing/service cycle
-  (`uncounted_state_rebuilt_from_own_cycle`, `L140`)**: static aggregate ratios add near-zero pooled gain and are
-  discarded on parsimony, missing exact conservation since each unit's own cycle date;
-- **Irreversible-status inflation by response/sensor error (`transitions_inflated_by_response_error`, `L141`)**:
-  clean historical cohorts pass CV while active/noisy groups suffer impossible reverse flips and Chapman-Kolmogorov
-  excess;
-- **Anchored check readings under prior shift (`anchored_second_reading`, `L143`)**: unshifted pilot CV tricks
-  solvers into inverse OLS that shrinks unaudited legacy records back to zero despite a 10+ sigma legacy shift;
-- **Secondary channel activating past a plateau hinge (`second_channel_past_plateau`, `L145`)**: historical operating
-  points sit near a flat plateau while the forward operating regime pushes past the hinge, activating a second
-  mechanism static historical rates miss;
-- **Staggered conversion with deferral and early-replacement hazards (`staggered_conversion_at_renewal`, `L146`)**:
-  solvers roll standing units at nominal schedule dates while overlooking settled deferral and early-action records;
-- **Unlabelled pool mix deconvolution (`unlabelled_pool_apportioned_by_varying_mix`, `L144`)**, **curved cycle resets
-  (`state_reset_at_inspection`, `L139`)**, **pre-trigger anticipation (`response_before_the_trigger`)**,
-  **signal-squared noisy-label fusion (`noisy_label_information`)**, **closed conservation residuals
-  (`conservation_residual_attribution`)**, **recording algorithm inversion (`record_algorithm_inversion`)**, and
-  **joint-move substitute cross-elasticities (`joint_change_across_substitutes`)**.
+## Transferable design lessons from approved 2026-12-07 builds (principles, never templates)
 
-## Structural engineering principles (never templates)
+`ag_task10` v4 (Holistic Audit v6 score 5, run 1 `0.40`, approved 2026-12-10) and `ag_task5` v5 (score 5, run 1 `0.42`,
+approved 2026-12-10) both cleared client review on single-response runs. Their specific mechanisms and skeletons are now
+locked in `corpus/approved.json` and `shipped-ledger.md` and **must never be templated or reused**; carry forward only
+the four structural principles they proved:
 
-1. **Build Level 5 (three independent all-hard open steps) as crack-insurance.** Every hard step turns on a genuinely
-   open lesson (`skeleton.py open`) so missing two hard steps plus the call lands at `<= 35` (`< 40` house target).
-2. **Design heterogeneous step architectures and refutation roles.** Vary `combination_structure`, combine steps via
-   domain equations (product, ratio, quantile/tail convolution, bottleneck, bridge), and refute wrong routes with
-   distinct per-step diagnostics (conservation balance, placebo invariance, conflict markers, pairwise disagreement,
-   variogram/autocorrelation, cross-cohort decoupling) rather than stamping closed-archive holdout checks across all
-   three steps.
-3. **Keep internal verification internal.** Drop-one factorials and Cartesian method grids belong inside
-   `generator/core.py` and `generator/checks.py`, never as closing boilerplate in `submission.md` or workbook tabs.
-4. **Aim graded step items at moving quantities with realistic margins.** Keep all graded bands `>= 3%` wide across
-   defensible variants with zero construction tells, and derive file roles and deliverables natively from the domain.
+1. **Always build Level 5 (three independent hard steps) as crack-insurance.** In both approved builds, a strong run
+   cracked one hard step completely (`R133` in `ag_task10`, `R125` in `ag_task5`), yet both still landed under `0.50`
+   (`0.40` and `0.42`) and missed the call because the other two independent hard steps stayed strictly uncoupled,
+   necessary, and individually insufficient. A 2-hard-step draw would have jumped above `0.50` on that single crack.
+2. **Design for self-defeat via plausible default checks, not hidden facts.** In all four surviving losses (`L120`,
+   `L125`, `L126`, `L127`), the solver actually opened the right file and noticed the anomaly (departed register rows,
+   staffing/closure breaks, mid-term adjustment rows, safety calendar), then talked itself into a wrong default through
+   a reassuring check ("book averages differ by only 1 pp", "no 2027 forecast filter specified", "no future turnover
+   listed", "I did not manufacture a tail factor"). Build stumps where a surface check or conservative-extrapolation
+   habit actively reassures the wrong path while an out-of-time or cross-axis archive diagnostic refutes it.
+3. **Separate textbook status-quo estimation (reflex) from structural regime change (hard).** Status-quo competing-risks
+   CIF (`R133`) and explicit reset-clock piecewise regression (`R125`) are solved unprompted once clean inputs ship. Keep
+   every hard step anchored in a genuine structural shift, hidden flow, distorted clock/scale, or unrecorded-process
+   inversion native to the new domain rather than a textbook estimator applied to clean covariates.
+4. **Aim graded step items at the moving units, never flat controls.** Both approved builds avoided awarding partial
+   credit to unchanged control units where shortcuts accidentally sit inside band, keeping all graded bands `>= 3%` wide
+   across every defensible variant while enforcing zero construction tells.
 

@@ -1,12 +1,12 @@
 {
   "task": "task22",
-  "status": "APPROVED",
+  "status": "RETURNED",
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
   "objective": "etl",
   "stage": 6,
-  "stage_name": "runs",
-  "updated": "2026-12-16",
+  "stage_name": "returned",
+  "updated": "2026-12-19",
   "prompt_rewritten": false,
   "doctrine": "throughout",
   "call": "Commit NZD 24.0M across three NZD 8.0M Base Tranches (W1_Feeder NZD 8.0M at BCR 1.818, W2_Substation NZD 8.0M at BCR 1.627, W3_Automation NZD 8.0M at BCR 1.757) and retain NZD 8.0M in Contingency Reserve under Waitaki-Canterbury Grid Lines Ltd's binding FY2028/29 NZD 32.0M reliability capital budget cap (zero Full Expansions, zero Deferrals).",
@@ -941,127 +941,21 @@
       "run1": "R2 (Independent step 1, S1): method_shortcut (dismissed operational switching log and fitted TWFE OLS -> 11.77/9.68 MWh/yr, W1 BCR 0.429 DEFER); independently followed by R3 (Independent step 2, S2): method_shortcut (Pooled Dynamic Logit -> 162.09/153.34 MWh/yr, W2 BCR 6.309 FULL) and R4 (Independent step 3, S3): unfinished_or_dismissed / first_story (omitted L2 -> 50.11/47.82 min, W3 BCR 2.376 FULL)."
     }
   },
-  "returned": [
-    {
-      "date": "2026-11-12",
-      "source": "triage",
-      "repair": "design",
-      "commit": ""
-    },
-    {
-      "date": "2026-11-13",
-      "source": "review",
-      "repair": "design",
-      "commit": "",
-      "note": "reward 71.0, stumped type match failed: the call rested on the unauthorized-use screen alone; golden fixes: premise 3135379 a furnace tap, the step 4 count, premises against accounts"
-    },
-    {
-      "date": "2026-12-08",
-      "source": "spec",
-      "repair": "design",
-      "commit": "",
-      "note": "Batch 5 (2026-12-07): every unapproved build re-rooted to three or more independent steps, two hard; the READY cut of 2026-11-13 fails precut, effort and the steps gate"
-    },
-    {
-      "date": "2026-12-08",
-      "source": "architect",
-      "repair": "redraw",
-      "commit": "",
-      "note": "architecture 3 (same world, three Schedule B lines: meters, gas taken without authorization, repaired leaks) reached corelib CORE PASS level 4 at seed 22083 and was withdrawn at the architect's Part D audit: the repaired-leak step is a catch (a simple walk-back on the district balance cannot be rejected in three of four graded districts and files the golden's call), so the world carries one hard step and a run that deducts every fall keeps 57.5; DESIGN_NOTE.md Tried and rejected, 2026-12-08"
-    },
-    {
-      "date": "2026-12-08",
-      "source": "architect",
-      "repair": "redraw",
-      "commit": "",
-      "note": "architecture 4 drawn on a new world (a rural electric cooperative's outage records conformed to SAIDI by circuit): CORE PASS level 4 and AUDIT PASS at seed 22401; DESIGN_NOTE.md rewritten, card v4 registered, prompt.txt drafted"
-    },
-    {
-      "date": "2026-12-10",
-      "source": "triage",
-      "repair": "design",
-      "commit": "",
-      "note": "architecture 5 response 1 made two of three hard steps (Steps 1 and 2); the author asked for a level-up; runs/v5_triage.md"
-    },
-    {
-      "date": "2026-12-11",
-      "source": "architect",
-      "repair": "redraw",
-      "commit": "",
-      "note": "architecture 5 spent after its single-response run (one hard step missed, about 60: steps 1 and 2 were fitted and back-tested on shipped held-out years, R130 and R131); re-rooted to architecture 6 in a new world (an electricity operator's 2027 commercial-loss cover) with a new decision form (count to standard) and three new lessons; core proved at level 5; its pack, goldens, blocks, checks.py, effort.json, leak and judge records are architecture 5's and are dead"
-    },
-    {
-      "date": "2026-12-11",
-      "source": "triage",
-      "repair": "design",
-      "commit": "",
-      "note": "architecture 6 response 1 landed the 29-lot call and nailed Steps 1 (R141) and 2 (R142) plus Step 3's core joint burn-hour MLE + MC renewal structure (R143), missing only Step 3 via closed-interval truncation + district pooling (L129); estimated 75.0 (Holistic Audit v6 failed, score 2, mean 0.74, correctness passed, determinism pinned); route REDESIGN (/build task22 from 2, re-root to architecture 7); runs/triage.md and runs/holistic_check_v6.md"
-    },
-    {
-      "date": "2026-12-11",
-      "source": "architect",
-      "repair": "redraw",
-      "commit": "",
-      "note": "architecture 7 drawn on a fresh Chilean bulk-transmission grid reliability world (Red Austral de Transmision S.A., RS-2027 mandatory N-1 standby reserve certification across six zones, seed 22701): three independent all-hard steps built on undefeated Dec 2026 frontier losses L123 (immortal-time staggered ACPU protection), L127+customer_specific_response (opposing-sign bidirectional corridor flow cancellation), and L124/L125 (ongoing industrial FFR roster attrition); CORE PASS level 5 (35/35 PASS, 0/3,375 Cartesian flips); dead architecture 6 build artifacts removed (runs/ preserved)"
-    },
-    {
-      "date": "2026-12-12",
-      "source": "architect",
-      "repair": "redraw",
-      "commit": "",
-      "note": "architecture 7 retired before submission after 2026-12-11 closed-strategy and house-template audit (Step 1 OS-21 immortal time cracked by Run 1 as R152, Step 3 OS-03 survivorship attrition repeating approved ag_task5 v5, and 5/6 house-template tells); re-rooted to architecture 8 (Caledonian Grid Transmission Ltd, Scotland, GBP, Winter 2027/28 synchronous-condenser call-off across 5 four-week operating periods P08_Nov..P12_Mar, seed 22801) carrying forward only proven open Step 2 (customer_specific_response) alongside two virgin open lessons (calendar_grid_shift and experiment_reaches_one_reader), 0 closed strategies, 0 Fellow-ID reuse, 0/6 house-template tells; CORE PASS level 5 (35/35 PASS, 0 WARN across 5/5 seeds 22801..22805, 0/3,375 Cartesian flips)"
-    },
-    {
-      "date": "2026-12-12",
-      "source": "triage",
-      "repair": "design",
-      "commit": "",
-      "note": "architecture 8 spent after single-response platform run (1h 29m, 407 resources): landed exact P08_Nov/P10_Jan/P12_Mar call and cracked all 3 designed open mechanisms (R160, R161, R162); run-triage 80.0 / Holistic Audit v6 failed score 2 (0.63); re-rooting to architecture 9 with unobserved-process stumps lacking observable residual/phase/mediation cheat handles."
-    },
-    {
-      "date": "2026-12-12",
-      "source": "triage",
-      "repair": "design",
-      "commit": "",
-      "note": "architecture 9 spent after single-response platform run (44m, stdlib Python): landed exact 5-area call and cracked S1 (R170, 14x CMI log-ratio handle) and S2 (R171, 0.346 binary p11 chasm + CTMC), while S3 (L142, anchored_second_reading under 12.9-29.8 sigma legacy prior shift) held cleanly 0/5 and was confirmed pinned by Holistic Audit v6 (score 2, 0.75). Re-rooting to architecture 10."
-    },
-    {
-      "date": "2026-12-13",
-      "source": "triage",
-      "repair": "design",
-      "commit": "",
-      "note": "architecture 13 spent after single-response platform run (27m, 208 resources): missed P2 call solely via Step 2 (L148 IV-as-control Z-bias amplification, 0/2 in band), while cracking Step 1 (R197, +20.7-sigma binned utilization hinge) and Step 3 (R198, exact 0/616 T+1 bijection + noiseless 0.8000 flat reach ratio + 1 Jan 2026 PDF note); run-triage 60.0 / Holistic Audit v6 failed score 2 (0.59, correctness passed, determinism pinned). Awaiting author approval to re-root to Architecture 14."
-    },
-    {
-      "date": "2026-12-13",
-      "source": "platform_holistic_audit",
-      "repair": "fix_determinism_and_harden",
-      "commit": "",
-      "note": "architecture 14 returned by platform Holistic Audit v6 (runs/arch14_platform_holistic_v6.md): (1) blocking Part B determinism on Step 2 DER identification (prompt/directive did not state whether 2028 DER shift is local substation-specific vs system-wide swing); (2) required non-blocking Step 1 freezing_rain_hours DL-OLS still certified HOLD (3,100.7/1,974.3) making chat-only score 0.60; (3) Step 3 plain SAR-MLE cracked (R202). Upgraded in-place to Architecture 15 (seed 22151): pinned local substation-specific DER interconnections in plain business terms + rank-3 IFE (2 shared factors in X), pinned Step 1 MWh shock + decoupled freezing_rain_hours so DL-OLS flips to RELEASE_STANDBY, and upgraded Step 3 to joint SARAR/SAC so Plain Concentrated SAR-MLE (lambda=0) flips to MANDATE_EXPANSION."
-    },
-    {
-      "date": "2026-12-14",
-      "source": "triage",
-      "repair": "design",
-      "commit": "",
-      "note": "architecture 17 spent on first single-response platform run (runs/arch17_run1.md, 37m, 170 resources): Response 1 scored 100.0/100 (Holistic Audit v6 failed, score 2, 1.00, correctness passed, determinism pinned), landing exact HOLD_BASELINE and cracking all 3 steps via R223 (prose-telegraphed predetermined-X AB FD-GMM), R224 (1-stage FWL SVD(tw(X)) rank-2 retiring L150), and R225 (PDF beta_i equation-in-prose rank-368 IWFE OLS exact to 6 decimals). Valid Stump?: no honest entry. Route REDESIGN to Architecture 18."
-    },
-    {
-      "date": "2026-12-15",
-      "architecture": 19,
-      "source": "platform_holistic_audit",
-      "repair": "determinism",
-      "commit": "",
-      "note": "Platform Holistic Audit v6 (runs/arch19_platform_holistic_v6.md) passed correctness and confirmed W2 & W3 well built and pinned (Response 1 missed W3 on backlog confounding; 0.35 score once W1 pinned), but returned Decision not robust: W1 estimator because no input file operationally documented reverse curtailment of transfer load during unplanned outages. Repaired via SF11 by shipping feeder_control_switching_log_2021_2026.csv (11,765 rows, 10,376 unplanned curtailments at -3.38/-3.39 MW, 100% < 0, t = -182.7/-181.8 vs +0.03/-0.05 MW planned; monthly r = +0.319/+0.316, t = +28.6/+28.3) with zero method hints, zero backdoors, and zero moved golden figures/bands/call (freeze.py --mode determinism PASS)."
-    }
-  ],
-  "resume": null,
-  "approved": "2026-12-16",
+  "returned": {
+    "date": "2026-12-19",
+    "architecture": "v19",
+    "verdict": "Rebuild",
+    "reason": "a sixth distribution reliability capital budget task (the setting is in the dataset five times); keep the Waitaki-Canterbury data and the dynamic RE logit and two-stage g-computation steps; change the core to a bay maintenance policy (recondition or replace) or a 66 kV switching sequence decision"
+  },
+  "resume": "/draw task22 (rebuild: new core on the review's direction; the old architecture is spent)",
   "submitted": null,
   "portal": {
-    "status": "APPROVED",
-    "date": "2026-12-16",
-    "note": "version 13, reward 71.0, stumped failed, stumped type match failed, determinism and solution passed (runs/arch2_review_2026-11-13.md)"
+    "task_id": "18327116-b08b-4cd9-a922-49bee882e26a",
+    "status": "RETURNED",
+    "date": "2026-12-19",
+    "verdict": "Rebuild",
+    "duplicate": "failed",
+    "review": "guidelines/client/send-backs-2026-12-19.md"
   },
   "redraw": {
     "date": "2026-12-14",
@@ -1276,5 +1170,6 @@
     "blocks": 0,
     "warns": 0,
     "nearest": "task13 v7 [READY] (2/6)"
-  }
+  },
+  "route": "REBUILD"
 }

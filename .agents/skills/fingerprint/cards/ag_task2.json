@@ -1,0 +1,470 @@
+{
+  "task": "ag_task2",
+  "project": "sulfur",
+  "architecture": "v8",
+  "drawn": "2026-12-14",
+  "slot_note": "v8 Level 5 HLE-grade Statistical Office of Slovenia (SURS-RTD) 2027 municipal housing equalization filing across Zahodna Slovenija and Vzhodna Slovenija (3 all-hard independent steps 25/25/25 -> ANY 2 lost = 35/100 < 40%, all 3 lost = 10/100): proven 3-for-3 frontier-killer Step 1 (proxy_link_differs_by_arm), brand-new HLE Step 2 sparse bipartite two-way FE limited-mobility bias correction (twoway_fe_limited_mobility_bias: KSS 2020 leave-out / Andrews 2008 trace), and brand-new HLE Step 3 non-Gaussian ICA / JADE blind source separation (non_gaussian_ica_blind_source_separation); 0/8 tells",
+  "domain": "survey-research-official-statistics",
+  "subdomain": "census-register-administrative-data-quality",
+  "niche": "reconciling Slovenia's 2027 municipal housing equalization register and statutory reserve ceiling tiers across Zahodna Slovenija and Vzhodna Slovenija via two-channel signs-of-life prior-shift deconvolution, KSS leave-out / Andrews exact-trace limited-mobility bias correction on a sparse bipartite linked household-employer earnings panel, and non-Gaussian ICA / JADE blind source separation of physical municipal utility meters",
+  "objective": "etl",
+  "shape": "04",
+  "decision_type": "pick_one_of_n",
+  "answer_unit": "currency",
+  "answer": "Zahodna Slovenija (SI04) requires Tier II (Enhanced Reserve, EUR 110.0M to < EUR 185.0M) at EUR 133.12M projected CY 2027 liability (347.81k eligible households x EUR 382.73/hh), and Vzhodna Slovenija (SI03) requires Tier III (Expanded Reserve, EUR 185.0M to < EUR 295.0M) at EUR 269.08M projected CY 2027 liability (179.76k eligible households x EUR 1,496.88/hh); combined national statutory equalization liability is EUR 402.20M.",
+  "answer_source": "ag_task2/generator/figures.json",
+  "gap": [
+    "population"
+  ],
+  "pattern": [
+    "none"
+  ],
+  "generators": [
+    "G18",
+    "G19"
+  ],
+  "gate_g": "method_or_model_selection",
+  "calibration_form": "none",
+  "stump_strategy": "other",
+  "decisive_rule_filed": false,
+  "official_decoy": false,
+  "validated_decoy": false,
+  "context_artifact": "published_series",
+  "stump_class": "analytical",
+  "analyst_test": "A 2.5-hour frontier solver setting Slovenia's 2027 housing equalization reserve tiers who fits 2025 channel-interaction discriminative logistic regression (proven 3-for-3 platform failure) misses both treasuries' 2026 prior shifts by -5.9/+15.8 pp; fits plug-in two-way fixed effects (AKM OLS, inflating household variance 4.6x and flipping assortative matching negative), naive sigma_e^2/2 subtraction (omitting bipartite graph leverage), Ridge AKM, or Crossed Random Effects REML (imposing Cov=0 and dumping assortative matching into household variance) instead of KSS leave-out / Andrews exact-trace bias correction (missing both treasuries by EUR 185-345/hh in opposite directions); and fits GMM(K=2,3,4; full/diag/tied), KMeans, PCA, or 24-bin discrete LCA (exact v7 crack) to non-orthogonally mixed utility meters instead of non-Gaussian ICA / JADE blind source separation (collapsing occupancy by 24-76 pp), failing all three independent steps and both reserve tiers (10/100; 35/100 on any 2 missed).",
+  "domain_test": "Every decisive step is a native official-statistics administrative-register and matched employer-household panel inference problem feeding Slovenia's Eurostat NUTS-2 cohesion fiscal equalization filing: two-channel signs-of-life prior-shift deconvolution, KSS leave-out / Andrews exact-trace limited-mobility bias correction on a sparse bipartite linked household-employer earnings panel, and FastICA / JADE blind source separation on physical municipal water, district-heating, and electricity metering archives.",
+  "layer2_family": "field_method",
+  "layer2_pattern": "own:surs_slovenia_v8_hle_kss_akm_ica_bss_equalization",
+  "layer1": [
+    "mixed_date_formats",
+    "exact_duplicate_replays",
+    "unused_distractors"
+  ],
+  "stakeholder_role": "statistical_office_head",
+  "role_family": "statistical_office_head",
+  "scoring_unit": "other",
+  "spine": {
+    "file": "e_uprava_signs_of_life_2026.csv",
+    "rows": 100000,
+    "entity": "registered Slovenian dwelling signs-of-life record",
+    "grain": "dwelling_id",
+    "source": "synthetic"
+  },
+  "forum": "council_or_assembly",
+  "forcing_event": "statutory_or_regulatory_filing",
+  "org_family": "research_or_statistics_office",
+  "world": {
+    "geography": "Slovenia (Ljubljana; two Eurostat NUTS-2 cohesion treasuries: Zahodna Slovenija and Vzhodna Slovenija; Statistical Office of Slovenia Register Transition Directorate)",
+    "country": "Slovenia",
+    "currency": "EUR",
+    "as_of_date": "2026-12-31",
+    "organization": "Statistical Office of Slovenia Register Transition Directorate",
+    "acronym": "SURS-RTD",
+    "city": "Ljubljana",
+    "entities": [
+      "Statistical Office of Slovenia Register Transition Directorate",
+      "SURS-RTD",
+      "Zahodna Slovenija",
+      "Vzhodna Slovenija"
+    ],
+    "people": [
+      "Mojca Kolar",
+      "Borut Zupan",
+      "Spela Vodopivec",
+      "Rok Vidmar",
+      "Tjasa Hribar",
+      "Matej Kovacic",
+      "Branka Mlakar",
+      "Damjan Kosir",
+      "Alenka Rozman",
+      "Ursa Krajnc",
+      "Gregor Potocnik",
+      "Darja Koren",
+      "Anze Golob",
+      "Vesna Zagar",
+      "Tomaz Oblak"
+    ]
+  },
+  "deliverables": [
+    "slovenia_2027_housing_equalization_model.xlsx",
+    "slovenia_2027_equalization_filing.json"
+  ],
+  "opening_move": "question-first",
+  "question_form": "what",
+  "driver": "Assigning Slovenia's binding CY 2027 parliamentary housing equalization reserve tiers for Zahodna Slovenija and Vzhodna Slovenija turns on three orthogonal official-statistics identifiability theorems: deconvolving rotated two-channel signs-of-life proxies under prior shift for PrimaryShare (%), correcting quadratic limited-mobility variance inflation in a sparse 2-year bipartite household-employer earnings panel with positive assortative matching via Kline-Saggio-Solvsten leave-out / Andrews trace AKM for Entitlement (EUR/hh), and unmixing non-orthogonal heavy-tailed building-envelope and heating-mix confounders from a lower-variance bimodal occupancy source in physical municipal utility meters via non-Gaussian ICA / JADE blind source separation for ActiveOcc (%).",
+  "driver_concrete": "Assigning Slovenia's binding CY 2027 parliamentary housing equalization reserve tiers for Zahodna Slovenija and Vzhodna Slovenija turns on three orthogonal official-statistics identifiability theorems: deconvolving rotated two-channel signs-of-life proxies under prior shift for PrimaryShare (%), correcting quadratic limited-mobility variance inflation in a sparse 2-year bipartite household-employer earnings panel with positive assortative matching via Kline-Saggio-Solvsten leave-out / Andrews trace AKM for Entitlement (EUR/hh), and unmixing non-orthogonal heavy-tailed building-envelope and heating-mix confounders from a lower-variance bimodal occupancy source in physical municipal utility meters via non-Gaussian ICA / JADE blind source separation for ActiveOcc (%).",
+  "stump": "A 2.5-hour frontier solver setting Slovenia's 2027 housing equalization reserve tiers who fits 2025 channel-interaction discriminative logistic regression (proven 3-for-3 platform failure) misses both treasuries' 2026 prior shifts by -5.9/+15.8 pp; fits plug-in two-way fixed effects (AKM OLS, inflating household variance 4.6x and flipping assortative matching negative), naive sigma_e^2/2 subtraction (omitting bipartite graph leverage), Ridge AKM, or Crossed Random Effects REML (imposing Cov=0 and dumping assortative matching into household variance) instead of KSS leave-out / Andrews exact-trace bias correction (missing both treasuries by EUR 185-345/hh in opposite directions); and fits GMM(K=2,3,4; full/diag/tied), KMeans, PCA, or 24-bin discrete LCA (exact v7 crack) to non-orthogonally mixed utility meters instead of non-Gaussian ICA / JADE blind source separation (collapsing occupancy by 24-76 pp), failing all three independent steps and both reserve tiers (10/100; 35/100 on any 2 missed).",
+  "answer_shape": "allocation-sensitivity",
+  "weight": "modeling",
+  "chain_signature": [
+    "assembly-reconciliation",
+    "missingness-measurement",
+    "uncertainty",
+    "validation",
+    "synthesis"
+  ],
+  "results": "R1 conformed multi-format Slovenian 2024-2026 register, linked household-employer panel, and SQLite/CSV physical municipal meter archives; R2 arm-specific prior-shift deconvolved PrimaryShare (%); R3 KSS leave-out / Andrews trace bias-corrected permanent household Entitlement (EUR/hh); R4 FastICA / JADE blind-source-unmixed ActiveOcc (%); R5 three non-target empirical verifications; R6 CY 2027 statutory liability and parliamentary reserve ceiling tiers.",
+  "one_fact_test": "Applying only pooled prior-shift EM without channel separation on Step 1, subtracting only naive sigma_e^2/2 from plug-in AKM without the bipartite graph-leverage firm-FE trace on Step 2, or applying 24-bin discrete LCA / full-covariance GMM(2) without non-Gaussian ICA unmixing on Step 3 still flips the statutory reserve tier call and keeps 0% of its step's graded points.",
+  "strategy_label": "WORKS IN FORM",
+  "mechanism_source": "design_note",
+  "differentiation": {},
+  "lineage": [
+    {
+      "architecture": "v1",
+      "drawn": "2026-12-04",
+      "status": "retired_pre_platform_redesign",
+      "reason": "Redesigned from v1 (Styria Austria enterprise count) to v2 under the 2026-12-07 v6 independent-steps doctrine.",
+      "skeleton": {
+        "decision_form": "reconciled_record_or_table",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "stopped_units_return",
+          "attrition_from_age_structure_of_survivors",
+          "coincidental_agreement_joint_frequencies"
+        ],
+        "mechanisms": [
+          "district_canvass_visibility_weibull_age_survival",
+          "stratified_industrial_park_conflict_marker_dedup_inversion",
+          "longitudinal_repeat_spell_dormant_payroll_reactivation"
+        ],
+        "detection": [
+          "conflict_marker_in_linked_pairs",
+          "residual_by_subgroup",
+          "second_source_at_other_grain",
+          "naive_ignores_what_it_should_depend_on"
+        ],
+        "moves": [
+          "chance_agreement_on_joint_distribution",
+          "frame_reconciliation_with_register",
+          "censored_survival_model",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "primary_record",
+          "second_grain_source",
+          "frame_or_roster",
+          "panel_or_survey_sample",
+          "governing_standard",
+          "schedule_or_plan",
+          "unused_distractor"
+        ]
+      },
+      "shell": "how-many | csv+pptx+xlsx"
+    },
+    {
+      "architecture": "v2",
+      "drawn": "2026-12-11",
+      "status": "retired_domains_fit_and_closed_strategies",
+      "reason": "Platform Domains Fit flagged v2 (Finland EUR 300M grant allocation) and closed strategies OS-42/OS-40.",
+      "skeleton": {
+        "decision_form": "allocation_under_budget",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "recorded_at_billing_location",
+          "survey_design_change",
+          "level_and_mix_from_two_sources"
+        ],
+        "mechanisms": [
+          "hq_payroll_bureau_active_site_floor_concentration_reattribution",
+          "rotating_panel_capi_web_stratum_mode_wave_parallel_bridge",
+          "complete_treasury_frame_partial_ehr_institution_group_stratification"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "residual_by_subgroup",
+          "unchanged_signal_diverges",
+          "control_total_gap",
+          "naive_ignores_what_it_should_depend_on"
+        ],
+        "moves": [
+          "frame_reconciliation_with_register",
+          "stratify_by_mix_and_reweight_to_target",
+          "joint_fit_of_recording_effects",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "primary_record",
+          "second_grain_source",
+          "frame_or_roster",
+          "panel_or_survey_sample",
+          "governing_standard",
+          "schedule_or_plan",
+          "unused_distractor"
+        ]
+      },
+      "shell": "how-much | csv+xlsx"
+    },
+    {
+      "architecture": "v3",
+      "drawn": "2026-12-12",
+      "status": "spent_not_stumped",
+      "reason": "v3 (Denmark JILRO) ran 49m on platform Response 1 and was not stumped (0/3 stumps): Hui-Walter per tier and Census-2021 IPF were reflexes and bimodal u_i let Run 1 bypass IV.",
+      "skeleton": {
+        "decision_form": "ranked_causes_bridge",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "noisy_label_information",
+          "instrument_noncompliance",
+          "level_and_mix_from_two_sources"
+        ],
+        "mechanisms": [
+          "tier_flipping_unsupervised_three_screen_dawid_skene_overcoverage",
+          "randomized_encouragement_2sls_noncompliance_informal_disclosure",
+          "census_seeded_deming_stephan_ipf_chessboard_subregister_raking"
+        ],
+        "detection": [
+          "residual_by_subgroup",
+          "second_source_at_other_grain",
+          "naive_ignores_what_it_should_depend_on",
+          "back_test_on_held_out_period"
+        ],
+        "moves": [
+          "frame_reconciliation_with_register",
+          "stratify_by_mix_and_reweight_to_target",
+          "joint_fit_of_recording_effects",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "primary_record",
+          "second_grain_source",
+          "frame_or_roster",
+          "panel_or_survey_sample",
+          "governing_standard",
+          "schedule_or_plan",
+          "unused_distractor"
+        ]
+      },
+      "shell": "how-much | csv+pptx+xlsx"
+    },
+    {
+      "architecture": "v4",
+      "drawn": "2026-12-13",
+      "status": "spent_not_stumped",
+      "reason": "v4 (Estonia EMPDRO) ran 45m (222 resources, runs/v4_run1.md) and was not stumped (0/3 stumps): frontier agent binned C1/C2 into flexible polynomial/hinge fits and spotted bimodal impact on C3.",
+      "skeleton": {
+        "decision_form": "certify_figure_against_line",
+        "answer_pattern": "each_correction_alone_flips",
+        "lessons": [
+          "state_reset_at_inspection",
+          "response_at_crossing_point",
+          "propagation_source_vs_victim"
+        ],
+        "mechanisms": [
+          "concave_convex_canvass_cycle_power_curvature_intercept_collapse",
+          "additive_vs_multiplicative_tax_threshold_crossing_misclassification",
+          "synoptic_stripped_noise_floor_subthreshold_cascade_source_attribution"
+        ],
+        "detection": [
+          "residual_by_subgroup",
+          "onset_order_against_own_norm",
+          "second_source_at_other_grain",
+          "back_test_on_held_out_period"
+        ],
+        "moves": [
+          "degradation_curve_fit",
+          "measure_response_shape_from_events",
+          "changepoint_on_own_metric",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "primary_record",
+          "event_timeline",
+          "exogenous_long_record",
+          "reference_register",
+          "governing_standard",
+          "unused_distractor"
+        ]
+      },
+      "shell": "which | pptx+xlsx"
+    },
+    {
+      "architecture": "v5",
+      "drawn": "2026-12-13",
+      "status": "spent_partially_stumped",
+      "reason": "v5 (Slovenia 4-step multiplicative) ran 2h 12m (219 resources, runs/v5_run1.md): stumped on main recommendation (both tiers wrong) and Step 1 PrimaryShare (-13.0/+9.5 pp via discriminative audit_year extrapolation), but cracked Steps 2-4 (~66/100). Rebuilt as v6 3-step 25/25/25 (<40% bar on any 2 hard steps missed), keeping Step 1 and introducing two off-closed-list deep mathematical stumps.",
+      "skeleton": {
+        "decision_form": "pick_one_of_few_options",
+        "combination_structure": "multiplicative_or_ratio_composition",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "observation_window_coverage",
+          "proxy_link_differs_by_arm",
+          "starting_point_anchoring",
+          "scheduled_completion_slippage"
+        ],
+        "mechanisms": [
+          "utility_billing_cutoff_unbilled_accrual_conservation_occupancy_rebuild",
+          "euprava_vs_desk_three_stream_signs_of_life_prior_shift_deconvolution",
+          "cati_capi_unfolding_bracket_prior_shift_supervised_cv_inversion",
+          "sqlite_permit_class_competing_risk_early_exit_grace_deferral_survival"
+        ],
+        "detection": [
+          "conservation_residual_sign",
+          "second_source_at_other_grain",
+          "natural_experiment_in_record",
+          "back_test_on_held_out_period"
+        ],
+        "moves": [
+          "weighted_balance_reconciliation",
+          "prior_shift_reestimate_on_unlabelled",
+          "one_pull_fitted_across_start_arms",
+          "competing_risks_estimator",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "primary_record",
+          "second_grain_source",
+          "panel_or_survey_sample",
+          "reference_register",
+          "governing_standard",
+          "unused_distractor"
+        ]
+      },
+      "shell": "what | json+xlsx"
+    },
+    {
+      "architecture": "v6",
+      "drawn": "2026-12-13",
+      "status": "spent_partially_stumped",
+      "reason": "v6 (Slovenia 3-step 25/25/25) ran 2h 16m (184 resources, runs/v6_run1.md): stumped main recommendation (Tier III/Tier III vs Tier III/Tier II) and Step 1 PrimaryShare (-3.72/+7.70 pp via 2025 channel-stratified logistic regression, 2-for-2 frontier kill), but cracked Step 2 via Gaussian random-effects profile MLE (Var=tau^2+sigma^2/n) and Step 3 via log(water), log(elec), log(10-heating) + 2-comp diagonal GMM (~60/100). Rebuilt as v7 HLE-grade 3-step 25/25/25: fortifying proven Step 1, upgrading Step 2 to non-Gaussian n-fold convolution/characteristic-function deconvolution under CLT camouflage, and upgrading Step 3 to un-Gaussianizable non-monotone quantile-wrap physical-units rank-2 3-view tensor.",
+      "skeleton": {
+        "decision_form": "pick_one_of_few_options",
+        "combination_structure": "entity_or_schema_conformance_audit",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "nonparametric_three_view_spectral_mixture_deconvolution",
+          "support_effect",
+          "proxy_link_differs_by_arm"
+        ],
+        "mechanisms": [
+          "unlabelled_skewed_three_utility_nonparametric_spectral_occupancy_deconvolution",
+          "gdpr_building_block_multiscale_variance_change_of_support_entitlement",
+          "euprava_vs_desk_three_stream_signs_of_life_prior_shift_deconvolution"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "back_test_on_held_out_period",
+          "layout_or_physics",
+          "naive_ignores_what_it_should_depend_on"
+        ],
+        "moves": [
+          "spectral_three_view_deconvolution",
+          "variance_components",
+          "prior_shift_reestimate_on_unlabelled",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "primary_record",
+          "panel_or_survey_sample",
+          "second_grain_source",
+          "reference_register",
+          "governing_standard",
+          "unused_distractor"
+        ]
+      },
+      "shell": "what | json+xlsx"
+    },
+    {
+      "architecture": "v7",
+      "drawn": "2026-12-13",
+      "status": "spent_partially_stumped",
+      "reason": "v7 (Slovenia 3-step 25/25/25) ran 235 resources on platform Response 1 (runs/v7_run1.md): stumped main recommendation (Tier III/Tier III vs Tier III/Tier II) and Step 1 PrimaryShare (-5.91/+15.80 pp via 2025 channel-interaction discriminative logistic regression, 3-for-3 frontier kill), but cracked Step 2 via shifted-Gamma+Normal 64-node Gauss-Hermite MLE and Step 3 via 24-quantile-bin discrete LCA EM (~60/100). Rebuilt as v8 HLE-grade 3-step 25/25/25: keeping proven 3-for-3 Step 1 intact, replacing Step 2 with sparse bipartite AKM two-way FE limited-mobility bias (KSS 2020 leave-out / Andrews 2008 exact trace), and replacing Step 3 with non-Gaussian ICA / JADE blind source separation defeating GMM(K=2,3,4; full/diag/tied) and 24-bin discrete LCA.",
+      "skeleton": {
+        "decision_form": "pick_one_of_few_options",
+        "combination_structure": "entity_or_schema_conformance_audit",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "nfold_characteristic_function_deconvolution",
+          "nonparametric_three_view_spectral_mixture_deconvolution",
+          "proxy_link_differs_by_arm"
+        ],
+        "mechanisms": [
+          "clt_camouflaged_gdpr_block_nfold_cf_income_deconvolution",
+          "quantile_wrap_three_utility_spectral_occupancy_deconvolution",
+          "euprava_vs_desk_three_stream_signs_of_life_prior_shift_deconvolution"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "back_test_on_held_out_period",
+          "layout_or_physics",
+          "naive_ignores_what_it_should_depend_on"
+        ],
+        "moves": [
+          "nfold_cf_deconvolution",
+          "spectral_three_view_deconvolution",
+          "prior_shift_reestimate_on_unlabelled",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "primary_record",
+          "panel_or_survey_sample",
+          "second_grain_source",
+          "reference_register",
+          "governing_standard",
+          "unused_distractor"
+        ]
+      },
+      "shell": "what | json+xlsx"
+    }
+  ],
+  "lineage_shells": [
+    {
+      "question form": "how-many",
+      "deliverable set": "csv+pptx+xlsx"
+    },
+    {
+      "question form": "how-much",
+      "deliverable set": "csv+xlsx"
+    },
+    {
+      "question form": "how-much",
+      "deliverable set": "csv+pptx+xlsx"
+    },
+    {
+      "question form": "which",
+      "deliverable set": "pptx+xlsx"
+    }
+  ],
+  "notes": "v8 Level 5 HLE drawn 2026-12-14 (3-step 25/25/25 register-conformance architecture: proxy_link_differs_by_arm + twoway_fe_limited_mobility_bias + non_gaussian_ica_blind_source_separation; 0 closed strategies, 0 approved/RUNS reuse, ANY 2 of 3 hard steps lost = 35/100 < 40%, all 3 lost = 10/100).",
+  "skeleton": {
+    "decision_form": "pick_one_of_few_options",
+    "combination_structure": "entity_or_schema_conformance_audit",
+    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "lessons": [
+      "twoway_fe_limited_mobility_bias",
+      "non_gaussian_ica_blind_source_separation",
+      "proxy_link_differs_by_arm"
+    ],
+    "mechanisms": [
+      "sparse_bipartite_household_employer_kss_leaveout_limited_mobility_correction",
+      "non_orthogonal_three_utility_fastica_jade_bimodal_occupancy_unmixing",
+      "euprava_vs_desk_three_stream_signs_of_life_prior_shift_deconvolution"
+    ],
+    "detection": [
+      "second_source_at_other_grain",
+      "back_test_on_held_out_period",
+      "layout_or_physics",
+      "naive_ignores_what_it_should_depend_on"
+    ],
+    "moves": [
+      "kss_leaveout_or_andrews_trace_akm",
+      "ica_jade_blind_source_unmixing",
+      "prior_shift_reestimate_on_unlabelled",
+      "variant_sweep_holds_call"
+    ],
+    "file_roles": [
+      "primary_record",
+      "panel_or_survey_sample",
+      "second_grain_source",
+      "reference_register",
+      "governing_standard",
+      "unused_distractor"
+    ]
+  },
+  "registered": "2026-12-14T02:48:00Z",
+  "shell": {
+    "question form": "what",
+    "second-sentence opener": "what",
+    "deliverable set": "json+xlsx"
+  }
+}
