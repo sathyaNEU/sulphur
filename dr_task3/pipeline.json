@@ -1,8 +1,8 @@
 {
   "task": "dr_task3",
   "architecture": "v6",
-  "status": "READY",
-  "stage": 5,
+  "status": "DESIGN",
+  "stage": 2,
   "doctrine": "throughout",
   "domain": "general-statistics-data-science",
   "subdomain": "bayesian-modeling-posterior-inference",
@@ -115,7 +115,8 @@
       "runs/arch1_run1.md",
       "runs/arch2_run1.md",
       "runs/arch3_run1.md",
-      "runs/arch4_run1.md"
+      "runs/arch4_run1.md",
+      "runs/arch6_run1.md"
     ],
     "history": [
       {
@@ -167,6 +168,23 @@
           "R308"
         ],
         "notes": "Not stumped on Arch 4 Response 1 (1h, 226 resources): landed exact recommendation (1, 1, 1, 0) = 3 blocks ($469,300) across all 8 Golden x Run 1 crossings; cracked Step 1 to exact ground truth (1,538 facilities, 0 conflicts) via PO-Box shell filtering + 11 CRM abbreviations (R306); cracked Step 3 coupled 4-bench Fork-Join + anti-SPT + AB/CD floater + NIST blackout simulator to 0.0002d validation (R307); missed Step 2 via homogeneous H2 regime-conditioned Markov shortcut (34.20% stream / 38.63% mix Q2 Tightened; 6.0467h Q3 slipped inside stretched 6.08h band; 5.2018h Q4 missed). Holistic Audit v6 failed (score 1, determinism: not_pinned on Step 3 Discipline Mix scope & FY27 cohort replay, provisional Run 1 0.72). Routed to REDESIGN (/build dr_task3 from 2)."
+      },
+      {
+        "architecture": "v6",
+        "date": "2026-12-19",
+        "single_response": true,
+        "score_owed": true,
+        "estimated_score": 100.0,
+        "holistic_score": 100.0,
+        "counterfactual": 100.0,
+        "route": "REDESIGN",
+        "classes": [],
+        "reflexes_added": [
+          "R318",
+          "R319",
+          "R320"
+        ],
+        "notes": "Not stumped on Arch 6 Response 1 (58m, 93 resources, uv venv numpy/pandas/scipy/openpyxl): landed exact 2028-H2 call and all 3 independent steps (Step 1 exact 1,576.103381 / 770.10 Eisenberg-Noe clearing; Step 2 pooled Gamma/Gamma competing-risk MLE 760.34 / 820.43 + empirical k=1 743.73 / 810.11; Step 3 exact HiGHS integer MILP 507/533/556/579 + LP 507.95/533.62/557.30/580.70). Root cause: spec-to-solver transcription in hqsm_depot_operations_spec.docx (Sec 2/3/4 stated exact formulas/constraints), 55.26h empty duration chasm + 94.4% disjoint notes in puller log, and single-threshold timing call. Routed to REDESIGN (Arch 7 / v7: multi-rung non-transcribable deep reasoning stumps)."
       }
     ]
   },
@@ -216,9 +234,48 @@
         "Step 2 hours-per-campaign grading: run-triage credited R4 (6.0467h Q3) inside the stretched 6.08h band (12.5/25), whereas Holistic Audit v6 graded all four requested quarters Q1-Q4 together and failed Item 5 on Q4 (5.2018h vs 4.80-5.10h, 0/28).",
         "Step 1 golden cluster accuracy: Holistic Audit v6 further found that the author's 1,530 signed-graph clusters made 60 cross-city false merges (up to 340.3 mi) and 53 false address splits, whereas Run 1's 1,538 exact reconciliation had 0 conflicts."
       ]
+    },
+    {
+      "date": "2026-12-19",
+      "mode": "holistic",
+      "report": "runs/arch6_holistic_check_v6.md",
+      "verdict": "failed",
+      "score": 1,
+      "failed_checks": [
+        "too easy (provisional, gate rests on one run): Run 1 scored 1.00 (above 0.50 cutoff)"
+      ],
+      "rubric": {
+        "run1": 1.0,
+        "run2": null,
+        "mean": 1.0,
+        "stumped": false
+      },
+      "correctness": "passed",
+      "determinism": "pinned",
+      "steps": {
+        "independent": 3,
+        "hard": 1,
+        "labels": "present",
+        "heaviest_share": 29,
+        "largest_item": 15
+      },
+      "first_break": {
+        "run1": "none",
+        "run2": null
+      },
+      "must_fix": [
+        "(blocking) Redesign at least two independent analytical steps so they genuinely stump a strong coding model (target mean < 0.50) rather than allowing formula transcription from a prose rulebook.",
+        "(blocking) Eliminate the 55.26-hour empty duration gap and 100%-partitioned operator notes so failure/lifetime physics cannot be spotted from a single summary check."
+      ],
+      "md5s": {
+        "prompt": "f835272a80a3f48cf2233708552d39a0",
+        "target_zip": "814f434a2378adae0e0170ed72949670",
+        "submission": "19a9d77b20ec7395c86ce90e7f1ae72a"
+      },
+      "disagreements_with_triage": []
     }
   ],
-  "notes": "Arch 6 (v6, seed 202993) READY on 2026-12-19: 18/18 gates PASS (0 FAIL), containers PASS (0 FAIL, 0 WARN), leak-reader CLEAN, duplicate-auditor UNIQUE (7/7 PASS), determinism-judge Pass 3 DETERMINISTIC (48/48 figures match, 0 mismatches, unanimous 2028-H2 across all pooled/hybrid/parametric rivals, 94.6% B=500 bootstrap stability, FIX_NOW Step 2 upper band polish 781.0/845.0 applied). Ready for author voice rewrite of prompt.txt and platform upload.",
+  "notes": "Arch 6 (v6) triaged at 100/100 (determinism pinned, correctness passed, too easy due to spec-to-solver transcription + 55h empty duration gap). Logged R318-R320. Re-rooting to Arch 7 (v7) with completely fresh world, multi-rung decision, and non-transcribable empirical/structural reasoning stumps.",
   "migrated_from": "deep-reasoning-tasks/task3 (copied without retiring source for sulphur uniqueness/anti-template audit)",
-  "resume": "/approve dr_task3 (after author voice rewrite of prompt.txt, then upload)"
+  "resume": "/build dr_task3 from 2 (Arch 7 / v7 redesign)"
 }
