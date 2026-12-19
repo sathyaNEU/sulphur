@@ -50,6 +50,7 @@ estimator recovers (that is the closed recipe, and the client returns it even wh
    stops short and its figure. The decision's form comes from its own unit (a policy choice, a schedule, a bridge, a
    flagged set, a forecast path), never three results substituted into a filed tier table. Through the stump screen;
    keep the first that clears level 4 with its margin designed in.
+   **Check the cards before you price.** Each candidate step is set against the client's 55 strategies (`guidelines/client/overused-stumping-strategies-2026-12-11.md`) line by line, in writing: a step whose trap or fix is a card's (a replay carrying knock-on effects is 49, an average mispricing a bend is 50, a restated basis is 39) is dropped before it is prototyped.
    **Price before you write.** Before any solving path, a scratch prototype (under the scratchpad, never `core.py`)
    at the calibrated scale prices each candidate's hard steps against their strongest careful route: the best link
    the files suggest (a value-and-time match over its whole grid), the field's method with every obvious control, and

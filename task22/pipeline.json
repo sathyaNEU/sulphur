@@ -446,7 +446,7 @@
     "verdict": "Rebuild",
     "reason": "a sixth distribution reliability capital budget task (the setting is in the dataset five times); keep the Waitaki-Canterbury data and the dynamic RE logit and two-stage g-computation steps; change the core to a bay maintenance policy (recondition or replace) or a 66 kV switching sequence decision"
   },
-  "resume": "DRAWING, architecture 21, stopped at the second gate (a) on 2026-12-19: the clause question is retired and the switching-order draw did not clear. The count step re-prices and holds; the operator-queue step's figure holds against the careful route and one of two fallbacks; the rural call is decided by the backfeed leg against the isolation time, which I chose and could not calibrate (gate_a2_arch21). No solving path, steps, brief or prompt written, no core coded. Next: the author settles the two job times from a real fault-response record, or the draw is rebuilt on members that do not sit at break-even, or the build is retired.",
+  "resume": "DRAWING, architecture 21, 2026-12-19: the switching-order draw priced at the third gate (a) and is written up to the design review. DESIGN_NOTE.md holds the Draw, Solving path, Independent steps and Build brief (with the calibration table); prompt.txt is the draft (voice-check exit 0). Next: the spawning thread runs the send-back reviewer in design mode on the Solving path; on CLEAR the architect codes generator/core.py (the old core.py is the retired clause core and is replaced), registers the card and takes the note to precut.py exit 0. Nothing is committed. Stub sections (Stump core, Alternative paths, Results chain, Effort test, Semantic fork table, Pinning list) wait for the core.",
   "submitted": null,
   "portal": {
     "task_id": "18327116-b08b-4cd9-a922-49bee882e26a",
@@ -677,7 +677,7 @@
     }
   ],
   "route": "REBUILD",
-  "call": "the post-trip reconditioning clause of MS-TX-07 does not stand for 2027/28 (it prevents 96.4 MWh of supply lost against 142.0 MWh its own shutdowns interrupt); the seven replacement units go to bays 164, 175, 198, 199, 201, 210 and 217",
+  "call": "provisional (scratch prototype, no core): change the order of work on township feeders (own backfeed before the next lockout), keep the present order on rural feeders",
   "chain": "core of 2026-12-19: step 1 estimate (share of waiting-window thermal trips owed to the wait 0.5749, trips the clause prevents 12.93; the pooled reading gives 0.8404 and 23.66), step 2 link (settled summer peak over rating for the unit in the bay now, across point names reissued and renumbered at dated rebuilds: bay 199 0.8927 and bay 167 0.9933; the exact-key join gives 1.2252 and 6.0095), step 3 count (supply lost under the filed interruption definition: 7.459 MWh per thermal trip, 4.919 MWh per reconditioning shutdown; the outage system's own figure gives 42.752 and 567.874); shares 27, 26, 22",
   "architecture_19": {
     "note": "gate records, call and chain of architecture 19 as returned on 2026-12-19; nothing here describes the draw in progress",
@@ -1565,5 +1565,209 @@
       "third step (load on pickup against time off) not prototyped",
       "no solving path, steps, brief or prompt"
     ]
+  },
+  "gate_a3_arch21": {
+    "date": "2026-12-19",
+    "prototype": "/tmp/claude-0/s/959097901376/scratchpad/t22a21 (sw3.py, sw3_scan.txt, sw3_price.txt, sw3_pick.txt, sw3_fig2.txt, sw3_dials.txt)",
+    "networks": [
+      22761,
+      30417,
+      41003,
+      51877
+    ],
+    "calibration": "rural backfeed leg median 32 min against isolation 50 min: a published working assumption (SEL FLISR application paper, about half an hour per manual switch), not a measured median",
+    "leg_scan_28_to_36": {
+      "rural_net_mwh_a_year": [
+        -285.5,
+        -96.1
+      ],
+      "rural_returned_over_put_back": [
+        0.23,
+        0.55
+      ],
+      "township_net_mwh_a_year": [
+        7.7,
+        14.3
+      ],
+      "turns_sign": false
+    },
+    "count": {
+      "golden_mwh_a_year": {
+        "township": [
+          49.5,
+          92.5
+        ],
+        "rural": [
+          812.1,
+          910.1
+        ]
+      },
+      "routes_pct": {
+        "device_zone": [
+          -100,
+          -100
+        ],
+        "ticket": {
+          "township": [
+            91,
+            170
+          ],
+          "rural": [
+            73,
+            85
+          ]
+        },
+        "ties_not_read": {
+          "township": [
+            56,
+            124
+          ],
+          "rural": [
+            42,
+            51
+          ]
+        },
+        "everything_left_back_at_the_tie": {
+          "township": [
+            28,
+            89
+          ],
+          "rural": [
+            34,
+            42
+          ]
+        },
+        "tie_close_taken_as_back": {
+          "township": [
+            -44,
+            -20
+          ],
+          "rural": [
+            -19,
+            -15
+          ]
+        },
+        "return_to_normal_break_left_out": [
+          -1,
+          0
+        ]
+      },
+      "forms_spread_pct": 1
+    },
+    "decide": {
+      "golden_hours_a_year_rural_change": {
+        "on_rural_faults": [
+          207.3,
+          253.1
+        ],
+        "on_township_faults": [
+          22.1,
+          31.9
+        ]
+      },
+      "routes_pct": {
+        "each_fault_alone": -100,
+        "leg_to_next_isolation_only": [
+          -80,
+          -74
+        ],
+        "leg_to_every_isolation_waiting": [
+          -26,
+          -18
+        ],
+        "and_those_released_during_the_leg": [
+          -22,
+          -15
+        ]
+      },
+      "forms_spread_pct_under_filed_basis": 0.5,
+      "both_orders_replayed_to_the_letter_pct": [
+        14,
+        17
+      ]
+    },
+    "estimate_light": {
+      "golden_ratio": {
+        "half_hour_off": [
+          1.108,
+          1.124
+        ],
+        "two_hours_off": [
+          1.324,
+          1.376
+        ]
+      },
+      "forms_spread_pct": [
+        1.8,
+        3.3
+      ],
+      "routes_pct": {
+        "usual_load": [
+          [
+            -11,
+            -10
+          ],
+          [
+            -27,
+            -24
+          ]
+        ],
+        "one_mean": [
+          [
+            9,
+            12
+          ],
+          [
+            -11,
+            -6
+          ]
+        ],
+        "one_straight_line": [
+          [
+            7,
+            9
+          ],
+          [
+            -11,
+            -7
+          ]
+        ]
+      }
+    },
+    "net_mwh_a_year": {
+      "township": [
+        8.5,
+        13.8
+      ],
+      "rural": [
+        -231.9,
+        -136.7
+      ],
+      "each_fault_alone": {
+        "township": [
+          30.6,
+          64.5
+        ],
+        "rural": [
+          452.4,
+          542.1
+        ]
+      }
+    },
+    "dials_scanned": "rural isolation 40 to 70 min, township isolation 20 to 34, township leg 6 to 12, rural ties 55 to 85 per cent, remote ties 10 to 45, storm clustering 0.7 to 1.3, exceptions 0 to 25 per cent: rural returned over put back 0.27 to 0.45, township 1.4 to 3.2",
+    "careful_run": {
+      "shares": {
+        "count": 27.5,
+        "decide": 27.5,
+        "estimate": 20,
+        "call": 15,
+        "instruction_following": 10
+      },
+      "each_fault_alone": 30,
+      "strongest_fallback_on_decide_call_kept": 45,
+      "if_count_landed_too": 57.5,
+      "reflex": 10
+    },
+    "verdict": "priced; written up for the design review"
   }
 }
