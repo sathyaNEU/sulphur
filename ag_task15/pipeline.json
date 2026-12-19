@@ -1,94 +1,36 @@
 {
   "task": "ag_task15",
-  "status": "RUNS",
-  "stage": 6,
-  "stage_name": "runs",
-  "architecture": "v3",
+  "status": "DESIGN",
+  "stage": 2,
+  "stage_name": "design",
+  "architecture": "v5",
   "doctrine": "throughout",
   "domain": "product-analytics",
-  "subdomain": "churn-propensity-uplift-modeling",
+  "subdomain": "monetization-subscriptions",
   "objective": "opportunity-sizing-decision",
-  "world": "Klangwerk Audio GmbH (Vienna & Graz, Austria, EUR, as of 2026-09-30)",
-  "drawn": "2026-12-18",
-  "ready_at": "2026-12-18",
+  "world": "Bramley Flex Ltd (UK 16-hub network, 670 persistent corporate org_ids, GBP, as of 2026-10-31)",
+  "drawn": "2026-12-19",
+  "ready_at": null,
   "updated": "2026-12-19",
   "core_level": 5,
-  "call": "Fund Commuter_Audio_Companion (+EUR 341.9k FY2027 net incremental contribution, 74.9% gross margin, EUR 165k upfront <= EUR 240k cap), ahead of Podcast_AdFree_Club (+EUR 290.4k), Rollover_Credit_Plus (+EUR 254.3k), Frontlist_Spotlight_Shelf (+EUR 164.1k), and margin-disqualified Unlimited_Backlist_Pass (+EUR 218.7k at 40.2% < 42.0% binding floor).",
-  "recommendation": "Commuter_Audio_Companion",
+  "call": "Q1 FY2028 (cumulative net incremental cash flow GBP 1,824.0k recovers the GBP 1,645.0k upfront buildout outlay, after GBP 1,457.0k in Q4 FY2027).",
+  "recommendation": "Q1 FY2028",
   "deliverables": [
-    "klangwerk_fy2027_option_sizing.xlsx",
-    "klangwerk_fy2027_unit_economics.csv",
-    "klangwerk_fy2027_roadmap_brief.html"
+    "bramley_flexplus_payback_model.xlsx",
+    "bramley_flexplus_payback_sizing.py"
   ],
   "chain": [
     "assembly-reconciliation",
-    "missingness-measurement",
     "causal-reasoning",
-    "decomposition-attribution",
+    "missingness-measurement",
     "modeling",
+    "forecasting",
     "synthesis"
   ],
   "prompt_rewritten": false,
-  "loops": 2,
-  "md5": {
-    "prompt.txt": "2202bdc81fff16469c9105a2b941199b",
-    "target.zip": "ac5d4bac6019881e0eea3a72a57c79fe",
-    "golden.zip": "ac611194d09d267d8ad38a6e8b59a274",
-    "submission.md": "250d5a263c566feb39be71e5efe71a7d",
-    "DESIGN_NOTE.md": "cdc37308a4bae1d513aeef6a47969898",
-    "card": "ceb23b7471f034f3187c077612a54f96"
-  },
-  "judge": {
-    "mode": "determinism",
-    "pass": 2,
-    "verdict": "DETERMINISTIC",
-    "disposition": "APPROVE",
-    "correctness": "correct",
-    "figures_checked": 39,
-    "mismatches": 0,
-    "decision_reproduces": true,
-    "determinism": "pinned",
-    "unpinned_forks": 0,
-    "forks_tested": 22,
-    "giveaways": "none",
-    "rules_8_9_10": "PASS/PASS/PASS",
-    "report": "ag_task15/determinism_check_report_pass2.md",
-    "pass1_report": "ag_task15/determinism_check_report.md"
-  },
-  "leak": {
-    "mechanical": "REVIEW (0 LEAK, 12 benign domain/input REVIEW lines)",
-    "reader_pass2": "CLEAR (0 leaks, all 12 mechanical REVIEW items verified harmless, Q1-Q6 clean)",
-    "report": "ag_task15/leak_check_report.md"
-  },
-  "duplicate_check": {
-    "portfolio_audit": "PASS (exit 0, 0 BLOCK, max sim 0.11)",
-    "template_check": "PASS (exit 0, 0 BLOCK, max 2/7 axes)",
-    "skeleton": "PASS (exit 0, severity none vs all builds, 0/55 closed strategies, 0/20 closed concept families)",
-    "duplicate_auditor_design": "UNIQUE (7/7 tests PASS, 2026-12-18)",
-    "duplicate_auditor_pack": "UNIQUE (7/7 tests PASS, 2026-12-18, prompt.txt 2202bdc8, target.zip ac5d4bac, golden.zip ac611194, submission.md 250d5a26)",
-    "dup_audit_gate": "PASS (exit 0)",
-    "report": "ag_task15/duplicate_audit_report.md"
-  },
-  "audits": {
-    "gates_full": "PASS (18/18 gates, 0 FAIL)",
-    "corelib": "CORE PASS level 5 (5/5 seeds 20260930..20261004, 0/792 Cartesian flips, min_lead +EUR 46.15k, 3 distinct single-drop winners, reflex=10, rigorous=10, 2-lost=35)",
-    "voice_check": "PASS (0 FAIL, 0 WARN)",
-    "precut": "PASS",
-    "effort": "PASS",
-    "tells": "PASS (0 tells)",
-    "figures": "PASS (246/246 figures)",
-    "stump": "PASS",
-    "steps": "PASS",
-    "containers": "PASS (0 FAIL, 0 WARN)",
-    "surface": "PASS",
-    "heart": "WARN (0 BLOCK; repeat.question_form=what)",
-    "checks": "PASS (96/96 assertions)",
-    "verify": "PASS (zero-shared-code independent recomputation)",
-    "rebuild": "PASS (byte-identical double rebuild)",
-    "cut": "PASS"
-  },
-  "resume": "v3 triaged REDESIGN (holistic 0.91, R309-R311 logged); re-rooting ag_task15 to Architecture v4 (product-analytics) aiming 3/3 independent hard analytical stumps.",
+  "loops": 0,
   "portal_id": "e10c0e38-bbd8-4a03-92f1-6afb6ad24915",
+  "resume": "Architecture v5 Stage 2 drawn and proved at CORE PASS level 5 (5/5 consecutive seeds 20261031..20261035); ready for cold Stage-2 duplicate-auditor (design mode) before Stage 3 pack generation.",
   "runs": {
     "single_response": true,
     "void": [
@@ -104,40 +46,23 @@
         "file": "ag_task15/runs/arch2/run1.md",
         "portal_id": "e10c0e38-bbd8-4a03-92f1-6afb6ad24915",
         "outcome": "RETURNED Review 1 (Duplicate: failed; Gen-2 recipe repetition); re-rooted to Architecture v3 (Klangwerk Audio GmbH, Austria/EUR)"
-      }
-    ],
-    "files": [
-      "runs/run1.md"
-    ],
-    "run1": {
-      "file": "runs/run1.md",
-      "saved": "2026-12-19",
-      "md5": "50357e90a2cf9c56f20be8288ecab769",
-      "score": null,
-      "call": "LANDED: Fund Commuter_Audio_Companion (EUR 358,175.16 net, 75.39% margin, exact 1-2-3-4 ranking & Unlimited floor exclusion)",
-      "score_triage_est": 75.0,
-      "score_counterfactual_est": 100.0,
-      "score_holistic_v6": 0.91
-    },
-    "verdict": "REDESIGN",
-    "triage": "runs/triage.md",
-    "holistic": "runs/holistic_check_v6.md",
-    "history": [
+      },
       {
         "architecture": "v3",
         "date": "2026-12-19",
         "file": "ag_task15/runs/run1.md",
-        "verdict": "REDESIGN",
+        "triage": "ag_task15/runs/triage.md",
+        "holistic": "ag_task15/runs/holistic_check_v6.md",
         "holistic_v6_score": 0.91,
-        "triage_est": "75.0-83.3 strict / 100.0 counterfactual",
         "reflexes_logged": [
           "R309",
           "R310",
           "R311"
         ],
-        "summary": "Frontier model cracked all 3 steps in 29m using pure stdlib Python (S1 procedural contract + 0.01h statement validation handle; S2 LYT-07 slot-2 drop + 9-param Gauss-Newton cascade; S3 DENIED_ZERO_BALANCE + 'long-run periodic' cue + cyclic FIFO replay). Re-rooting to v4 with 3 genuinely hard non-procedural, no-validation-handle analytical stumps."
+        "outcome": "REDESIGN (frontier solver in pure stdlib Python cracked all 3 steps in 29m and funded Commuter_Audio_Companion; re-rooted via v4 DUPLICATE_BLOCK to Architecture v5)"
       }
-    ]
+    ],
+    "files": []
   },
   "returned": [
     {
@@ -148,23 +73,7 @@
       "reward": 16,
       "duplicate": "failed",
       "verdict": "Rebuild the task",
-      "reason": "Review 1 Send-Back (Duplicate: failed; Stumped/Determinism/Solution/Task-type all passed). Repeats Gen-2 recipe of f8e700dc: hearthline_fy2027_relaunch_charter.pdf + parameter workbook define 3 gates and GO/HOLD/STOP; 3 disjoint generated exports (64,000 sessions, 120,000 baskets, 5,184 matches with 0.4965/0.4952 elasticities vs exact 0.5/0.5) each hide 1 named structural method (DSC, notch bunching, Choo-Siow) substituted into gates for HOLD. Rebuild from real messy commerce/subscription records with mixed step kinds (reconciliation + definition/derivation + at most 1 process-grounded step)."
+      "reason": "Review 1 Send-Back (Duplicate: failed; Stumped/Determinism/Solution/Task-type all passed). Repeats Gen-2 recipe of f8e700dc; rebuilt to v3 (spent on difficulty 0.91), v4 caught by cold duplicate-auditor before Stage 3, now re-rooted to Architecture v5 (single-enterprise cumulative payback quarter across 670 persistent coupled UK corporate accounts)."
     }
-  ],
-  "holistic": {
-    "date": "2026-12-19",
-    "mode": "holistic",
-    "report": "runs/holistic_check_v6.md",
-    "correctness": "passed",
-    "determinism": "pinned",
-    "gate": "Run 1 0.91, Run 2 n/a, mean 0.91, failed (0.50 or above; single-run)",
-    "steps": "3 independent steps (2 hard), labels present, heaviest 27%, largest item 16%",
-    "verdict": "failed",
-    "score": "2/5",
-    "must_fix": [
-      "Redesign or deepen at least two independent analytical steps so strong runs fail at least two hard steps and miss the call (< 0.50).",
-      "Remove explicit modeling cues ('long-run periodic') and procedural-execution steps with statement checksums."
-    ],
-    "routes": "REDESIGN -> stump-architect (v4 re-root)"
-  }
+  ]
 }

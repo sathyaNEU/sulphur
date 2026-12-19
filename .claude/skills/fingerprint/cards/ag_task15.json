@@ -1,130 +1,132 @@
 {
   "task": "ag_task15",
-  "architecture": "v3",
+  "architecture": "v5",
   "architecture_spent": false,
-  "drawn": "2026-12-18",
+  "drawn": "2026-12-19",
   "domain": "product-analytics",
-  "subdomain": "churn-propensity-uplift-modeling",
+  "client_domain": "product-analytics",
+  "subdomain": "monetization-subscriptions",
   "objective": "opportunity-sizing-decision",
-  "shape": "05",
-  "decision_type": "pick_one_of_n",
-  "answer_unit": "named_option",
-  "answer_shape": "scenarios-flip",
-  "weight": "allocation",
+  "shape": "02",
+  "decision_type": "date_or_period",
+  "answer_unit": "date_or_period",
+  "scoring_unit": "per active unit per period",
+  "answer_shape": "forecast-bands-drivers",
+  "weight": "attribution",
   "chain_signature": [
     "assembly-reconciliation",
-    "missingness-measurement",
     "causal-reasoning",
-    "decomposition-attribution",
+    "missingness-measurement",
     "modeling",
+    "forecasting",
     "synthesis"
   ],
-  "layer2_family": "allocation_constraints",
-  "layer2_pattern": "bipartite_royalty_pool_cascade_shelf_and_bursty_fifo_wallet",
+  "layer2_family": "estimand_identification",
+  "layer2_pattern": "own:bay_lot_reconciliation_post_enrollment_collider_and_boolean_pod_payback",
   "layer1": [
-    "Q2 2026 publisher imprint acquisition transferring 28 former Indie_Audio imprints into Major_Frontlist effective 2026-04-01",
-    "mobile offline-sync duplicate playback sessions and <30-second non-royalty preview skips in raw listening telemetry",
-    "Austrian 10% reduced audiobook VAT (UStG) and cap=3 zero-balance wallet stockout truncation splitting desired unlocks across credit_wallet_monthly_2024_2026.csv and catalog_entitlement_log_2024_2026.csv"
+    "hub-month surveyor floorplate audit ledgers carry organic missing audit months and rolling dilapidation voids while omitting per-tenant physical bay assignments",
+    "longitudinal corporate tenant operational telemetry mixes pre-enrollment baseline features with concurrent post-enrollment attendance, overage, and NPS metrics moved by Flex-Plus itself",
+    "GDPR-anonymous ceiling PIR occupancy sensors on shared 6-seat drop-in pods log contiguous occupied intervals without visitor counts alongside ~2.5% maintenance outage days and UK bank holidays"
   ],
   "stump_class": "analytical",
-  "stump_strategy": "decomposition_attribution",
-  "decisive_rule_filed": true,
+  "stump_strategy": "causal_design",
+  "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
   "gap": [
-    "rule",
-    "objective"
+    "population",
+    "time"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G8",
-    "G6",
-    "G9"
+    "G10",
+    "G4",
+    "G7"
   ],
-  "gate_g": "binding_constraint",
-  "calibration_form": "settled_transaction_ledger",
-  "context_artifact": "planning_thread",
-  "role_family": "product_manager",
-  "question_form": "what",
+  "gate_g": "forecasting",
+  "calibration_form": "prior_period_close_out",
+  "context_artifact": "close_out_summary",
+  "role_family": "finance_controller",
+  "question_form": "when",
   "opening_move": "question-first",
-  "forum": "executive_team",
-  "forcing_event": "launch_or_rollout",
-  "org_family": "media_or_publishing",
-  "niche": "Austrian consumer audiobook and podcast subscription platform choosing one FY2027 product roadmap option under a binding 42% gross margin floor and EUR 240k upfront cash cap",
+  "forum": "board_of_directors",
+  "forcing_event": "vote_or_meeting",
+  "org_family": "professional_services",
+  "niche": "UK flexible workspace, private team-suite, and drop-in collaboration-pod subscription operator sizing the exact FY2027-FY2028 cumulative payback quarter for its nationwide Flex-Plus rollout capital outlay across 670 persistent corporate accounts and 16 UK hubs",
   "world": {
-    "geography": "Austria (Vienna headquarters and Graz content-licensing operations)",
-    "currency": "EUR",
-    "organisation": "Klangwerk Audio GmbH",
+    "geography": "United Kingdom (16 regional hubs across Bristol, Leeds, Manchester, Edinburgh, Birmingham, Glasgow, Cardiff, Nottingham, Newcastle, Sheffield, Liverpool, York, Exeter, Bath, Cambridge, and Reading)",
+    "currency": "GBP",
+    "organisation": "Bramley Flex Ltd",
     "invented_names": [
-      "Klangwerk Audio GmbH",
-      "Commuter_Audio_Companion",
-      "Unlimited_Backlist_Pass",
-      "Frontlist_Spotlight_Shelf",
-      "Rollover_Credit_Plus",
-      "Podcast_AdFree_Club"
+      "Bramley Flex Ltd",
+      "Flex-Plus Nationwide Rollout",
+      "Bristol Harbourside",
+      "Leeds Aire Wharf",
+      "Edinburgh New Town",
+      "Manchester Deansgate"
     ],
     "people": [
-      "Katharina Hofer",
-      "Lukas Berger",
-      "Hannah Gruber",
-      "Tobias Brenner"
+      "Imogen Aldridge",
+      "Callum MacLeod",
+      "Phoebe Hargreaves",
+      "Owain Maddocks"
     ]
   },
   "spine": {
-    "file": "listening_sessions_2025_2026.csv",
-    "entity": "subscriber listening session and catalog playback event",
-    "grain": "session by subscriber account, catalog title, and billing month",
-    "rows": 1411332,
-    "source": "process_mirror: unified Austrian audiobook platform subscriber, playback, home-shelf, and credit-wallet operations calibrated to public European streaming royalty and VAT rules"
+    "file": "pod_occupancy_episodes_2025_2026.csv",
+    "entity": "persistent UK corporate tenant account (org_id), hub commercial floorplate, and seat-coupled shared drop-in pod occupancy episode",
+    "grain": "monthly persistent org_id contract and telemetry history coupled to hub-month surveyor floorplate audits and daily pod occupancy intervals",
+    "rows": 64800,
+    "source": "process_mirror: unified coupled UK flexible workspace network of ~670 persistent corporate org_id accounts across 16 UK hubs calibrated to UK regional serviced-office leases, B2B subscription telemetry, and workplace occupancy patterns"
   },
   "deliverables": [
-    "klangwerk_fy2027_roadmap_brief.html",
-    "klangwerk_fy2027_option_sizing.xlsx",
-    "klangwerk_fy2027_unit_economics.csv"
+    "bramley_flexplus_payback_model.xlsx",
+    "bramley_flexplus_payback_sizing.py"
   ],
-  "answer": "Commuter_Audio_Companion",
-  "answer_source": "ag_task15/submission.md",
-  "driver": "Choosing one FY2027 product roadmap option maximizing net incremental contribution within a binding 42% gross margin floor and EUR 240k upfront cap requires three independent derivations on one unified subscriber and catalog universe: settling bipartite subscriber-level User-Centric publisher pools with contractual Greater-Of per-hour minimums rather than platform-aggregate pro-rata shares; attributing multi-slot Home-Shelf starts via top-to-bottom cascading examination with full-screen player stopping and scroll abandonment on aggregated layout-slot logs rather than fixed-position PBM; and replaying exact periodic steady-state stateful 24-month FIFO credit-wallet rollover inventories across cap=3 to cap=9 after reconstructing cap-truncated zero-balance binge demand while preserving multi-month burst-and-drought clustering.",
-  "driver_concrete": "For Klangwerk Audio GmbH in FY2027, Commuter_Audio_Companion (+EUR 341.9k net incremental contribution, 74.9% gross margin, EUR 165k upfront) beats Podcast_AdFree_Club (+EUR 290.4k), Rollover_Credit_Plus (+EUR 254.3k), Frontlist_Spotlight_Shelf (+EUR 164.1k), and margin-disqualified Unlimited_Backlist_Pass (+EUR 218.7k at 40.2% < 42.0% floor), whereas missing User-Centric Greater-Of settlement picks Unlimited_Backlist_Pass, missing Cascading shelf examination picks Frontlist_Spotlight_Shelf, and missing bursty stockout-reconstructed FIFO wallet replay picks Rollover_Credit_Plus.",
-  "stump": "A rigorous analyst who applies platform-aggregate pro-rata royalty pooling, fits a fixed-position PBM (R^2 = 0.9855 across all 84 layout-slot cells), and runs a stateful FIFO credit queue with stationary per-user Poisson(lambda_i) draws picks Frontlist_Spotlight_Shelf (+EUR 548.4k) or Unlimited_Backlist_Pass (+EUR 548.1k) or Rollover_Credit_Plus (+EUR 501.8k) instead of Commuter_Audio_Companion (+EUR 341.9k).",
-  "analyst_test": "After cleaning offline duplicates, stripping Austrian 10% audiobook VAT, fitting an EM fixed-position PBM at R^2 = 0.9855 across all 84 shelf cells, and running a per-user stateful FIFO wallet simulation under stationary Poisson(lambda_i), a rigorous analyst misses the EUR 329k Major_Backlist Greater-Of surge that disqualifies Unlimited_Backlist_Pass below 42% margin, overstates Frontlist_Spotlight_Shelf by +EUR 384k from top-slot click-stopping, and understates Rollover_Credit_Plus royalty cost by EUR 248k from multi-month burst clustering.",
-  "domain_test": "Audiobook subscription roadmap sizing turns natively on User-Centric vs Pro-Rata publisher licensing pools with per-hour Greater-Of minimums, top-to-bottom cascading mobile Home-Shelf examination, and expiring monthly audiobook credit wallets; swapping nouns outside digital audio subscriptions breaks the commercial physics.",
+  "answer": "Q1 FY2028 (cumulative net incremental cash flow GBP 1,824.0k recovers the GBP 1,645.0k upfront buildout outlay, after GBP 1,457.0k in Q4 FY2027)",
+  "answer_source": "ag_task15/DESIGN_NOTE.md",
+  "driver": "Pinpointing the exact forward quarter in which Bramley Flex's nationwide Flex-Plus rollout recovers its GBP 1,645.0k upfront capital outlay requires three genuinely distinct analytical derivations on one coupled universe of 670 persistent corporate accounts: reconciling account-level physical structural bay footprints (whole bays ceil(seats/M_h)*M_h for private suites vs 1.0x desks for coworking flex) across the scheduled SME renewal slate rather than extrapolating aggregate historical desk slopes; isolating Flex-Plus causal subscription uplift using strictly pre-enrollment baselines so concurrent post-enrollment attendance, overage, and NPS metrics do not block mediated lift or open collider bias while avoiding unadjusted selection bias; and inverting coalesced anonymous ceiling-sensor occupancy clumps on shared drop-in pods via time-stratified vacant-gap arrival hazards rather than counting raw episodes or dividing occupied hours by solo visit duration.",
+  "driver_concrete": "Across 670 persistent corporate accounts at Bramley Flex Ltd, cumulative incremental cash flow crosses the GBP 1,645.0k upfront buildout outlay in Q1 FY2028 (GBP 1,824.0k vs GBP 1,457.0k in Q4 FY2027), whereas historical floorplate ratios pull payback early to Q4 FY2027 (GBP 1,986.0k), kitchen-sink post-enrollment mediator-conditioned TWFE/DR pushes payback Beyond FY2028 (GBP 640.0k by Q1 FY2028), and raw pod episode counts push payback Beyond FY2028 (GBP 667.0k by Q1 FY2028).",
+  "stump": "A rigorous frontier analyst who fits hub-fixed-effects floorplate desk slopes (1.061x, R^2 = 0.994), doubly-robust AIPW/TWFE controlling for all monthly tenant telemetry including post-enrollment badge rate, room overages, and NPS (R^2 = 0.996, ATT GBP 30.33-41.93 vs GBP 119.66 true), and pod occupied hours divided by quiet-period solo duration (96.5k vs 184.7k visits/yr) projects cumulative cash flow of only GBP 697.1k by Q1 FY2028 and GBP 1,041.0k by Q4 FY2028 (Beyond FY2028 instead of Q1 FY2028).",
+  "analyst_test": "After seeing Hub-FE floorplate desk regressions achieve R^2 = 0.994 (1.061x), kitchen-sink AIPW/TWFE on monthly tenant telemetry achieve R^2 = 0.996 and tight covariate balance, and pod occupied hours divided by quiet-shoulder solo duration (53.2 min) look tidy, a careful analyst understates renewing SME physical bay drag by GBP 529k by Q4 FY2027, crushes causal Flex-Plus monthly uplift by 65-75% via post-enrollment mediator/collider conditioning (even under 1-month lagged covariates), and understates shared drop-in pod revenue by 48%, declaring Beyond FY2028 instead of Q1 FY2028.",
+  "domain_test": "Flexible multi-site workspace rollout payback turns natively on indivisible building structural bay modules (sq ft per bay divided by desk density) for private-suite renewals versus open-plan coworking flex, longitudinal B2B tenant telemetry where Flex-Plus directly shifts mid-week badge attendance, meeting overages, and account NPS, and GDPR-anonymous ceiling PIR occupancy coalescing in shared 6-seat drop-in pods driven by active hub seats.",
   "skeleton": {
-    "decision_form": "pick_one_of_few_options",
-    "combination_structure": "constrained_option_contribution_comparison",
+    "decision_form": "cumulative_payback_quarter_timing",
+    "combination_structure": "multi_period_trajectory_or_timing",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "step_kinds": [
-      "definition_or_measurement_judgment",
+      "reconciliation_or_entity_linkage",
       "attribution_or_causal_analysis",
-      "decision_or_tradeoff_analysis"
+      "model_or_estimator_choice"
     ],
     "lessons": [
-      "bipartite_user_centric_greater_of_royalty_settlement",
-      "cascading_shelf_examination_attribution",
-      "stateful_bursty_fifo_credit_wallet_breakage"
+      "lot_size_cycle_stock",
+      "post_enrollment_mediator_collider_bias",
+      "boolean_coverage_coalescing_clump_inversion"
     ],
     "mechanisms": [
-      "subscriber_publisher_user_centric_greater_of_floor",
-      "aggregated_layout_slot_cascade_click_stopping",
-      "cap_truncated_bursty_fifo_credit_wallet_replay"
+      "private_suite_structural_bay_account_reconciliation",
+      "flexplus_pilot_post_enrollment_mediator_collider",
+      "seat_coupled_shared_pod_pir_boolean_clump_inversion"
     ],
     "detection": [
       "conservation_residual_sign",
       "naive_depends_on_what_it_should_not",
-      "second_source_at_other_grain"
+      "layout_or_physics"
     ],
     "moves": [
-      "user_centric_bipartite_greater_of_settlement",
-      "aggregated_layout_slot_cascade_mle",
-      "stockout_reconstructed_bursty_fifo_wallet_replay"
+      "frame_reconciliation_with_register",
+      "cohort_follow_up",
+      "invert_recording_algorithm"
     ],
     "file_roles": [
+      "decision_minute",
       "primary_record",
       "second_grain_source",
       "reference_register",
-      "quotes_or_costs",
+      "panel_or_survey_sample",
       "notes_file_or_email",
       "unused_distractor"
     ]
@@ -236,6 +238,67 @@
           "unused_distractor"
         ]
       }
+    },
+    {
+      "architecture": "v3",
+      "architecture_spent": true,
+      "drawn": "2026-12-18",
+      "fate": "spent 2026-12-19 on single-response platform run 1 (ag_task15/runs/run1.md, 29m, 153 resources, Holistic Audit v6 score 0.91): frontier solver in pure stdlib Python cracked all three steps (R309 procedural bipartite User-Centric + Greater-Of settlement with 0.01h statement checksum, R310 LYT-07 slot-2 drop + 9-param Gauss-Newton cascade, R311 DENIED_ZERO_BALANCE + 'long-run periodic' cue + cyclic FIFO wallet replay) and funded Commuter_Audio_Companion; retired and re-rooted to Architecture v5.",
+      "domain": "product-analytics",
+      "objective": "opportunity-sizing-decision",
+      "gap": [
+        "rule",
+        "objective"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G8",
+        "G6",
+        "G9"
+      ],
+      "gate_g": "binding_constraint",
+      "decision_type": "pick_one_of_n",
+      "driver": "Choosing one FY2027 product roadmap option maximizing net incremental contribution within a binding 42% gross margin floor and EUR 240k upfront cap requires settling bipartite User-Centric publisher pools with contractual Greater-Of per-hour minimums, attributing multi-slot Home-Shelf starts via top-to-bottom cascading examination, and replaying exact periodic steady-state stateful 24-month FIFO credit-wallet rollover inventories.",
+      "skeleton": {
+        "combination_structure": "constrained_option_contribution_comparison",
+        "decision_form": "pick_one_of_few_options",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "step_kinds": [
+          "definition_or_measurement_judgment",
+          "attribution_or_causal_analysis",
+          "decision_or_tradeoff_analysis"
+        ],
+        "lessons": [
+          "bipartite_user_centric_greater_of_royalty_settlement",
+          "cascading_shelf_examination_attribution",
+          "stateful_bursty_fifo_credit_wallet_breakage"
+        ],
+        "mechanisms": [
+          "subscriber_publisher_user_centric_greater_of_floor",
+          "aggregated_layout_slot_cascade_click_stopping",
+          "cap_truncated_bursty_fifo_credit_wallet_replay"
+        ],
+        "detection": [
+          "conservation_residual_sign",
+          "naive_depends_on_what_it_should_not",
+          "second_source_at_other_grain"
+        ],
+        "moves": [
+          "user_centric_bipartite_greater_of_settlement",
+          "aggregated_layout_slot_cascade_mle",
+          "stockout_reconstructed_bursty_fifo_wallet_replay"
+        ],
+        "file_roles": [
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "quotes_or_costs",
+          "notes_file_or_email",
+          "unused_distractor"
+        ]
+      }
     }
   ],
   "lineage_shells": [
@@ -243,13 +306,17 @@
       "question form": "what",
       "second-sentence opener": "commercial",
       "deliverable set": "csv+xlsx"
+    },
+    {
+      "question form": "what",
+      "second-sentence opener": "product",
+      "deliverable set": "csv+html+xlsx"
     }
   ],
-  "client_domain": "product-analytics",
-  "registered": "2026-12-18T21:10:00Z",
+  "registered": "2026-12-19T04:32:00Z",
   "shell": {
-    "question form": "what",
-    "second-sentence opener": "product",
-    "deliverable set": "csv+html+xlsx"
+    "question form": "when",
+    "second-sentence opener": "capital",
+    "deliverable set": "py+xlsx"
   }
 }
