@@ -1,92 +1,92 @@
 {
   "task": "dr_task3",
-  "architecture": "v4",
-  "drawn": "2026-12-18",
+  "architecture": "v6",
+  "drawn": "2026-12-19",
   "domain": "general-statistics-data-science",
-  "subdomain": "resampling-simulation-monte-carlo-methods",
+  "subdomain": "bayesian-modeling-posterior-inference",
   "objective": "forecasting",
-  "shape": "14",
-  "decision_type": "quantity_figure",
-  "answer_unit": "count",
+  "shape": "other",
+  "decision_type": "date_or_period",
+  "answer_unit": "date_or_period",
   "gap": [
-    "population",
+    "time",
     "objective"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G8",
-    "G9",
-    "G6"
+    "G10",
+    "G17",
+    "G19"
   ],
-  "gate_g": "binding_constraint",
-  "calibration_form": "realised_outcome_roster",
-  "context_artifact": "close_out_summary",
+  "gate_g": "forecasting",
+  "calibration_form": "prior_period_close_out",
+  "context_artifact": "monitoring_export",
   "role_family": "capacity_planner",
-  "scoring_unit": "per episode",
+  "scoring_unit": "per active unit per period",
   "opening_move": "question-first",
-  "question_form": "how-many",
-  "forum": "operations_desk",
-  "forcing_event": "budget_or_appropriation",
-  "org_family": "cooperative_or_member_body",
-  "stump_strategy": "binding_constraint",
+  "question_form": "when",
+  "forum": "customer_or_counterparty",
+  "forcing_event": "purchase_order_or_contract",
+  "org_family": "logistics_or_3pl",
+  "stump_strategy": "other",
   "decisive_rule_filed": true,
   "official_decoy": false,
   "validated_decoy": false,
   "stump_class": "analytical",
   "layer2_family": "allocation_constraints",
-  "layer2_pattern": "signed_graph_entity_resolution_iso2859_oc_switching_fork_join_queue_replay",
+  "layer2_pattern": "eisenberg_noe_swap_clearing_bimodal_order_statistic_renewal_multicommodity_network_lp",
   "layer1": [
-    "four regional hub client registries (DEN, SLC, ABQ, BOI) plus legacy 2024 CRM migration extracts carry 6-9% missing optional street, permit, and serial metadata alongside longitudinal corporate renames and retired inactive facilities",
-    "chain_of_custody_manifests.tsv mixes mobile field-crew GPS drop-offs with courier dock receipts, carrying immutable federal permit IDs only on the ~34% regulated slice and asset serial blocks on ~58%",
-    "qa_lot_inspections.csv spans 16 historical quarters (FY2024 Q3 through FY2027 Q4) across 2,303 independent material-specification streams (1-3 streams per active facility, never leaking active facility count), with 5% incomplete optional notes and a documented FY2027 H2 supplier material-grade transition",
-    "bench_queue_events.csv and rig_calibration_blackouts.xml log multi-discipline Fork-Join sub-lot timestamps, emergency safety expedites, and scheduled NIST load-frame calibration windows alongside two unlabelled laboratory administrative distractors (archived_cert_renewals.csv and safety_training_completions.ndjson)"
+    "physical_movement_ledger.csv logs 6 continuous years (2022-01 to 2027-12) of serialized 300mm melter receipts, zero-sum inter-depot cleanroom shuttles, and crystal-pulling consumptions across 5 asymmetric South Korean depots closing exact 0-error integer conservation (1,014 + 2,797 - 2,715 = 1,096) alongside 6% blank optional carrier notes",
+    "depot_erp_snapshots.csv, fab_bailment_balances.csv, pool_swap_obligations.csv, and pool_warehouse_audits.csv record year-end book stock co-mingled with 117 customer bailment units plus non-round bilateral lending obligations across HQSM and 6 Korean industry partner hubs (realistic 3.06x-3.18x hub leverage)",
+    "puller_consumption_log.csv records every completed 2022-2027 single-chamber (k=1) and twin-chamber (k=2) Czochralski crystal-puller run across 17 lines (the exact 2,715 crucibles reconciling Step 1 physical stock) with realistic 5% missing optional operator comments",
+    "melter_supply_allocations.xlsx, depot_etch_certifications.csv, and inter_depot_shuttle_permits.tsv define contracted 300mm deliveries, shared grade-weighted cleanroom etch bays, binding ISO-4/ISO-5 shuttle corridors (+29.1 to +31.6 lift), and zero-phantom depot-line intake caps alongside two unlabelled semiconductor plant distractors (cleanroom_gowning_audits.csv and wafer_box_barcode_scans.ndjson)"
   ],
-  "answer_shape": "forecast-bands-drivers",
-  "weight": "assembly",
+  "answer_shape": "timeline",
+  "weight": "measurement",
   "chain_signature": [
     "assembly-reconciliation",
     "modeling",
+    "validation",
     "forecasting",
-    "uncertainty",
     "self-verification"
   ],
-  "niche": "Multi-period FY2028 Q1-Q4 accredited testing workload forecasting and supplemental technician block sizing across four Mountain West engineering laboratories at Redrock Accredited Testing and Metrology Cooperative",
-  "driver": "Forecasting Redrock FY2028 Q1-Q4 supplemental certified technician blocks requires three independent statistical and operational judgments on one coupled four-hub laboratory universe: (1) signed-graph correlation clustering against physical chain-of-custody cannot-link conflicts (permit IDs, simultaneous distant-county drop-offs, immobile asset serial blocks) resolves corporate-HQ and PO-box Union-Find transitive snowballing where bridge similarities overlap renamed longitudinal duplicates; (2) hierarchical specimen-level Beta-Binomial posterior integration through the exact 25-state ISO 2859-1 Operating Characteristic switching chain from each facilitys 2027-06-30 streak state recovers quarterly bench-hours per campaign where homogeneous pooled lot-fail rates overshoot via S-curve concavity and empirical regime fail rates conflate OC tightening with client sorting; and (3) coupled 4-bench Fork-Join discrete-event block-bootstrap queue replay with anti-SPT emergency priority inversion, cross-trained floating technicians, and scheduled NIST calibration blackouts determines sustainable 90th-percentile 5-day SLA bench capacity.",
-  "driver_concrete": "Each FY2028 quarter q in {FY28-Q1, FY28-Q2, FY28-Q3, FY28-Q4} evaluates supplemental paired contractor crew-pod block demand Z_q = (A_q * h_q - C_eff_q(0)) / dC_block_q against integer block lines [0.0, 1.0]: Step 1 reconciles 1,530 active physical facilities (0.000 custody conflicts vs 0.547 under Union-Find) and 2,244 FY28-Q1 campaigns; Step 2 propagates specimen-level Beta-Binomial posteriors across 2,303 material-specification streams through ISO 2859-1 OC curves to 36.78% FY28-Q2 TIGHTENED occupancy and 5.82 direct hours/campaign in FY28-Q3; Step 3 runs coupled Fork-Join + priority + blackout block-bootstrap replay to 8,779 sustainable direct hours and 4.57-day P90 turnaround at the 8,600-hour FY28-Q3 benchmark, yielding (1, 1, 1, 0) = 3 supplemental blocks across FY2028.",
-  "stump": "Careful analysts who run fuzzy linkage plus unsigned Union-Find (collapsing 1,530 active sites down to 755 via corporate-HQ bridges), apply homogeneous pooled lot-fail rates or pooled pre+post Empirical Bayes point-estimate plug-ins to ISO 2859-1 switching (overshooting FY28-Q3 to 7.41 hrs/campaign or undershooting FY28-Q3 to 5.43 hrs/campaign), and evaluate capacity with per-bench steady-state M/G/c or i.i.d. FIFO Fork-Join (overstating FY28-Q3 SLA capacity at 10,857 hrs vs 8,779 hrs) miss all three steps and commit 0, 1, 5, 6, or 8 supplemental blocks instead of the golden 3 blocks (1, 1, 1, 0).",
-  "analyst_test": "A strong analyst who cleans every registry missing field, inactive facility flag, custody date alignment, and ISO 2859-1 schedule table, and obeys every pinned definition in fy2028_staffing_committee_memo.pdf, still misses all three independent steps and files the wrong FY2028 quarterly block schedule if they rely on unsigned Union-Find or permit-only splitting, homogeneous or pooled pre+post point-estimate ISO 2859-1 Markov switching, and steady-state per-bench M/G/c or i.i.d. FIFO Fork-Join approximations.",
-  "domain_test": "Core statistical data integration, Bayesian hierarchical resampling, and Monte Carlo discrete-event simulation govern the entire build: signed-graph correlation clustering under overlapping bridge-vs-rename similarity (Step 1), specimen-level hierarchical Beta-Binomial posterior quadrature through exact Binomial OC-curve Markov transitions (Step 2), and stationary block-bootstrap coupled Fork-Join queue simulation (Step 3); stripping the statistical methodology reduces the task to broken heuristics.",
+  "niche": "Reserve exhaustion stopping-time forecasting for Hanbit Quartz and Silicon-Carbide Materials Corp. ultra-high-purity quartz crucible inventories across five South Korean semiconductor supply depots over 2028-H1 through 2029-H2",
+  "driver": "Determining when Hanbit Quartz and Silicon-Carbide Materials Corp. projected semi-annual unencumbered 300mm-class UHP quartz crucible strategic reserve Reserve(h) = S_0 + sum R_eff - sum D first falls to or below its 1,190-unit operational continuity floor across 2028-H1 through 2029-H2 requires three independent reasoning steps on ONE physically conserving South Korean depot-and-puller ledger: (1) exact 2022-2027 physical floor conservation stripping co-mingled fab bailment plus solving the unique Eisenberg-Noe pro-rata multilateral clearing fixed point around a cyclic industry crucible swap ring with realistic 3.06x-3.18x hub buffer leverage and non-round obligations where non-adjacent Daegu Kiln outage cascades through solvent-looking direct counterparties (0 MLE); (2) nonparametric / Rubin Bayesian-bootstrap / mixture order-statistic series-abort renewal forecasting r_g(k) = k / integral S_g(t)^k dt on completed bimodal crucible lifetimes for lines migrating to k=3,4 continuous-recharge trains (SOLE statistical modeling step, empirically verified on k=2 40h survival); and (3) joint multi-commodity capacitated replenishment network LP across 4 melters, 5 certified depots with shared grade-weighted cleanroom etch bays, binding ISO-4/ISO-5 cleanroom shuttles, and depot-line-aligned fab intake ceilings (0 MLE).",
+  "driver_concrete": "Across 2028-H1 through 2029-H2, Reserve(h) = S_0 + sum_{tau<=h} R_eff(tau) - sum_{tau<=h} D(tau) is evaluated against the 1,190.0-unit continuity floor: Step 1 closes exact 2022-2027 physical conservation (1,014 + 2,797 - 2,715 = 1,096 floor, 0 error), strips 117 bailment units (979 own floor), and solves the cyclic Eisenberg-Noe clearing ring (non-W3 hub leverage 3.06x-3.18x; 773.5 realized vs 1,012.0 gross inflow) to S_0 = 1,581.5; Step 2 integrates bimodal 300mm crucible survival curves (verified on k=2 40h survival: 0.4483 vs 0.4706 observed, vs 0.7686 single-Weibull) to D = (748.0, 752.5, 810.9, 583.4); Step 3 solves the joint multi-commodity network LP across fungible 300mm finish tiers with binding ISO-4/ISO-5 shuttles (+29.1 to +31.6 shuttle lift, 36.0-39.2 ISO-4 EUV flow) and zero-phantom depot-line intake caps to R_eff = (507.9, 533.6, 557.3, 580.7), yielding Reserve = (1341.4, 1122.5, 868.9, 866.2) and first floor breach in 2028-H2 (0/26 accidental golden crossings).",
+  "stump": "Careful analysts who check direct counterparties only (all solvent on paper) or run a single-pass acyclic cascade without cyclic Eisenberg-Noe clearing (overstating S_0 at 1,651.5-1,820.0), fit a textbook single-Weibull or linear/2-point extrapolation to crucible lifetimes (understating 2028-H2..2029-H1 consumption to 496.2-676.5), and solve decoupled per-grade max-flows or unweighted shared-bay LPs (overstating 2028-H2 supply at 634.0-638.0) miss all three steps and project Reserve >= 1,747 across all four windows (falsely reporting After 2029 instead of 2028-H2), while writing off all receivables, assuming memoryless Exponential k^2 scaling, or running no-shuttle nearest-hub greedy allocation crashes 2028-H1 below 1,190.0 (falsely reporting 2028-H1).",
+  "analyst_test": "A careful statistician who closes exact 2022-2027 physical depot conservation, strips customer bailment, obeys every operational rule in hqsm_depot_operations_spec.docx, and runs clean Python workflows still misses all three independent steps and files the wrong breach period if they accept direct-counterparty paper solvency or acyclic propagation instead of the cyclic Eisenberg-Noe fixed point, fit a single-Weibull or 2-point extrapolation instead of nonparametric/Bayesian-bootstrap bimodal order-statistic renewal integration, and run decoupled per-grade max-flows or unweighted bay caps instead of the joint grade-weighted multi-commodity network LP.",
+  "domain_test": "Core statistical and mathematical operations research define every step: unique fixed-point clearing on a cyclic obligations network (Step 1, 0 MLE), nonparametric ECDF / Rubin Bayesian-bootstrap / KDE / mixture order-statistic minimum-lifetime renewal integration (Step 2, SOLE statistical model), and exact primal-dual multi-commodity capacitated network optimization (Step 3, 0 MLE).",
   "deliverables": [
-    "redrock_fy2028_forecast.py",
-    "redrock_fy2028_workload_plan.xlsx"
+    "hanbit_2028_2029_reserve_forecast.csv",
+    "hanbit_crucible_reserve_dashboard.html"
   ],
   "spine": {
-    "source": "process_mirror: unified Mountain West engineering-testing laboratory operational simulation calibrated to ISO 2859-1 / ANSI Z1.4 acceptance-sampling standards and multi-hub LIMS/custody/queue dynamics",
-    "entity": "accredited physical testing facility and quarterly multi-discipline testing campaign across four Mountain West regional hubs (DEN, SLC, ABQ, BOI)",
-    "grain": "multi-period quarterly forecast (FY28-Q1 through FY28-Q4) coupled across local facility registry accounts, physical custody manifests, lot-level ISO 2859-1 inspections, and multi-bench Fork-Join campaign queue episodes"
+    "source": "process_mirror: unified physically conserving South Korean semiconductor materials ERP, depot movement, crystal-pulling lifetime, and melter-to-fab logistics simulation calibrated to Czochralski quartz crucible operations",
+    "entity": "serialized UHP 32-inch quartz crucible, regional fab-supply depot, crystal-pulling line, and bilateral industry pool warehouse across South Korea (Hwaseong, Icheon, Pyeongtaek, Cheongju, Gumi)",
+    "grain": "semi-annual reserve-exhaustion stopping-time horizon (2028-H1 through 2029-H2) coupled across 6-year physical movement conservation, cyclic pool swap obligations, completed puller run lifetimes, and multi-commodity cleanroom qualification logistics"
   },
   "world": {
-    "geography": "United States: Mountain West (Denver, Salt Lake City, Albuquerque, Boise)",
-    "organization": "Redrock Accredited Testing and Metrology Cooperative",
+    "geography": "South Korea: Suwon headquarters with fab-supply depots in Hwaseong, Icheon, Pyeongtaek, Cheongju, and Gumi",
+    "organization": "Hanbit Quartz and Silicon-Carbide Materials Corp.",
     "people": [
-      "Miriam Delgado",
-      "Gareth Penrose",
-      "Priya Subramanian",
-      "Ramiro Sandoval"
+      "Seojun Kwon",
+      "Jiyeon Hwang",
+      "Minho Bae",
+      "Soyeon Ahn"
     ],
     "invented_names": [
-      "Redrock Accredited Testing and Metrology Cooperative",
-      "Front Range Hub",
-      "Wasatch Bench Hub",
-      "Sandia NDT Hub",
-      "Treasure Valley Hub"
+      "Hanbit Quartz and Silicon-Carbide Materials Corp.",
+      "Daegu Silicon Melter Kiln",
+      "Korean Semiconductor Mutual Crucible Pool",
+      "Yeosu Quartz Melter",
+      "Pohang Fused-Silica Plant"
     ]
   },
   "skeleton": {
-    "decision_form": "forecast_figure_with_range",
-    "combination_structure": "multi_period_trajectory_or_timing",
+    "decision_form": "first_crossing_period_forecast",
+    "combination_structure": "stopping_time_crossing_horizon",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "step_kinds": [
       "reconciliation_or_entity_linkage",
@@ -94,37 +94,37 @@
       "decision_or_tradeoff_analysis"
     ],
     "lessons": [
-      "signed_graph_conflict_entity_resolution",
-      "iso2859_oc_streak_inspection_escalation",
-      "fork_join_priority_inversion_blackout_throughput"
+      "multilateral_cyclic_commodity_swap_clearing_reconciliation",
+      "bimodal_series_order_statistic_renewal_consumption",
+      "multicommodity_shared_etchbay_and_shuttle_network_flow"
     ],
     "mechanisms": [
-      "corporate_hq_bridge_union_find_snowballing_conflict_cut",
-      "beta_binomial_specimen_oc_curve_streak_propagation",
-      "coupled_fork_join_anti_spt_priority_blackout_replay"
+      "physical_conservation_and_eisenberg_noe_cyclic_swap_clearing",
+      "bimodal_quartz_min_order_statistic_bayesian_bootstrap_renewal",
+      "joint_multicommodity_grade_weighted_etchbay_shuttle_lp"
     ],
     "detection": [
-      "conflict_marker_in_linked_pairs",
-      "conservation_residual_sign",
-      "layout_or_physics"
+      "control_total_gap",
+      "layout_or_physics",
+      "second_source_at_other_grain"
     ],
     "moves": [
-      "correlation_clustering_cannot_link_bridge_cut",
-      "hierarchical_beta_binomial_oc_switching_quadrature",
-      "coupled_fork_join_priority_blackout_replay"
+      "physical_conservation_and_eisenberg_noe_pro_rata_clearing",
+      "nonparametric_and_bayesian_bootstrap_order_statistic_renewal",
+      "joint_multicommodity_capacitated_qualification_network_lp"
     ],
     "file_roles": [
-      "decision_minute",
       "primary_record",
-      "frame_or_roster",
+      "reference_register",
+      "second_grain_source",
       "event_timeline",
-      "calendar_or_closures",
       "schedule_or_plan",
       "unused_distractor"
     ]
   },
   "differentiation": {
-    "dr_task3": "Arch 4 (v4) completely retires Arch 1-3 (Alderbrook ML inference lab, Gen-2 policy-PDF + 3-of-3 estimator-trick streams, SQLite, tier cutoff table, CSV+XLSX) and builds a brand-new unified Mountain West engineering testing cooperative universe (Redrock) with three genuinely distinct step kinds (reconciliation_or_entity_linkage, max-1 model_or_estimator_choice, decision_or_tradeoff_analysis), zero planted model-selection contests, contract-and-memo documentation, multi-period FY2028 Q1-Q4 forecasting, and py+xlsx deliverables."
+    "dr_task3": "Arch 6 (v6) completely retires Arch 5 (Nordkyst Norway subsea, 3 disjoint streams, Exposure*Rate*Severity multiplicative ceiling, OS-50/OS-10/OS-32/OS-17, regulatory notice PDF) and builds ONE genuinely coupled physically conserving South Korean semiconductor materials stock-flow universe (Hanbit Quartz & SiC, operational_records_only, 0 MLE in Steps 1 and 3, SOLE nonparametric/Bayesian-bootstrap order-statistic renewal model in Step 2, 0 closed strategies OS-01..OS-55).",
+    "task4": "Same client-assigned (general-statistics-data-science / forecasting) lane only; task4 sizes discrete winter hardware reserve lots in Finland via masked-series reliability and Newsvendor optimization (regression-classification-model-diagnostics, quantity_figure, csv+png+xlsx), whereas dr_task3 v6 forecasts the first reserve-floor breach half-year in South Korea via Eisenberg-Noe cyclic swap clearing, nonparametric/Bayesian-bootstrap bimodal order-statistic renewal, and multi-commodity cleanroom network LP (bayesian-modeling-posterior-inference, date_or_period, when, timeline, csv+html)."
   },
   "lineage": [
     {
@@ -276,14 +276,125 @@
           "unused_distractor"
         ]
       }
+    },
+    {
+      "architecture": "v4",
+      "drawn": "2026-12-18",
+      "domain": "general-statistics-data-science",
+      "objective": "forecasting",
+      "gate_g": "binding_constraint",
+      "decision_type": "quantity_figure",
+      "gap": [
+        "population",
+        "objective"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "driver": "Forecasting Redrock FY2028 Q1-Q4 supplemental certified technician blocks requires three independent statistical and operational judgments on one coupled four-hub laboratory universe: (1) signed-graph correlation clustering against physical chain-of-custody cannot-link conflicts (permit IDs, simultaneous distant-county drop-offs, immobile asset serial blocks) resolves corporate-HQ and PO-box Union-Find transitive snowballing where bridge similarities overlap renamed longitudinal duplicates; (2) hierarchical specimen-level Beta-Binomial posterior integration through the exact 25-state ISO 2859-1 Operating Characteristic switching chain from each facilitys 2027-06-30 streak state recovers quarterly bench-hours per campaign where homogeneous pooled lot-fail rates overshoot via S-curve concavity and empirical regime fail rates conflate OC tightening with client sorting; and (3) coupled 4-bench Fork-Join discrete-event block-bootstrap queue replay with anti-SPT emergency priority inversion, cross-trained floating technicians, and scheduled NIST calibration blackouts determines sustainable 90th-percentile 5-day SLA bench capacity.",
+      "fate": "REDESIGN after Platform Response 1 (2026-12-18, Holistic Audit v6 score 0.60, call missed): Step 2 ISO 2859-1 hierarchical Beta-Binomial OC streak held 0/25 undefeated against regime-conditioned empirical switching, while Step 1 signed-graph PO-box clustering cracked via clean PO-box/abbreviation filter (R306) and Step 3 Fork-Join discrete-event queue replay cracked to 0.0002d via scratch stdlib simulator (R307).",
+      "skeleton": {
+        "decision_form": "forecast_figure_with_range",
+        "combination_structure": "multi_period_trajectory_or_timing",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "step_kinds": [
+          "reconciliation_or_entity_linkage",
+          "model_or_estimator_choice",
+          "decision_or_tradeoff_analysis"
+        ],
+        "lessons": [
+          "signed_graph_conflict_entity_resolution",
+          "iso2859_oc_streak_inspection_escalation",
+          "fork_join_priority_inversion_blackout_throughput"
+        ],
+        "mechanisms": [
+          "corporate_hq_bridge_union_find_snowballing_conflict_cut",
+          "beta_binomial_specimen_oc_curve_streak_propagation",
+          "coupled_fork_join_anti_spt_priority_blackout_replay"
+        ],
+        "detection": [
+          "conflict_marker_in_linked_pairs",
+          "conservation_residual_sign",
+          "layout_or_physics"
+        ],
+        "moves": [
+          "correlation_clustering_cannot_link_bridge_cut",
+          "hierarchical_beta_binomial_oc_switching_quadrature",
+          "coupled_fork_join_priority_blackout_replay"
+        ],
+        "file_roles": [
+          "decision_minute",
+          "primary_record",
+          "frame_or_roster",
+          "event_timeline",
+          "calendar_or_closures",
+          "schedule_or_plan",
+          "unused_distractor"
+        ]
+      }
+    },
+    {
+      "architecture": "v5",
+      "drawn": "2026-12-19",
+      "domain": "general-statistics-data-science",
+      "objective": "forecasting",
+      "gate_g": "forecasting",
+      "decision_type": "date_or_period",
+      "gap": [
+        "time",
+        "objective"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "driver": "Determining when Nordkyst Subsea Networks AS projected semi-annual subsea repeater repair vessel demand first reaches the Nkom 3-ship statutory standby ceiling (305.0 vessel-days per half-year) requires three independent reasoning steps on one coupled Norwegian shelf universe: (1) reconciling branched EMS circuit-hop path equations against overlapping Nkom concessions (excluding third-party repair transit and including dark-fiber standby) plus right-censored North Atlantic winter marine-lay blackout wrap-around (Oct 16 - Apr 30) holding contingent legacy trunks active; (2) hierarchical Bayesian posterior predictive integration of a convex dual-pump parallel-redundancy fault law over sparse per-channel Gamma/Log-Normal posteriors where aggregate zone GLMs miss upgraded-corridor tail strata and Empirical Bayes posterior-mean plug-in collapses posterior variance on sparse-history and newly commissioned channels; and (3) empirical causal attribution of counterfactual solo-NSOC repair vessel-days after NSMMP external partner pool dissolution using exogenous 12-year sea-state buoy storm holds to undo endogenous storm-hold voyage coalescence collider bias on standalone single-job voyages and storm-confounded unadjusted voyage regressions.",
+      "fate": "REDESIGN (DUPLICATE_BLOCK at Stage 2 design audit 2026-12-19): Arch 5 (Nordkyst Subsea Networks AS) disguised 3 disjoint synthetic streams with a 10.7x cross-table conservation gap inside one function, reused Exposure*Rate*Severity multiplicative ceiling, ran MLEs in two steps, and relied on closed strategies OS-50/OS-10/OS-32/OS-02/OS-17/OS-15; retired completely prior to pack build.",
+      "skeleton": {
+        "decision_form": "first_crossing_period_forecast",
+        "combination_structure": "stopping_time_crossing_horizon",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "step_kinds": [
+          "reconciliation_or_entity_linkage",
+          "model_or_estimator_choice",
+          "attribution_or_causal_analysis"
+        ],
+        "lessons": [
+          "branched_wetplant_topology_weather_blackout_cutover_reconciliation",
+          "bayesian_posterior_predictive_convex_redundancy_integration",
+          "storm_hold_voyage_coalescence_solo_overhead_attribution"
+        ],
+        "mechanisms": [
+          "y_branch_hop_incidence_and_winter_blackout_contingent_retirement",
+          "gamma_poisson_posterior_variance_convex_dual_pump_fault_integral",
+          "storm_hold_partner_coalescence_collider_buoy_weather_attribution"
+        ],
+        "detection": [
+          "control_total_gap",
+          "residual_by_subgroup",
+          "natural_experiment_in_record"
+        ],
+        "moves": [
+          "path_hop_concession_reconciliation_and_blackout_wrap_cutover",
+          "hierarchical_bayesian_posterior_moment_redundancy_integration",
+          "buoy_weather_controlled_voyage_overhead_causal_attribution"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "exogenous_long_record",
+          "schedule_or_plan",
+          "unused_distractor"
+        ]
+      }
     }
   ],
-  "notes": "Arch 4 (v4) ground-up redesign under 2026-12-17/18 anti-template and zero-model-race rules. One unified operational universe (generate_operational_universe), 3 genuinely distinct step kinds (reconciliation_or_entity_linkage, 1 model_or_estimator_choice, decision_or_tradeoff_analysis), zero planted model contests, multi_period_forecast combine archetype, py+xlsx deliverables, Level 5 core proven across 5 seeds and 14 defensible variants.",
-  "registered": "2026-12-18T06:28:00Z",
+  "notes": "Arch 6 (v6, Test-3 revised 2026-12-19) clearing all 4 Test-3 realism requirements from duplicate-auditor (fungible 300mm-class finish tiers, depot-line-aligned zero-phantom intake caps, binding ISO-4/ISO-5 shuttles lifting supply +29.1 to +31.6 units/half-year, realistic 3.06x-3.18x non-round Korean hub swap leverage with seed-varying floor stock, consistent 2022-2027 naming, and 0/26 accidental golden calls). Assigned pairing exception (--force on ban.pairing only): both dr_task3 and task4 carry the client-assigned lane (general-statistics-data-science / forecasting).",
   "shell": {
-    "question form": "how-many",
-    "second-sentence opener": "commitments",
-    "deliverable set": "py+xlsx"
+    "question form": "when",
+    "second-sentence opener": "hanbit",
+    "deliverable set": "csv+html"
   },
   "lineage_shells": [
     {
@@ -295,6 +406,12 @@
       "question form": "how-much",
       "second-sentence opener": "release",
       "deliverable set": "csv+xlsx"
+    },
+    {
+      "question form": "how-many",
+      "second-sentence opener": "commitments",
+      "deliverable set": "py+xlsx"
     }
-  ]
+  ],
+  "registered": "2026-12-19T04:19:53Z"
 }

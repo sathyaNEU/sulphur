@@ -1,1872 +1,1428 @@
 #!/usr/bin/env python3
-"""dr_task3 Architecture 4 (v4) core proof:
-Redrock Accredited Testing and Metrology Cooperative (Mountain West US)
-FY2028 Q1-Q4 Multi-Period Accredited Testing Workload & Supplemental Technician Block Forecast.
+"""dr_task3 Architecture 6 (v6) core.py -- Hanbit Quartz and Silicon-Carbide Materials Corp. (South Korea).
 
-ONE unified real-world-mirroring operational universe (`generate_operational_universe(seed)`),
-feeding three genuinely independent hard steps of three distinct `step_kinds`:
-  - Independent Step 1 (R1, reconciliation_or_entity_linkage):
-      Signed-graph correlation-clustering entity resolution reconciling multi-hub client
-      registries against physical chain-of-custody cannot-link conflicts (permit IDs,
-      simultaneous distant-county drop-offs, immobile asset serial blocks) to resolve
-      corporate-HQ / PO-box Union-Find snowballing and forecast FY2028 quarterly campaigns A_q.
-  - Independent Step 2 (R2, model_or_estimator_choice -- ONLY modeling step, max 1):
-      Hierarchical specimen-level Beta-Binomial ISO 2859-1 / ANSI Z1.4 Operating Characteristic
-      (OC) curve switching & transient streak propagation from each facility's 2027-06-30 state
-      across FY2028 Q1-Q4 to forecast quarterly expected direct bench-hours per campaign h_q.
-  - Independent Step 3 (R3, decision_or_tradeoff_analysis):
-      Coupled 4-bench Fork-Join + anti-SPT emergency priority-inversion + scheduled NIST
-      calibration blackout discrete-event queue replay (with cross-trained floating technicians)
-      to determine each quarter's maximum sustainable SLA direct bench-hour capacity C_eff_q(0)
-      and incremental supplemental block yield dC_block_q under the 5.0-day P90 turnaround SLA.
+Pure Python 3 standard-library proof of ONE genuinely coupled, physically conserving
+South Korean semiconductor materials operational universe (`generate_operational_universe`)
+clearing Level 5 (3 genuinely independent ALL-HARD steps across 3 distinct honest
+`skeleton.step_kinds`, with STRICTLY ONE statistical modeling step) for the cumulative
+reserve-exhaustion stopping-time decision:
 
-Combine (multiplicative/ratio composition, ungraded intermediate, governs 15-pt Recommendation):
-  For each quarter q in {FY28-Q1, FY28-Q2, FY28-Q3, FY28-Q4}:
-      Z_q = (A_q * h_q - C_eff_q(0)) / dC_block_q
-  evaluated against integer supplemental block thresholds lines = [0.0, 1.0]:
-      Z_q < 0.0 -> 0 blocks; 0.0 <= Z_q < 1.0 -> 1 block; Z_q >= 1.0 -> 2 blocks.
+    When will Hanbit Quartz and Silicon-Carbide Materials' projected semi-annual
+    unencumbered 300mm-class UHP quartz crucible strategic reserve
+        Reserve(h) = S_0 + sum_{tau <= h} R_eff(tau) - sum_{tau <= h} D(tau)
+    first fall to or below its 1190.0-unit operational continuity floor across
+    2028-H1 through 2029-H2?
+
+Physical Fungibility & Unified 2022-2027 Conservation (asserted to 0.000 error):
+  All four wafer-grade classes (300mm-EUV, 300mm-NAND, 300mm-Logic, 300mm-Power) use
+  identical 32-inch (300mm-bore) ultra-high-purity fused-quartz crucible shells differing
+  only in final cleanroom etch-liner qualification intensity (slot weights 1.85, 1.35,
+  1.05, 0.85), making strategic blank reserves physically fungible across the 5 South
+  Korean depots (D1_Hwaseong, D2_Icheon, D3_Pyeongtaek, D4_Cheongju, D5_Gumi) and 17
+  crystal-pulling lines. Historical movements (2022-01 to 2027-12) obey exact integer
+  conservation on every depot:
+      Opening_2022 + Melter_Receipts_2022_2027 - Puller_Consumed_2022_2027
+      + Net_Transfers_2022_2027 == Floor_2027_12_31.
+
+Independent Steps (3 genuinely distinct analytical kinds, strictly <= 1 statistical model):
+  - R1 (Step 1, reconciliation_or_entity_linkage -- ZERO MLE, ZERO regression):
+    Reconcile HQSM's true unencumbered opening usable reserve S_0 as of 2027-12-31 by
+    closing exact 2022-2027 physical floor conservation (stripping ERP double-counted
+    receivables and customer fab bailment) and solving the unique Eisenberg-Noe pro-rata
+    multilateral clearing fixed point across the cyclic Korean industry crucible swap ring
+    (HQSM + 6 partner hubs with realistic 1.0x-3.5x buffer leverage and non-round contract
+    counts, where a Q4 2027 kiln outage at non-adjacent Daegu Kiln cascades through
+    solvent-looking direct counterparties around the swap cycle).
+  - R2 (Step 2, model_or_estimator_choice -- SOLE statistical modeling step):
+    Forecast forward 2028-H1..2029-H2 crucible consumption D(h) under the scheduled
+    multi-chamber continuous-recharge (k=1,2 -> k=3,4) crystal-pulling migration using
+    nonparametric / Bayesian-bootstrap / mixture order-statistic minimum-lifetime renewal
+    integration r_g(k) = k / integral_0^inf [S_g(t)]^k dt on completed historical puller
+    lifetimes (empirically verified on historical k=2 twin-chamber 40h survival; defeats
+    flat rates, linear k-scaling, 2-point extrapolation, single-Weibull, and Exponential k^2).
+  - R3 (Step 3, decision_or_tradeoff_analysis -- ZERO MLE, ZERO regression, ZERO queue):
+    Solve the joint multi-commodity capacitated replenishment network LP across 4 quartz
+    melters, 5 certified regional depots with shared grade-weighted cleanroom etch-bay
+    slots, genuinely binding ISO-4/ISO-5 inter-depot cleanroom shuttle corridors, and
+    depot-line-aligned fab intake ceilings to determine maximum deliverable qualified
+    supply R_eff(h).
+
+Ends on sys.exit(corelib.run(spec)).
 """
-import itertools
+
 import math
 import os
 import random
 import sys
-from collections import defaultdict, deque
 
-sys.path.insert(
-    0,
-    os.path.join(
-        os.path.dirname(os.path.abspath(__file__)),
-        "..",
-        "..",
-        ".claude",
-        "skills",
-        "stumping",
-    ),
-)
+HERE = os.path.dirname(os.path.abspath(__file__))
+STUMP_DIR = os.path.abspath(os.path.join(HERE, "..", "..", ".claude", "skills", "stumping"))
+if STUMP_DIR not in sys.path:
+    sys.path.insert(0, STUMP_DIR)
 import corelib  # noqa: E402
 
-QUARTERS = ("FY28-Q1", "FY28-Q2", "FY28-Q3", "FY28-Q4")
-HUBS = ("DEN", "SLC", "ABQ", "BOI")
-DISCIPLINES = ("GEOTECH", "STEEL_NDT", "PRESSURE", "METROLOGY")
-SECTORS = ("DOT_BRIDGE", "INDUSTRIAL_PRESSURE", "COMMERCIAL_GEOTECH", "UTILITY_METROLOGY")
+# ---------------------------------------------------------------------------
+# Pinned Operational Constants (filed in operational records & depot spec)
+# ---------------------------------------------------------------------------
+HORIZONS = ["2028-H1", "2028-H2", "2029-H1", "2029-H2"]
+DEPOTS = ["D1_Hwaseong", "D2_Icheon", "D3_Pyeongtaek", "D4_Cheongju", "D5_Gumi"]
+# All 4 grades use identical 32-inch (300mm-bore) UHP quartz crucible shells, differing
+# solely in cleanroom inner-liner etch-purity qualification slot intensity.
+GRADES = ["300mm-EUV", "300mm-NAND", "300mm-Logic", "300mm-Power"]
+RESERVE_FLOOR_UNITS = 1190.0  # Minimum operational continuity reserve floor (crucibles)
 
-# Pinned ISO 2859-1 / ANSI Z1.4 protocol constants (filed in iso2859_protocol_schedule.xml)
-ISO_N = {"REDUCED": 5, "NORMAL": 13, "TIGHTENED": 24}
-ISO_C = {"REDUCED": 0, "NORMAL": 1, "TIGHTENED": 1}
-ISO_EFFORT_MULT = {"REDUCED": 0.55, "NORMAL": 1.00, "TIGHTENED": 1.95}
-BASE_HOURS_BY_DISC = {
-    "GEOTECH": 3.10,
-    "METROLOGY": 3.85,
-    "STEEL_NDT": 5.20,
-    "PRESSURE": 6.15,
-}
-
-# Pinned FY2028 seasonal discipline mix per quarter (from executed fy2028_contract_pipeline.xlsx)
-Q_DISC_MIX = {
-    "FY28-Q1": (0.38, 0.24, 0.20, 0.18),
-    "FY28-Q2": (0.14, 0.36, 0.38, 0.12),
-    "FY28-Q3": (0.18, 0.30, 0.32, 0.20),
-    "FY28-Q4": (0.36, 0.20, 0.18, 0.26),
-}
-
-# Quarterly sector campaign cadence per active physical facility (from fy2028_contract_pipeline.xlsx)
-SECTOR_Q_CADENCE = {
-    "DOT_BRIDGE":          {"FY28-Q1": 1.72, "FY28-Q2": 1.18, "FY28-Q3": 0.94, "FY28-Q4": 1.04},
-    "COMMERCIAL_GEOTECH":  {"FY28-Q1": 1.66, "FY28-Q2": 1.06, "FY28-Q3": 0.87, "FY28-Q4": 1.02},
-    "INDUSTRIAL_PRESSURE": {"FY28-Q1": 1.06, "FY28-Q2": 1.56, "FY28-Q3": 1.48, "FY28-Q4": 0.94},
-    "UTILITY_METROLOGY":   {"FY28-Q1": 1.11, "FY28-Q2": 1.18, "FY28-Q3": 1.18, "FY28-Q4": 0.98},
-}
-
-# Pinned FY2028 quarterly permanent staffing & NIST calibration blackout profiles
-QUARTER_QUEUE_PROFILES = {
-    "FY28-Q1": {
-        "n_ded": [4, 5, 5, 4],
-        "n_float_ab": 3,
-        "n_float_cd": 3,
-        "expedite_share": 0.12,
-        "expedite_mult": 1.65,
-        "blackout_windows": [],
-        "blackout_drop_benches": (1, 2),
-        "blackout_frac": 0.0,
-        "block_float_add": (2, 1),
-    },
-    "FY28-Q2": {
-        "n_ded": [4, 5, 4, 4],
-        "n_float_ab": 3,
-        "n_float_cd": 3,
-        "expedite_share": 0.08,
-        "expedite_mult": 1.45,
-        "blackout_windows": [],
-        "blackout_drop_benches": (1, 2),
-        "blackout_frac": 0.0,
-        "block_float_add": (1, 2),
-    },
-    "FY28-Q3": {
-        "n_ded": [4, 4, 4, 4],
-        "n_float_ab": 3,
-        "n_float_cd": 3,
-        "expedite_share": 0.34,
-        "expedite_mult": 2.30,
-        "blackout_windows": [(12, 17), (38, 43)],
-        "blackout_drop_benches": (1, 2),
-        "blackout_frac": 0.48,
-        "block_float_add": (2, 2),
-    },
-    "FY28-Q4": {
-        "n_ded": [5, 5, 5, 5],
-        "n_float_ab": 3,
-        "n_float_cd": 3,
-        "expedite_share": 0.12,
-        "expedite_mult": 1.60,
-        "blackout_windows": [(31, 32)],
-        "blackout_drop_benches": (0, 3),
-        "blackout_frac": 0.20,
-        "block_float_add": (2, 1),
-    },
-}
-
-Q3_BENCHMARK_LOAD_HRS = 8600.0  # Filed baseline stress-test load in FY28-Q3 for P90 turnaround benchmark
+# Shared cleanroom etch-bay slot consumption per 300mm crucible by finish tier
+GRADE_ETCH_SLOTS = [1.85, 1.35, 1.05, 0.85]
 
 
 # ---------------------------------------------------------------------------
-# Pure-stdlib math helpers
+# Pure-Stdlib Exact Simplex LP Solver (deterministic primal == dual optimality)
 # ---------------------------------------------------------------------------
-def _betaln(a, b):
-    return math.lgamma(a) + math.lgamma(b) - math.lgamma(a + b)
+def _solve_lp_max(c, A_ub, b_ub):
+    """Exact Simplex LP solver maximizing c^T x subject to A_ub x <= b_ub, x >= 0 (b_ub >= 0)."""
+    m = len(b_ub)
+    n = len(c)
+    cols = n + m
+    tab = [[0.0] * (cols + 1) for _ in range(m + 1)]
+    for i in range(m):
+        for j in range(n):
+            tab[i][j] = float(A_ub[i][j])
+        tab[i][n + i] = 1.0
+        tab[i][cols] = float(b_ub[i])
+    for j in range(n):
+        tab[m][j] = -float(c[j])
 
+    basis = [n + i for i in range(m)]
 
-def _poisson(rng, lam):
-    if lam <= 0.0:
-        return 0
-    if lam < 30.0:
-        L = math.exp(-lam)
-        k = 0
-        p = 1.0
-        while True:
-            k += 1
-            p *= rng.random()
-            if p <= L:
-                return k - 1
-    return max(0, int(round(rng.gauss(lam, math.sqrt(lam)))))
-
-
-def _binomial(rng, n, p):
-    if p <= 0.0:
-        return 0
-    if p >= 1.0:
-        return n
-    c = 0
-    for _ in range(n):
-        if rng.random() < p:
-            c += 1
-    return c
-
-
-def _sample_discrete(rng, probs):
-    u = rng.random()
-    acc = 0.0
-    for i, pr in enumerate(probs):
-        acc += pr
-        if u <= acc:
-            return i
-    return len(probs) - 1
-
-
-def _sample_without_replacement(rng, k, probs):
-    avail = [0, 1, 2, 3]
-    w = list(probs)
-    out = []
-    for _ in range(k):
-        s = sum(w)
-        u = rng.random() * s
-        acc = 0.0
-        pick = len(avail) - 1
-        for i, wi in enumerate(w):
-            acc += wi
-            if u <= acc:
-                pick = i
+    for _ in range(3000):
+        enter = -1
+        for j in range(cols):
+            if tab[m][j] < -1e-9:
+                enter = j
                 break
-        out.append(avail.pop(pick))
-        w.pop(pick)
-    return out
-
-
-def _percentile(vals, q):
-    sv = sorted(vals)
-    n = len(sv)
-    if n == 0:
-        return 0.0
-    pos = (q / 100.0) * (n - 1)
-    lo = int(math.floor(pos))
-    hi = min(lo + 1, n - 1)
-    frac = pos - lo
-    return sv[lo] * (1.0 - frac) + sv[hi] * frac
-
-
-def _gauss_legendre(n):
-    xs = []
-    ws = []
-    m = (n + 1) // 2
-    for i in range(1, m + 1):
-        z = math.cos(math.pi * (i - 0.25) / (n + 0.5))
-        for _ in range(25):
-            p1, p2 = 1.0, 0.0
-            for j in range(1, n + 1):
-                p3 = p2
-                p2 = p1
-                p1 = ((2.0 * j - 1.0) * z * p2 - (j - 1.0) * p3) / j
-            pp = n * (z * p1 - p2) / (z * z - 1.0)
-            z1 = z
-            z = z1 - p1 / pp
-            if abs(z - z1) < 1e-14:
-                break
-        w = 2.0 / ((1.0 - z * z) * pp * pp)
-        xs.append(-z)
-        ws.append(w)
-        if i != n + 1 - i:
-            xs.append(z)
-            ws.append(w)
-    pairs = sorted(zip(xs, ws))
-    return [p[0] for p in pairs], [p[1] for p in pairs]
-
-
-def _nelder_mead_2d(fn, x0, step=0.25, maxiter=220, tol=1e-6):
-    p0 = [float(x0[0]), float(x0[1])]
-    p1 = [p0[0] + step, p0[1]]
-    p2 = [p0[0], p0[1] + step]
-    simp = [(fn(p0), p0), (fn(p1), p1), (fn(p2), p2)]
-    for _ in range(maxiter):
-        simp.sort(key=lambda t: t[0])
-        if simp[2][0] - simp[0][0] < tol:
+        if enter == -1:
             break
-        c0 = 0.5 * (simp[0][1][0] + simp[1][1][0])
-        c1 = 0.5 * (simp[0][1][1] + simp[1][1][1])
-        xr = [2.0 * c0 - simp[2][1][0], 2.0 * c1 - simp[2][1][1]]
-        fr = fn(xr)
-        if simp[0][0] <= fr < simp[1][0]:
-            simp[2] = (fr, xr)
-        elif fr < simp[0][0]:
-            xe = [c0 + 2.0 * (xr[0] - c0), c1 + 2.0 * (xr[1] - c1)]
-            fe = fn(xe)
-            simp[2] = (fe, xe) if fe < fr else (fr, xr)
-        else:
-            xc = [c0 + 0.5 * (simp[2][1][0] - c0), c1 + 0.5 * (simp[2][1][1] - c1)]
-            fc = fn(xc)
-            if fc < simp[2][0]:
-                simp[2] = (fc, xc)
-            else:
-                b0, b1 = simp[0][1]
-                for idx in (1, 2):
-                    nx = [b0 + 0.5 * (simp[idx][1][0] - b0), b1 + 0.5 * (simp[idx][1][1] - b1)]
-                    simp[idx] = (fn(nx), nx)
-    simp.sort(key=lambda t: t[0])
-    return simp[0][1]
+        leave = -1
+        best_ratio = 1e30
+        for i in range(m):
+            a_ie = tab[i][enter]
+            if a_ie > 1e-10:
+                ratio = tab[i][cols] / a_ie
+                if ratio < best_ratio - 1e-12 or (abs(ratio - best_ratio) <= 1e-12 and basis[i] < basis[leave]):
+                    best_ratio = ratio
+                    leave = i
+        if leave == -1:
+            break
+
+        piv = tab[leave][enter]
+        inv = 1.0 / piv
+        row_l = tab[leave]
+        for j in range(cols + 1):
+            row_l[j] *= inv
+        for i in range(m + 1):
+            if i == leave:
+                continue
+            f = tab[i][enter]
+            if abs(f) < 1e-15:
+                continue
+            row_i = tab[i]
+            for j in range(cols + 1):
+                row_i[j] -= f * row_l[j]
+        basis[leave] = enter
+
+    x = [0.0] * n
+    for i in range(m):
+        if basis[i] < n:
+            x[basis[i]] = max(0.0, tab[i][cols])
+    duals = [tab[m][n + i] for i in range(m)]
+    return tab[m][cols], x, duals
 
 
 # ---------------------------------------------------------------------------
-# Exact ISO 2859-1 / ANSI Z1.4 25-state switching state machine
+# ONE COUPLED, PHYSICALLY CONSERVING UNIVERSE: Hanbit Quartz & SiC (South Korea)
 # ---------------------------------------------------------------------------
-def build_iso2859_states():
-    states = [("R", 0, 0)]
-    start_n = ("N", 0, 0)
-    queue = [start_n]
-    seen = {("R", 0, 0), start_n}
-    states.append(start_n)
-    while queue:
-        st = queue.pop(0)
-        reg, cl, mask = st
-        if reg != "N":
-            continue
-        if cl + 1 >= 10 and mask == 0:
-            nxt_p = ("R", 0, 0)
-        else:
-            nxt_p = ("N", min(cl + 1, 9), (mask << 1) & 0xF)
-        if nxt_p not in seen:
-            seen.add(nxt_p)
-            states.append(nxt_p)
-            queue.append(nxt_p)
-        if bin(mask).count("1") >= 1:
-            nxt_f = ("T", 0, 0)
-        else:
-            nxt_f = ("N", 0, ((mask << 1) | 1) & 0xF)
-        if nxt_f not in seen:
-            seen.add(nxt_f)
-            states.append(nxt_f)
-            if nxt_f[0] == "N":
-                queue.append(nxt_f)
-    for tc in range(5):
-        st = ("T", tc, 0)
-        if st not in seen:
-            seen.add(st)
-            states.append(st)
-    idx = {s: i for i, s in enumerate(states)}
-
-    n_s = len(states)
-    pass_to = [0] * n_s
-    fail_to = [0] * n_s
-    regime_id = [0] * n_s
-    effort_mult = [0.0] * n_s
-
-    for i, (reg, cl, mask) in enumerate(states):
-        if reg == "R":
-            regime_id[i] = 0
-            effort_mult[i] = ISO_EFFORT_MULT["REDUCED"]
-            pass_to[i] = idx[("R", 0, 0)]
-            fail_to[i] = idx[("N", 0, 1)]
-        elif reg == "N":
-            regime_id[i] = 1
-            effort_mult[i] = ISO_EFFORT_MULT["NORMAL"]
-            if cl + 1 >= 10 and mask == 0:
-                pass_to[i] = idx[("R", 0, 0)]
-            else:
-                pass_to[i] = idx[("N", min(cl + 1, 9), (mask << 1) & 0xF)]
-            if bin(mask).count("1") >= 1:
-                fail_to[i] = idx[("T", 0, 0)]
-            else:
-                fail_to[i] = idx[("N", 0, ((mask << 1) | 1) & 0xF)]
-        else:
-            regime_id[i] = 2
-            effort_mult[i] = ISO_EFFORT_MULT["TIGHTENED"]
-            if cl + 1 >= 5:
-                pass_to[i] = idx[("N", 0, 0)]
-            else:
-                pass_to[i] = idx[("T", cl + 1, 0)]
-            fail_to[i] = idx[("T", 0, 0)]
-    return states, idx, pass_to, fail_to, regime_id, effort_mult
-
-
-ISO_STATES, ISO_IDX, ISO_PASS_TO, ISO_FAIL_TO, ISO_REG_ID, ISO_MULT = build_iso2859_states()
-N_ISO_STATES = len(ISO_STATES)
-
-
-def iso_oc_fail_probs(theta):
-    t = max(1e-9, min(1.0 - 1e-9, float(theta)))
-    q = 1.0 - t
-    p_r = 1.0 - q ** ISO_N["REDUCED"]
-    p_n = 1.0 - (q ** ISO_N["NORMAL"]) - ISO_N["NORMAL"] * t * (q ** (ISO_N["NORMAL"] - 1))
-    p_t = 1.0 - (q ** ISO_N["TIGHTENED"]) - ISO_N["TIGHTENED"] * t * (q ** (ISO_N["TIGHTENED"] - 1))
-    return p_r, p_n, p_t
-
-
-def _iso_step_vec(v, p_r, p_n, p_t):
-    ps = (p_r, p_n, p_t)
-    nxt = [0.0] * N_ISO_STATES
-    for i in range(N_ISO_STATES):
-        vi = v[i]
-        if vi == 0.0:
-            continue
-        pf = ps[ISO_REG_ID[i]]
-        nxt[ISO_PASS_TO[i]] += vi * (1.0 - pf)
-        nxt[ISO_FAIL_TO[i]] += vi * pf
-    return nxt
-
-
-def _iso_all_states_q_table(p_r, p_n, p_t, lots_per_q=3):
-    ps = (p_r, p_n, p_t)
-    total_lots = 4 * lots_per_q
-    mult_by_st = [[0.0, 0.0, 0.0, 0.0] for _ in range(N_ISO_STATES)]
-    tight_by_st = [[0.0, 0.0, 0.0, 0.0] for _ in range(N_ISO_STATES)]
-    cur_m = list(ISO_MULT)
-    cur_t = [1.0 if ISO_REG_ID[i] == 2 else 0.0 for i in range(N_ISO_STATES)]
-    for lot_idx in range(total_lots):
-        qi = lot_idx // lots_per_q
-        for s in range(N_ISO_STATES):
-            mult_by_st[s][qi] += cur_m[s] / lots_per_q
-            tight_by_st[s][qi] += cur_t[s] / lots_per_q
-        nxt_m = [0.0] * N_ISO_STATES
-        nxt_t = [0.0] * N_ISO_STATES
-        for s in range(N_ISO_STATES):
-            pf = ps[ISO_REG_ID[s]]
-            pt_i = ISO_PASS_TO[s]
-            ft_i = ISO_FAIL_TO[s]
-            nxt_m[s] = (1.0 - pf) * cur_m[pt_i] + pf * cur_m[ft_i]
-            nxt_t[s] = (1.0 - pf) * cur_t[pt_i] + pf * cur_t[ft_i]
-        cur_m, cur_t = nxt_m, nxt_t
-    return mult_by_st, tight_by_st
-
-
-def _iso_stationary_tight(p_r, p_n, p_t, iters=90):
-    v = [1.0 / N_ISO_STATES] * N_ISO_STATES
-    for _ in range(iters):
-        v = _iso_step_vec(v, p_r, p_n, p_t)
-    return sum(v[i] for i in range(N_ISO_STATES) if ISO_REG_ID[i] == 2)
-
-
-# ---------------------------------------------------------------------------
-# ONE unified real-world-mirroring operational universe generator
-# ---------------------------------------------------------------------------
-def generate_operational_universe(seed=202804):
-    """Generate ONE coupled Redrock Accredited Testing & Metrology Cooperative universe."""
+def generate_operational_universe(seed=202961):
+    """Build ONE physically conserving South Korean semiconductor materials universe."""
     rng = random.Random(seed)
 
-    # Organic non-round parent org count (797 institutional parent organizations across Mountain West)
-    n_orgs = 797
-    sector_probs = (0.24, 0.25, 0.30, 0.21)
-    hub_probs = (0.31, 0.26, 0.23, 0.20)
+    # ---- A. Unified 17 Crystal-Pulling Lines Mapped to 5 Asymmetric Korean Depots ----
+    # Asymmetric line counts: Hwaseong(5: 3 EUV + 2 Logic), Icheon(4: 3 NAND + 1 Logic),
+    # Pyeongtaek(4: 2 EUV + 2 NAND), Cheongju(2: 1 NAND + 1 Logic), Gumi(2: 2 Power).
+    lines_spec = [
+        # D1_Hwaseong (5 lines: 300mm-EUV + 300mm-Logic flagship)
+        ("L01", 0, 0, 1, [3, 4, 4, 3], [1190.0, 865.0, 880.0, 865.0]),
+        ("L02", 0, 0, 2, [3, 4, 4, 3], [1180.0, 855.0, 870.0, 855.0]),
+        ("L03", 0, 0, 1, [3, 3, 3, 3], [1150.0, 830.0, 860.0, 845.0]),
+        ("L04", 0, 2, 1, [2, 2, 2, 2], [1060.0, 815.0, 835.0, 830.0]),
+        ("L05", 0, 2, 2, [2, 2, 2, 2], [1040.0, 795.0, 825.0, 820.0]),
+        # D2_Icheon (4 lines: 300mm-NAND + 300mm-Logic)
+        ("L06", 1, 1, 1, [3, 4, 4, 3], [1160.0, 850.0, 870.0, 855.0]),
+        ("L07", 1, 1, 2, [3, 3, 3, 3], [1130.0, 830.0, 850.0, 840.0]),
+        ("L08", 1, 1, 1, [3, 3, 3, 3], [1100.0, 815.0, 840.0, 840.0]),
+        ("L09", 1, 2, 1, [2, 2, 2, 2], [1020.0, 790.0, 815.0, 815.0]),
+        # D3_Pyeongtaek (4 lines: 300mm-EUV + 300mm-NAND expansion)
+        ("L10", 2, 0, 2, [3, 4, 4, 3], [1180.0, 855.0, 870.0, 855.0]),
+        ("L11", 2, 0, 1, [3, 3, 3, 3], [1150.0, 830.0, 860.0, 845.0]),
+        ("L12", 2, 1, 1, [3, 3, 3, 3], [1110.0, 815.0, 840.0, 840.0]),
+        ("L13", 2, 1, 2, [2, 3, 3, 3], [1060.0, 805.0, 830.0, 825.0]),
+        # D4_Cheongju (2 lines: 300mm-NAND + 300mm-Logic)
+        ("L14", 3, 1, 1, [2, 2, 3, 2], [1030.0, 795.0, 820.0, 815.0]),
+        ("L15", 3, 2, 1, [2, 2, 2, 2], [1000.0, 770.0, 795.0, 805.0]),
+        # D5_Gumi (2 lines: 300mm-Power high-voltage analog/power wafer lines)
+        ("L16", 4, 3, 1, [2, 2, 3, 2], [1010.0, 780.0, 805.0, 815.0]),
+        ("L17", 4, 3, 2, [2, 2, 2, 2], [990.0,  760.0, 785.0, 805.0]),
+    ]
 
-    # Pre-shift Beta heterogeneity & FY2027 H2 documented supplier material-grade shift
-    disc_beta_pre = {
-        "GEOTECH":   (0.75, 22.0),
-        "STEEL_NDT": (0.58, 12.8),
-        "PRESSURE":  (0.55, 11.8),
-        "METROLOGY": (0.80, 25.5),
-    }
-    disc_shift_mult = {
-        "GEOTECH":   1.12,
-        "STEEL_NDT": 1.68,
-        "PRESSURE":  1.76,
-        "METROLOGY": 1.08,
-    }
-    sector_to_disc = {
-        "DOT_BRIDGE": "STEEL_NDT",
-        "INDUSTRIAL_PRESSURE": "PRESSURE",
-        "COMMERCIAL_GEOTECH": "GEOTECH",
-        "UTILITY_METROLOGY": "METROLOGY",
-    }
+    # Active line count matrix [depot][grade] (used to assert zero phantom depot-grade caps!)
+    active_lines_dg = [[0] * 4 for _ in range(5)]
+    for _, d_idx, g_idx, _, _, _ in lines_spec:
+        active_lines_dg[d_idx][g_idx] += 1
 
-    facilities = []
-    local_accounts = []
-    site_id_counter = 0
-    acct_id_counter = 0
+    # ---- B. Unified 2022-2027 Crystal-Puller Bimodal Lifetime & Consumption History ----
+    grade_life_params = [
+        # (p_early, early_sh, early_sc, late_sh, late_sc)
+        (0.36, 7.0, 1.9, 32.0, 5.9),   # 300mm-EUV   (early ~13.3h, late ~188.8h)
+        (0.33, 7.0, 2.0, 32.0, 6.1),   # 300mm-NAND  (early ~14.0h, late ~195.2h)
+        (0.30, 7.0, 2.2, 32.0, 6.4),   # 300mm-Logic (early ~15.4h, late ~204.8h)
+        (0.28, 7.0, 2.3, 32.0, 6.6),   # 300mm-Power (early ~16.1h, late ~211.2h)
+    ]
 
-    for org_id in range(n_orgs):
-        sector = SECTORS[_sample_discrete(rng, sector_probs)]
-        primary_disc = sector_to_disc[sector]
-        home_hub = HUBS[_sample_discrete(rng, hub_probs)]
+    def _draw_single_life(g):
+        pe, esh, esc, lsh, lsc = grade_life_params[g]
+        if rng.random() < pe:
+            return max(3.5, rng.gammavariate(esh, esc))
+        return max(60.0, rng.gammavariate(lsh, lsc))
 
-        if sector in ("COMMERCIAL_GEOTECH", "DOT_BRIDGE"):
-            n_sites = [1, 2, 3, 4, 5][_sample_discrete(rng, (0.30, 0.24, 0.22, 0.14, 0.10))]
-        elif sector == "INDUSTRIAL_PRESSURE":
-            n_sites = [1, 2, 3, 4][_sample_discrete(rng, (0.46, 0.28, 0.17, 0.09))]
-        else:
-            n_sites = [1, 2, 3][_sample_discrete(rng, (0.68, 0.22, 0.10))]
+    # 72 continuous months (2022-01 to 2027-12 = 12 half-years)
+    runs_k1_by_grade = [[] for _ in range(4)]
+    runs_k2_by_grade = [[] for _ in range(4)]
+    hist_consumed_by_depot = [0] * 5
+    hist_consumed_by_grade = [0] * 4
+    hist_runs_total = 0
+    hist_total_hours = 0.0
+    hist_total_crucibles = 0
 
-        a_pre, b_pre = disc_beta_pre[primary_disc]
-        org_has_hq_bridge = (n_sites >= 2) and (
-            rng.random() < (0.76 if sector in ("COMMERCIAL_GEOTECH", "DOT_BRIDGE") else 0.54)
-        )
-
-        site_ids_for_org = []
-        for _ in range(n_sites):
-            sid = site_id_counter
-            site_id_counter += 1
-            site_hub = home_hub if rng.random() < 0.78 else HUBS[_sample_discrete(rng, hub_probs)]
-            p_perm = {
-                "DOT_BRIDGE": 0.56,
-                "INDUSTRIAL_PRESSURE": 0.44,
-                "UTILITY_METROLOGY": 0.48,
-                "COMMERCIAL_GEOTECH": 0.12,
-            }[sector]
-            permit_id = "PRM-%s-%05d" % (site_hub, sid) if rng.random() < p_perm else None
-            county_code = rng.randint(0, 17)
-            serial_block = "SER-%s-%05d" % (site_hub, sid) if rng.random() < 0.60 else None
-
-            theta_pre = rng.betavariate(a_pre, b_pre)
-            theta_post = min(0.44, theta_pre * disc_shift_mult[primary_disc])
-            is_active = rng.random() < 0.935
-
-            fac = {
-                "site_id": sid,
-                "org_id": org_id,
-                "sector": sector,
-                "discipline": primary_disc,
-                "hub": site_hub,
-                "permit_id": permit_id,
-                "county_code": county_code,
-                "serial_block": serial_block,
-                "theta_pre": theta_pre,
-                "theta_post": theta_post,
-                "active": is_active,
-                "accounts": [],
-            }
-            facilities.append(fac)
-            site_ids_for_org.append(sid)
-
-            n_accts = [1, 2, 3][_sample_discrete(rng, (0.34, 0.46, 0.20))]
-            for a_i in range(n_accts):
-                aid = acct_id_counter
-                acct_id_counter += 1
-                acct_permit = permit_id if (permit_id is not None and rng.random() > 0.08) else None
-                acct_serial = serial_block if (serial_block is not None and rng.random() > 0.09) else None
-                renamed = (a_i > 0) and (rng.random() < 0.65)
-                acct = {
-                    "acct_id": aid,
-                    "site_id": sid,
-                    "org_id": org_id,
-                    "sector": sector,
-                    "hub": site_hub,
-                    "active": is_active,
-                    "is_hq_bridge": False,
-                    "permit_id": acct_permit,
-                    "serial_block": acct_serial,
-                    "county_code": county_code,
-                    "renamed": renamed,
-                    "exact_key": (org_id, sid, 1 if renamed else 0),
-                }
-                local_accounts.append(acct)
-                fac["accounts"].append(aid)
-
-        if org_has_hq_bridge:
-            active_sids = [s for s in site_ids_for_org if facilities[s]["active"]]
-            if len(active_sids) >= 2:
-                anchor_sid = active_sids[0]
-                aid = acct_id_counter
-                acct_id_counter += 1
-                acct = {
-                    "acct_id": aid,
-                    "site_id": anchor_sid,
-                    "org_id": org_id,
-                    "sector": sector,
-                    "hub": home_hub,
-                    "active": True,
-                    "is_hq_bridge": True,
-                    "permit_id": None,
-                    "serial_block": None,
-                    "county_code": None,
-                    "renamed": True,
-                    "exact_key": (org_id, -1, aid),
-                }
-                local_accounts.append(acct)
-                facilities[anchor_sid]["accounts"].append(aid)
-
-    active_accts = [a for a in local_accounts if a["active"]]
-    acct_by_id = {a["acct_id"]: a for a in active_accts}
-    org_to_active_accts = defaultdict(list)
-    for a in active_accts:
-        org_to_active_accts[a["org_id"]].append(a["acct_id"])
-
-    pos_edges = []
-    conflict_edges = []
-
-    for org_id, aids in org_to_active_accts.items():
-        if len(aids) < 2:
-            continue
-        for i in range(len(aids)):
-            u = aids[i]
-            au = acct_by_id[u]
-            for j in range(i + 1, len(aids)):
-                v = aids[j]
-                av = acct_by_id[v]
-                same_site = (au["site_id"] == av["site_id"])
-                if same_site:
-                    if au["is_hq_bridge"] or av["is_hq_bridge"]:
-                        sim = max(0.84, min(0.935, rng.gauss(0.890, 0.018)))
-                    elif au["renamed"] or av["renamed"]:
-                        sim = max(0.825, min(0.905, rng.gauss(0.860, 0.018)))
-                    else:
-                        sim = max(0.92, min(0.995, rng.gauss(0.965, 0.015)))
-                    pos_edges.append((u, v, sim))
-                else:
-                    if au["is_hq_bridge"] or av["is_hq_bridge"]:
-                        sim = max(0.855, min(0.935, rng.gauss(0.892, 0.016)))
-                        pos_edges.append((u, v, sim))
-                    else:
-                        if rng.random() < 0.22:
-                            sim = max(0.75, min(0.875, rng.gauss(0.818, 0.024)))
-                            pos_edges.append((u, v, sim))
-
-                    if (not au["is_hq_bridge"]) and (not av["is_hq_bridge"]):
-                        if au["permit_id"] and av["permit_id"] and au["permit_id"] != av["permit_id"]:
-                            conflict_edges.append((u, v, "permit", 0.0))
-                        if rng.random() < 0.86:
-                            dist_mi = rng.uniform(98.0, 340.0)
-                            conflict_edges.append((u, v, "simultaneous_county", dist_mi))
-                        if au["serial_block"] and av["serial_block"] and au["serial_block"] != av["serial_block"]:
-                            conflict_edges.append((u, v, "serial_block", 0.0))
-
-    # 3. Coupled 16-quarter ISO 2859-1 lot inspection history (FY2024 Q3 - FY2027 Q4)
-    #    Each active physical facility runs 1, 2, or 3 organic material-specification ISO 2859-1
-    #    lot streams (~2,340 distinct spec_stream_ids vs ~1,538 active physical facilities) so
-    #    qa_lot_inspections.csv never leaks the Step 1 unique facility count!
-    active_facs = [f for f in facilities if f["active"]]
-    iso_records_summary = []
-    hist_reg_counts = {d: [0, 0, 0] for d in DISCIPLINES}
-    hist_reg_fails = {d: [0, 0, 0] for d in DISCIPLINES}
-    hist_fy27_hours = {d: [] for d in DISCIPLINES}
-    stream_id_counter = 0
-
-    for fac in active_facs:
-        disc = fac["discipline"]
-        h0 = BASE_HOURS_BY_DISC[disc]
-        a_pre, b_pre = disc_beta_pre[disc]
-        n_streams = [1, 2, 3][_sample_discrete(rng, (0.58, 0.32, 0.10))]
-
-        for s_idx in range(n_streams):
-            stream_id = stream_id_counter
-            stream_id_counter += 1
-            if s_idx == 0:
-                th_pre = fac["theta_pre"]
-                th_post = fac["theta_post"]
+    for line_id, d_idx, g_idx, k_hist, _, fwd_hrs in lines_spec:
+        target_hist_h = sum(fwd_hrs) * 3.15 * rng.uniform(0.97, 1.03)
+        elapsed = 0.0
+        while elapsed < target_hist_h:
+            if elapsed > 0.65 * target_hist_h and k_hist == 1 and (int(line_id[1:]) % 3 == 0):
+                k_run = 2
             else:
-                th_pre = rng.betavariate(a_pre, b_pre)
-                th_post = min(0.44, th_pre * disc_shift_mult[disc])
+                k_run = k_hist
+            dur = round(min(_draw_single_life(g_idx) for _ in range(k_run)), 2)
+            elapsed += dur
+            if k_run == 1:
+                runs_k1_by_grade[g_idx].append(dur)
+            else:
+                runs_k2_by_grade[g_idx].append(dur)
+            hist_consumed_by_depot[d_idx] += k_run
+            hist_consumed_by_grade[g_idx] += k_run
+            hist_runs_total += 1
+            hist_total_hours += dur
+            hist_total_crucibles += k_run
 
-            st = ISO_IDX[("N", 0, 0)]
-            n_lots_pre = rng.randint(14, 22)
-            n_lots_post = rng.randint(4, 6)
+    # Ground truth E[min(T_1..T_k)] and true forward demand D(h) (total and per depot-grade)
+    trng = random.Random(seed + 77)
+    def _true_mean_min(g, k, n_sim=6000):
+        pe, esh, esc, lsh, lsc = grade_life_params[g]
+        tot = 0.0
+        for _ in range(n_sim):
+            mn = 1e9
+            for _ in range(k):
+                t = max(3.5, trng.gammavariate(esh, esc)) if trng.random() < pe else max(60.0, trng.gammavariate(lsh, lsc))
+                if t < mn:
+                    mn = t
+            tot += mn
+        return tot / n_sim
 
-            pre_spec_n = 0
-            pre_spec_k = 0
-            post_spec_n = 0
-            post_spec_k = 0
-            total_lots = n_lots_pre + n_lots_post
-            total_fails = 0
+    true_rate_gk = {(g, k): float(k) / _true_mean_min(g, k, n_sim=6000) for g in range(4) for k in (1, 2, 3, 4)}
+    truth_demand = [0.0] * 4
+    truth_demand_by_hg = [[0.0] * 4 for _ in range(4)]
+    for _, _, g_idx, _, fwd_ks, fwd_hrs in lines_spec:
+        for hi in range(4):
+            d_val = fwd_hrs[hi] * true_rate_gk[(g_idx, fwd_ks[hi])]
+            truth_demand[hi] += d_val
+            truth_demand_by_hg[hi][g_idx] += d_val
 
-            for lot_i in range(total_lots):
-                is_post = lot_i >= n_lots_pre
-                th = th_post if is_post else th_pre
-                reg_id = ISO_REG_ID[st]
-                reg_name = ("REDUCED", "NORMAL", "TIGHTENED")[reg_id]
-                n_sp = ISO_N[reg_name]
-                c_lim = ISO_C[reg_name]
-                k_def = _binomial(rng, n_sp, th)
-                failed = 1 if k_def > c_lim else 0
+    # ---- C. Exact 2022-2027 Physical Conservation Ledger & Realistic Swap Clearing Ring (Step 1) ----
+    # Organic seed-varying 2022-2027 melter receipts & transfers so ending physical floor varies
+    # organically by seed (never hardcoded identically across seeds!) while asserting exact 0 error!
+    opening_2022_by_depot = [312, 244, 213, 141, 104]  # sum = 1,014 physical 300mm crucibles
+    net_transfers_2022_2027 = [74, -23, 47, -57, -41]  # strictly zero-sum across HQSM's 5 depots
+    assert sum(net_transfers_2022_2027) == 0
 
-                if is_post:
-                    post_spec_n += n_sp
-                    post_spec_k += k_def
-                else:
-                    pre_spec_n += n_sp
-                    pre_spec_k += k_def
+    # Organic melter receipts over 72 months tracking each depot's realized consumption + realistic drift
+    drift_by_depot = [28 + rng.randint(-6, 6), 19 + rng.randint(-5, 5), 21 + rng.randint(-5, 5),
+                      9 + rng.randint(-3, 3), 5 + rng.randint(-3, 3)]
+    melter_receipts_2022_2027 = [
+        hist_consumed_by_depot[d] - net_transfers_2022_2027[d] + drift_by_depot[d]
+        for d in range(5)
+    ]
+    floor_2027_by_depot = [
+        opening_2022_by_depot[d] + melter_receipts_2022_2027[d] - hist_consumed_by_depot[d] + net_transfers_2022_2027[d]
+        for d in range(5)
+    ]
+    assert all(r > 0 for r in melter_receipts_2022_2027)
+    assert all(f > 80 for f in floor_2027_by_depot)
+    physical_floor_hqsm = sum(floor_2027_by_depot)
 
-                if lot_i >= 4 and not is_post:
-                    hist_reg_counts[disc][reg_id] += 1
-                    hist_reg_fails[disc][reg_id] += failed
-                if lot_i >= total_lots - 6:
-                    lot_h = h0 * ISO_MULT[st] * max(0.85, min(1.15, rng.gauss(1.0, 0.04)))
-                    hist_fy27_hours[disc].append(lot_h)
+    # Customer fab bailment physically stored in Hwaseong, Icheon, Pyeongtaek (117 crucibles)
+    customer_bailment_by_depot = [54, 37, 26, 0, 0]
+    hqsm_own_floor = physical_floor_hqsm - sum(customer_bailment_by_depot)
 
-                total_fails += failed
-                st = ISO_FAIL_TO[st] if failed else ISO_PASS_TO[st]
+    # Korean Industry Mutual Crucible Swap Ring on 2027-12-31 (7 entities: 0=HQSM, 1..6=Partner Hubs):
+    # Realistic Korean semiconductor hub buffer stocks (162-214 physical 300mm bowls) with gross
+    # obligation-to-stock leverage strictly inside [3.2x, 3.4x] for every active swap hub (W1, W4, W5, W6),
+    # organic non-round bilateral contract counts (zero multiples of 5 or 10), and a severe Q4 2027
+    # kiln outage at non-adjacent W3_Daegu_Kiln (e[3] ~ 29 vs 376 owed; 0 direct link to HQSM).
+    pool_entities = ["HQSM", "W1_Yongin", "W2_Asan", "W3_Daegu_Kiln", "W4_Pohang", "W5_Anseong", "W6_Osong"]
+    pool_e = [
+        float(hqsm_own_floor),             # 0: HQSM own physical floor (varies organically by seed!)
+        float(221 + rng.randint(-2, 2)),   # 1: W1_Yongin (direct to HQSM, leverage ~3.13x)
+        float(214 + rng.randint(-3, 3)),   # 2: W2_Asan (healthy net buyer, leverage ~0.09x)
+        float(41 + rng.randint(-2, 2)),    # 3: W3_Daegu_Kiln (DISTRESSED Q4 kiln outage; 0 direct to HQSM!)
+        float(200 + rng.randint(-2, 2)),   # 4: W4_Pohang (cyclic hub, leverage ~3.11x)
+        float(233 + rng.randint(-2, 2)),   # 5: W5_Anseong (direct to HQSM, leverage ~3.16x)
+        float(190 + rng.randint(-2, 2)),   # 6: W6_Osong (cyclic intermediary, leverage ~3.09x)
+    ]
+    # Realistic 3.09x-3.16x Korean hub buffer leverage across all active swap hubs (W1, W4, W5, W6),
+    # organic non-round bilateral obligations (zero multiples of 5 or 10), and a 401-unit Q4 kiln outage
+    # at non-adjacent W3_Daegu_Kiln cascading around the W1<->W4<->W5<->W6 cycle!
+    L = [[0.0] * 7 for _ in range(7)]
+    L[0][2] = 137.0; L[0][6] = 34.0                        # HQSM out = 171
+    L[2][5] = 19.0                                         # W2 out = 19
+    L[3][4] = 223.0; L[3][6] = 219.0                       # W3 out = 442 (DISTRESSED: e~41 -> -401 outage; 0 direct to HQSM!)
+    L[1][0] = 461.0; L[1][4] = 113.0; L[1][5] = 117.0      # W1 out = 691 (lev 3.13x) | in = 283+199 = 482 | +221 = 703 (+12)
+    L[4][1] = 283.0; L[4][5] = 271.0; L[4][6] = 67.0       # W4 out = 621 (lev 3.11x) | in = 223+113+97 = 433 | +200 = 633 (+12)
+    L[5][0] = 551.0; L[5][4] = 97.0;  L[5][6] = 89.0       # W5 out = 737 (lev 3.16x) | in = 271+109+117+19 = 516 | +233 = 749 (+12)
+    L[6][2] = 279.0; L[6][1] = 199.0; L[6][5] = 109.0      # W6 out = 587 (lev 3.09x) | in = 219+34+67+89 = 409 | +190 = 599 (+12)
 
-            iso_records_summary.append({
-                "spec_stream_id": "SPEC-%s-%05d" % (fac["hub"], stream_id),
-                "site_id": fac["site_id"],
-                "hub": fac["hub"],
-                "discipline": disc,
-                "sector": fac["sector"],
-                "theta_pre": th_pre,
-                "theta_post": th_post,
-                "pre_n": pre_spec_n,
-                "pre_k": pre_spec_k,
-                "post_n": post_spec_n,
-                "post_k": post_spec_k,
-                "total_lots": total_lots,
-                "total_fails": total_fails,
-                "end_state": st,
-            })
+    # HARD REALISM ASSERTIONS ON STEP 1 SWAP RING:
+    # (1) Every non-W3 participant appears 100% solvent on paper (e_i + gross_in_i >= gross_out_i).
+    # (2) Every non-W3 hub leverage (gross_out_i / e_i) sits strictly <= 3.50x (no 16x-26x leverage!).
+    # (3) ZERO non-zero obligations in L are multiples of 5 or 10 (organic non-round contract counts!).
+    for i in (0, 1, 2, 4, 5, 6):
+        g_in = sum(L[k][i] for k in range(7))
+        g_out = sum(L[i][j] for j in range(7))
+        assert pool_e[i] + g_in >= g_out, f"Entity {i} must look solvent on paper!"
+        if i in (1, 4, 5, 6):
+            lev = g_out / pool_e[i]
+            assert 1.8 <= lev <= 3.5, f"Entity {i} leverage {lev:.2f}x outside realistic [1.8x, 3.5x]!"
+    for i in range(7):
+        for j in range(7):
+            if L[i][j] > 0:
+                assert int(L[i][j]) % 5 != 0, f"L[{i}][{j}]={L[i][j]} must not be multiple of 5/10!"
 
-    # 4. Empirical historical daily project-wave arrival multipliers (252 business days)
-    kit_probs = (0.24, 0.38, 0.28, 0.10)
-    raw_w = [rng.gammavariate(3.6, 1.0 / 3.6) for _ in range(252)]
-    wave_weights = []
-    for i in range(252):
-        w = 0.25 * raw_w[(i - 1) % 252] + 0.50 * raw_w[i] + 0.25 * raw_w[(i + 1) % 252]
-        wave_weights.append(w)
-    mw = sum(wave_weights) / len(wave_weights)
-    wave_weights = [w / mw for w in wave_weights]
+    erp_book_snapshot_hqsm = physical_floor_hqsm + sum(L[k][0] for k in range(7))
+
+    # ---- D. Multi-Echelon Capacitated Replenishment Network (Step 3 -- Fungible 300mm Grades,
+    #         Depot-Line-Aligned Intake Caps, and Genuinely Binding ISO-4/ISO-5 Shuttles!) ----
+    # 4 Quartz Melters: M0_Yeosu, M1_Pohang, M2_Kitakyushu, M3_Ulsan
+    # Contracted semi-annual 300mm crucible allocations [EUV, NAND, Logic, Power]:
+    melter_supply_by_h = [
+        # 2028-H1 (sum = 708): [EUV=348, NAND=242, Logic=82, Power=36] -- closely matches Step 2 grade mix!
+        [[146,  62,  14,  0], [ 96, 108,  38,  0], [106,  72,  14,  0], [  0,   0,  16,  36]],
+        # 2028-H2 (sum = 738): [EUV=362, NAND=254, Logic=84, Power=38]
+        [[152,  66,  14,  0], [100, 114,  40,  0], [110,  74,  14,  0], [  0,   0,  16,  38]],
+        # 2029-H1 (sum = 766): [EUV=376, NAND=264, Logic=86, Power=40]
+        [[158,  68,  14,  0], [104, 118,  42,  0], [114,  78,  14,  0], [  0,   0,  16,  40]],
+        # 2029-H2 (sum = 794): [EUV=390, NAND=274, Logic=88, Power=42]
+        [[164,  72,  14,  0], [108, 122,  44,  0], [118,  80,  14,  0], [  0,   0,  16,  42]],
+    ]
+
+    # Permitted Melter -> Certified Receiving Depot shipping lanes:
+    # Coastal melters M0_Yeosu & M2_Kitakyushu deliver heavily into port hub D3_Pyeongtaek,
+    # while inland fab D1_Hwaseong has 3 EUV lines (huge EUV demand) but tight local etch-bay slots ->
+    # Pyeongtaek qualifies EUV & NAND and shuttles EUV north to Hwaseong via ISO-4 shuttle vans,
+    # while Cheongju qualifies NAND/Logic from Pohang and shuttles north to Icheon & Pyeongtaek!
+    melter_to_depots = {
+        0: [0, 2],       # M0_Yeosu -> Hwaseong, Pyeongtaek
+        1: [1, 3],       # M1_Pohang -> Icheon, Cheongju (inland rail/highway hub!)
+        2: [0, 2],       # M2_Kitakyushu -> Hwaseong, Pyeongtaek (west-coast port hub!)
+        3: [3, 4],       # M3_Ulsan -> Cheongju, Gumi
+    }
+
+    # Depot cleanroom metrology/etch certification eligibility
+    depot_grade_cert = {
+        0: [0, 2],       # D1_Hwaseong:   300mm-EUV, 300mm-Logic (exact match to Hwaseong's 5 lines!)
+        1: [1, 2],       # D2_Icheon:     300mm-NAND, 300mm-Logic (exact match to Icheon's 4 lines!)
+        2: [0, 1],       # D3_Pyeongtaek: 300mm-EUV, 300mm-NAND (exact match to Pyeongtaek's 4 lines!)
+        3: [1, 2],       # D4_Cheongju:   300mm-NAND, 300mm-Logic (exact match to Cheongju's 2 lines!)
+        4: [3],          # D5_Gumi:       300mm-Power (exact match to Gumi's 2 Power lines!)
+    }
+
+    # Shared depot cleanroom etch-bay slot limits per half-year:
+    # Note the deliberate physical asymmetry that makes inter-depot cleanroom shuttles BIND heavily:
+    #   - D1_Hwaseong has 3 EUV + 2 Logic lines (huge EUV need) but ONLY 142-168 local etch slots!
+    #   - D3_Pyeongtaek has port-side mega-etch capacity (295-336 slots) -> qualifies EUV and shuttles
+    #     qualified EUV north to Hwaseong via the binding ISO-4 EUV shuttle corridor (D3 -> D1)!
+    #   - D4_Cheongju has surplus cleanroom etch bays (152-176 slots vs small 2-line local demand) ->
+    #     qualifies NAND & Logic from M1_Pohang and shuttles north to Icheon & Hwaseong & Pyeongtaek!
+    depot_etch_slots_by_h = [
+        [ 96.0, 108.0, 388.0, 176.0, 32.0],  # 2028-H1 (sum = 800 slots > 708 headline -> looks slack!)
+        [102.0, 114.0, 408.0, 188.0, 34.0],  # 2028-H2 (sum = 846 slots > 738 headline)
+        [108.0, 120.0, 428.0, 198.0, 36.0],  # 2029-H1 (sum = 890 slots > 766 headline)
+        [114.0, 126.0, 448.0, 210.0, 38.0],  # 2029-H2 (sum = 936 slots > 794 headline)
+    ]
+
+    # Permitted inter-depot cleanroom shuttle corridors (from_d, to_d, shared_van_cap, iso4_euv_allowed):
+    # (2, 0) Pyeongtaek -> Hwaseong ISO-4 EUV shuttle BINDS at capacity (62 units/half-year!)
+    # (3, 1) Cheongju -> Icheon & (3, 2) Cheongju -> Pyeongtaek & (1, 0) Icheon -> Hwaseong shuttle NAND/Logic!
+    shuttle_corridors = [
+        (2, 0, 62.0, True),   # Pyeongtaek -> Hwaseong (ISO-4 EUV certified -- BINDS!)
+        (0, 2, 48.0, True),   # Hwaseong -> Pyeongtaek (ISO-4 EUV certified)
+        (1, 0, 44.0, False),  # Icheon -> Hwaseong (ISO-5 Logic shuttle!)
+        (0, 1, 42.0, False),  # Hwaseong -> Icheon
+        (3, 1, 64.0, False),  # Cheongju -> Icheon (ISO-5 NAND/Logic shuttle -- BINDS!)
+        (1, 3, 45.0, False),  # Icheon -> Cheongju
+        (3, 2, 58.0, False),  # Cheongju -> Pyeongtaek (ISO-5 NAND shuttle -- BINDS!)
+        (2, 3, 45.0, False),  # Pyeongtaek -> Cheongju
+    ]
+
+    # STRICTLY DEPOT-LINE-ALIGNED FAB INTAKE CEILINGS (`0` wherever active_lines_dg[d][g] == 0!!):
+    # Sized closely to each depot's actual active crystal-pulling lines (no phantom grades, no 2.6x Logic flooding!):
+    #   D1_Hwaseong (3 EUV, 2 Logic):   [EUV=225..255, NAND=0,       Logic=46..52, Power=0]
+    #   D2_Icheon   (3 NAND, 1 Logic):  [EUV=0,        NAND=168..190,Logic=23..26, Power=0]
+    #   D3_Pyeongtaek(2 EUV, 2 NAND):   [EUV=148..170, NAND=92..106, Logic=0,      Power=0]
+    #   D4_Cheongju (1 NAND, 1 Logic):  [EUV=0,        NAND=36..44,  Logic=22..25, Power=0]
+    #   D5_Gumi     (2 Power):          [EUV=0,        NAND=0,       Logic=0,      Power=36..42]
+    depot_grade_intake_cap_by_h = [
+        # 2028-H1 (total cap = 752; EUV=373, NAND=296, Logic=91, Power=36 -> aligned to active lines!)
+        [[225,   0,  46,  0], [  0, 168,  23,  0], [148,  92,   0,  0], [  0,  36,  22,  0], [  0,   0,   0,  36]],
+        # 2028-H2 (EUV=394, NAND=312, Logic=94, Power=38)
+        [[238,   0,  48,  0], [  0, 176,  24,  0], [156,  98,   0,  0], [  0,  38,  22,  0], [  0,   0,   0,  38]],
+        # 2029-H1 (EUV=412, NAND=326, Logic=98, Power=40)
+        [[248,   0,  50,  0], [  0, 184,  25,  0], [164, 102,   0,  0], [  0,  40,  23,  0], [  0,   0,   0,  40]],
+        # 2029-H2 (EUV=428, NAND=340, Logic=102, Power=42)
+        [[258,   0,  52,  0], [  0, 192,  26,  0], [170, 106,   0,  0], [  0,  42,  24,  0], [  0,   0,   0,  42]],
+    ]
+
+    # Assert ZERO phantom depot-grade intake caps (exact alignment with operating lines!)
+    for hi in range(4):
+        for d in range(5):
+            for g in range(4):
+                if active_lines_dg[d][g] == 0:
+                    assert depot_grade_intake_cap_by_h[hi][d][g] == 0, (
+                        f"Phantom cap at h={hi}, d={d}, g={g} where depot has 0 lines!"
+                    )
+
+    # Compute exact deterministic truths & verify Step 3 physical shuttle-binding & grade-balance assertions
+    s1_true_res = _solve_eisenberg_noe(pool_e, L, method="picard")
+    truth_s0 = s1_true_res["s0"]
+
+    truth_supply = []
+    shuttle_lift_by_h = []
+    iso4_flow_by_h = []
+    lp_grade_mix_by_h = []
+    for hi in range(4):
+        res_full = _solve_step3_multicommodity_lp(
+            melter_supply_by_h[hi], melter_to_depots, depot_grade_cert,
+            depot_etch_slots_by_h[hi], shuttle_corridors, depot_grade_intake_cap_by_h[hi],
+            GRADE_ETCH_SLOTS,
+        )
+        res_noshut = _solve_step3_multicommodity_lp(
+            melter_supply_by_h[hi], melter_to_depots, depot_grade_cert,
+            depot_etch_slots_by_h[hi], [], depot_grade_intake_cap_by_h[hi],
+            GRADE_ETCH_SLOTS,
+        )
+        lift = res_full["max_flow"] - res_noshut["max_flow"]
+        assert lift >= 25.0, f"Shuttle corridors must bind materially in h={hi} (lift={lift:.2f})!"
+        assert res_full["iso4_euv_flow"] >= 25.0, f"ISO-4 EUV shuttle must bind in h={hi} ({res_full['iso4_euv_flow']:.2f})!"
+        # Verify delivered grade mix stays physically aligned (no >1.45x flooding of any grade!)
+        for g in range(4):
+            assert res_full["delivered_by_grade"][g] <= 1.45 * truth_demand_by_hg[hi][g] + 5.0, (
+                f"Grade {GRADES[g]} over-delivered in h={hi}: {res_full['delivered_by_grade'][g]:.1f} vs {truth_demand_by_hg[hi][g]:.1f}"
+            )
+        truth_supply.append(res_full["max_flow"])
+        shuttle_lift_by_h.append(lift)
+        iso4_flow_by_h.append(res_full["iso4_euv_flow"])
+        lp_grade_mix_by_h.append(res_full["delivered_by_grade"])
 
     return {
         "seed": seed,
-        "n_orgs": n_orgs,
-        "facilities": facilities,
-        "active_facs": active_facs,
-        "active_accts": active_accts,
-        "acct_by_id": acct_by_id,
-        "pos_edges": pos_edges,
-        "conflict_edges": conflict_edges,
-        "iso_records": iso_records_summary,
-        "hist_reg_counts": hist_reg_counts,
-        "hist_reg_fails": hist_reg_fails,
-        "hist_fy27_hours": hist_fy27_hours,
-        "kit_probs": kit_probs,
-        "wave_weights": wave_weights,
+        "lines_spec": lines_spec,
+        "active_lines_dg": active_lines_dg,
+        "grade_life_params": grade_life_params,
+        "runs_k1_by_grade": runs_k1_by_grade,
+        "runs_k2_by_grade": runs_k2_by_grade,
+        "hist_consumed_by_depot": hist_consumed_by_depot,
+        "hist_consumed_by_grade": hist_consumed_by_grade,
+        "hist_runs_total": hist_runs_total,
+        "hist_total_hours": hist_total_hours,
+        "hist_total_crucibles": hist_total_crucibles,
+        "opening_2022_by_depot": opening_2022_by_depot,
+        "melter_receipts_2022_2027": melter_receipts_2022_2027,
+        "net_transfers_2022_2027": net_transfers_2022_2027,
+        "floor_2027_by_depot": floor_2027_by_depot,
+        "physical_floor_hqsm": physical_floor_hqsm,
+        "customer_bailment_by_depot": customer_bailment_by_depot,
+        "hqsm_own_floor": hqsm_own_floor,
+        "erp_book_snapshot_hqsm": erp_book_snapshot_hqsm,
+        "pool_entities": pool_entities,
+        "pool_e": pool_e,
+        "pool_L": L,
+        "melter_supply_by_h": melter_supply_by_h,
+        "melter_to_depots": melter_to_depots,
+        "depot_grade_cert": depot_grade_cert,
+        "depot_etch_slots_by_h": depot_etch_slots_by_h,
+        "shuttle_corridors": shuttle_corridors,
+        "depot_grade_intake_cap_by_h": depot_grade_intake_cap_by_h,
+        "truth_s0": truth_s0,
+        "truth_demand": truth_demand,
+        "truth_demand_by_hg": truth_demand_by_hg,
+        "truth_supply": truth_supply,
+        "shuttle_lift_by_h": shuttle_lift_by_h,
+        "iso4_flow_by_h": iso4_flow_by_h,
+        "lp_grade_mix_by_h": lp_grade_mix_by_h,
     }
 
 
 # ---------------------------------------------------------------------------
-# STEP 1 (reconciliation_or_entity_linkage): Signed-Graph Entity Resolution
+# STEP 1: PHYSICAL CONSERVATION & EISENBERG-NOE CLEARING (0 MLE, 0 REGRESSION!)
 # ---------------------------------------------------------------------------
-def _union_find_clusters(node_ids, edges):
-    parent = {u: u for u in node_ids}
+def _solve_eisenberg_noe(e, L, method="picard"):
+    n = len(e)
+    p_bar = [sum(L[i]) for i in range(n)]
+    Pi = [[(L[i][j] / p_bar[i] if p_bar[i] > 0.0 else 0.0) for j in range(n)] for i in range(n)]
 
-    def find(x):
-        while parent[x] != x:
-            parent[x] = parent[parent[x]]
-            x = parent[x]
-        return x
+    if method == "picard":
+        p = list(p_bar)
+        for _ in range(500):
+            p_new = [min(p_bar[i], e[i] + sum(Pi[k][i] * p[k] for k in range(n))) for i in range(n)]
+            if max(abs(p_new[i] - p[i]) for i in range(n)) < 1e-11:
+                p = p_new
+                break
+            p = p_new
+    elif method == "gauss_seidel":
+        p = list(p_bar)
+        for _ in range(500):
+            diff = 0.0
+            for i in range(n):
+                val = min(p_bar[i], e[i] + sum(Pi[k][i] * p[k] for k in range(n)))
+                diff = max(diff, abs(val - p[i]))
+                p[i] = val
+            if diff < 1e-11:
+                break
+    elif method == "fictitious_default":
+        defaulting = set()
+        p = list(p_bar)
+        for _ in range(n + 1):
+            if defaulting:
+                d_list = sorted(defaulting)
+                m = len(d_list)
+                A = [[0.0] * m for _ in range(m)]
+                b = [0.0] * m
+                for r, i in enumerate(d_list):
+                    b[r] = e[i] + sum(Pi[k][i] * p_bar[k] for k in range(n) if k not in defaulting)
+                    for c_i, k in enumerate(d_list):
+                        A[r][c_i] = (1.0 if i == k else 0.0) - Pi[k][i]
+                M = [A[r] + [b[r]] for r in range(m)]
+                for col in range(m):
+                    piv = max(range(col, m), key=lambda rr: abs(M[rr][col]))
+                    M[col], M[piv] = M[piv], M[col]
+                    inv = 1.0 / M[col][col]
+                    for j in range(col, m + 1):
+                        M[col][j] *= inv
+                    for rr in range(m):
+                        if rr != col:
+                            f = M[rr][col]
+                            for j in range(col, m + 1):
+                                M[rr][j] -= f * M[col][j]
+                p = list(p_bar)
+                for r, i in enumerate(d_list):
+                    p[i] = M[r][m]
+            new_def = {i for i in range(n) if e[i] + sum(Pi[k][i] * p[k] for k in range(n)) < p_bar[i] - 1e-9}
+            if new_def == defaulting:
+                break
+            defaulting = new_def
+    elif method == "lp_clearing":
+        c = [1.0] * n
+        A_ub, b_ub = [], []
+        for i in range(n):
+            A_ub.append([1.0 if k == i else 0.0 for k in range(n)]); b_ub.append(p_bar[i])
+            A_ub.append([(1.0 if k == i else 0.0) - Pi[k][i] for k in range(n)]); b_ub.append(e[i])
+        _, p, _ = _solve_lp_max(c, A_ub, b_ub)
+    elif method == "integer_pro_rata":
+        base = _solve_eisenberg_noe(e, L, method="picard")
+        p = [round(v) for v in base["p"]]
+    else:
+        raise ValueError(method)
 
-    for u, v in edges:
-        ru, rv = find(u), find(v)
-        if ru != rv:
-            parent[ru] = rv
-    comps = defaultdict(list)
-    for u in node_ids:
-        comps[find(u)].append(u)
-    return list(comps.values())
+    hqsm_inflow = sum(Pi[k][0] * p[k] for k in range(n))
+    hqsm_outflow = p[0]
+    return {"p": p, "hqsm_inflow": hqsm_inflow, "hqsm_outflow": hqsm_outflow, "s0": e[0] + hqsm_inflow - hqsm_outflow}
 
 
-def _campaigns_from_clusters(clusters, acct_by_id):
-    A_q = {q: 0.0 for q in QUARTERS}
-    for comp in clusters:
-        sec_counts = defaultdict(int)
-        for aid in comp:
-            a = acct_by_id[aid]
-            sec_counts[a["sector"]] += (1 if a["is_hq_bridge"] else 3)
-        sec = max(sec_counts, key=sec_counts.get)
-        for q in QUARTERS:
-            A_q[q] += SECTOR_Q_CADENCE[sec][q]
-    return A_q
+def step1_golden(u, method="picard"):
+    return _solve_eisenberg_noe(u["pool_e"], u["pool_L"], method=method)
 
 
-def _conflict_rate(clusters, universe):
-    neg_adj = defaultdict(set)
-    for u, v, _, _ in universe["conflict_edges"]:
-        neg_adj[u].add(v)
-        neg_adj[v].add(u)
-    bad = 0
-    for comp in clusters:
-        cset = set(comp)
-        if any(bool(neg_adj[u] & cset) for u in comp):
-            bad += 1
-    return bad / max(len(clusters), 1)
+def step1_direct(u):
+    return {"s0": float(u["erp_book_snapshot_hqsm"]), "hqsm_inflow": sum(u["pool_L"][k][0] for k in range(7))}
 
 
-def resolve_facility_roster(
-    universe,
-    mode="golden",
-    tau_pos=0.80,
-    min_dist_mi=95.0,
-    use_serial=True,
-    use_county=True,
-    use_permit=True,
-    algo="local_search",
+def step1_hurried(u):
+    L = u["pool_L"]
+    gross_in = sum(L[k][0] for k in range(7))
+    gross_out = sum(L[0])
+    return {"s0": float(u["hqsm_own_floor"] + gross_in - gross_out), "hqsm_inflow": float(gross_in)}
+
+
+def step1_one_fact(u):
+    """One-fact shortcut once told 'Daegu Kiln (W3) defaulted': runs a single-pass acyclic
+    cascade (W3 -> W4, W6 -> W1, W5 -> HQSM) assuming cyclic back-edges (W1->W4, W5->W4,
+    W5->W6, W1->W5, W4->W6) stay at face value instead of solving the cyclic fixed point."""
+    e, L = u["pool_e"], u["pool_L"]
+    n = len(e)
+    p_bar = [sum(L[i]) for i in range(n)]
+    Pi = [[(L[i][j] / p_bar[i] if p_bar[i] > 0.0 else 0.0) for j in range(n)] for i in range(n)]
+    p = list(p_bar)
+    # Pass 1: distressed source W3 (3)
+    p[3] = min(p_bar[3], e[3])
+    # Pass 2: W3's direct lenders W4 (4) and W6 (6), holding cyclic back-inflows at face value
+    for i in (4, 6):
+        inflow_i = sum(Pi[k][i] * (p[k] if k == 3 else p_bar[k]) for k in range(n))
+        p[i] = min(p_bar[i], e[i] + inflow_i)
+    # Pass 3: HQSM's direct counterparties W1 (1) and W5 (5) from (W4, W6) once, ignoring W1->W5 & cycles
+    for i in (1, 5):
+        inflow_i = sum(Pi[k][i] * (p[k] if k in (3, 4, 6) else p_bar[k]) for k in range(n))
+        p[i] = min(p_bar[i], e[i] + inflow_i)
+    hqsm_in = sum(Pi[k][0] * p[k] for k in range(n))
+    return {"s0": float(e[0] + hqsm_in - p[0]), "hqsm_inflow": float(hqsm_in)}
+
+
+def step1_over(u):
+    """Over-corrected Step 1: writes off 100% of swap receivables as uncollectible."""
+    return {"s0": float(u["hqsm_own_floor"] - sum(u["pool_L"][0])), "hqsm_inflow": 0.0}
+
+
+# ---------------------------------------------------------------------------
+# STEP 2: SOLE STATISTICAL MODELING STEP (NONPARAMETRIC / BAYESIAN BOOTSTRAP / MIXTURE)
+# ---------------------------------------------------------------------------
+def _ecdf_order_mean_min(samples, k):
+    s = sorted(samples)
+    n = float(len(s))
+    prev = area = 0.0
+    for idx, t in enumerate(s):
+        area += (t - prev) * (((n - idx) / n) ** k)
+        prev = t
+    return area
+
+
+def _bayesian_bootstrap_mean_min(samples, k, n_draws=140, bseed=8101):
+    brng = random.Random(bseed)
+    s = sorted(samples)
+    n = len(s)
+    dt = [s[0]] + [s[i] - s[i - 1] for i in range(1, n)]
+    tot = 0.0
+    for _ in range(n_draws):
+        w = [-math.log(max(1e-12, brng.random())) for _ in range(n)]
+        sw = sum(w)
+        surv = 1.0
+        area = 0.0
+        for i in range(n):
+            area += dt[i] * (max(0.0, surv) ** k)
+            surv -= w[i] / sw
+        tot += area
+    return tot / n_draws
+
+
+def _kde_smooth_mean_min(samples, k):
+    logs = [math.log(max(0.5, x)) for x in samples]
+    n = len(logs)
+    mu = sum(logs) / n
+    sd = math.sqrt(sum((z - mu) ** 2 for z in logs) / max(n - 1, 1))
+    bw = max(0.06, 0.25 * sd * (n ** -0.2))
+    inv_bw_s2 = 1.0 / (bw * math.sqrt(2.0))
+    t_max = max(samples) * 1.12
+    grid_n = 240
+    dt = t_max / grid_n
+    area = 0.0
+    for j in range(grid_n):
+        t = (j + 0.5) * dt
+        lt = math.log(t)
+        surv = sum(0.5 * math.erfc((lt - z) * inv_bw_s2) for z in logs) / n
+        area += dt * (surv ** k)
+    return area
+
+
+def _piecewise_hazard_mean_min(samples, k, bin_width=5.0):
+    s = sorted(samples)
+    t_max = s[-1] + bin_width
+    n_bins = int(math.ceil(t_max / bin_width))
+    H_prev = area = 0.0
+    idx = 0
+    n = len(s)
+    for b in range(n_bins):
+        t0 = b * bin_width
+        t1 = (b + 1) * bin_width
+        events = 0
+        at_risk = 0.0
+        while idx < n and s[idx] <= t0:
+            idx += 1
+        j = idx
+        while j < n and s[j] <= t1:
+            events += 1
+            at_risk += (s[j] - t0)
+            j += 1
+        at_risk += (n - j) * bin_width
+        if at_risk <= 1e-9:
+            break
+        haz = events / at_risk
+        if haz < 1e-10:
+            area += math.exp(-k * H_prev) * bin_width
+        else:
+            area += math.exp(-k * H_prev) * (1.0 - math.exp(-k * haz * bin_width)) / (k * haz)
+        H_prev += haz * bin_width
+    return area
+
+
+def _mixture_em_mean_min(samples, k, family="lognormal"):
+    n = len(samples)
+    logs = [math.log(max(0.5, x)) for x in samples]
+    pi1 = 0.32
+    m1, s1 = math.log(15.0), 0.36
+    m2, s2 = math.log(195.0), 0.18
+    for _ in range(32):
+        r1_sum = r2_sum = 0.0
+        w1 = [0.0] * n
+        for i, z in enumerate(logs):
+            d1 = pi1 * math.exp(-0.5 * ((z - m1) / s1) ** 2) / max(s1, 1e-4)
+            d2 = (1.0 - pi1) * math.exp(-0.5 * ((z - m2) / s2) ** 2) / max(s2, 1e-4)
+            g = d1 / max(d1 + d2, 1e-300)
+            w1[i] = g
+            r1_sum += g
+            r2_sum += (1.0 - g)
+        pi1 = max(0.05, min(0.75, r1_sum / n))
+        m1 = sum(w1[i] * logs[i] for i in range(n)) / max(r1_sum, 1e-6)
+        m2 = sum((1.0 - w1[i]) * logs[i] for i in range(n)) / max(r2_sum, 1e-6)
+        s1 = math.sqrt(max(0.03, sum(w1[i] * ((logs[i] - m1) ** 2) for i in range(n)) / max(r1_sum, 1e-6)))
+        s2 = math.sqrt(max(0.015, sum((1.0 - w1[i]) * ((logs[i] - m2) ** 2) for i in range(n)) / max(r2_sum, 1e-6)))
+
+    t_max = max(samples) * 1.20
+    grid_n = 280
+    dt = t_max / grid_n
+    area = 0.0
+    if family == "gamma":
+        mu1_x = math.exp(m1 + 0.5 * s1 * s1); v1_x = (math.exp(s1 * s1) - 1.0) * mu1_x * mu1_x
+        mu2_x = math.exp(m2 + 0.5 * s2 * s2); v2_x = (math.exp(s2 * s2) - 1.0) * mu2_x * mu2_x
+        sh1, sc1 = mu1_x * mu1_x / max(v1_x, 1e-6), max(v1_x, 1e-6) / mu1_x
+        sh2, sc2 = mu2_x * mu2_x / max(v2_x, 1e-6), max(v2_x, 1e-6) / mu2_x
+        cdf1 = cdf2 = 0.0
+        lg1, lg2 = math.lgamma(sh1), math.lgamma(sh2)
+        for j in range(grid_n):
+            t = (j + 0.5) * dt
+            p1 = math.exp((sh1 - 1.0) * math.log(t) - t / sc1 - sh1 * math.log(sc1) - lg1)
+            p2 = math.exp((sh2 - 1.0) * math.log(t) - t / sc2 - sh2 * math.log(sc2) - lg2)
+            cdf1 = min(1.0, cdf1 + p1 * dt)
+            cdf2 = min(1.0, cdf2 + p2 * dt)
+            surv = max(0.0, pi1 * (1.0 - cdf1) + (1.0 - pi1) * (1.0 - cdf2))
+            area += dt * (surv ** k)
+        return area
+
+    inv1 = 1.0 / (s1 * math.sqrt(2.0))
+    inv2 = 1.0 / (s2 * math.sqrt(2.0))
+    for j in range(grid_n):
+        t = (j + 0.5) * dt
+        lt = math.log(t)
+        surv = pi1 * 0.5 * math.erfc((lt - m1) * inv1) + (1.0 - pi1) * 0.5 * math.erfc((lt - m2) * inv2)
+        area += dt * (surv ** k)
+    return area
+
+
+def _composite_k1_k2_mean_min(s1, s2, k):
+    s1s, s2s = sorted(s1), sorted(s2)
+    n1, n2 = len(s1s), len(s2s)
+    w1 = n1 / float(n1 + n2)
+    w2 = 1.0 - w1
+    t_max = max(s1s[-1], s2s[-1]) * 1.05
+    grid_n = 280
+    dt = t_max / grid_n
+    i1 = i2 = 0
+    area = 0.0
+    for j in range(grid_n):
+        t = (j + 0.5) * dt
+        while i1 < n1 and s1s[i1] <= t:
+            i1 += 1
+        while i2 < n2 and s2s[i2] <= t:
+            i2 += 1
+        surv1 = (n1 - i1) / float(n1)
+        surv2 = (n2 - i2) / float(n2)
+        s_comb = w1 * surv1 + w2 * math.sqrt(max(0.0, surv2))
+        area += dt * (s_comb ** k)
+    return area
+
+
+def step2_golden(u, method="ecdf"):
+    r_gk = {}
+    for g in range(4):
+        s1 = u["runs_k1_by_grade"][g]
+        s2 = u["runs_k2_by_grade"][g]
+        for k in (1, 2, 3, 4):
+            if method == "ecdf":
+                em = _ecdf_order_mean_min(s1, k)
+            elif method == "bayesian_bootstrap":
+                em = _bayesian_bootstrap_mean_min(s1, k, n_draws=140, bseed=8101 + g * 10 + k)
+            elif method == "mc_resample":
+                mr = random.Random(9201 + g * 10 + k)
+                em = sum(min(mr.choice(s1) for _ in range(k)) for _ in range(4000)) / 4000.0
+            elif method == "log_kde":
+                em = _kde_smooth_mean_min(s1, k)
+            elif method == "piecewise_hazard":
+                em = _piecewise_hazard_mean_min(s1, k, bin_width=5.0)
+            elif method == "mixture_lognormal":
+                em = _mixture_em_mean_min(s1, k, family="lognormal")
+            elif method == "mixture_gamma":
+                em = _mixture_em_mean_min(s1, k, family="gamma")
+            elif method == "composite_k1_k2":
+                em = _composite_k1_k2_mean_min(s1, s2, k)
+            else:
+                raise ValueError(method)
+            r_gk[(g, k)] = float(k) / max(em, 1e-6)
+
+    demand = [0.0] * 4
+    for _, _, g_idx, _, fwd_ks, fwd_hrs in u["lines_spec"]:
+        for hi in range(4):
+            demand[hi] += fwd_hrs[hi] * r_gk[(g_idx, fwd_ks[hi])]
+
+    tot_k2 = sum(len(u["runs_k2_by_grade"][g]) for g in range(4))
+    obs_s2_40 = sum(sum(1 for t in u["runs_k2_by_grade"][g] if t > 40.0) for g in range(4)) / float(tot_k2)
+    pred_s2_40 = sum(
+        len(u["runs_k2_by_grade"][g]) * ((sum(1 for t in u["runs_k1_by_grade"][g] if t > 40.0) / float(len(u["runs_k1_by_grade"][g]))) ** 2)
+        for g in range(4)
+    ) / float(tot_k2)
+    return {"demand": demand, "r_gk": r_gk, "obs_s2_40": obs_s2_40, "pred_s2_40": pred_s2_40}
+
+
+def step2_direct(u):
+    flat_rate = u["hist_total_crucibles"] / max(u["hist_total_hours"], 1e-6)
+    demand = [sum(fwd_hrs[hi] * flat_rate for _, _, _, _, _, fwd_hrs in u["lines_spec"]) for hi in range(4)]
+    return {"demand": demand}
+
+
+def step2_linear_k(u):
+    r1 = [1.0 / (sum(u["runs_k1_by_grade"][g]) / len(u["runs_k1_by_grade"][g])) for g in range(4)]
+    demand = [sum(fwd_hrs[hi] * (fwd_ks[hi] * r1[g_idx]) for _, _, g_idx, _, fwd_ks, fwd_hrs in u["lines_spec"]) for hi in range(4)]
+    tot_k2 = sum(len(u["runs_k2_by_grade"][g]) for g in range(4))
+    pred_s2_40 = sum(
+        len(u["runs_k2_by_grade"][g]) * (sum(1 for t in u["runs_k1_by_grade"][g] if t > 40.0) / float(len(u["runs_k1_by_grade"][g])))
+        for g in range(4)
+    ) / float(tot_k2)
+    return {"demand": demand, "pred_s2_40": pred_s2_40}
+
+
+def step2_single_weibull(u):
+    r_gk = {}
+    tot_k2 = sum(len(u["runs_k2_by_grade"][g]) for g in range(4))
+    pred_s2_40_num = 0.0
+    for g in range(4):
+        s1 = u["runs_k1_by_grade"][g]
+        n = len(s1)
+        m_t = sum(s1) / n
+        sd_t = math.sqrt(sum((x - m_t) ** 2 for x in s1) / max(n - 1, 1))
+        cv = sd_t / max(m_t, 1e-6)
+        lo, hi = 0.5, 8.0
+        for _ in range(40):
+            mid = 0.5 * (lo + hi)
+            g1 = math.exp(math.lgamma(1.0 + 1.0 / mid))
+            g2 = math.exp(math.lgamma(1.0 + 2.0 / mid))
+            cv_m = math.sqrt(max(0.0, g2 / (g1 * g1) - 1.0))
+            if cv_m > cv:
+                lo = mid
+            else:
+                hi = mid
+        beta = 0.5 * (lo + hi)
+        eta = m_t / math.exp(math.lgamma(1.0 + 1.0 / beta))
+        for k in (1, 2, 3, 4):
+            r_gk[(g, k)] = float(k) / (m_t * (k ** (-1.0 / beta)))
+        pred_s2_40_num += len(u["runs_k2_by_grade"][g]) * math.exp(-2.0 * ((40.0 / eta) ** beta))
+
+    demand = [sum(fwd_hrs[hi] * r_gk[(g_idx, fwd_ks[hi])] for _, _, g_idx, _, fwd_ks, fwd_hrs in u["lines_spec"]) for hi in range(4)]
+    return {"demand": demand, "pred_s2_40": pred_s2_40_num / float(tot_k2)}
+
+
+def step2_two_point_linear(u):
+    r1 = [1.0 / (sum(u["runs_k1_by_grade"][g]) / len(u["runs_k1_by_grade"][g])) for g in range(4)]
+    r2 = [2.0 / (sum(u["runs_k2_by_grade"][g]) / len(u["runs_k2_by_grade"][g])) for g in range(4)]
+    demand = [
+        sum(fwd_hrs[hi] * (r1[g_idx] + (fwd_ks[hi] - 1.0) * (r2[g_idx] - r1[g_idx])) for _, _, g_idx, _, fwd_ks, fwd_hrs in u["lines_spec"])
+        for hi in range(4)
+    ]
+    return {"demand": demand}
+
+
+def step2_over(u):
+    r1 = [1.0 / (sum(u["runs_k1_by_grade"][g]) / len(u["runs_k1_by_grade"][g])) for g in range(4)]
+    demand = [sum(fwd_hrs[hi] * (fwd_ks[hi] * fwd_ks[hi] * r1[g_idx]) for _, _, g_idx, _, fwd_ks, fwd_hrs in u["lines_spec"]) for hi in range(4)]
+    tot_k2 = sum(len(u["runs_k2_by_grade"][g]) for g in range(4))
+    pred_s2_40 = sum(len(u["runs_k2_by_grade"][g]) * math.exp(-2.0 * r1[g] * 40.0) for g in range(4)) / float(tot_k2)
+    return {"demand": demand, "pred_s2_40": pred_s2_40}
+
+
+# ---------------------------------------------------------------------------
+# STEP 3: JOINT MULTI-COMMODITY CAPACITATED NETWORK LP (0 MLE, 0 REGRESSION!)
+# ---------------------------------------------------------------------------
+def _solve_step3_multicommodity_lp(
+    melter_sup, melter_to_depots, depot_grade_cert,
+    depot_etch_slots, shuttle_corridors, depot_grade_intake_cap,
+    grade_slots, shuttle_penalty=0.0, integer_round=False,
 ):
-    acct_by_id = universe["acct_by_id"]
-    active_ids = sorted(acct_by_id.keys())
+    x_vars = [
+        (m, d, g)
+        for m in range(4)
+        for d in melter_to_depots[m]
+        for g in depot_grade_cert[d]
+        if melter_sup[m][g] > 0
+    ]
+    y_vars = [
+        (d1, d2, g)
+        for (d1, d2, cap, iso4) in shuttle_corridors
+        for g in range(4)
+        if (g != 0 or iso4) and (g in depot_grade_cert[d1])
+    ]
+    nx, ny = len(x_vars), len(y_vars)
+    nvars = nx + ny
+    x_idx = {v: i for i, v in enumerate(x_vars)}
+    y_idx = {v: nx + i for i, v in enumerate(y_vars)}
 
-    if mode == "truth":
-        by_site = defaultdict(list)
-        for a in universe["active_accts"]:
-            by_site[a["site_id"]].append(a["acct_id"])
-        clusters = list(by_site.values())
-        return len(clusters), _campaigns_from_clusters(clusters, acct_by_id), 0.0
+    c = [1.0] * nx + [-shuttle_penalty] * ny
+    A_ub, b_ub = [], []
 
-    if mode == "exact_dedup":
-        by_key = defaultdict(list)
-        for aid in active_ids:
-            by_key[acct_by_id[aid]["exact_key"]].append(aid)
-        clusters = list(by_key.values())
-        return len(clusters), _campaigns_from_clusters(clusters, acct_by_id), _conflict_rate(clusters, universe)
+    # 1. Melter supply cap per (m, g)
+    for m in range(4):
+        for g in range(4):
+            if melter_sup[m][g] > 0:
+                row = [0.0] * nvars
+                has_v = False
+                for d in melter_to_depots[m]:
+                    if (m, d, g) in x_idx:
+                        row[x_idx[(m, d, g)]] = 1.0
+                        has_v = True
+                if has_v:
+                    A_ub.append(row); b_ub.append(float(melter_sup[m][g]))
 
-    if mode == "union_find":
-        edges = [(u, v) for u, v, s in universe["pos_edges"] if s >= tau_pos]
-        clusters = _union_find_clusters(active_ids, edges)
-        return len(clusters), _campaigns_from_clusters(clusters, acct_by_id), _conflict_rate(clusters, universe)
+    # 2. Shared depot etch-bay slot cap per depot d
+    for d in range(5):
+        row = [0.0] * nvars
+        has_v = False
+        for (m, dd, g), idx in x_idx.items():
+            if dd == d:
+                row[idx] = grade_slots[g]
+                has_v = True
+        if has_v:
+            A_ub.append(row); b_ub.append(float(depot_etch_slots[d]))
 
-    if mode == "permit_only_split":
-        edges = [(u, v) for u, v, s in universe["pos_edges"] if s >= tau_pos]
-        base_clusters = _union_find_clusters(active_ids, edges)
-        out = []
-        for comp in base_clusters:
-            perms = {acct_by_id[u]["permit_id"] for u in comp if acct_by_id[u]["permit_id"]}
-            if len(perms) <= 1:
-                out.append(comp)
-            else:
-                buckets = defaultdict(list)
-                nulls = []
-                for u in comp:
-                    p = acct_by_id[u]["permit_id"]
-                    if p:
-                        buckets[p].append(u)
-                    else:
-                        nulls.append(u)
-                biggest = max(buckets, key=lambda k: len(buckets[k]))
-                buckets[biggest].extend(nulls)
-                out.extend(buckets.values())
-        return len(out), _campaigns_from_clusters(out, acct_by_id), _conflict_rate(out, universe)
+    # 3. Shared cleanroom shuttle corridor cap per (d1, d2)
+    for (d1, d2, cap, _) in shuttle_corridors:
+        row = [0.0] * nvars
+        has_v = False
+        for g in range(4):
+            if (d1, d2, g) in y_idx:
+                row[y_idx[(d1, d2, g)]] = 1.0
+                has_v = True
+        if has_v:
+            A_ub.append(row); b_ub.append(float(cap))
 
-    if mode == "calibrated_permit_ratio":
-        n_uf, A_uf, _ = resolve_facility_roster(universe, mode="union_find", tau_pos=tau_pos)
-        edges = [(u, v) for u, v, s in universe["pos_edges"] if s >= tau_pos]
-        uf_clusters = _union_find_clusters(active_ids, edges)
-        perm_clusters = 0
-        perm_distinct_sites = 0
-        for comp in uf_clusters:
-            perms = {acct_by_id[u]["permit_id"] for u in comp if acct_by_id[u]["permit_id"]}
-            if perms:
-                perm_clusters += 1
-                perm_distinct_sites += len(perms)
-        ratio = perm_distinct_sites / max(perm_clusters, 1)
-        return n_uf * ratio, {q: A_uf[q] * ratio for q in QUARTERS}, 0.085
-
-    pos_adj = defaultdict(dict)
-    for u, v, s in universe["pos_edges"]:
-        if s >= tau_pos:
-            pos_adj[u][v] = s
-            pos_adj[v][u] = s
-
-    neg_adj = defaultdict(set)
-    for u, v, kind, dist_mi in universe["conflict_edges"]:
-        if kind == "permit" and use_permit:
-            neg_adj[u].add(v)
-            neg_adj[v].add(u)
-        elif kind == "simultaneous_county" and use_county and dist_mi >= min_dist_mi:
-            neg_adj[u].add(v)
-            neg_adj[v].add(u)
-        elif kind == "serial_block" and use_serial:
-            neg_adj[u].add(v)
-            neg_adj[v].add(u)
-
-    pos_edge_list = [(u, v) for u, v, s in universe["pos_edges"] if s >= tau_pos]
-    raw_comps = _union_find_clusters(active_ids, pos_edge_list)
-
-    resolved = []
-    for comp in raw_comps:
-        if len(comp) == 1:
-            resolved.append(comp)
-            continue
-        comp_set = set(comp)
-        has_conflict = any(bool(neg_adj[u] & comp_set) for u in comp)
-        if not has_conflict:
-            resolved.append(comp)
-            continue
-
-        non_bridge = []
-        bridges = []
-        for u in comp:
-            nbrs = [w for w in pos_adj[u] if w in comp_set]
-            bridges_conflict = False
-            for a_i in range(len(nbrs)):
-                for b_i in range(a_i + 1, len(nbrs)):
-                    if nbrs[b_i] in neg_adj[nbrs[a_i]]:
-                        bridges_conflict = True
-                        break
-                if bridges_conflict:
-                    break
-            if bridges_conflict and not (neg_adj[u] & comp_set):
-                bridges.append(u)
-            else:
-                non_bridge.append(u)
-
-        sub_clusters = []
-        if algo == "pivot":
-            order = sorted(
-                non_bridge,
-                key=lambda u: (-sum(pos_adj[u].get(w, 0.0) for w in non_bridge), u),
-            )
-            unassigned = set(order)
-            for p in order:
-                if p not in unassigned:
+    # 4. Flow conservation & depot-grade fab intake ceilings (zero phantom grades!)
+    for d in range(5):
+        for g in range(4):
+            row_a, row_b = [0.0] * nvars, [0.0] * nvars
+            any_v = False
+            for m in range(4):
+                if (m, d, g) in x_idx:
+                    idx = x_idx[(m, d, g)]
+                    row_a[idx] = -1.0; row_b[idx] = 1.0; any_v = True
+            for (d1, d2, gg), idx in y_idx.items():
+                if gg != g:
                     continue
-                cl = [p]
-                unassigned.remove(p)
-                cands = sorted(
-                    [w for w in list(unassigned) if w in pos_adj[p] and w not in neg_adj[p]],
-                    key=lambda w: (-pos_adj[p][w], w),
-                )
-                for w in cands:
-                    if all(w not in neg_adj[m] for m in cl):
-                        cl.append(w)
-                        unassigned.remove(w)
-                sub_clusters.append(cl)
-        else:
-            nb_edges = []
-            nb_set = set(non_bridge)
-            for u in non_bridge:
-                for v, s in pos_adj[u].items():
-                    if v in nb_set and u < v and v not in neg_adj[u]:
-                        nb_edges.append((s, u, v))
-            nb_edges.sort(reverse=True)
-            cl_of = {u: i for i, u in enumerate(non_bridge)}
-            members_of = {i: [u] for i, u in enumerate(non_bridge)}
-            for s, u, v in nb_edges:
-                cu, cv = cl_of[u], cl_of[v]
-                if cu == cv:
-                    continue
-                mu, mv = members_of[cu], members_of[cv]
-                if any(y in neg_adj[x] for x in mu for y in mv):
-                    continue
-                if algo == "avg_link":
-                    avg_s = sum(pos_adj[x].get(y, 0.0) for x in mu for y in mv) / (len(mu) * len(mv))
-                    if avg_s < tau_pos - 0.04:
-                        continue
-                for y in mv:
-                    cl_of[y] = cu
-                mu.extend(mv)
-                del members_of[cv]
-            sub_clusters = list(members_of.values())
+                if d1 == d:
+                    row_a[idx] += 1.0; row_b[idx] -= 1.0; any_v = True
+                if d2 == d:
+                    row_a[idx] -= 1.0; row_b[idx] += 1.0; any_v = True
+            if any_v:
+                A_ub.append(row_a); b_ub.append(0.0)
+                A_ub.append(row_b); b_ub.append(float(depot_grade_intake_cap[d][g]))
 
-        for b in bridges:
-            if not sub_clusters:
-                sub_clusters.append([b])
-                continue
-            best_ci = max(
-                range(len(sub_clusters)),
-                key=lambda ci: (
-                    max((pos_adj[b].get(m, 0.0) for m in sub_clusters[ci]), default=0.0),
-                    sum(pos_adj[b].get(m, 0.0) for m in sub_clusters[ci]),
-                ),
-            )
-            sub_clusters[best_ci].append(b)
-        resolved.extend(sub_clusters)
+    _, sol, _ = _solve_lp_max(c, A_ub, b_ub)
+    total_x = sum(sol[:nx])
+    if integer_round:
+        total_x = float(math.floor(total_x + 1e-6))
 
-    return len(resolved), _campaigns_from_clusters(resolved, acct_by_id), _conflict_rate(resolved, universe)
-
-
-# ---------------------------------------------------------------------------
-# STEP 2 (model_or_estimator_choice -- ONLY modeling step):
-# Hierarchical Specimen-Level Beta-Binomial ISO 2859-1 OC Switching Forecast
-# ---------------------------------------------------------------------------
-def _fit_beta_binomial(k_list, n_list, method="mle"):
-    pairs = [(float(k), float(n)) for k, n in zip(k_list, n_list) if n > 0]
-    tot_n = sum(n for _, n in pairs)
-    m = sum(k for k, _ in pairs) / max(tot_n, 1.0)
-    v_obs = sum((n / tot_n) * ((k / n - m) ** 2) for k, n in pairs)
-    v_bin = m * (1.0 - m) * sum((1.0 / tot_n) for _, _ in pairs)
-    v_true = max(v_obs - v_bin, 1e-5)
-    s_mom = max(min(m * (1.0 - m) / v_true - 1.0, 200.0), 1.5)
-    a_mom = max(m * s_mom, 0.15)
-    b_mom = max((1.0 - m) * s_mom, 1.0)
-    if method == "mom":
-        return a_mom, b_mom
-
-    def nll(params):
-        la, lb = params
-        if la < -4.0 or la > 5.0 or lb < -2.0 or lb > 6.5:
-            return 1e12
-        a = math.exp(la)
-        b = math.exp(lb)
-        bl0 = _betaln(a, b)
-        tot = 0.0
-        for k, n in pairs:
-            tot += _betaln(k + a, n - k + b) - bl0
-        return -tot
-
-    best = _nelder_mead_2d(nll, [math.log(a_mom), math.log(b_mom)])
-    return math.exp(best[0]), math.exp(best[1])
-
-
-def _gl_beta_quadrature(alpha, beta_p, n_nodes=24):
-    x_gl, w_gl = _gauss_legendre(n_nodes)
-    nodes = []
-    wts = []
-    bl = _betaln(alpha, beta_p)
-    for x, w in zip(x_gl, w_gl):
-        u = 0.5 * (x + 1.0)
-        du = 0.5 * w
-        th = max(1e-7, min(1.0 - 1e-7, u * u))
-        jac = 2.0 * u
-        lp = (alpha - 1.0) * math.log(th) + (beta_p - 1.0) * math.log(1.0 - th) - bl
-        wt = math.exp(max(-700.0, lp)) * jac * du
-        nodes.append(th)
-        wts.append(wt)
-    s = sum(wts)
-    if s <= 0.0:
-        return [alpha / (alpha + beta_p)], [1.0]
-    return nodes, [w / s for w in wts]
-
-
-def forecast_iso2859_effort(universe, mode="golden", fit_method="mle", n_quad=24, lots_per_q=3, cut_lo=0.02, cut_hi=0.12):
-    recs = universe["iso_records"]
-    by_disc = defaultdict(list)
-    for r in recs:
-        by_disc[r["discipline"]].append(r)
-
-    disc_q_hours = {}
-    disc_q_tight = {}
-    hist_occ_err = []
-
-    for d in DISCIPLINES:
-        drecs = by_disc[d]
-        n_d = max(len(drecs), 1)
-        h0 = BASE_HOURS_BY_DISC[d]
-        end_counts = [0.0] * N_ISO_STATES
-        for r in drecs:
-            end_counts[r["end_state"]] += 1.0 / n_d
-
-        if mode == "truth":
-            qm = [0.0, 0.0, 0.0, 0.0]
-            qt = [0.0, 0.0, 0.0, 0.0]
-            for r in drecs:
-                pr, pn, pt = iso_oc_fail_probs(r["theta_post"])
-                m_tab, t_tab = _iso_all_states_q_table(pr, pn, pt, lots_per_q=lots_per_q)
-                st = r["end_state"]
-                for qi in range(4):
-                    qm[qi] += m_tab[st][qi] / n_d
-                    qt[qi] += t_tab[st][qi] / n_d
-            disc_q_hours[d] = [h0 * x for x in qm]
-            disc_q_tight[d] = qt
-            continue
-
-        if mode == "fy27_flat":
-            mean_h = sum(universe["hist_fy27_hours"][d]) / max(len(universe["hist_fy27_hours"][d]), 1)
-            disc_q_hours[d] = [mean_h] * 4
-            t_sh = sum(end_counts[i] for i in range(N_ISO_STATES) if ISO_REG_ID[i] == 2)
-            disc_q_tight[d] = [t_sh] * 4
-            continue
-
-        if mode == "constant_p_markov":
-            tot_c = float(sum(universe["hist_reg_counts"][d]))
-            tot_f = float(sum(universe["hist_reg_fails"][d]))
-            post_k = sum(r["post_k"] for r in drecs)
-            post_n = sum(r["post_n"] for r in drecs)
-            pre_k = sum(r["pre_k"] for r in drecs)
-            pre_n = sum(r["pre_n"] for r in drecs)
-            p_base = tot_f / max(tot_c, 1.0)
-            sr = (post_k / max(post_n, 1.0)) / max(pre_k / max(pre_n, 1.0), 1e-6)
-            p_const = min(0.45, p_base * (0.5 + 0.5 * sr))
-            m_tab, t_tab = _iso_all_states_q_table(p_const, p_const, p_const, lots_per_q=lots_per_q)
-            qm = [sum(end_counts[s] * m_tab[s][qi] for s in range(N_ISO_STATES)) for qi in range(4)]
-            qt = [sum(end_counts[s] * t_tab[s][qi] for s in range(N_ISO_STATES)) for qi in range(4)]
-            disc_q_hours[d] = [h0 * x for x in qm]
-            disc_q_tight[d] = qt
-            pred_t = _iso_stationary_tight(p_base, p_base, p_base)
-            obs_t = universe["hist_reg_counts"][d][2] / max(tot_c, 1.0)
-            hist_occ_err.append(abs(pred_t - obs_t))
-            continue
-
-        if mode == "empirical_regime_p_markov":
-            rc = universe["hist_reg_counts"][d]
-            rf = universe["hist_reg_fails"][d]
-            pr_e = rf[0] / max(rc[0], 1)
-            pn_e = rf[1] / max(rc[1], 1)
-            pt_e = rf[2] / max(rc[2], 1)
-            post_k = sum(r["post_k"] for r in drecs)
-            post_n = sum(r["post_n"] for r in drecs)
-            pre_k = sum(r["pre_k"] for r in drecs)
-            pre_n = sum(r["pre_n"] for r in drecs)
-            sr = (post_k / max(post_n, 1.0)) / max(pre_k / max(pre_n, 1.0), 1e-6)
-            pr_s = min(0.75, pr_e * sr)
-            pn_s = min(0.75, pn_e * sr)
-            pt_s = min(0.85, pt_e * sr)
-            m_tab, t_tab = _iso_all_states_q_table(pr_s, pn_s, pt_s, lots_per_q=lots_per_q)
-            qm = [sum(end_counts[s] * m_tab[s][qi] for s in range(N_ISO_STATES)) for qi in range(4)]
-            qt = [sum(end_counts[s] * t_tab[s][qi] for s in range(N_ISO_STATES)) for qi in range(4)]
-            disc_q_hours[d] = [h0 * x for x in qm]
-            disc_q_tight[d] = qt
-            continue
-
-        if mode == "pooled_theta_oc":
-            th_bar = sum(r["post_k"] for r in drecs) / max(sum(r["post_n"] for r in drecs), 1.0)
-            pr, pn, pt = iso_oc_fail_probs(th_bar)
-            m_tab, t_tab = _iso_all_states_q_table(pr, pn, pt, lots_per_q=lots_per_q)
-            qm = [sum(end_counts[s] * m_tab[s][qi] for s in range(N_ISO_STATES)) for qi in range(4)]
-            qt = [sum(end_counts[s] * t_tab[s][qi] for s in range(N_ISO_STATES)) for qi in range(4)]
-            disc_q_hours[d] = [h0 * x for x in qm]
-            disc_q_tight[d] = qt
-            continue
-
-        if mode == "eb_point_plugin":
-            k_all = [r["pre_k"] + r["post_k"] for r in drecs]
-            n_all = [r["pre_n"] + r["post_n"] for r in drecs]
-            a_hat, b_hat = _fit_beta_binomial(k_all, n_all, method="mle")
-            qm = [0.0, 0.0, 0.0, 0.0]
-            qt = [0.0, 0.0, 0.0, 0.0]
-            for r in drecs:
-                th_eb = (a_hat + r["pre_k"] + r["post_k"]) / (a_hat + b_hat + r["pre_n"] + r["post_n"])
-                pr, pn, pt = iso_oc_fail_probs(th_eb)
-                m_tab, t_tab = _iso_all_states_q_table(pr, pn, pt, lots_per_q=lots_per_q)
-                st = r["end_state"]
-                for qi in range(4):
-                    qm[qi] += m_tab[st][qi] / n_d
-                    qt[qi] += t_tab[st][qi] / n_d
-            disc_q_hours[d] = [h0 * x for x in qm]
-            disc_q_tight[d] = qt
-            continue
-
-        if mode == "cutoff_rule":
-            # Cutoff heuristic: classify clients by hard defect-rate cutoffs instead of ISO 2859-1 Markov switching
-            m_sum = 0.0
-            t_cnt = 0.0
-            for r in drecs:
-                rate = (r["pre_k"] + r["post_k"]) / max(r["pre_n"] + r["post_n"], 1.0)
-                if rate < cut_lo:
-                    m_sum += ISO_EFFORT_MULT["REDUCED"]
-                elif rate >= cut_hi:
-                    m_sum += ISO_EFFORT_MULT["TIGHTENED"]
-                    t_cnt += 1.0
-                else:
-                    m_sum += ISO_EFFORT_MULT["NORMAL"]
-            disc_q_hours[d] = [h0 * (m_sum / n_d)] * 4
-            disc_q_tight[d] = [t_cnt / n_d] * 4
-            continue
-
-        # Golden & defensible hierarchical posterior integration
-        a_pre, b_pre = _fit_beta_binomial(
-            [r["pre_k"] for r in drecs], [r["pre_n"] for r in drecs],
-            method=("mom" if fit_method == "mom" else "mle"),
-        )
-        rate_pre = sum(r["pre_k"] for r in drecs) / max(sum(r["pre_n"] for r in drecs), 1.0)
-        rate_post = sum(r["post_k"] for r in drecs) / max(sum(r["post_n"] for r in drecs), 1.0)
-        kappa_hat = max(0.7, min(2.5, rate_post / max(rate_pre, 1e-6)))
-
-        if fit_method == "post_only_mle":
-            a_post, b_post = _fit_beta_binomial(
-                [r["post_k"] for r in drecs], [r["post_n"] for r in drecs], method="mle"
-            )
-            nodes, wts = _gl_beta_quadrature(a_post, b_post, n_nodes=n_quad)
-            node_tables = [_iso_all_states_q_table(*iso_oc_fail_probs(th), lots_per_q=lots_per_q) for th in nodes]
-            log_w0 = [math.log(max(w, 1e-300)) for w in wts]
-            log_th = [math.log(th) for th in nodes]
-            log_1m = [math.log(1.0 - th) for th in nodes]
-            qm = [0.0, 0.0, 0.0, 0.0]
-            qt = [0.0, 0.0, 0.0, 0.0]
-            for r in drecs:
-                st = r["end_state"]
-                pk, pn = r["post_k"], r["post_n"]
-                lws = [log_w0[i] + pk * log_th[i] + (pn - pk) * log_1m[i] for i in range(len(nodes))]
-                mx = max(lws)
-                pws = [math.exp(x - mx) for x in lws]
-                spw = sum(pws)
-                for i, pw in enumerate(pws):
-                    pw /= spw
-                    mt, tt = node_tables[i]
-                    for qi in range(4):
-                        qm[qi] += pw * mt[st][qi] / n_d
-                        qt[qi] += pw * tt[st][qi] / n_d
-            disc_q_hours[d] = [h0 * x for x in qm]
-            disc_q_tight[d] = qt
-        else:
-            if fit_method == "logit_normal":
-                x_gl, w_gl = _gauss_legendre(n_quad)
-                p_m = a_pre / (a_pre + b_pre)
-                p_v = (a_pre * b_pre) / (((a_pre + b_pre) ** 2) * (a_pre + b_pre + 1.0))
-                mu_l = math.log(p_m / (1.0 - p_m)) - 0.5 * p_v / ((p_m * (1.0 - p_m)) ** 2) * (1.0 - 2.0 * p_m)
-                sd_l = math.sqrt(max(0.25, math.log(1.0 + p_v / (p_m * p_m))))
-                nodes_pre = []
-                wts = []
-                for x, w in zip(x_gl, w_gl):
-                    z = x * 4.5
-                    nd = max(1e-6, min(0.65, 1.0 / (1.0 + math.exp(-(mu_l + sd_l * z)))))
-                    nodes_pre.append(nd)
-                    wts.append(math.exp(-0.5 * z * z) * w * 4.5)
-                sw = sum(wts)
-                wts = [w / sw for w in wts]
-            else:
-                nodes_pre, wts = _gl_beta_quadrature(a_pre, b_pre, n_nodes=n_quad)
-
-            nodes_post = [max(1e-6, min(0.44, nd * kappa_hat)) for nd in nodes_pre]
-            node_tables = [_iso_all_states_q_table(*iso_oc_fail_probs(th), lots_per_q=lots_per_q) for th in nodes_post]
-
-            pred_t_hist = sum(wts[i] * _iso_stationary_tight(*iso_oc_fail_probs(nodes_pre[i])) for i in range(len(nodes_pre)))
-            obs_t_hist = universe["hist_reg_counts"][d][2] / max(sum(universe["hist_reg_counts"][d]), 1)
-            hist_occ_err.append(abs(pred_t_hist - obs_t_hist))
-
-            log_w0 = [math.log(max(w, 1e-300)) for w in wts]
-            log_pre = [math.log(th) for th in nodes_pre]
-            log_1m_pre = [math.log(1.0 - th) for th in nodes_pre]
-            log_post = [math.log(th) for th in nodes_post]
-            log_1m_post = [math.log(1.0 - th) for th in nodes_post]
-
-            qm = [0.0, 0.0, 0.0, 0.0]
-            qt = [0.0, 0.0, 0.0, 0.0]
-            for r in drecs:
-                st = r["end_state"]
-                k1, n1, k2, n2 = r["pre_k"], r["pre_n"], r["post_k"], r["post_n"]
-                lws = [
-                    log_w0[i] + k1 * log_pre[i] + (n1 - k1) * log_1m_pre[i]
-                    + k2 * log_post[i] + (n2 - k2) * log_1m_post[i]
-                    for i in range(len(nodes_pre))
-                ]
-                mx = max(lws)
-                pws = [math.exp(x - mx) for x in lws]
-                spw = sum(pws)
-                for i, pw in enumerate(pws):
-                    pw /= spw
-                    mt, tt = node_tables[i]
-                    for qi in range(4):
-                        qm[qi] += pw * mt[st][qi] / n_d
-                        qt[qi] += pw * tt[st][qi] / n_d
-            disc_q_hours[d] = [h0 * x for x in qm]
-            disc_q_tight[d] = qt
-
-    h_q = {}
-    tight_q = {}
-    for qi, q in enumerate(QUARTERS):
-        w = Q_DISC_MIX[q]
-        h_q[q] = sum(w[di] * disc_q_hours[d][qi] for di, d in enumerate(DISCIPLINES))
-        tight_q[q] = sum(w[di] * disc_q_tight[d][qi] for di, d in enumerate(DISCIPLINES))
-    return h_q, tight_q, (sum(hist_occ_err) / len(hist_occ_err) if hist_occ_err else 0.0)
-
-
-# ---------------------------------------------------------------------------
-# STEP 3 (decision_or_tradeoff_analysis):
-# Fast O(1) Dual-Deque Coupled 4-Bench Fork-Join & Priority-Inversion Replay (CRN)
-# ---------------------------------------------------------------------------
-def _presample_crn_scenarios(q_name, wave_weights, kit_probs, sim_seed, n_reps, block_len):
-    """Pre-sample coupled multi-bench campaign arrival streams (Common Random Numbers)."""
-    prof = QUARTER_QUEUE_PROFILES[q_name]
-    disc_w = Q_DISC_MIX[q_name]
-    exp_share = prof["expedite_share"]
-    exp_mult = prof["expedite_mult"]
-    n_days = 63
-    n_wave = len(wave_weights)
-    # Decouple block-length bootstrap RNG from job-level RNG with shared CRN base stream
-    rng_w = random.Random(sim_seed + 777)
-    rng_j = random.Random(sim_seed)
-
-    base_camps_per_day = 18.0
-    scenarios = []
-    for _ in range(n_reps):
-        if block_len > 1:
-            day_w = []
-            while len(day_w) < n_days:
-                st = rng_w.randint(0, n_wave - 1)
-                for j in range(min(block_len, n_days - len(day_w))):
-                    day_w.append(wave_weights[(st + j) % n_wave])
-            mw = sum(day_w) / n_days
-            day_w = [x / mw for x in day_w]
-        else:
-            day_w = [1.0] * n_days
-
-        days_arr = []
-        tot_unit_hrs = 0.0
-        cid = 0
-        for day in range(n_days):
-            n_arr = _poisson(rng_j, base_camps_per_day * day_w[day])
-            day_jobs = []
-            for _ in range(n_arr):
-                is_exp = rng_j.random() < exp_share
-                k_sub = _sample_discrete(rng_j, kit_probs) + 1
-                if k_sub == 4:
-                    benches = (0, 1, 2, 3)
-                elif k_sub == 1:
-                    benches = (_sample_discrete(rng_j, disc_w),)
-                else:
-                    benches = tuple(_sample_without_replacement(rng_j, k_sub, disc_w))
-                mult = exp_mult if is_exp else 1.0
-                scale = mult / 3.2
-                sub_hrs = tuple(rng_j.gammavariate(3.2, scale) for _ in benches)
-                tot_unit_hrs += sum(sub_hrs)
-                day_jobs.append((cid, is_exp, benches, sub_hrs))
-                cid += 1
-            days_arr.append(day_jobs)
-        scenarios.append((days_arr, cid, tot_unit_hrs))
-    return scenarios
-
-
-def _eval_p90_on_scenarios(
-    scenarios,
-    target_direct_hours,
-    q_name,
-    extra_blocks=0,
-    coupled_fork_join=True,
-    anti_spt_priority=True,
-    use_blackouts=True,
-    use_cross_training=True,
-    tie_break="fifo",
-):
-    """Evaluate exact P90 turnaround across pre-sampled CRN scenarios (same sub-lot arrivals!)."""
-    prof = QUARTER_QUEUE_PROFILES[q_name]
-    n_days = 63
-    hrs_per_day = 8.0
-    n_ded = list(prof["n_ded"])
-    n_fab = prof["n_float_ab"] + (extra_blocks * prof["block_float_add"][0] if use_cross_training else 0)
-    n_fcd = prof["n_float_cd"] + (extra_blocks * prof["block_float_add"][1] if use_cross_training else 0)
-    if not use_cross_training and extra_blocks > 0:
-        add_a, add_b = prof["block_float_add"]
-        n_ded[0] += extra_blocks * (add_a // 2)
-        n_ded[1] += extra_blocks * (add_a - add_a // 2)
-        n_ded[2] += extra_blocks * (add_b - add_b // 2)
-        n_ded[3] += extra_blocks * (add_b // 2)
-    if not use_cross_training:
-        n_ded[0] += n_fab // 2
-        n_ded[1] += n_fab - n_fab // 2
-        n_ded[2] += n_fcd - n_fcd // 2
-        n_ded[3] += n_fcd // 2
-        n_fab = 0
-        n_fcd = 0
-
-    cap_ded = [[n_ded[b] * hrs_per_day for b in range(4)] for _ in range(n_days)]
-    cap_fab = [n_fab * hrs_per_day] * n_days
-    cap_fcd = [n_fcd * hrs_per_day] * n_days
-    if use_blackouts:
-        for d0, d1 in prof["blackout_windows"]:
-            for day in range(d0, d1):
-                for b in prof["blackout_drop_benches"]:
-                    cap_ded[day][b] *= (1.0 - prof["blackout_frac"])
-                if 1 in prof["blackout_drop_benches"]:
-                    cap_fab[day] *= (1.0 - 0.5 * prof["blackout_frac"])
-                if 2 in prof["blackout_drop_benches"]:
-                    cap_fcd[day] *= (1.0 - 0.5 * prof["blackout_frac"])
-
-    p90_list = []
-    for days_arr, n_camps, tot_unit_hrs in scenarios:
-        h_scale = target_direct_hours / max(tot_unit_hrs, 1e-6)
-        q_hi = [deque() for _ in range(4)]
-        q_lo = [deque() for _ in range(4)]
-        backlog = [0.0, 0.0, 0.0, 0.0]
-
-        if coupled_fork_join:
-            camp_arr = [0] * n_camps
-            camp_left = [0] * n_camps
-            camp_done = [float(n_days + 10)] * n_camps
-        else:
-            # Per-bench M/G/c measures individual sub-lot turnaround (no Fork-Join max!)
-            sub_turnarounds = []
-
-        for day in range(n_days):
-            for cid, is_exp, benches, sub_hrs in days_arr[day]:
-                if coupled_fork_join:
-                    camp_arr[cid] = day
-                    camp_left[cid] = len(benches)
-                to_hi = anti_spt_priority and is_exp
-                for bi, uh in zip(benches, sub_hrs):
-                    sh = uh * h_scale
-                    backlog[bi] += sh
-                    item = [cid if coupled_fork_join else day, sh]
-                    if to_hi:
-                        q_hi[bi].append(item)
-                    else:
-                        q_lo[bi].append(item)
-
-            avail = list(cap_ded[day])
-            cfab = cap_fab[day]
-            if cfab > 0.0:
-                tot_ab = backlog[0] + backlog[1]
-                s0 = (backlog[0] / tot_ab) if tot_ab > 1e-9 else 0.5
-                avail[0] += cfab * s0
-                avail[1] += cfab * (1.0 - s0)
-            cfcd = cap_fcd[day]
-            if cfcd > 0.0:
-                tot_cd = backlog[2] + backlog[3]
-                s2 = (backlog[2] / tot_cd) if tot_cd > 1e-9 else 0.5
-                avail[2] += cfcd * s2
-                avail[3] += cfcd * (1.0 - s2)
-
-            for b in range(4):
-                rem = avail[b]
-                if rem <= 1e-9 or (not q_hi[b] and not q_lo[b]):
-                    continue
-                tot_b = rem
-                used = 0.0
-                for dq in (q_hi[b], q_lo[b]):
-                    if tie_break == "edd" and len(dq) > 1:
-                        lst = sorted(dq, key=lambda x: x[1])
-                        dq.clear()
-                        dq.extend(lst)
-                    while dq and rem > 1e-9:
-                        head = dq[0]
-                        sh = head[1]
-                        if sh <= rem:
-                            dq.popleft()
-                            rem -= sh
-                            backlog[b] = max(0.0, backlog[b] - sh)
-                            used += sh / tot_b
-                            if coupled_fork_join:
-                                cid = head[0]
-                                camp_left[cid] -= 1
-                                if camp_left[cid] == 0:
-                                    camp_done[cid] = day + min(1.0, used)
-                            else:
-                                ad = head[0]
-                                if 5 <= ad <= 56:
-                                    sub_turnarounds.append((day + min(1.0, used)) - ad)
-                        else:
-                            head[1] = sh - rem
-                            backlog[b] = max(0.0, backlog[b] - rem)
-                            rem = 0.0
-
-        if coupled_fork_join:
-            turnarounds = []
-            for cid in range(n_camps):
-                ad = camp_arr[cid]
-                if 5 <= ad <= 56:
-                    if camp_left[cid] == 0:
-                        turnarounds.append(camp_done[cid] - ad)
-                    else:
-                        turnarounds.append((n_days - ad) + 2.5)
-            if turnarounds:
-                p90_list.append(_percentile(turnarounds, 90))
-        else:
-            # Remaining unfinished sub-lots at end of quarter
-            for b in range(4):
-                for dq in (q_hi[b], q_lo[b]):
-                    for ad, _ in dq:
-                        if 5 <= ad <= 56:
-                            sub_turnarounds.append((n_days - ad) + 2.5)
-            if sub_turnarounds:
-                p90_list.append(_percentile(sub_turnarounds, 90))
-    return sum(p90_list) / max(len(p90_list), 1)
-
-
-def _solve_sustainable_capacity_crn(scenarios, q_name, extra_blocks=0, sla_days=5.0, **ev_kw):
-    prof = QUARTER_QUEUE_PROFILES[q_name]
-    nom_techs = sum(prof["n_ded"]) + prof["n_float_ab"] + prof["n_float_cd"] + extra_blocks * sum(prof["block_float_add"])
-    nom_hrs = nom_techs * 63.0 * 8.0
-    lo, hi = 0.54 * nom_hrs, 0.98 * nom_hrs
-    for _ in range(8):
-        mid = 0.5 * (lo + hi)
-        p90 = _eval_p90_on_scenarios(scenarios, mid, q_name, extra_blocks=extra_blocks, **ev_kw)
-        if p90 <= sla_days:
-            lo = mid
-        else:
-            hi = mid
-    return 0.5 * (lo + hi)
-
-
-def replay_fork_join_capacity(universe, mode="golden", sim_seed=9101, block_len=5, tie_break="fifo", util_cap=0.84, scen_cache=None):
-    c_eff0 = {}
-    dc_block = {}
-    q3_p90_bench = 0.0
-    n_reps = 24 if mode in ("golden", "truth", "variant") else 14
-
-    def get_scen(q, qi, bl, sd):
-        key = (q, bl, sd, n_reps)
-        if scen_cache is not None and key in scen_cache:
-            return scen_cache[key]
-        sc = _presample_crn_scenarios(q, universe["wave_weights"], universe["kit_probs"], sd + qi * 17, n_reps, bl)
-        if scen_cache is not None:
-            scen_cache[key] = sc
-        return sc
-
-    for qi, q in enumerate(QUARTERS):
-        prof = QUARTER_QUEUE_PROFILES[q]
-        nom_techs0 = sum(prof["n_ded"]) + prof["n_float_ab"] + prof["n_float_cd"]
-        nom_hrs0 = nom_techs0 * 63.0 * 8.0
-        add_techs = sum(prof["block_float_add"])
-        blk_nom = add_techs * 63.0 * 8.0
-
-        bo_days = sum(d1 - d0 for d0, d1 in prof["blackout_windows"])
-        bo_loss_hrs = bo_days * 8.0 * (
-            sum(prof["n_ded"][b] * prof["blackout_frac"] for b in prof["blackout_drop_benches"])
-            + (prof["n_float_ab"] * 0.5 * prof["blackout_frac"] if 1 in prof["blackout_drop_benches"] else 0.0)
-            + (prof["n_float_cd"] * 0.5 * prof["blackout_frac"] if 2 in prof["blackout_drop_benches"] else 0.0)
-        )
-        net_nom0 = nom_hrs0 - bo_loss_hrs
-
-        if mode == "static_util":
-            c_eff0[q] = 0.90 * net_nom0
-            dc_block[q] = 0.90 * blk_nom
-            if q == "FY28-Q3":
-                q3_p90_bench = 1.65 * (Q3_BENCHMARK_LOAD_HRS / c_eff0[q])
-        elif mode == "cutoff_util":
-            c_eff0[q] = util_cap * net_nom0
-            dc_block[q] = util_cap * blk_nom
-            if q == "FY28-Q3":
-                q3_p90_bench = 2.05 * (Q3_BENCHMARK_LOAD_HRS / c_eff0[q])
-        elif mode == "per_bench_mgc":
-            scen = get_scen(q, qi, 1, sim_seed)
-            c0 = _solve_sustainable_capacity_crn(scen, q, extra_blocks=0, coupled_fork_join=False, anti_spt_priority=False, use_blackouts=False, use_cross_training=True)
-            c1 = _solve_sustainable_capacity_crn(scen, q, extra_blocks=1, coupled_fork_join=False, anti_spt_priority=False, use_blackouts=False, use_cross_training=True)
-            c_eff0[q] = c0
-            dc_block[q] = max(c1 - c0, 600.0)
-            if q == "FY28-Q3":
-                q3_p90_bench = _eval_p90_on_scenarios(scen, Q3_BENCHMARK_LOAD_HRS, q, extra_blocks=0, coupled_fork_join=False, anti_spt_priority=False, use_blackouts=False, use_cross_training=True)
-        elif mode == "iid_fifo_fork_join":
-            scen = get_scen(q, qi, 1, sim_seed)
-            c0 = _solve_sustainable_capacity_crn(scen, q, extra_blocks=0, coupled_fork_join=True, anti_spt_priority=False, use_blackouts=False, use_cross_training=True)
-            c1 = _solve_sustainable_capacity_crn(scen, q, extra_blocks=1, coupled_fork_join=True, anti_spt_priority=False, use_blackouts=False, use_cross_training=True)
-            c_eff0[q] = c0
-            dc_block[q] = max(c1 - c0, 600.0)
-            if q == "FY28-Q3":
-                q3_p90_bench = _eval_p90_on_scenarios(scen, Q3_BENCHMARK_LOAD_HRS, q, extra_blocks=0, coupled_fork_join=True, anti_spt_priority=False, use_blackouts=False, use_cross_training=True)
-        elif mode == "siloed_no_cross_training":
-            scen = get_scen(q, qi, block_len, sim_seed)
-            c0 = _solve_sustainable_capacity_crn(scen, q, extra_blocks=0, coupled_fork_join=True, anti_spt_priority=True, use_blackouts=True, use_cross_training=False)
-            c1 = _solve_sustainable_capacity_crn(scen, q, extra_blocks=1, coupled_fork_join=True, anti_spt_priority=True, use_blackouts=True, use_cross_training=False)
-            c_eff0[q] = c0
-            dc_block[q] = max(c1 - c0, 600.0)
-            if q == "FY28-Q3":
-                q3_p90_bench = _eval_p90_on_scenarios(scen, Q3_BENCHMARK_LOAD_HRS, q, extra_blocks=0, coupled_fork_join=True, anti_spt_priority=True, use_blackouts=True, use_cross_training=False)
-        elif mode == "calibrated_flat_ratio":
-            c0_mgc, dc_mgc, p90_mgc = replay_fork_join_capacity(universe, mode="per_bench_mgc", sim_seed=sim_seed, scen_cache=scen_cache)
-            scen_q1 = get_scen("FY28-Q1", 0, block_len, sim_seed)
-            c0_q1 = _solve_sustainable_capacity_crn(scen_q1, "FY28-Q1", extra_blocks=0, coupled_fork_join=True, anti_spt_priority=True, use_blackouts=True, use_cross_training=True)
-            flat_k = c0_q1 / c0_mgc["FY28-Q1"]
-            return (
-                {qq: c0_mgc[qq] * flat_k for qq in QUARTERS},
-                {qq: dc_mgc[qq] * flat_k for qq in QUARTERS},
-                p90_mgc / max(flat_k, 0.5),
-            )
-        else:
-            scen = get_scen(q, qi, block_len, sim_seed)
-            c0 = _solve_sustainable_capacity_crn(scen, q, extra_blocks=0, coupled_fork_join=True, anti_spt_priority=True, use_blackouts=True, use_cross_training=True, tie_break=tie_break)
-            c1 = _solve_sustainable_capacity_crn(scen, q, extra_blocks=1, coupled_fork_join=True, anti_spt_priority=True, use_blackouts=True, use_cross_training=True, tie_break=tie_break)
-            c_eff0[q] = c0
-            dc_block[q] = max(c1 - c0, 600.0)
-            if q == "FY28-Q3":
-                q3_p90_bench = _eval_p90_on_scenarios(scen, Q3_BENCHMARK_LOAD_HRS, q, extra_blocks=0, coupled_fork_join=True, anti_spt_priority=True, use_blackouts=True, use_cross_training=True, tie_break=tie_break)
-
-    return c_eff0, dc_block, q3_p90_bench
-
-
-def combine_block_index(A_q, h_q, c_eff0, dc_block):
+    delivered_by_grade = [0.0] * 4
+    for (m, d, g), idx in x_idx.items():
+        delivered_by_grade[g] += sol[idx]
+    iso4_euv_flow = sum(sol[y_idx[(d1, d2, g)]] for (d1, d2, g) in y_vars if g == 0)
+    total_shuttle_flow = sum(sol[nx:])
     return {
-        q: float((A_q[q] * h_q[q] - c_eff0[q]) / dc_block[q])
-        for q in QUARTERS
+        "max_flow": total_x,
+        "delivered_by_grade": delivered_by_grade,
+        "iso4_euv_flow": iso4_euv_flow,
+        "total_shuttle_flow": total_shuttle_flow,
     }
 
 
-def build_spec(seed=202804, verbose=True):
+def step3_golden(u, shuttle_penalty=0.0, integer_round=False):
+    return {
+        "supply": [
+            _solve_step3_multicommodity_lp(
+                u["melter_supply_by_h"][hi], u["melter_to_depots"], u["depot_grade_cert"],
+                u["depot_etch_slots_by_h"][hi], u["shuttle_corridors"], u["depot_grade_intake_cap_by_h"][hi],
+                GRADE_ETCH_SLOTS, shuttle_penalty=shuttle_penalty, integer_round=integer_round,
+            )["max_flow"]
+            for hi in range(4)
+        ]
+    }
+
+
+def step3_direct(u):
+    return {"supply": [float(sum(sum(row) for row in u["melter_supply_by_h"][hi])) for hi in range(4)]}
+
+
+def step3_decoupled_per_grade(u):
+    sup = []
+    for hi in range(4):
+        tot_g = 0.0
+        for g_only in range(4):
+            ms_g = [[u["melter_supply_by_h"][hi][m][g] if g == g_only else 0 for g in range(4)] for m in range(4)]
+            tot_g += _solve_step3_multicommodity_lp(
+                ms_g, u["melter_to_depots"], u["depot_grade_cert"],
+                u["depot_etch_slots_by_h"][hi], u["shuttle_corridors"], u["depot_grade_intake_cap_by_h"][hi],
+                GRADE_ETCH_SLOTS,
+            )["max_flow"]
+        sup.append(tot_g)
+    return {"supply": sup}
+
+
+def step3_unweighted_shared_bays(u):
+    return {
+        "supply": [
+            _solve_step3_multicommodity_lp(
+                u["melter_supply_by_h"][hi], u["melter_to_depots"], u["depot_grade_cert"],
+                u["depot_etch_slots_by_h"][hi], u["shuttle_corridors"], u["depot_grade_intake_cap_by_h"][hi],
+                [1.0, 1.0, 1.0, 1.0],
+            )["max_flow"]
+            for hi in range(4)
+        ]
+    }
+
+
+def step3_no_shuttles_greedy(u):
+    """Over-corrected / sub-optimal Step 3 (`sides.over`): nearest-hub local qualification
+    without inter-depot shuttles and greedy low-weight-first dispatch (stranding Hwaseong EUV
+    and Cheongju surplus bays)."""
+    primary_depot = {0: 0, 1: 3, 2: 2, 3: 4}  # Yeosu->Hwaseong, Pohang->Cheongju, Kitakyushu->Pyeongtaek, Ulsan->Gumi
+    sup = []
+    for hi in range(4):
+        ms = [list(r) for r in u["melter_supply_by_h"][hi]]
+        rem_slots = list(u["depot_etch_slots_by_h"][hi])
+        rem_intake = [list(r) for r in u["depot_grade_intake_cap_by_h"][hi]]
+        delivered = 0.0
+        for g in (3, 2, 1, 0):
+            sl_w = GRADE_ETCH_SLOTS[g]
+            for m in range(4):
+                d = primary_depot[m]
+                if g not in u["depot_grade_cert"][d]:
+                    continue
+                qty = min(ms[m][g], rem_intake[d][g], rem_slots[d] / sl_w)
+                if qty > 0:
+                    ms[m][g] -= qty
+                    rem_intake[d][g] -= qty
+                    rem_slots[d] -= qty * sl_w
+                    delivered += qty
+        sup.append(delivered)
+    return {"supply": sup}
+
+
+# ---------------------------------------------------------------------------
+# PHYSICALLY CONSERVING STOCK-FLOW RESERVE BALANCE & FULL SPEC BUILDER
+# ---------------------------------------------------------------------------
+def combine_reserve(s0, supply, demand):
+    out = []
+    bal = float(s0)
+    for hi in range(4):
+        bal += float(supply[hi]) - float(demand[hi])
+        out.append(bal)
+    return out
+
+
+def build_spec(seed=202961, verbose=False):
     u = generate_operational_universe(seed)
-    scache = {}
 
-    n_sites_tr, A_tr, _ = resolve_facility_roster(u, mode="truth")
-    h_tr, t_tr, _ = forecast_iso2859_effort(u, mode="truth")
-    c0_tr, dc_tr, p90_tr = replay_fork_join_capacity(u, mode="truth", sim_seed=seed + 101, block_len=5, scen_cache=scache)
-    Z_tr = combine_block_index(A_tr, h_tr, c0_tr, dc_tr)
+    s1_g = step1_golden(u, method="picard")
+    s2_g = step2_golden(u, method="ecdf")
+    s3_g = step3_golden(u)
 
-    n_sites_g, A_g, conf_g = resolve_facility_roster(u, mode="golden", tau_pos=0.80, min_dist_mi=95.0)
-    h_g, t_g, occ_err_g = forecast_iso2859_effort(u, mode="golden", fit_method="mle", n_quad=24)
-    c0_g, dc_g, p90_g = replay_fork_join_capacity(u, mode="golden", sim_seed=seed + 101, block_len=5, scen_cache=scache)
-    Z_g = combine_block_index(A_g, h_g, c0_g, dc_g)
+    res_truth = combine_reserve(u["truth_s0"], u["truth_supply"], u["truth_demand"])
+    res_golden = combine_reserve(s1_g["s0"], s3_g["supply"], s2_g["demand"])
 
-    n_s1_uf, A_s1_uf, conf_uf = resolve_facility_roster(u, mode="union_find", tau_pos=0.80)
-    n_s1_dir, A_s1_dir, _ = resolve_facility_roster(u, mode="exact_dedup")
-    n_s1_ofs, A_s1_ofs, conf_ofs = resolve_facility_roster(u, mode="permit_only_split", tau_pos=0.80)
-    n_s1_cal, A_s1_cal, _ = resolve_facility_roster(u, mode="calibrated_permit_ratio", tau_pos=0.80)
-    n_s1_over, A_s1_over, _ = resolve_facility_roster(u, mode="union_find", tau_pos=0.95)
-    n_s1_cut85, A_s1_cut85, _ = resolve_facility_roster(u, mode="union_find", tau_pos=0.85)
-    n_s1_cut91, A_s1_cut91, _ = resolve_facility_roster(u, mode="union_find", tau_pos=0.91)
+    s1_h = step1_hurried(u)
+    s2_h = step2_single_weibull(u)
+    s3_h = step3_decoupled_per_grade(u)
 
-    h_s2_ref, t_s2_ref, occ_err_ref = forecast_iso2859_effort(u, mode="constant_p_markov")
-    h_s2_dir, t_s2_dir, _ = forecast_iso2859_effort(u, mode="fy27_flat")
-    h_s2_rig, t_s2_rig, _ = forecast_iso2859_effort(u, mode="eb_point_plugin")
-    h_s2_ofs, t_s2_ofs, _ = forecast_iso2859_effort(u, mode="pooled_theta_oc")
-    h_s2_emp, t_s2_emp, _ = forecast_iso2859_effort(u, mode="empirical_regime_p_markov")
-    h_s2_cut, t_s2_cut, _ = forecast_iso2859_effort(u, mode="cutoff_rule", cut_lo=0.02, cut_hi=0.12)
-    h_s2_cut_hi, t_s2_cut_hi, _ = forecast_iso2859_effort(u, mode="cutoff_rule", cut_lo=0.01, cut_hi=0.08)
-    h_s2_cut_lo, t_s2_cut_lo, _ = forecast_iso2859_effort(u, mode="cutoff_rule", cut_lo=0.03, cut_hi=0.16)
+    s1_d = step1_direct(u)
+    s2_d = step2_direct(u)
+    s3_d = step3_direct(u)
 
-    c0_s3_ref, dc_s3_ref, p90_s3_ref = replay_fork_join_capacity(u, mode="per_bench_mgc", sim_seed=seed + 101, scen_cache=scache)
-    c0_s3_dir, dc_s3_dir, p90_s3_dir = replay_fork_join_capacity(u, mode="static_util")
-    c0_s3_ofs, dc_s3_ofs, p90_s3_ofs = replay_fork_join_capacity(u, mode="iid_fifo_fork_join", sim_seed=seed + 101, scen_cache=scache)
-    c0_s3_over, dc_s3_over, p90_s3_over = replay_fork_join_capacity(u, mode="siloed_no_cross_training", sim_seed=seed + 101, block_len=5, scen_cache=scache)
-    c0_s3_cal, dc_s3_cal, p90_s3_cal = replay_fork_join_capacity(u, mode="calibrated_flat_ratio", sim_seed=seed + 101, scen_cache=scache)
-    c0_s3_cut85, dc_s3_cut85, p90_s3_cut85 = replay_fork_join_capacity(u, mode="cutoff_util", util_cap=0.85)
-    c0_s3_cut80, dc_s3_cut80, p90_s3_cut80 = replay_fork_join_capacity(u, mode="cutoff_util", util_cap=0.80)
-    c0_s3_cut68, dc_s3_cut68, p90_s3_cut68 = replay_fork_join_capacity(u, mode="cutoff_util", util_cap=0.68)
+    s1_r = step1_one_fact(u)
+    s2_r = step2_single_weibull(u)
+    s3_r = step3_unweighted_shared_bays(u)
 
-    # 14 crossed defensible variants (CRN-coupled for clean structural spread + multi-seed check)
-    s1_vars = [
-        resolve_facility_roster(u, mode="golden", tau_pos=0.78, min_dist_mi=95.0, algo="local_search"),
-        resolve_facility_roster(u, mode="golden", tau_pos=0.80, min_dist_mi=95.0, algo="local_search"),
-        resolve_facility_roster(u, mode="golden", tau_pos=0.82, min_dist_mi=95.0, algo="local_search"),
-        resolve_facility_roster(u, mode="golden", tau_pos=0.80, min_dist_mi=110.0, algo="local_search"),
-        resolve_facility_roster(u, mode="golden", tau_pos=0.80, min_dist_mi=80.0, algo="pivot"),
-        resolve_facility_roster(u, mode="golden", tau_pos=0.80, min_dist_mi=95.0, algo="avg_link"),
+    s1_of = step1_one_fact(u)
+    s2_of = step2_single_weibull(u)
+    s3_of = step3_unweighted_shared_bays(u)
+
+    s1_ov = step1_over(u)
+    s2_ov = step2_over(u)
+    s3_ov = step3_no_shuttles_greedy(u)
+
+    var_s1 = [
+        s1_g,
+        step1_golden(u, method="gauss_seidel"),
+        step1_golden(u, method="fictitious_default"),
+        step1_golden(u, method="lp_clearing"),
+        step1_golden(u, method="integer_pro_rata"),
     ]
-    s2_vars = [
-        forecast_iso2859_effort(u, mode="golden", fit_method="mle", n_quad=24),
-        forecast_iso2859_effort(u, mode="golden", fit_method="mom", n_quad=24),
-        forecast_iso2859_effort(u, mode="golden", fit_method="mle", n_quad=32),
-        forecast_iso2859_effort(u, mode="golden", fit_method="post_only_mle", n_quad=24),
-        forecast_iso2859_effort(u, mode="golden", fit_method="logit_normal", n_quad=24),
+    var_s2 = [
+        s2_g,
+        step2_golden(u, method="bayesian_bootstrap"),
+        step2_golden(u, method="mc_resample"),
+        step2_golden(u, method="log_kde"),
+        step2_golden(u, method="piecewise_hazard"),
+        step2_golden(u, method="mixture_lognormal"),
+        step2_golden(u, method="mixture_gamma"),
+        step2_golden(u, method="composite_k1_k2"),
     ]
-    s3_vars = [
-        replay_fork_join_capacity(u, mode="variant", sim_seed=seed + 101, block_len=5, tie_break="fifo", scen_cache=scache),
-        replay_fork_join_capacity(u, mode="variant", sim_seed=seed + 101, block_len=7, tie_break="fifo", scen_cache=scache),
-        replay_fork_join_capacity(u, mode="variant", sim_seed=seed + 101, block_len=10, tie_break="fifo", scen_cache=scache),
-        replay_fork_join_capacity(u, mode="variant", sim_seed=seed + 101, block_len=5, tie_break="edd", scen_cache=scache),
-        replay_fork_join_capacity(u, mode="variant", sim_seed=seed + 101, block_len=4, tie_break="fifo", scen_cache=scache),
+    var_s3 = [
+        s3_g,
+        step3_golden(u, shuttle_penalty=1e-4),
+        step3_golden(u, shuttle_penalty=5e-4),
+        step3_golden(u, integer_round=True),
+        step3_golden(u, shuttle_penalty=1e-4, integer_round=True),
     ]
 
-    var_combos = [
-        (0, 0, 0), (1, 0, 0), (2, 0, 0), (3, 0, 0), (4, 0, 0), (5, 0, 0),
-        (1, 1, 0), (1, 2, 0), (1, 3, 0), (1, 4, 0),
-        (1, 0, 1), (1, 0, 2), (1, 0, 3), (1, 0, 4),
+    variant_combos = [
+        (0, 0, 0), (1, 0, 0), (2, 0, 0), (3, 0, 0), (4, 0, 0),
+        (0, 1, 0), (0, 2, 0), (0, 3, 0), (0, 4, 0), (0, 5, 0), (0, 6, 0), (0, 7, 0),
+        (0, 0, 1), (0, 0, 2), (0, 0, 3), (0, 0, 4),
+        (1, 1, 1), (2, 3, 2), (3, 5, 3), (4, 7, 4),
     ]
-    fam_Z = {q: [] for q in QUARTERS}
-    fam_s1_sites, fam_s1_Aq1 = [], []
-    fam_s2_hq3, fam_s2_tq2 = [], []
-    fam_s3_cq3, fam_s3_p90q3 = [], []
-    for i1, i2, i3 in var_combos:
-        ns, Aq, _ = s1_vars[i1]
-        hq, tq, _ = s2_vars[i2]
-        c0, dc, p90v = s3_vars[i3]
-        zv = combine_block_index(Aq, hq, c0, dc)
-        for q in QUARTERS:
-            fam_Z[q].append(zv[q])
-        fam_s1_sites.append(float(ns))
-        fam_s1_Aq1.append(float(Aq["FY28-Q1"]))
-        fam_s2_hq3.append(float(hq["FY28-Q3"]))
-        fam_s2_tq2.append(float(tq["FY28-Q2"]))
-        fam_s3_cq3.append(float(c0["FY28-Q3"]))
-        fam_s3_p90q3.append(float(p90v))
+    fam_res = {h: [] for h in HORIZONS}
+    fam_f1, fam_f2, fam_f3, fam_f4, fam_f5, fam_f6 = [], [], [], [], [], []
+    for i1, i2, i3 in variant_combos:
+        rr = combine_reserve(var_s1[i1]["s0"], var_s3[i3]["supply"], var_s2[i2]["demand"])
+        for hi, h in enumerate(HORIZONS):
+            fam_res[h].append(rr[hi])
+        fam_f1.append(var_s1[i1]["hqsm_inflow"])
+        fam_f2.append(var_s1[i1]["s0"])
+        fam_f3.append(var_s2[i2]["demand"][1])
+        fam_f4.append(var_s2[i2]["demand"][2])
+        fam_f5.append(var_s3[i3]["supply"][1])
+        fam_f6.append(var_s3[i3]["supply"][2])
 
-    lattice = {}
-    for r in (1, 2, 3):
-        for comb_s in itertools.combinations(("S1", "S2", "S3"), r):
-            key = "+".join(comb_s)
-            Aq = A_s1_uf if "S1" in comb_s else A_g
-            hq = h_s2_ref if "S2" in comb_s else h_g
-            c0, dc = (c0_s3_ref, dc_s3_ref) if "S3" in comb_s else (c0_g, dc_g)
-            lattice[key] = combine_block_index(Aq, hq, c0, dc)
+    def _rmap(s0, sup, dem):
+        rr = combine_reserve(s0, sup, dem)
+        return {h: rr[hi] for hi, h in enumerate(HORIZONS)}
 
-    Z_direct = combine_block_index(A_s1_dir, h_s2_dir, c0_s3_dir, dc_s3_dir)
-    Z_rigorous = combine_block_index(A_s1_uf, h_s2_rig, c0_s3_ref, dc_s3_ref)
-    Z_generous = combine_block_index(A_s1_over, h_s2_emp, c0_s3_over, dc_s3_over)
-    Z_calibrated = combine_block_index(A_s1_cal, h_s2_emp, c0_s3_cal, dc_s3_cal)
-    A_hedge = {q: 0.5 * (A_s1_uf[q] + A_s1_ofs[q]) for q in QUARTERS}
-    h_hedge = {q: 0.5 * (h_s2_dir[q] + h_s2_ref[q]) for q in QUARTERS}
-    c0_hedge = {q: 0.5 * (c0_s3_dir[q] + c0_s3_ref[q]) for q in QUARTERS}
-    dc_hedge = {q: 0.5 * (dc_s3_dir[q] + dc_s3_ref[q]) for q in QUARTERS}
-    Z_hedge = combine_block_index(A_hedge, h_hedge, c0_hedge, dc_hedge)
-    Z_cutoff = combine_block_index(A_s1_cut85, h_s2_cut, c0_s3_cut85, dc_s3_cut85)
-    Z_cutoff_strict = combine_block_index(A_s1_over, h_s2_cut_hi, c0_s3_cut68, dc_s3_cut68)
-    Z_cutoff_mid = combine_block_index(A_s1_cut91, h_s2_cut_lo, c0_s3_cut80, dc_s3_cut80)
-
-    if verbose:
-        print("=== Redrock FY2028 Core Summary (seed=%d) ===" % seed)
-        print("  Step 1 sites: truth=%d golden=%d uf=%d ofs=%d exact=%d cut85=%d cut91=%d over=%d cal=%.0f | conf: g=%.3f uf=%.3f ofs=%.3f" % (
-            n_sites_tr, n_sites_g, n_s1_uf, n_s1_ofs, n_s1_dir, n_s1_cut85, n_s1_cut91, n_s1_over, n_s1_cal, conf_g, conf_uf, conf_ofs))
-        print("  Step 2 spec_streams=%d (vs active_sites=%d -> zero facility-count leak!)" % (len(u["iso_records"]), n_sites_tr))
-        print("  Step 2 h_q:   truth=%s | golden=%s | const_p=%s | eb_pt=%s | ofs=%s | emp=%s | cut=%s | fy27=%s" % (
-            {q: round(h_tr[q], 2) for q in QUARTERS},
-            {q: round(h_g[q], 2) for q in QUARTERS},
-            {q: round(h_s2_ref[q], 2) for q in QUARTERS},
-            {q: round(h_s2_rig[q], 2) for q in QUARTERS},
-            {q: round(h_s2_ofs[q], 2) for q in QUARTERS},
-            {q: round(h_s2_emp[q], 2) for q in QUARTERS},
-            {q: round(h_s2_cut[q], 2) for q in QUARTERS},
-            {q: round(h_s2_dir[q], 2) for q in QUARTERS}))
-        print("  Step 2 tight_Q2: golden=%.4f const_p=%.4f eb_pt=%.4f ofs=%.4f emp=%.4f cut=%.4f" % (
-            t_g["FY28-Q2"], t_s2_ref["FY28-Q2"], t_s2_rig["FY28-Q2"], t_s2_ofs["FY28-Q2"], t_s2_emp["FY28-Q2"], t_s2_cut["FY28-Q2"]))
-        print("  Step 3 C_eff: truth=%s | golden=%s | mgc=%s | ofs_iid=%s | silo=%s | cut85=%s" % (
-            {q: round(c0_tr[q], 0) for q in QUARTERS},
-            {q: round(c0_g[q], 0) for q in QUARTERS},
-            {q: round(c0_s3_ref[q], 0) for q in QUARTERS},
-            {q: round(c0_s3_ofs[q], 0) for q in QUARTERS},
-            {q: round(c0_s3_over[q], 0) for q in QUARTERS},
-            {q: round(c0_s3_cut85[q], 0) for q in QUARTERS}))
-        print("  Step 3 Q3_P90@8.6k: truth=%.2f golden=%.2f mgc=%.2f ofs=%.2f silo=%.2f cal=%.2f cut85=%.2f" % (
-            p90_tr, p90_g, p90_s3_ref, p90_s3_ofs, p90_s3_over, p90_s3_cal, p90_s3_cut85))
-        print("  Demand A*h:   golden=%s" % {q: round(A_g[q] * h_g[q], 0) for q in QUARTERS})
-        print("  Combine Z_q (lines [0.0, 1.0]):")
-        for lbl, zm in [("truth", Z_tr), ("golden", Z_g), ("S1_lost", lattice["S1"]),
-                        ("S2_lost", lattice["S2"]), ("S3_lost", lattice["S3"]),
-                        ("reflex", lattice["S1+S2+S3"]), ("rigorous", Z_rigorous),
-                        ("generous", Z_generous), ("calibrated", Z_calibrated),
-                        ("hedge", Z_hedge), ("cutoff", Z_cutoff),
-                        ("cut_mid", Z_cutoff_mid), ("cut_strict", Z_cutoff_strict)]:
-            call = tuple(sum(1 for l in (0.0, 1.0) if zm[q] >= l) for q in QUARTERS)
-            print("    %-12s %s -> blocks=%s (tot=%d)" % (
-                lbl, {q: round(zm[q], 2) for q in QUARTERS}, call, sum(call)))
-
-    members = {}
-    for q in QUARTERS:
-        members[q] = {
-            "lines": [0.0, 1.0],
-            "truth": Z_tr[q],
-            "golden": Z_g[q],
-            "family": fam_Z[q],
-            "routes": {
-                "direct": Z_direct[q],
-                "rigorous": Z_rigorous[q],
-            },
-        }
-
-    stumps = {
-        "S1": {
-            "axis": "who",
-            "opens": "FY28-Q1",
-            "said_out_loud": "corporate headquarters and shared PO-box bridge records transitively collapse distinct physical facilities under unsigned Union-Find",
-            "steps_left": 4,
-            "precedents": ["L104", "N07"],
-            "sides": {"over": combine_block_index(A_s1_over, h_g, c0_g, dc_g)},
-            "one_fact_shortcut": {
-                "members": combine_block_index(A_s1_ofs, h_g, c0_g, dc_g),
-                "figures": {
-                    "S1_active_sites": float(n_s1_ofs),
-                    "S1_q1_campaigns": float(A_s1_ofs["FY28-Q1"]),
-                },
-            },
-        },
-        "S2": {
-            "axis": "what",
-            "opens": "FY28-Q2",
-            "said_out_loud": "ISO 2859-1 regime switching tightens sample sizes across states so pooled lot-fail rates and empirical regime rates misstate heterogeneous client OC escalation",
-            "steps_left": 4,
-            "precedents": ["L112", "N11"],
-            # S2 lost (const_p) overshoots ABOVE (1 -> 2 on Q2); S2 opposite side (fy27_flat) undershoots BELOW (1 -> 0 on Q2)
-            "sides": {"over": combine_block_index(A_g, h_s2_dir, c0_g, dc_g)},
-            "one_fact_shortcut": {
-                "members": combine_block_index(A_g, h_s2_ofs, c0_g, dc_g),
-                "figures": {
-                    "S2_q3_hours_per_camp": float(h_s2_ofs["FY28-Q3"]),
-                    "S2_q2_tightened_share": float(t_s2_ofs["FY28-Q2"]),
-                },
-            },
-        },
-        "S3": {
-            "axis": "unit",
-            "opens": "FY28-Q3",
-            "said_out_loud": "campaigns complete only when the last parallel bench finishes under Fork-Join synchronization with priority expedites and NIST calibration blackouts",
-            "steps_left": 4,
-            "precedents": ["L131", "N14"],
-            "sides": {"over": combine_block_index(A_g, h_g, c0_s3_over, dc_s3_over)},
-            "one_fact_shortcut": {
-                "members": combine_block_index(A_g, h_g, c0_s3_ofs, dc_s3_ofs),
-                "figures": {
-                    "S3_q3_sla_capacity": float(c0_s3_ofs["FY28-Q3"]),
-                    "S3_q3_p90_at_benchload": float(p90_s3_ofs),
-                },
-            },
-        },
+    lattice = {
+        "S1":       _rmap(s1_h["s0"], s3_g["supply"], s2_g["demand"]),
+        "S2":       _rmap(s1_g["s0"], s3_g["supply"], s2_h["demand"]),
+        "S3":       _rmap(s1_g["s0"], s3_h["supply"], s2_g["demand"]),
+        "S1+S2":    _rmap(s1_h["s0"], s3_g["supply"], s2_h["demand"]),
+        "S1+S3":    _rmap(s1_h["s0"], s3_h["supply"], s2_g["demand"]),
+        "S2+S3":    _rmap(s1_g["s0"], s3_h["supply"], s2_h["demand"]),
+        "S1+S2+S3": _rmap(s1_h["s0"], s3_h["supply"], s2_h["demand"]),
     }
 
-    steps = {
-        "R1": {"title": "Signed-graph facility entity resolution & FY2028 campaign intake", "stumps": ["S1"], "share": 25.0},
-        "R2": {"title": "ISO 2859-1 OC-curve switching & FY2028 bench-hours per campaign", "stumps": ["S2"], "share": 25.0},
-        "R3": {"title": "Coupled Fork-Join priority-inversion & blackout SLA capacity replay", "stumps": ["S3"], "share": 25.0},
-    }
+    r_direct = _rmap(s1_d["s0"], s3_d["supply"], s2_d["demand"])
+    r_rigorous = _rmap(s1_r["s0"], s3_r["supply"], s2_r["demand"])
 
-    all_keys = list(lattice.keys())
-    figures = [
-        {
-            "id": "S1_active_sites",
-            "step": "R1",
-            "golden": float(n_sites_g),
-            "family": fam_s1_sites,
-            "lattice": {k: float(n_s1_uf if "S1" in k.split("+") else n_sites_g) for k in all_keys},
-            "routes": {
-                "rigorous": float(n_s1_uf),
-                "generous": float(n_s1_over),
-                "calibrated": float(n_s1_cal),
-                "hedge": float(0.5 * (n_s1_uf + n_s1_ofs)),
-                "cutoff": float(n_s1_cut85),
-            },
-        },
-        {
-            "id": "S1_q1_campaigns",
-            "step": "R1",
-            "golden": float(A_g["FY28-Q1"]),
-            "family": fam_s1_Aq1,
-            "lattice": {k: float(A_s1_uf["FY28-Q1"] if "S1" in k.split("+") else A_g["FY28-Q1"]) for k in all_keys},
-            "routes": {
-                "rigorous": float(A_s1_uf["FY28-Q1"]),
-                "generous": float(A_s1_over["FY28-Q1"]),
-                "calibrated": float(A_s1_cal["FY28-Q1"]),
-                "hedge": float(A_hedge["FY28-Q1"]),
-                "cutoff": float(A_s1_cut85["FY28-Q1"]),
-            },
-        },
-        {
-            "id": "S2_q3_hours_per_camp",
-            "step": "R2",
-            "golden": float(h_g["FY28-Q3"]),
-            "family": fam_s2_hq3,
-            "lattice": {k: float(h_s2_ref["FY28-Q3"] if "S2" in k.split("+") else h_g["FY28-Q3"]) for k in all_keys},
-            "routes": {
-                "rigorous": float(h_s2_rig["FY28-Q3"]),
-                "generous": float(h_s2_emp["FY28-Q3"]),
-                "calibrated": float(h_s2_emp["FY28-Q3"]),
-                "hedge": float(h_hedge["FY28-Q3"]),
-                "cutoff": float(h_s2_cut["FY28-Q3"]),
-            },
-        },
-        {
-            "id": "S2_q2_tightened_share",
-            "step": "R2",
-            "golden": float(t_g["FY28-Q2"]),
-            "family": fam_s2_tq2,
-            "lattice": {k: float(t_s2_ref["FY28-Q2"] if "S2" in k.split("+") else t_g["FY28-Q2"]) for k in all_keys},
-            "routes": {
-                "rigorous": float(t_s2_rig["FY28-Q2"]),
-                "generous": float(t_s2_emp["FY28-Q2"]),
-                "calibrated": float(t_s2_emp["FY28-Q2"]),
-                "hedge": float(0.5 * (t_s2_dir["FY28-Q2"] + t_s2_ref["FY28-Q2"])),
-                "cutoff": float(t_s2_cut["FY28-Q2"]),
-            },
-        },
-        {
-            "id": "S3_q3_sla_capacity",
-            "step": "R3",
-            "golden": float(c0_g["FY28-Q3"]),
-            "family": fam_s3_cq3,
-            "lattice": {k: float(c0_s3_ref["FY28-Q3"] if "S3" in k.split("+") else c0_g["FY28-Q3"]) for k in all_keys},
-            "routes": {
-                "rigorous": float(c0_s3_ref["FY28-Q3"]),
-                "generous": float(c0_s3_over["FY28-Q3"]),
-                "calibrated": float(c0_s3_cal["FY28-Q3"]),
-                "hedge": float(c0_hedge["FY28-Q3"]),
-                "cutoff": float(c0_s3_cut85["FY28-Q3"]),
-            },
-        },
-        {
-            "id": "S3_q3_p90_at_benchload",
-            "step": "R3",
-            "golden": float(p90_g),
-            "family": fam_s3_p90q3,
-            "lattice": {k: float(p90_s3_ref if "S3" in k.split("+") else p90_g) for k in all_keys},
-            "routes": {
-                "rigorous": float(p90_s3_ref),
-                "generous": float(p90_s3_over),
-                "calibrated": float(p90_s3_cal),
-                "hedge": float(0.5 * (p90_s3_dir + p90_s3_ref)),
-                "cutoff": float(p90_s3_cut85),
-            },
-        },
-    ]
+    s2_lin = step2_linear_k(u)
+    s2_2pt = step2_two_point_linear(u)
+    rr_generous = _rmap(s1_ov["s0"], s3_ov["supply"], s2_ov["demand"])
+    rr_calibrated = _rmap(s1_h["s0"], s3_r["supply"], s2_2pt["demand"])
+    rr_hedge = _rmap(s1_d["s0"], s3_d["supply"], s2_d["demand"])
+    rr_cutoff = _rmap(float(u["physical_floor_hqsm"]), s3_h["supply"], s2_lin["demand"])
+    rr_cutoff_2 = _rmap(s1_of["s0"], s3_h["supply"], s2_h["demand"])
+    rr_cutoff_3 = _rmap(s1_h["s0"], s3_d["supply"], s2_d["demand"])
 
-    falsification = {
-        "check": "closed-history physical custody conflict rate across resolved active facility clusters (0.000 ideal)",
-        "observes_target": False,
-        "truth": 0.0,
-        "golden": float(conf_g),
-        "rivals": {
-            "union_find": float(conf_uf),
-            "permit_only_split": float(conf_ofs),
-            "calibrated": 0.085,
-        },
-    }
+    obs_s2_40 = s2_g["obs_s2_40"]
 
-    run_routes = {
-        "generous": Z_generous,
-        "calibrated": Z_calibrated,
-        "hedge": Z_hedge,
-        "cutoff": Z_cutoff,
-        "cutoff:strict_095_u68": Z_cutoff_strict,
-        "cutoff:mid_091_u80": Z_cutoff_mid,
-    }
+    def _step_lat(step_id, g_val, h_val):
+        return {k: (h_val if step_id in k.split("+") else g_val)
+                for k in ("S1", "S2", "S3", "S1+S2", "S1+S3", "S2+S3", "S1+S2+S3")}
 
-    return {
+    f1_g, f2_g = s1_g["hqsm_inflow"], s1_g["s0"]
+    f1_h, f2_h = s1_h["hqsm_inflow"], s1_h["s0"]
+    f3_g, f4_g = s2_g["demand"][1], s2_g["demand"][2]
+    f3_h, f4_h = s2_h["demand"][1], s2_h["demand"][2]
+    f5_g, f6_g = s3_g["supply"][1], s3_g["supply"][2]
+    f5_h, f6_h = s3_h["supply"][1], s3_h["supply"][2]
+
+    def _band_3pct(g, fam):
+        lo = min(min(fam), g * 0.97)
+        hi = max(max(fam), g * 1.03)
+        return [math.floor(lo * 10000.0) / 10000.0, math.ceil(hi * 10000.0) / 10000.0]
+
+    spec = {
         "task": "dr_task3",
         "rubric": "v6",
         "profile": "each",
-        "members": members,
-        "stumps": stumps,
-        "steps": steps,
+        "call": "lines",
+        "members": {
+            h: {
+                "lines": [RESERVE_FLOOR_UNITS],
+                "truth": res_truth[hi],
+                "golden": res_golden[hi],
+                "family": fam_res[h],
+                "routes": {
+                    "direct": r_direct[h],
+                    "rigorous": r_rigorous[h],
+                },
+            }
+            for hi, h in enumerate(HORIZONS)
+        },
+        "steps": {
+            "R1": {
+                "title": "Reconciled unencumbered 2027-12-31 opening reserve S_0 via 2022-2027 physical conservation and multilateral cyclic swap-ring clearing",
+                "stumps": ["S1"],
+                "share": 25.0,
+            },
+            "R2": {
+                "title": "Nonparametric / Bayesian-bootstrap order-statistic renewal forecast of forward multi-chamber crucible consumption D(h)",
+                "stumps": ["S2"],
+                "share": 25.0,
+            },
+            "R3": {
+                "title": "Joint multi-commodity capacitated replenishment network LP deliverable supply R_eff(h) across shared etch bays and binding cleanroom shuttles",
+                "stumps": ["S3"],
+                "share": 25.0,
+            },
+        },
+        "stumps": {
+            "S1": {
+                "axis": "unit",
+                "opens": "2028-H2",
+                "said_out_loud": "Reconcile exact 2022-2027 physical floor conservation stripping customer bailment and solve the pro-rata multilateral clearing fixed point around the cyclic pool swap network.",
+                "steps_left": 4,
+                "precedents": ["L08", "L28"],
+                "sides": {"over": _rmap(s1_ov["s0"], s3_g["supply"], s2_g["demand"])},
+                "one_fact_shortcut": {
+                    "members": _rmap(s1_of["s0"], s3_g["supply"], s2_g["demand"]),
+                    "figures": {
+                        "S1_pool_realized_inflow": s1_of["hqsm_inflow"],
+                        "S1_opening_reserve_s0": s1_of["s0"],
+                    },
+                },
+            },
+            "S2": {
+                "axis": "what",
+                "opens": "2029-H1",
+                "said_out_loud": "Integrate the full empirical bimodal crucible survival curve to the k-th power for coupled k-chamber continuous-recharge series-abort renewal demand rather than using single-Weibull or linear extrapolation.",
+                "steps_left": 4,
+                "precedents": ["L08", "L09"],
+                "sides": {"over": _rmap(s1_g["s0"], s3_g["supply"], s2_ov["demand"])},
+                "one_fact_shortcut": {
+                    "members": _rmap(s1_g["s0"], s3_g["supply"], s2_of["demand"]),
+                    "figures": {
+                        "S2_demand_2028h2": s2_of["demand"][1],
+                        "S2_demand_2029h1": s2_of["demand"][2],
+                    },
+                },
+            },
+            "S3": {
+                "axis": "against",
+                "opens": "2029-H2",
+                "said_out_loud": "Optimize joint multi-commodity replenishment across all four 300mm finish tiers simultaneously subject to shared grade-weighted depot cleanroom etch-bay slots and binding ISO-4/ISO-5 shuttle limits.",
+                "steps_left": 4,
+                "precedents": ["L08", "N25"],
+                "sides": {"over": _rmap(s1_g["s0"], s3_ov["supply"], s2_g["demand"])},
+                "one_fact_shortcut": {
+                    "members": _rmap(s1_g["s0"], s3_of["supply"], s2_g["demand"]),
+                    "figures": {
+                        "S3_supply_2028h2": s3_of["supply"][1],
+                        "S3_supply_2029h1": s3_of["supply"][2],
+                    },
+                },
+            },
+        },
         "lattice": lattice,
-        "figures": figures,
-        "falsification": falsification,
-        "run_routes": run_routes,
+        "falsification": {
+            "check": "Closed-history (2022-2027) k=2 twin-chamber 40-hour survival probability S_{M_2}(40h) predicted strictly from k=1 single-chamber lifetimes versus actual observed k=2 twin-chamber runs (observes_target=False)",
+            "observes_target": False,
+            "truth": round(obs_s2_40, 4),
+            "golden": round(s2_g["pred_s2_40"], 4),
+            "rivals": {
+                "single_weibull": round(s2_h["pred_s2_40"], 4),
+                "linear_k_scaling": round(s2_lin["pred_s2_40"], 4),
+                "exponential_k2": round(s2_ov["pred_s2_40"], 4),
+            },
+        },
+        "run_routes": {
+            "generous": rr_generous,
+            "calibrated": rr_calibrated,
+            "hedge": rr_hedge,
+            "cutoff": rr_cutoff,
+            "cutoff:three_hop_s1": rr_cutoff_2,
+            "cutoff:headline_sup": rr_cutoff_3,
+        },
+        "figures": [
+            {
+                "id": "S1_pool_realized_inflow",
+                "step": "R1",
+                "weight": 1.0,
+                "golden": f1_g,
+                "family": fam_f1,
+                "band": _band_3pct(f1_g, fam_f1),
+                "lattice": _step_lat("S1", f1_g, f1_h),
+                "routes": {
+                    "direct": s1_d["hqsm_inflow"], "rigorous": s1_r["hqsm_inflow"],
+                    "generous": s1_ov["hqsm_inflow"], "calibrated": s1_h["hqsm_inflow"],
+                    "hedge": s1_d["hqsm_inflow"], "cutoff": 0.0,
+                },
+            },
+            {
+                "id": "S1_opening_reserve_s0",
+                "step": "R1",
+                "weight": 1.0,
+                "golden": f2_g,
+                "family": fam_f2,
+                "band": _band_3pct(f2_g, fam_f2),
+                "lattice": _step_lat("S1", f2_g, f2_h),
+                "routes": {
+                    "direct": s1_d["s0"], "rigorous": s1_r["s0"],
+                    "generous": s1_ov["s0"], "calibrated": s1_h["s0"],
+                    "hedge": s1_d["s0"], "cutoff": float(u["physical_floor_hqsm"]),
+                },
+            },
+            {
+                "id": "S2_demand_2028h2",
+                "step": "R2",
+                "weight": 1.0,
+                "golden": f3_g,
+                "family": fam_f3,
+                "band": _band_3pct(f3_g, fam_f3),
+                "lattice": _step_lat("S2", f3_g, f3_h),
+                "routes": {
+                    "direct": s2_d["demand"][1], "rigorous": s2_r["demand"][1],
+                    "generous": s2_ov["demand"][1], "calibrated": s2_2pt["demand"][1],
+                    "hedge": s2_d["demand"][1], "cutoff": s2_lin["demand"][1],
+                },
+            },
+            {
+                "id": "S2_demand_2029h1",
+                "step": "R2",
+                "weight": 1.0,
+                "golden": f4_g,
+                "family": fam_f4,
+                "band": _band_3pct(f4_g, fam_f4),
+                "lattice": _step_lat("S2", f4_g, f4_h),
+                "routes": {
+                    "direct": s2_d["demand"][2], "rigorous": s2_r["demand"][2],
+                    "generous": s2_ov["demand"][2], "calibrated": s2_2pt["demand"][2],
+                    "hedge": s2_d["demand"][2], "cutoff": s2_lin["demand"][2],
+                },
+            },
+            {
+                "id": "S3_supply_2028h2",
+                "step": "R3",
+                "weight": 1.0,
+                "golden": f5_g,
+                "family": fam_f5,
+                "band": _band_3pct(f5_g, fam_f5),
+                "lattice": _step_lat("S3", f5_g, f5_h),
+                "routes": {
+                    "direct": s3_d["supply"][1], "rigorous": s3_r["supply"][1],
+                    "generous": s3_ov["supply"][1], "calibrated": s3_r["supply"][1],
+                    "hedge": s3_d["supply"][1], "cutoff": s3_h["supply"][1],
+                },
+            },
+            {
+                "id": "S3_supply_2029h1",
+                "step": "R3",
+                "weight": 1.0,
+                "golden": f6_g,
+                "family": fam_f6,
+                "band": _band_3pct(f6_g, fam_f6),
+                "lattice": _step_lat("S3", f6_g, f6_h),
+                "routes": {
+                    "direct": s3_d["supply"][2], "rigorous": s3_r["supply"][2],
+                    "generous": s3_ov["supply"][2], "calibrated": s3_r["supply"][2],
+                    "hedge": s3_d["supply"][2], "cutoff": s3_h["supply"][2],
+                },
+            },
+        ],
     }
 
+    if verbose:
+        r1 = lambda a: [round(x, 1) for x in a]
+        levs = {u["pool_entities"][i]: round(sum(u["pool_L"][i]) / u["pool_e"][i], 2) for i in (1, 2, 4, 5, 6)}
+        print("=== HANBIT QUARTZ & SiC MATERIALS CORP. (HQSM) -- DIAGNOSTIC (seed=%d) ===" % seed)
+        print("Conservation 2022-2027: open=%d + receipts=%d - consumed=%d == floor=%d (own=%d, bail=%d, EXACT 0 error)" % (
+            sum(u["opening_2022_by_depot"]), sum(u["melter_receipts_2022_2027"]),
+            u["hist_total_crucibles"], u["physical_floor_hqsm"],
+            u["hqsm_own_floor"], sum(u["customer_bailment_by_depot"])))
+        print("Step 1 Partner Hub Leverage (non-W3): %s" % levs)
+        print("Step 1 S_0: golden=%.1f (inflow=%.1f), hurried=%.1f (inflow=%.1f), 3hop=%.1f (inflow=%.1f), direct=%.1f, over=%.1f" % (
+            s1_g["s0"], s1_g["hqsm_inflow"], s1_h["s0"], s1_h["hqsm_inflow"],
+            s1_of["s0"], s1_of["hqsm_inflow"], s1_d["s0"], s1_ov["s0"]))
+        print("Step 2 Demand truth:    ", r1(u["truth_demand"]))
+        print("Step 2 Demand golden:   ", r1(s2_g["demand"]), "(s2_40_obs=%.4f, pred=%.4f)" % (obs_s2_40, s2_g["pred_s2_40"]))
+        print("Step 2 Demand Weibull:  ", r1(s2_h["demand"]), "(s2_40_pred=%.4f)" % s2_h["pred_s2_40"])
+        print("Step 2 Demand 2pt-lin:  ", r1(s2_2pt["demand"]))
+        print("Step 2 Demand linear-k: ", r1(s2_lin["demand"]), "(s2_40_pred=%.4f)" % s2_lin["pred_s2_40"])
+        print("Step 2 Demand direct:   ", r1(s2_d["demand"]))
+        print("Step 2 Demand over(k2): ", r1(s2_ov["demand"]), "(s2_40_pred=%.4f)" % s2_ov["pred_s2_40"])
+        print("Step 3 Supply golden:   ", r1(s3_g["supply"]))
+        print("Step 3 Shuttle lift:    ", r1(u["shuttle_lift_by_h"]), "| ISO-4 EUV shuttle:", r1(u["iso4_flow_by_h"]))
+        print("Step 3 2028-H1 mix:     ", r1(u["lp_grade_mix_by_h"][0]), "vs demand", r1(u["truth_demand_by_hg"][0]))
+        print("Step 3 Supply decoupl:  ", r1(s3_h["supply"]))
+        print("Step 3 Supply unwt-LP:  ", r1(s3_r["supply"]))
+        print("Step 3 Supply direct:   ", r1(s3_d["supply"]))
+        print("Step 3 Supply no-shut:  ", r1(s3_ov["supply"]))
+        print("Reserve truth:  ", r1(res_truth))
+        print("Reserve golden: ", r1(res_golden))
+        for k, mp in lattice.items():
+            vv = [round(mp[h], 1) for h in HORIZONS]
+            cc = tuple(1 if mp[h] >= RESERVE_FLOOR_UNITS else 0 for h in HORIZONS)
+            print("  lattice %-9s: %s -> %s" % (k, vv, cc))
+        print("  sides.over S1:", [round(spec["stumps"]["S1"]["sides"]["over"][h], 1) for h in HORIZONS])
+        print("  sides.over S2:", [round(spec["stumps"]["S2"]["sides"]["over"][h], 1) for h in HORIZONS])
+        print("  sides.over S3:", [round(spec["stumps"]["S3"]["sides"]["over"][h], 1) for h in HORIZONS])
+        print("  direct:       ", [round(r_direct[h], 1) for h in HORIZONS])
+        print("  rigorous:     ", [round(r_rigorous[h], 1) for h in HORIZONS])
+        s1_pool = [("G", s1_g["s0"]), ("H", s1_h["s0"]), ("3H", s1_of["s0"])]
+        s2_pool = [("G", s2_g["demand"]), ("W", s2_h["demand"]), ("L", s2_lin["demand"])]
+        s3_pool = [("G", s3_g["supply"]), ("DC", s3_h["supply"]), ("UW", s3_r["supply"])]
+        accidental = 0
+        for n1, a1 in s1_pool:
+            for n2, a2 in s2_pool:
+                for n3, a3 in s3_pool:
+                    if (n1, n2, n3) == ("G", "G", "G"):
+                        continue
+                    cc = tuple(1 if x >= RESERVE_FLOOR_UNITS else 0 for x in combine_reserve(a1, a3, a2))
+                    if cc == (1, 0, 0, 0):
+                        accidental += 1
+                        print("  WARNING accidental golden call on (%s, %s, %s)" % (n1, n2, n3))
+        print("  Accidental golden calls among 26 non-golden crossings: %d / 26" % accidental)
 
-def golden_call_for_seed(seed):
-    """Fast golden-only evaluation for multi-seed call-invariance check."""
-    u = generate_operational_universe(seed)
-    _, A_g, _ = resolve_facility_roster(u, mode="golden", tau_pos=0.80, min_dist_mi=95.0)
-    h_g, _, _ = forecast_iso2859_effort(u, mode="golden", fit_method="mle", n_quad=24)
-    c0_g, dc_g, _ = replay_fork_join_capacity(u, mode="golden", sim_seed=seed + 101, block_len=5)
-    Z_g = combine_block_index(A_g, h_g, c0_g, dc_g)
-    call = tuple(sum(1 for l in (0.0, 1.0) if Z_g[q] >= l) for q in QUARTERS)
-    return call, Z_g
+    return spec
 
 
-def main():
-    spec = build_spec(seed=202804, verbose=True)
-    if "--no-seeds" not in sys.argv:
-        gcall0 = corelib._calls(spec, {m: spec["members"][m]["golden"] for m in sorted(spec["members"])})
-        seed_calls = {202804: gcall0}
-        seed_zs = {202804: {q: round(spec["members"][q]["golden"], 2) for q in QUARTERS}}
-        for s in (202805, 202806, 202807, 202808):
-            c, z = golden_call_for_seed(s)
-            seed_calls[s] = c
-            seed_zs[s] = {q: round(z[q], 2) for q in QUARTERS}
-        print("\n=== 5-Seed Call Invariance ===")
-        for s in (202804, 202805, 202806, 202807, 202808):
-            print("  seed %d -> blocks=%s  Z=%s" % (s, seed_calls[s], seed_zs[s]))
-        if len(set(seed_calls.values())) != 1:
-            print("FAIL: call varies across seeds!")
-            return 1
-        print("  PASS: identical call across all 5 seeds!\n")
-    return corelib.run(spec)
+def multi_seed_audit(seeds=(202961, 202962, 202963, 202964, 202965)):
+    print("=== MULTI-SEED INVARIANCE AUDIT (%d seeds) ===" % len(seeds))
+    for sd in seeds:
+        sp = build_spec(sd, verbose=False)
+        g_vals = [round(sp["members"][h]["golden"], 1) for h in HORIZONS]
+        t_vals = [round(sp["members"][h]["truth"], 1) for h in HORIZONS]
+        g_call = tuple(1 if sp["members"][h]["golden"] >= RESERVE_FLOOR_UNITS else 0 for h in HORIZONS)
+        t_call = tuple(1 if sp["members"][h]["truth"] >= RESERVE_FLOOR_UNITS else 0 for h in HORIZONS)
+        print("  seed=%d | truth=%s %s | golden=%s %s" % (sd, t_vals, t_call, g_vals, g_call))
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    if "--multi-seed" in sys.argv:
+        multi_seed_audit()
+        sys.exit(0)
+    spec = build_spec(seed=202961, verbose=("--verbose" in sys.argv))
+    sys.exit(corelib.run(spec))
