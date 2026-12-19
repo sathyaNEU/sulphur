@@ -1,6 +1,6 @@
 {
   "task": "task23",
-  "status": "DRAWING",
+  "status": "PAUSED",
   "domain": "physical-environmental-sciences",
   "subdomain": "pollution-source-attribution",
   "objective": "comparative-explanation",
@@ -11,7 +11,7 @@
   "call": "",
   "architecture": 5,
   "loops": 0,
-  "resume": "/draw task23: architecture 5 candidate B priced and written to the solving path; run the send-back reviewer in design mode on the note; core.py only after CLEAR",
+  "resume": "PAUSED 2026-12-19: architecture 5 (port dredging) priced four candidates in three boxes; none has two open hard steps. Author to rule: retire, or one last draw on an operation whose present state is over-determined by redundant physical records. Do not upload prompt.txt (returned draft).",
   "runs": {
     "single_response": true,
     "files": [],
@@ -188,38 +188,80 @@
   "draw_finding": {
     "date": "2026-12-19",
     "architecture": 5,
-    "candidate": "B",
+    "box": 3,
+    "candidates": "C and D (the port, its DMMP suitability and berth-deepening setting kept)",
     "gate": "(a) price before you write",
-    "result": "PASS on paper: careful run 30 of 100; awaiting design-mode review",
-    "question": "why the port's dredge units tested cleaner in 2025 than in 2019, and what that leaves for the 2027 dredge programme",
-    "steps": {
-      "1": "link, hard: each unlabelled lab work order's reporting basis settled against linked percent solids",
-      "2": "compare, hard: never-dredged bed in each deepened cut from the lowest bed on the dated survey record",
-      "3": "estimate, demanding: each unit's shoal to the October 2027 survey"
+    "result": "FAIL: nothing prices as a level 4 core; no solving path written; the note's upper sections and prompt.txt still carry the returned candidate B and are marked not to be built",
+    "slot": "a new question in the task23 slot by the author's ruling (the tender question is retired); not the rebuild of the returned tender task 2b769a92",
+    "candidate_C": {
+      "question": "the 2023 upland haul closed as a mass account: tons at the landfill gate per cubic yard in place for the unsuitable mud, unit trains booked for 2027",
+      "prototype": "scratchpad t23a5/protoC.py, 60 worlds, gate about 64,600 short tons on 31,800 yards removed",
+      "careful_routes_pct": {
+        "planning factor": -13.0,
+        "in-place density only": -18.4,
+        "gate tons over pay yards": 39.9,
+        "gate tons over yards removed": 32.0
+      },
+      "one_fact_fix_pct": {
+        "gate tons shared by displacement": 0.5,
+        "gate tons shared by load count": 1.4
+      },
+      "kill": "the one fact (suitable scows sent upland through the same gate) completes the step: 9 trains in every world, the golden's booking; carried to 2027 the factor is card 36's calibration and by material card 29"
     },
-    "prototype": [
-      "/tmp/claude-0/s/959097901376/scratchpad/t23a5/protoB.py",
-      "/tmp/claude-0/s/959097901376/scratchpad/t23a5/protoB2.py"
-    ],
-    "priced": {
-      "step1": "careful route M1 -43.5 per cent and M2 -57.4 per cent (blank read as dry); one-fact fallbacks M3 +119 per cent, or M1 or M3 wrong at every cut of the drop test; band 3 per cent",
-      "step2": "over 40 worlds: design grade +42, +444, +75 per cent; old pay line +6, +308, +31; last post-dredge surface (the one-fact fix) +15.5, +341, +42; golden within 2.5 to 3.1 per cent on average; programme wrong on every route but the golden's in 40 of 40",
-      "step3": "average rate carried +20 to +48 per cent by unit; last year's rise +6 to +41; past cycles' year-four level lands (light step)",
-      "careful_run_v6": "30 (10 if step 3 goes by the average rate); both hard steps and the programme lost",
-      "one_hard_step_cracked": "57.5, the level 4 exposure"
+    "candidate_D": {
+      "question": "the maintenance-against-new-work split of the three deepened berths, pinned as material above the previously dredged surface, the envelope never named in the prompt",
+      "prototype": "scratchpad t23a5/protoD.py and protoD2.py, 40 worlds a berth, cubic metres",
+      "full_archive_pct": {
+        "authorized depth": [
+          -46.4,
+          -70.4,
+          -56.0
+        ],
+        "old pay line": [
+          -7.0,
+          -48.7,
+          -23.1
+        ],
+        "last after-dredge survey": [
+          -17.6,
+          -54.1,
+          -32.2
+        ],
+        "careful reading of the pinned definition (lowest after-dredge survey)": [
+          0.5,
+          -0.3,
+          0.2
+        ],
+        "careful reading inside 5 per cent": "40 of 40 worlds on each berth"
+      },
+      "archive_after_first_deep_cut_pct": {
+        "careful reading": [
+          -3.2,
+          -46.5,
+          -19.6
+        ],
+        "cores alone, distance weighted": [
+          -0.5,
+          2.1,
+          0.4
+        ],
+        "full reconciliation": [
+          4.7,
+          2.0,
+          2.3
+        ],
+        "full reconciliation inside 5 per cent": "62, 48 and 40 per cent of worlds",
+        "2011 contract line as a flat surface": [
+          0.2,
+          13.1,
+          20.7
+        ]
+      },
+      "kill": "with the archive complete the careful reading lands, so the review's item 3 cannot be met; with the archive short the golden is not determinable to a band (ranges -14 to +19 per cent on seven cores a berth) and the cores alone do as well as the full route"
     },
-    "little_room": [
-      "step 1's inference from limits misfiled 1 to 4 work orders in 100 on one analyte and one aliquot: the core must use several analytes and both aliquots and assert the margin",
-      "berth D1's old-pay-line route sits 6 per cent from truth: D1 is reported and not graded alone",
-      "step 3 is light and a history lookup lands it; swap for a pay-volume reconciliation if the review reads its shape as a closed card",
-      "prototype figures are metric; the core restates in feet and cubic yards"
-    ],
-    "level": 4,
-    "hard_steps": 2,
-    "core_coded": false,
-    "send_back_review": "requested, design mode",
-    "proposed_subdomain": "environmental-monitoring-exceedance",
-    "note": "prompt.txt and the note's upper sections now carry candidate B; voice-check exit 0 on the draft"
+    "screened_on_paper": "cell room per yard off the 2023 placement (card 36 as the careful route, one formula, card 29 forward); cell room through placements since the last survey (a sibling's move); settlement and infill forward (generator-written decay, cards 17 and 50); tide-gated scow access replayed (a filed rule replayed, card 49 with the fill rising); work window replayed (card 29, a sibling's pooled rate and queue replay); tiered suitability with bioassays (rule application, light step only); a failing reference sediment (this slot's spent touched comparison); dredge-unit bodies at the sampling-day mudline (card 45); survey products and datums (cards 38 and 39); shoal since sampling split by source (card 31 by mechanism); solids mass against survey volume by density (the same split as candidate D, reads as unmixing)",
+    "taught": "in the port every quantity the 2027 decision needs is a volume off the surveys under a definition (right once pinned, a second defensible reading if not) or a handling factor off a past campaign (cards 36, 29, 49, 50 or 52 once carried forward); a found record is one sentence. A hard step outside the 55 needs a present quantity that redundant records over-determine, and the port offers one such closure that is not independent of the surface step.",
+    "recommendation": "take the slot back to the author: the kept setting does not carry two hard steps under the 55 cards and the sibling exclusions; four candidates in three boxes stand at one hard step or none"
   },
   "paused": {
     "date": "2026-12-19",
@@ -253,6 +295,42 @@
       "send_back_review": "not requested: no candidate cleared pricing",
       "next": "candidate B on the three lessons recorded in Tried and rejected (an unlabelled basis inferred against a second measurement with no shared key; group weights built from another record; a decision quantity that does not net opposite-signed errors)",
       "note": "subdomain left as it stood; candidate A would have been emissions-inventory. The note's Build brief, Independent steps, Solving path and prompt.txt still hold the retired tender architecture and were not rewritten, because no candidate cleared pricing."
+    },
+    {
+      "date": "2026-12-19",
+      "architecture": 5,
+      "candidate": "B",
+      "gate": "(a) price before you write",
+      "result": "PASS on paper at pricing (careful run 30 of 100), then RETURN at the design-mode review",
+      "question": "why the port's dredge units tested cleaner in 2025 than in 2019, and what that leaves for the 2027 dredge programme",
+      "steps": {
+        "1": "link, hard: each unlabelled lab work order's reporting basis settled against linked percent solids",
+        "2": "compare, hard: never-dredged bed in each deepened cut from the lowest bed on the dated survey record",
+        "3": "estimate, demanding: each unit's shoal to the October 2027 survey"
+      },
+      "prototype": [
+        "/tmp/claude-0/s/959097901376/scratchpad/t23a5/protoB.py",
+        "/tmp/claude-0/s/959097901376/scratchpad/t23a5/protoB2.py"
+      ],
+      "priced": {
+        "step1": "careful route M1 -43.5 per cent and M2 -57.4 per cent (blank read as dry); one-fact fallbacks M3 +119 per cent, or M1 or M3 wrong at every cut of the drop test; band 3 per cent",
+        "step2": "over 40 worlds: design grade +42, +444, +75 per cent; old pay line +6, +308, +31; last post-dredge surface (the one-fact fix) +15.5, +341, +42; golden within 2.5 to 3.1 per cent on average; programme wrong on every route but the golden's in 40 of 40",
+        "step3": "average rate carried +20 to +48 per cent by unit; last year's rise +6 to +41; past cycles' year-four level lands (light step)",
+        "careful_run_v6": "30 (10 if step 3 goes by the average rate); both hard steps and the programme lost",
+        "one_hard_step_cracked": "57.5, the level 4 exposure"
+      },
+      "little_room": [
+        "step 1's inference from limits misfiled 1 to 4 work orders in 100 on one analyte and one aliquot: the core must use several analytes and both aliquots and assert the margin",
+        "berth D1's old-pay-line route sits 6 per cent from truth: D1 is reported and not graded alone",
+        "step 3 is light and a history lookup lands it; swap for a pay-volume reconciliation if the review reads its shape as a closed card",
+        "prototype figures are metric; the core restates in feet and cubic yards"
+      ],
+      "level": 4,
+      "hard_steps": 2,
+      "core_coded": false,
+      "send_back_review": "RETURN, design mode with siblings, 2026-12-19 (task23/send_back_review.md): step 1 is closed cards 38 and 39 and its blank field sat on the deciding units; step 2's ask handed over the envelope and repeated a sibling's snapshot carried through dated events; step 3 was a generator-written decay moving no route; the allowance in filed order is an existing decision form. The coordinator withdrew the allotment (basis mismatch, mix shift) as closed cards.",
+      "proposed_subdomain": "environmental-monitoring-exceedance",
+      "note": "prompt.txt and the note's upper sections now carry candidate B; voice-check exit 0 on the draft"
     }
   ]
 }
