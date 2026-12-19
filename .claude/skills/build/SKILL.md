@@ -8,13 +8,6 @@ effort: high
 
 # /build
 
-> **MANDATORY GATE (2026-12-17): ZERO DUPLICATES, ZERO TEMPLATES, ZERO PLANTED CONTESTS**
-> NEVER enter Stage 3 or promote a build to `READY` if `template_check.py` returns `BLOCK` (Gen-1/Gen-2 house recipes,
-> structural clone, Fellow-ID banned lessons/aliases, homogeneous step kinds / >1 model-choice step, or holdout/BIC/CV
-> model-selection contests) or if `construction_tells.py` flags random toy arrays / disjoint multi-world simulators.
-> Unique synthetic data is completely fine (as are real public datasets) provided it mirrors production data closely
-> and is business-realistic (`dataset-generation` Section 2).
-
 Run the pipeline for `$ARGUMENTS`. Invoke `build-pipeline` first: the stages, gates, effort, commits, `pipeline.json`
 and re-rooting are its business. The bar and the banned designs are in `CLAUDE.md`.
 
@@ -28,27 +21,24 @@ and re-rooting are its business. The bar and the banned designs are in `CLAUDE.m
 
 **Run the stages in order**, each stage's skills invoked before its work and each left only when its gate holds.
 
-1. **Stages 0 to 2 are the architect's.** Unless a note with its Stump core and Build brief passes `precut.py`,
-   `portfolio_audit.py check --enforce`, `template_check.py`, and `duplicate-auditor` (`design` mode -> `UNIQUE`), spawn
-   one `stump-architect` (this command licenses it) with the number, the domain, the analysis type, any starter kit and,
-   for a re-root, the paths of `runs/` and the reviews; do no design work while it runs. On its return run
-   `python3 .claude/skills/fingerprint/portfolio_audit.py check taskNN --enforce`,
-   `python3 .claude/skills/fingerprint/template_check.py taskNN`, `precut.py taskNN`, and `python3 taskNN/generator/core.py`
-   (**all four exit 0, 0 BLOCK**), then spawn `duplicate-auditor` (`design` mode) and confirm `Verdict: UNIQUE` in
-   `taskNN/duplicate_audit_report.md` (on any `BLOCK` or `DUPLICATE_BLOCK`, resume the architect immediately; never enter
-   Stage 3 on a templated, dishonest-step-kind, or cloned structure). Show the draw in ten lines, commit `DRAWN (taskNN)`
-   and carry on without stopping.
+1. **Stages 0 to 2 are the architect's.** Unless a note with its Stump core and Build brief passes `precut.py`, spawn
+   one `stump-architect` (this command licenses it) with the number, the domain, the analysis type, any starter kit
+   and, for a re-root, the paths of `runs/` and the reviews; do no design work while it runs. When it asks for the
+   solving-path review, spawn `send-back-reviewer` in design mode (this command licenses it) and resume the architect
+   with the verdict; a core coded before a CLEAR is discarded. On its return run
+   `precut.py taskNN` and `python3 taskNN/generator/core.py` (both exit 0, or resume it with the output), show the draw
+   in ten lines, commit `DRAWN (taskNN)` and carry on without stopping. A build `/draw` designed starts at stage 3.
 2. **The brief is executed, not improved.** Read `## Stump core` and `## Build brief` first. The generator imports the
    world from `core.py` and adds the organisation's systems, the files, the mess and the documents. If the cut pack
    breaks a core assertion, a route lands on the wrong side of its line, a member turns forced, or settling a fork
    needs a sentence that names a result's work, stop and resume the architect (`SendMessage`, or a new one briefed
    with the note and the failing figure). Never widen a margin, narrow a rival, file a method or add an effect.
-3. **Stage 3** ends when `python3 .claude/skills/build-pipeline/gates.py taskNN --full` is green (including `portfolio`
-   and `template`) and the realism sweep is done.
-4. **Stage 4** spawns `leak-reader`, `determinism-judge` (determinism mode), AND `duplicate-auditor` (`pack` mode) in
-   one message, in the background; this command licenses all three. Meanwhile bring the card current and write the
-   pre-ship check. Fix every finding in one generator pass; re-judge only when a fix moved a graded figure, the prompt or
-   the pack; never promote to READY without `duplicate-auditor` `Verdict: UNIQUE`.
+3. **Stage 3** ends when `python3 .claude/skills/build-pipeline/gates.py taskNN --full` is green (its `realism` gate
+   included: no round counts, gapless clocks or uniform units) and the realism sweep is done.
+4. **Stage 4** spawns `leak-reader`, `determinism-judge` (determinism mode) and `send-back-reviewer` (pack mode) in one
+   message, in the background; this command licenses all three. A pack-mode RETURN stops the build and goes back to
+   the architect. Meanwhile bring the card current and write the pre-ship check. Fix every finding in one
+   generator pass; re-judge only when a fix moved a graded figure, the prompt or the pack.
 5. **Stage 5.** `gates.py taskNN` on the final cut; cut `target.zip` and the golden ZIP (exactly the requested files),
    run `audit_containers.py taskNN` on them and stop on any FAIL; set `READY`, commit `READY (taskNN): <call>`, push.
 

@@ -1,517 +1,547 @@
 {
-  "rubric": "v6",
-  "weights": {
-    "recommendation": 15,
-    "steps": 75,
-    "instruction": 10
+ "rubric": "v6",
+ "profile": "each",
+ "steps": {
+  "step1": {
+   "title": "dwellings that come off on the campaign's case files",
+   "hard": false,
+   "share": 20.0
   },
-  "steps": {
-    "Step1": {
-      "title": "Habitual primary-residence share by NUTS-2 treasury (%)",
-      "hard": true,
-      "share": 25.0
-    },
-    "Step2": {
-      "title": "Leave-out bias-corrected permanent household entitlement (EUR/household)",
-      "hard": true,
-      "share": 25.0
-    },
-    "Step3": {
-      "title": "ICA-unmixed active residential dwelling occupancy share (%)",
-      "hard": true,
-      "share": 25.0
-    }
+  "step2": {
+   "title": "dwellings newly occupied and vacated through late postings",
+   "hard": true,
+   "share": 28.0
   },
-  "results": [
-    {
-      "id": "R1",
-      "name": "Conformed multi-format Slovenian archives",
-      "graded_as": "Instruction following / supporting",
-      "figure": "r1_conformed_archives",
-      "depends": [],
-      "golden": {
-        "frame_total_k": 860.0,
-        "s1_audits_dedup": 48000,
-        "s1_signs_dedup": 100000,
-        "s2_panel_dedup": 64000,
-        "s3_meters_dedup": 108000,
-        "s3_dwellings_db": 36000
-      },
-      "bands": {
-        "frame_total_k": [
-          859.9,
-          860.1
-        ],
-        "s1_audits_dedup": [
-          47999,
-          48001
-        ],
-        "s1_signs_dedup": [
-          99999,
-          100001
-        ],
-        "s2_panel_dedup": [
-          63999,
-          64001
-        ],
-        "s3_meters_dedup": [
-          107999,
-          108001
-        ],
-        "s3_dwellings_db": [
-          35999,
-          36001
-        ]
-      },
-      "passes": {
-        "quick": {
-          "frame_total_k": 860.0,
-          "s1_audits_dedup": 48140,
-          "s1_signs_dedup": 100320,
-          "s2_panel_dedup": 64120,
-          "s3_meters_dedup": 108360,
-          "s3_dwellings_db": 36000
-        },
-        "careful": {
-          "frame_total_k": 860.0,
-          "s1_audits_dedup": 48000,
-          "s1_signs_dedup": 100000,
-          "s2_panel_dedup": 64000,
-          "s3_meters_dedup": 108000,
-          "s3_dwellings_db": 36000
-        },
-        "thorough": {
-          "frame_total_k": 860.0,
-          "s1_audits_dedup": 48000,
-          "s1_signs_dedup": 100000,
-          "s2_panel_dedup": 64000,
-          "s3_meters_dedup": 108000,
-          "s3_dwellings_db": 36000
-        }
-      }
-    },
-    {
-      "id": "R2",
-      "name": "Habitual primary-residence share (PrimaryShare_r, %)",
-      "graded_as": "Step 1 result",
-      "step": "Step1",
-      "figure": "r2_primary_share_pct",
-      "depends": [],
-      "independent": "e_uprava_signs_of_life_2026.csv, field_residency_audits_2024.csv, field_residency_audits_2025.csv",
-      "precedent": [
-        "L08"
-      ],
-      "golden": {
-        "Zahodna Slovenija": 96.09,
-        "Vzhodna Slovenija": 70.81
-      },
-      "bands": {
-        "Zahodna Slovenija": [
-          93.2,
-          98.97
-        ],
-        "Vzhodna Slovenija": [
-          68.69,
-          72.94
-        ]
-      },
-      "passes": {
-        "quick": {
-          "Zahodna Slovenija": 89.94,
-          "Vzhodna Slovenija": 94.54
-        },
-        "careful": {
-          "Zahodna Slovenija": 90.43,
-          "Vzhodna Slovenija": 86.76
-        },
-        "thorough": {
-          "Zahodna Slovenija": 96.09,
-          "Vzhodna Slovenija": 70.81
-        }
-      }
-    },
-    {
-      "id": "R3",
-      "name": "Leave-out bias-corrected permanent household entitlement (Entitlement_r, EUR/hh)",
-      "graded_as": "Step 2 result",
-      "step": "Step2",
-      "figure": "r3_entitlement_eur",
-      "depends": [],
-      "independent": "linked_household_employer_panel_2025_2026.tsv",
-      "precedent": [
-        "L144"
-      ],
-      "golden": {
-        "Zahodna Slovenija": 382.73,
-        "Vzhodna Slovenija": 1496.88
-      },
-      "bands": {
-        "Zahodna Slovenija": [
-          363.6,
-          401.87
-        ],
-        "Vzhodna Slovenija": [
-          1422.04,
-          1571.73
-        ]
-      },
-      "passes": {
-        "quick": {
-          "Zahodna Slovenija": 727.31,
-          "Vzhodna Slovenija": 1121.96
-        },
-        "careful": {
-          "Zahodna Slovenija": 650.68,
-          "Vzhodna Slovenija": 1209.06
-        },
-        "thorough": {
-          "Zahodna Slovenija": 382.73,
-          "Vzhodna Slovenija": 1496.88
-        }
-      }
-    },
-    {
-      "id": "R4",
-      "name": "ICA-unmixed active residential dwelling occupancy share (ActiveOcc_r, %)",
-      "graded_as": "Step 3 result",
-      "step": "Step3",
-      "figure": "r4_active_occupancy_pct",
-      "depends": [],
-      "independent": "municipal_utility_meters_2026.csv, municipal_meter_registry_2026.sqlite",
-      "precedent": [
-        "L08"
-      ],
-      "golden": {
-        "Zahodna Slovenija": 86.18,
-        "Vzhodna Slovenija": 57.7
-      },
-      "bands": {
-        "Zahodna Slovenija": [
-          83.6,
-          88.77
-        ],
-        "Vzhodna Slovenija": [
-          55.97,
-          59.43
-        ]
-      },
-      "passes": {
-        "quick": {
-          "Zahodna Slovenija": 36.17,
-          "Vzhodna Slovenija": 36.57
-        },
-        "careful": {
-          "Zahodna Slovenija": 31.99,
-          "Vzhodna Slovenija": 68.98
-        },
-        "thorough": {
-          "Zahodna Slovenija": 86.18,
-          "Vzhodna Slovenija": 57.7
-        }
-      }
-    },
-    {
-      "id": "R5",
-      "name": "Disjoint non-target structural empirical verifications",
-      "graded_as": "Supporting validation",
-      "figure": "r5_empirical_verifications",
-      "depends": [
-        "R2",
-        "R3",
-        "R4"
-      ],
-      "precedent": [
-        "L141"
-      ],
-      "golden": {
-        "s1_arm_rotation_deg": 54.31,
-        "s1_bt25_mae_gap_pp": 2.409,
-        "s2_var_inflation_ratio_min": 4.67,
-        "s2_corr_ap_kss_min": 0.74,
-        "s3_delta_ll_ica_vs_gmm2_min": 8262.7,
-        "s3_corr_wh_within_lca_min": 0.872
-      },
-      "bands": {
-        "s1_arm_rotation_deg": [
-          48.0,
-          58.0
-        ],
-        "s1_bt25_mae_gap_pp": [
-          1.5,
-          10.0
-        ],
-        "s2_var_inflation_ratio_min": [
-          3.0,
-          8.0
-        ],
-        "s2_corr_ap_kss_min": [
-          0.55,
-          0.99
-        ],
-        "s3_delta_ll_ica_vs_gmm2_min": [
-          5000.0,
-          14000.0
-        ],
-        "s3_corr_wh_within_lca_min": [
-          0.5,
-          0.96
-        ]
-      },
-      "passes": {
-        "quick": {
-          "s1_arm_rotation_deg": 0.0,
-          "s1_bt25_mae_gap_pp": 0.0,
-          "s2_var_inflation_ratio_min": 1.0,
-          "s2_corr_ap_kss_min": -0.1,
-          "s3_delta_ll_ica_vs_gmm2_min": 0.0,
-          "s3_corr_wh_within_lca_min": 0.0
-        },
-        "careful": {
-          "s1_arm_rotation_deg": 0.0,
-          "s1_bt25_mae_gap_pp": 0.0,
-          "s2_var_inflation_ratio_min": 1.0,
-          "s2_corr_ap_kss_min": -0.1,
-          "s3_delta_ll_ica_vs_gmm2_min": 0.0,
-          "s3_corr_wh_within_lca_min": 0.0
-        },
-        "thorough": {
-          "s1_arm_rotation_deg": 54.31,
-          "s1_bt25_mae_gap_pp": 2.409,
-          "s2_var_inflation_ratio_min": 4.67,
-          "s2_corr_ap_kss_min": 0.74,
-          "s3_delta_ll_ica_vs_gmm2_min": 8262.7,
-          "s3_corr_wh_within_lca_min": 0.872
-        }
-      }
-    },
-    {
-      "id": "R6",
-      "name": "CY 2027 multiplicative statutory housing equalization liability and reserve ceiling tier assignment",
-      "graded_as": "Recommendation",
-      "figure": "r6_ceiling_tier_call",
-      "depends": [
-        "R1",
-        "R2",
-        "R3",
-        "R4",
-        "R5"
-      ],
-      "precedent": [
-        "L140",
-        "L146"
-      ],
-      "golden": "Zahodna:Tier II|Vzhodna:Tier III",
-      "passes": {
-        "quick": "Zahodna:Tier I|Vzhodna:Tier II",
-        "careful": "Zahodna:Tier I|Vzhodna:Tier IV",
-        "thorough": "Zahodna:Tier II|Vzhodna:Tier III"
-      }
-    }
-  ],
-  "hints": [
-    {
-      "sentence": "Administrative signs-of-life proxies rotate across filing channels (eUprava digital vs municipal desk) under label shift and require channel-stratified generative prior-shift deconvolution rather than 2025 channel logistic regression or audit-year trend extrapolation.",
-      "rescues": [
-        "R2"
-      ]
-    },
-    {
-      "sentence": "In the sparse 2-year bipartite household-employer panel with strong positive assortative matching, plug-in two-way fixed effects suffer massive limited-mobility variance inflation from bipartite graph leverage and crossed random effects imposing zero covariance absorb assortative matching into household variance; exact leave-out (Kline-Saggio-Solvsten) or trace (Andrews) AKM bias correction is required.",
-      "rescues": [
-        "R3"
-      ]
-    },
-    {
-      "sentence": "Unlabelled physical water, district-heating, and electricity meter readings are non-orthogonal linear mixtures of a lower-variance bimodal occupancy source and higher-variance unimodal building-envelope (Gamma) and thermal-load (Laplace) confounders, defeating GMM(K=2,3,4), KMeans, OLS-residual 1D GMM, PCA 1D GMM, and 24-bin discrete LCA in favor of non-Gaussian Independent Component Analysis (FastICA or JADE).",
-      "rescues": [
-        "R4"
-      ]
-    }
-  ],
-  "routes": [
-    {
-      "name": "golden (Arm EM + KSS Leave-Out AKM + FastICA Unmixing)",
-      "answer": "Zahodna:Tier II|Vzhodna:Tier III",
-      "golden": true
-    },
-    {
-      "name": "reflex (Historical Audit + Raw Annual Income + K-Means Log)",
-      "answer": "Zahodna:Tier I|Vzhodna:Tier II"
-    },
-    {
-      "name": "rigorous ML (2025 Channel Logit + Plug-In AKM OLS + OLS Log-Water Residual 1D GMM)",
-      "answer": "Zahodna:Tier I|Vzhodna:Tier IV"
-    },
-    {
-      "name": "Step 1 lost alone (2025 Channel Logit)",
-      "answer": "Zahodna:Tier II|Vzhodna:Tier IV"
-    },
-    {
-      "name": "Step 2 lost alone (Plug-In AKM OLS)",
-      "answer": "Zahodna:Tier III|Vzhodna:Tier III"
-    },
-    {
-      "name": "Step 3 lost alone (OLS Log-Water Residual 1D GMM)",
-      "answer": "Zahodna:Tier I|Vzhodna:Tier IV"
-    }
-  ],
-  "forcing": {
-    "kind": "set",
-    "golden_family": [
-      {
-        "name": "S1_v01_arm_gauss_em+S2_v01_kss_leaveout_akm+S3_v01_fastica_logcosh_gmm",
-        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
-      },
-      {
-        "name": "S1_v02_arm_lda_em+S2_v02_andrews_exact_trace_akm+S3_v02_fastica_exp_gmm",
-        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
-      },
-      {
-        "name": "S1_v03_arm_saerens_logit_em+S2_v03_kss_stayer_sige2_akm+S3_v03_fastica_cube_gmm",
-        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
-      },
-      {
-        "name": "S1_v04_arm_bbse_soft+S2_v04_andrews_hutchinson_mc+S3_v04_jade_4th_cumulant_gmm",
-        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
-      },
-      {
-        "name": "S1_v05_arm_bbse_hard+S2_v05_kss_jlt_proj_akm+S3_v05_fastica_logcosh_kde_valley",
-        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
-      },
-      {
-        "name": "S1_v06_arm_probit_em+S2_v06_split_sample_crossfit+S3_v06_jade_kde_valley",
-        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
-      }
-    ],
-    "shortcuts": [
-      {
-        "name": "Step 1 2025 channel discriminative logit dropped",
-        "answer": "Zahodna:Tier II|Vzhodna:Tier IV"
-      },
-      {
-        "name": "Step 2 plug-in AKM OLS dropped",
-        "answer": "Zahodna:Tier III|Vzhodna:Tier III"
-      },
-      {
-        "name": "Step 3 OLS log-water residual 1D GMM dropped",
-        "answer": "Zahodna:Tier I|Vzhodna:Tier IV"
-      }
-    ],
-    "perturbations": [
-      {
-        "input": "Primary-residence share +1.5%",
-        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
-      },
-      {
-        "input": "Primary-residence share -1.5%",
-        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
-      },
-      {
-        "input": "Annual household entitlement +1.5%",
-        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
-      },
-      {
-        "input": "Annual household entitlement -1.5%",
-        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
-      },
-      {
-        "input": "Active dwelling occupancy +1.5%",
-        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
-      },
-      {
-        "input": "Active dwelling occupancy -1.5%",
-        "answer": "Zahodna:Tier II|Vzhodna:Tier III"
-      }
-    ]
-  },
-  "factorial": {
-    "golden_answer": "Zahodna:Tier II|Vzhodna:Tier III",
-    "reflex_route": {
-      "answer": "Zahodna:Tier I|Vzhodna:Tier IV"
-    },
-    "judgments": [
-      {
-        "id": "S1",
-        "kind": "stump",
-        "step": "Step1",
-        "name": "two-channel signs-of-life proxy rotation and label-shift deconvolution (proxy_link_differs_by_arm)",
-        "precedent": [
-          "L08"
-        ],
-        "dropped": {
-          "answer": "Zahodna:Tier II|Vzhodna:Tier IV",
-          "results_moved": [
-            "R2"
-          ]
-        },
-        "alone": {
-          "answer": "Zahodna:Tier I|Vzhodna:Tier III",
-          "results_rescued": [
-            "R2"
-          ]
-        }
-      },
-      {
-        "id": "S2",
-        "kind": "stump",
-        "step": "Step2",
-        "name": "sparse bipartite two-way FE limited-mobility variance inflation & assortative matching correction (twoway_fe_limited_mobility_bias)",
-        "precedent": [
-          "L144"
-        ],
-        "dropped": {
-          "answer": "Zahodna:Tier III|Vzhodna:Tier III",
-          "results_moved": [
-            "R3"
-          ]
-        },
-        "alone": {
-          "answer": "Zahodna:Tier I|Vzhodna:Tier IV",
-          "results_rescued": [
-            "R3"
-          ]
-        }
-      },
-      {
-        "id": "S3",
-        "kind": "stump",
-        "step": "Step3",
-        "name": "non-orthogonal heavy-tailed multi-utility blind source separation (non_gaussian_ica_blind_source_separation)",
-        "precedent": [
-          "L08"
-        ],
-        "dropped": {
-          "answer": "Zahodna:Tier I|Vzhodna:Tier IV",
-          "results_moved": [
-            "R4"
-          ]
-        },
-        "alone": {
-          "answer": "Zahodna:Tier III|Vzhodna:Tier III",
-          "results_rescued": [
-            "R4"
-          ]
-        }
-      },
-      {
-        "id": "R0",
-        "kind": "reflex",
-        "name": "exact primary-key deduplication, ISO/Slovenian date parsing, SQLite meter join, and exclusion of vineyard/IPPI/library statistical releases",
-        "precedent": [
-          "R01",
-          "R06"
-        ]
-      }
-    ]
-  },
-  "v6_rubric": {
-    "recommendation": 15.0,
-    "independent_steps": {
-      "Step1": 25.0,
-      "Step2": 25.0,
-      "Step3": 25.0
-    },
-    "instruction_following": 10.0,
-    "pair_estimate": 10.0
+  "step3": {
+   "title": "the 2025 stock account and its occupied dwellings",
+   "hard": true,
+   "share": 27.0
   }
+ },
+ "results": [
+  {
+   "id": "R1",
+   "name": "dwellings that come off on the case files",
+   "graded_as": "Ask (step1)",
+   "step": "step1",
+   "figure": "F1a",
+   "depends": [],
+   "independent": "the campaign's visit log and the case files",
+   "golden": {
+    "Zahodna Slovenija": 2096,
+    "Vzhodna Slovenija": 1778
+   },
+   "bands": {
+    "Zahodna Slovenija": [
+     2008,
+     2159
+    ],
+    "Vzhodna Slovenija": [
+     1724,
+     1831
+    ]
+   },
+   "passes": {
+    "quick": {
+     "Zahodna Slovenija": 6046,
+     "Vzhodna Slovenija": 4938
+    },
+    "thorough": {
+     "Zahodna Slovenija": 2096,
+     "Vzhodna Slovenija": 1778
+    },
+    "careful": {
+     "Zahodna Slovenija": 2096,
+     "Vzhodna Slovenija": 1778
+    }
+   }
+  },
+  {
+   "id": "R2",
+   "name": "dwellings shown left on or after the reference date",
+   "graded_as": "Ask (step1)",
+   "step": "step1",
+   "figure": "F1b",
+   "depends": [],
+   "independent": "the campaign's visit log and the case files",
+   "golden": {
+    "Zahodna Slovenija": 1627,
+    "Vzhodna Slovenija": 1194
+   },
+   "bands": {
+    "Zahodna Slovenija": [
+     1578,
+     1738
+    ],
+    "Vzhodna Slovenija": [
+     1158,
+     1293
+    ]
+   },
+   "passes": {
+    "quick": {
+     "Zahodna Slovenija": 0,
+     "Vzhodna Slovenija": 0
+    },
+    "thorough": {
+     "Zahodna Slovenija": 1627,
+     "Vzhodna Slovenija": 1194
+    },
+    "careful": {
+     "Zahodna Slovenija": 1627,
+     "Vzhodna Slovenija": 1194
+    }
+   }
+  },
+  {
+   "id": "R3",
+   "name": "dwellings newly occupied through late postings",
+   "graded_as": "Ask (step2)",
+   "step": "step2",
+   "figure": "F2a",
+   "depends": [],
+   "independent": "the register postings and the placement",
+   "golden": {
+    "Zahodna Slovenija": 2082,
+    "Vzhodna Slovenija": 1725
+   },
+   "bands": {
+    "Zahodna Slovenija": [
+     2020,
+     2144
+    ],
+    "Vzhodna Slovenija": [
+     1673,
+     1777
+    ]
+   },
+   "passes": {
+    "quick": {
+     "Zahodna Slovenija": 1279,
+     "Vzhodna Slovenija": 1375
+    },
+    "thorough": {
+     "Zahodna Slovenija": 2082,
+     "Vzhodna Slovenija": 1725
+    },
+    "careful": {
+     "value": {
+      "Zahodna Slovenija": 1279,
+      "Vzhodna Slovenija": 1375
+     },
+     "grade": "missed",
+     "why": "the posting read alone: a household posted without a dwelling number stays at its address, so the dwellings the later counter records and the consenting owners' only parts place are never counted"
+    }
+   },
+   "precedent": [
+    "N27",
+    "L44"
+   ]
+  },
+  {
+   "id": "R4",
+   "name": "dwellings vacated through late postings",
+   "graded_as": "Ask (step2)",
+   "step": "step2",
+   "figure": "F2b",
+   "depends": [],
+   "independent": "the register postings and the placement",
+   "golden": {
+    "Zahodna Slovenija": 1002,
+    "Vzhodna Slovenija": 1094
+   },
+   "bands": {
+    "Zahodna Slovenija": [
+     946,
+     1032
+    ],
+    "Vzhodna Slovenija": [
+     1061,
+     1127
+    ]
+   },
+   "passes": {
+    "quick": {
+     "Zahodna Slovenija": 1136,
+     "Vzhodna Slovenija": 1141
+    },
+    "thorough": {
+     "Zahodna Slovenija": 1002,
+     "Vzhodna Slovenija": 1094
+    },
+    "careful": {
+     "value": {
+      "Zahodna Slovenija": 1136,
+      "Vzhodna Slovenija": 1141
+     },
+     "grade": "missed",
+     "why": "the posting read alone: a household posted without a dwelling number stays at its address, so the dwellings the later counter records and the consenting owners' only parts place are never counted"
+    }
+   },
+   "precedent": [
+    "L11",
+    "N27"
+   ]
+  },
+  {
+   "id": "R5",
+   "name": "occupied dwellings the cadastre frame lacks",
+   "graded_as": "Ask (step3)",
+   "step": "step3",
+   "figure": "F3b",
+   "depends": [],
+   "independent": "the stock registers and last year's annex",
+   "golden": {
+    "Zahodna Slovenija": 1278,
+    "Vzhodna Slovenija": 1134
+   },
+   "bands": {
+    "Zahodna Slovenija": [
+     1240,
+     1316
+    ],
+    "Vzhodna Slovenija": [
+     1100,
+     1168
+    ]
+   },
+   "passes": {
+    "quick": {
+     "Zahodna Slovenija": 0,
+     "Vzhodna Slovenija": 0
+    },
+    "thorough": {
+     "Zahodna Slovenija": 1278,
+     "Vzhodna Slovenija": 1134
+    },
+    "careful": {
+     "value": {
+      "Zahodna Slovenija": 0,
+      "Vzhodna Slovenija": 0
+     },
+     "grade": "missed",
+     "why": "the cadastre frame as read taken as the stock: the dwellings it lacked and the ones it still held after they left the stock are not looked for"
+    }
+   },
+   "precedent": [
+    "L107",
+    "L70"
+   ]
+  },
+  {
+   "id": "R6",
+   "name": "occupied dwellings out of the stock",
+   "graded_as": "Ask (step3)",
+   "step": "step3",
+   "figure": "F3c",
+   "depends": [],
+   "independent": "the stock registers and last year's annex",
+   "golden": {
+    "Zahodna Slovenija": 657,
+    "Vzhodna Slovenija": 353
+   },
+   "bands": {
+    "Zahodna Slovenija": [
+     637,
+     677
+    ],
+    "Vzhodna Slovenija": [
+     342,
+     364
+    ]
+   },
+   "passes": {
+    "quick": {
+     "Zahodna Slovenija": 0,
+     "Vzhodna Slovenija": 0
+    },
+    "thorough": {
+     "Zahodna Slovenija": 657,
+     "Vzhodna Slovenija": 353
+    },
+    "careful": {
+     "value": {
+      "Zahodna Slovenija": 0,
+      "Vzhodna Slovenija": 0
+     },
+     "grade": "missed",
+     "why": "the cadastre frame as read taken as the stock: the dwellings it lacked and the ones it still held after they left the stock are not looked for"
+    }
+   },
+   "precedent": [
+    "L28",
+    "L70"
+   ]
+  },
+  {
+   "id": "R7",
+   "name": "the reserve class of each region",
+   "graded_as": "Recommendation",
+   "figure": "call",
+   "depends": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6"
+   ],
+   "independent": "",
+   "golden": [
+    "Zahodna Slovenija class 36",
+    "Vzhodna Slovenija class 39"
+   ],
+   "ordered": true,
+   "precedent": [
+    "L11",
+    "L70"
+   ],
+   "passes": {
+    "quick": {
+     "value": [
+      "Zahodna Slovenija class 25",
+      "Vzhodna Slovenija class 31"
+     ],
+     "grade": "missed",
+     "why": "the provisional count less every finding of the campaign"
+    },
+    "careful": {
+     "value": [
+      "Zahodna Slovenija class 33",
+      "Vzhodna Slovenija class 37"
+     ],
+     "grade": "missed",
+     "why": "both short routes: the posting read alone and the frame as the stock"
+    },
+    "thorough": [
+     "Zahodna Slovenija class 36",
+     "Vzhodna Slovenija class 39"
+    ]
+   }
+  }
+ ],
+ "hints": [
+  {
+   "sentence": "Many late arrivals are posted to an apartment building with no dwelling number, so each household has to be placed in a dwelling before occupancy is counted",
+   "rescues": [
+    "R4"
+   ]
+  },
+  {
+   "sentence": "The cadastre as read for the provisional count is not the housing stock on the reference date",
+   "rescues": []
+  }
+ ],
+ "routes": [
+  {
+   "name": "the golden",
+   "answer": [
+    "Zahodna Slovenija class 36",
+    "Vzhodna Slovenija class 39"
+   ],
+   "golden": true
+  },
+  {
+   "name": "both short routes (the careful but hurried pass)",
+   "answer": [
+    "Zahodna Slovenija class 33",
+    "Vzhodna Slovenija class 37"
+   ]
+  },
+  {
+   "name": "step 2 short route alone",
+   "answer": [
+    "Zahodna Slovenija class 34",
+    "Vzhodna Slovenija class 38"
+   ]
+  },
+  {
+   "name": "step 3 short route alone",
+   "answer": [
+    "Zahodna Slovenija class 34",
+    "Vzhodna Slovenija class 38"
+   ]
+  },
+  {
+   "name": "direct: the provisional count less the findings",
+   "answer": [
+    "Zahodna Slovenija class 25",
+    "Vzhodna Slovenija class 31"
+   ]
+  },
+  {
+   "name": "rigorous standard route",
+   "answer": [
+    "Zahodna Slovenija class 35",
+    "Vzhodna Slovenija class 38"
+   ]
+  },
+  {
+   "name": "generous",
+   "answer": [
+    "Zahodna Slovenija class 41",
+    "Vzhodna Slovenija class 45"
+   ]
+  },
+  {
+   "name": "calibrated",
+   "answer": [
+    "Zahodna Slovenija class 37",
+    "Vzhodna Slovenija class 39"
+   ]
+  },
+  {
+   "name": "hedge",
+   "answer": [
+    "Zahodna Slovenija class 36",
+    "Vzhodna Slovenija class 40"
+   ]
+  },
+  {
+   "name": "cut-off",
+   "answer": [
+    "Zahodna Slovenija class 34",
+    "Vzhodna Slovenija class 38"
+   ]
+  }
+ ],
+ "forcing": {
+  "kind": "set",
+  "golden_family": [
+   {
+    "name": "a later record or the owner's only part",
+    "answer": [
+     "Zahodna Slovenija class 36",
+     "Vzhodna Slovenija class 39"
+    ]
+   },
+   {
+    "name": "with elimination",
+    "answer": [
+     "Zahodna Slovenija class 36",
+     "Vzhodna Slovenija class 39"
+    ]
+   },
+   {
+    "name": "with a 30 day match",
+    "answer": [
+     "Zahodna Slovenija class 36",
+     "Vzhodna Slovenija class 39"
+    ]
+   },
+   {
+    "name": "with a 90 day match",
+    "answer": [
+     "Zahodna Slovenija class 36",
+     "Vzhodna Slovenija class 39"
+    ]
+   },
+   {
+    "name": "elimination and the 90 day match",
+    "answer": [
+     "Zahodna Slovenija class 36",
+     "Vzhodna Slovenija class 39"
+    ]
+   }
+  ],
+  "perturbations": [
+   {
+    "input": "pairing window 90 days",
+    "answer": [
+     "Zahodna Slovenija class 36",
+     "Vzhodna Slovenija class 39"
+    ]
+   },
+   {
+    "input": "pairing window 365 days",
+    "answer": [
+     "Zahodna Slovenija class 36",
+     "Vzhodna Slovenija class 39"
+    ]
+   },
+   {
+    "input": "pairing on the parcel only",
+    "answer": [
+     "Zahodna Slovenija class 36",
+     "Vzhodna Slovenija class 39"
+    ]
+   }
+  ]
+ },
+ "factorial": {
+  "golden_answer": [
+   "Zahodna Slovenija class 36",
+   "Vzhodna Slovenija class 39"
+  ],
+  "reflex_route": {
+   "answer": [
+    "Zahodna Slovenija class 33",
+    "Vzhodna Slovenija class 37"
+   ]
+  },
+  "judgments": [
+   {
+    "id": "J1",
+    "name": "placing late arrivals posted without a dwelling number",
+    "kind": "stump",
+    "step": "step2",
+    "precedent": [
+     "N27",
+     "L03"
+    ],
+    "dropped": {
+     "answer": [
+      "Zahodna Slovenija class 34",
+      "Vzhodna Slovenija class 38"
+     ],
+     "results_moved": [
+      "R3",
+      "R4",
+      "R7"
+     ]
+    },
+    "alone": {
+     "answer": [
+      "Zahodna Slovenija class 34",
+      "Vzhodna Slovenija class 38"
+     ],
+     "results_rescued": [
+      "R3",
+      "R4"
+     ]
+    }
+   },
+   {
+    "id": "J2",
+    "name": "the stock on the reference date by the account from last year's settlement",
+    "kind": "stump",
+    "step": "step3",
+    "precedent": [
+     "L70",
+     "L44"
+    ],
+    "dropped": {
+     "answer": [
+      "Zahodna Slovenija class 34",
+      "Vzhodna Slovenija class 38"
+     ],
+     "results_moved": [
+      "R5",
+      "R6",
+      "R7"
+     ]
+    },
+    "alone": {
+     "answer": [
+      "Zahodna Slovenija class 34",
+      "Vzhodna Slovenija class 38"
+     ],
+     "results_rescued": [
+      "R5",
+      "R6"
+     ]
+    }
+   }
+  ]
+ }
 }

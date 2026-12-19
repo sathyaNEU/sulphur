@@ -1466,6 +1466,146 @@ def v6_rows(task_dir, secs):
     return rows
 
 
+
+# The recipe screen of 2026-12-19 (references/closed-recipes.md, guidelines/client/send-backs-2026-12-19.md): the
+# reviewers return generated streams that each hide one identification won by a named method and substituted into a
+# line. A step that needs a named advanced method is the build's one `estimate` step at most.
+WORK_KINDS = ("link", "count", "compare", "estimate", "decide")
+ADVANCED_METHODS = re.compile(
+    r"\b(GMM|PML|cumulant|ICA|JADE|FastICA|LiNGAM|DirectLiNGAM|kurtosis|non-?Gaussian|blind source|unmix\w*|"
+    r"deconvol\w*|prior-?shift|BBSE|EM algorithm|expectation.maximi[sz]ation|latent (class|regime|mixture)|"
+    r"mixture model|HMM|hidden Markov|Heckman|Wooldridge|initial[- ]conditions|dynamic (RE|random[- ]effects)|"
+    r"g-?(computation|formula|methods?|estimation)|IPTW|TMLE|AIPW|marginal structural|SNMM|copula|simplex|MVES|SISAL|"
+    r"tomography|invariant causal|ICP|capture-?recapture|Berquist|cumulative incidence|competing[- ]risks?|"
+    r"state[- ]space|Kalman|structural VAR|instrumental variable|2SLS|AKM|leave-?out|Kline|Andrews trace|"
+    r"likelihood[- ]ratio|BIC|AIC|cross-?validat\w*|holdout (RMSE|MAE|MAPE|Brier)|bunching|notch|matching equilibrium)\b",
+    re.I)
+CLOSED_PHRASES = re.compile(
+    r"generated (export|panel|stream|series|archive|data)s?|each (step|stream) (hides|recovers)|"
+    r"(textbook|standard|naive) estimator\w* (is |as )?wrong|substitut\w+ (\w+ ){0,4}into (the )?(\w+ ){0,3}"
+    r"(tiers?|schedule|gates?|formula|charter|table)|(three|3) (disjoint|parallel) (streams|archives|channels)|"
+    r"planted (parameter|structure|identification)", re.I)
+SCREEN_LABELS = ("Data origin", "Generated from my formula", "Contest on fit", "Closed recipes", "Setting")
+
+
+def recipe_rows(task_dir, secs):
+    """`## Solving path`: the path in the reviewers' words, steps of different kinds, at most one named method."""
+    rows = []
+
+    def row(check, ok, detail, warn=False):
+        rows.append((check, "PASS" if ok else ("WARN" if warn else "FAIL"), detail))
+
+    sp = section(secs, "Solving path")
+    if sp is None:
+        row("section Solving path", False, "## Solving path missing (stumping references/design-note-template.md: the "
+            "path in the reviewers' words, the work-kind table, the closed-recipe screen, the send-back reviewer)")
+        return rows
+    v = labelled(sp, "Reviewer paragraph")
+    row("solving path: Reviewer paragraph", bool(v) and len(v) >= 200, (v or "missing")[:110] if v and len(v) >= 200
+        else "the solving path in a reviewer's words, 200 characters or more (%d)" % len(v or ""))
+    closed = [m.group(0) for m in CLOSED_PHRASES.finditer(v or "")]
+    row("reviewer paragraph is not the closed recipe", not closed, ", ".join(closed) or "no closed phrasing")
+    t = find_table(sp, "work kind") or find_table(sp, "kind") or []
+    h = t[0] if t else []
+    ci = {k: col(h, *n) for k, n in (("step", ("step",)), ("kind", ("work kind", "kind")),
+                                      ("records", ("records", "files", "evidence")),
+                                      ("short", ("insufficient", "short", "hurried")),
+                                      ("method", ("named method", "method")))}
+    data = [r for r in t[1:] if r and any(c.strip() for c in r)]
+    if not t or any(x is None for x in ci.values()):
+        row("solving path table", False, "no table with Step | Work kind | Its own records | Insufficient analysis and "
+            "its figure | Named method needed")
+        return rows
+    cell = lambda r, k: (r[ci[k]] if ci[k] < len(r) else "").strip()
+    kinds = [cell(r, "kind").lower().strip("` ") for r in data]
+    bad = [k for k in kinds if k not in WORK_KINDS]
+    row("work kinds named", not bad and len(data) >= 3, "%s" % ", ".join(kinds) if not bad else
+        "unknown kind(s) %s (one of %s)" % (", ".join(bad), ", ".join(WORK_KINDS)))
+    distinct = set(kinds) - set(bad)
+    row("two or more distinct work kinds", len(distinct) >= 2, "%d distinct: %s" % (len(distinct), ", ".join(sorted(distinct))))
+    if len(distinct) == 2 and len(data) >= 3:
+        row("three distinct work kinds (preferred)", False, "two kinds over %d steps" % len(data), warn=True)
+    est = kinds.count("estimate")
+    row("at most one estimate step", est <= 1, "%d estimate step(s)" % est)
+    named = []
+    for r in data:
+        hits = sorted({m.group(0).lower() for m in ADVANCED_METHODS.finditer(" ".join(r))})
+        m_cell = cell(r, "method").lower()
+        if hits or (m_cell and m_cell not in ("none", "no", "-", "n/a")):
+            named.append((cell(r, "step")[:28], hits or [m_cell[:30]]))
+    row("named advanced methods on one step at most", len(named) <= 1,
+        "; ".join("%s: %s" % (s_, ", ".join(h_)) for s_, h_ in named) or "none named",)
+    st = section(secs, "Independent steps") or ""
+    fam = sorted({m.group(0).lower() for m in ADVANCED_METHODS.finditer(st + "\n" + sp)})
+    row("advanced-method vocabulary in steps and path", len(fam) <= 3, ", ".join(fam) or "none", warn=True)
+    for label in SCREEN_LABELS:
+        v = labelled(sp, label)
+        ok = bool(v) and len(v) >= 12
+        if label in ("Generated from my formula", "Contest on fit") and ok:
+            ok = bool(re.match(r"\s*no\b", v, re.I))
+        if label in ("Closed recipes", "Setting") and ok:
+            ok = bool(re.search(r"\bclear\b", v, re.I)) and not re.search(r"\b(match|closed|repeat)\w*\b(?!.*clear)", v, re.I)
+        row("solving path: %s" % label, ok, (v or "missing")[:110])
+    v = labelled(sp, "Send-back reviewer") or ""
+    rep = os.path.join(task_dir, "send_back_review.md")
+    verdict = ""
+    if os.path.exists(rep):
+        mm = re.search(r"^Verdict:\s*(CLEAR|REVISE|RETURN)", open(rep, encoding="utf-8").read(), re.M)
+        verdict = mm.group(1) if mm else ""
+    row("send-back reviewer CLEAR", verdict == "CLEAR",
+        ("send_back_review.md Verdict: %s" % (verdict or "none")) + ("" if v else "; note line missing"))
+    return rows
+
+SIBLING_STATUS = {"DRAWING", "DESIGN", "BUILD", "READY", "RUNS", "SUBMITTED", "PAUSED", "RETURNED"}
+LESSON_STOP = STOP | {"analysis", "insufficient", "defeated", "step", "steps", "records", "record", "which", "their",
+                      "there", "where", "when", "each", "every", "would", "while", "reads", "read", "takes", "gives"}
+
+
+def lesson_lines(note_text):
+    """The insufficient analyses a note's solving path says each step defeats: the table column and the
+    'Insufficient analysis defeated:' lines."""
+    secs = sections(note_text)
+    sp = section(secs, "Solving path") or ""
+    out = [m.group(1).strip() for m in re.finditer(r"Insufficient analysis defeated:\s*(.+)", sp)]
+    t = find_table(sp, "work kind") or find_table(sp, "kind") or []
+    if t:
+        i = col(t[0], "insufficient", "short", "hurried")
+        if i is not None:
+            out += [r[i].strip() for r in t[1:] if r and i < len(r) and r[i].strip()]
+    return out
+
+
+def lesson_words(line):
+    return {w[:6] for w in re.findall(r"[a-z]+", line.lower()) if len(w) >= 4 and w not in LESSON_STOP}
+
+
+def sibling_rows(task_dir, note_text):
+    """Builds drawn side by side cannot see each other: a lesson one sibling spends, another must not spend
+    again. Compares this note's insufficient analyses with every other build in flight; prints only the
+    sibling's name and the shared words, never its text."""
+    mine = [(l, lesson_words(l)) for l in lesson_lines(note_text)]
+    me = os.path.basename(os.path.abspath(task_dir))
+    hits = []
+    for note in sorted(glob.glob(os.path.join(REPO, "*task*", "DESIGN_NOTE.md"))):
+        other = os.path.basename(os.path.dirname(note))
+        if other == me:
+            continue
+        try:
+            st = str(json.load(open(os.path.join(os.path.dirname(note), "pipeline.json"))).get("status") or "")
+        except Exception:
+            st = ""
+        if st.upper() not in SIBLING_STATUS:
+            continue
+        for ol in lesson_lines(open(note, encoding="utf-8").read()):
+            ow = lesson_words(ol)
+            for ml, mw in mine:
+                both = mw & ow
+                if len(both) >= 4 and len(both) / max(1, len(mw | ow)) >= 0.4:
+                    hits.append("%s shares '%s'" % (other, " ".join(sorted(both))[:60]))
+    return [("no lesson shared with a build in flight", "FAIL" if hits else "PASS",
+             "; ".join(sorted(set(hits)))[:300] or "%d lesson line(s), none shared" % len(mine))]
+
+
 def screen_level(task_dir):
     """True when the card was registered from SCREEN_FROM on, or no card is registered yet."""
     try:
@@ -1547,6 +1687,8 @@ def frontier_rows(task_dir, secs):
     ok = bool(v) and len(v) >= 20
     if v6_binds(task_dir):
         rows.extend(v6_rows(task_dir, secs))
+        rows.extend(recipe_rows(task_dir, secs))
+        rows.extend(sibling_rows(task_dir, open(os.path.join(task_dir, "DESIGN_NOTE.md"), encoding="utf-8").read()))
     else:
         rows.append(("frontier check: %s" % DECISIVE_LABEL, "PASS" if ok else ("FAIL" if dl else "WARN"),
                      (v or "missing (stumping §4: each stump's own figure as its critical component, the "
@@ -1588,16 +1730,6 @@ def frontier_rows(task_dir, secs):
                                                                             for f in blocks[:3]))
     except Exception as e:
         row("skeleton screen", False, "did not run: %s" % e)
-    try:
-        import template_check as TC
-        tc_res = TC.evaluate(task_dir)
-        tc_blocks = [f for f in tc_res["findings"] if f["level"] == "BLOCK"]
-        tc_warns = [f for f in tc_res["findings"] if f["level"] == "WARN"]
-        row("template/clone gate (post-architect 2026-12-13)", not tc_blocks,
-            ("clear, %d WARN" % len(tc_warns)) if not tc_blocks else "; ".join(
-                "%s: %s" % (f["rule"], f["msg"][:110]) for f in tc_blocks[:3]))
-    except Exception as e:
-        row("template/clone gate (post-architect 2026-12-13)", False, "did not run: %s" % e)
     return rows
 
 

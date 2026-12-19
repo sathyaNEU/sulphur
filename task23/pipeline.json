@@ -1,169 +1,336 @@
 {
- "task": "task23",
- "status": "APPROVED",
- "domain": "physical-environmental-sciences",
- "subdomain": "pollution-source-attribution",
- "objective": "comparative-explanation",
- "stage": 7,
- "stage_name": "approved",
- "updated": "2026-12-17",
- "doctrine": "throughout",
- "v4_hardened": true,
- "call": "Gorse-South Bioreactor",
- "chain": "decomposition-attribution -> modeling -> causal-reasoning -> synthesis",
- "architecture": 2,
- "loops": 1,
- "precut": {
-  "date": "2026-12-15",
-  "exit": 0,
-  "checks": 121,
-  "fail": 0,
-  "warn": 0,
-  "core_level": 5
- },
- "leak": {
-  "date": "2026-12-15",
-  "mechanical": "REVIEW (0 LEAK, 9 harmless REVIEW)",
-  "solver_eye_read": "CLEAN (0 leaks across all 6 questions; all 9 REVIEW lines ruled harmless; 5 visual/realism polishes applied)",
-  "report": "leak_check_report.md"
- },
- "duplicate_check": {
-  "date": "2026-12-15",
-  "guard": "PASS",
-  "skeleton": "PASS",
-  "template": "PASS",
-  "heart": "PASS",
-  "surface": "PASS",
-  "nearest_driver": 0.04
- },
- "judge": {
-  "date": "2026-12-15",
-  "mode": "determinism",
-  "passes": 2,
-  "verdict": "DETERMINISTIC",
-  "disposition": "APPROVE",
-  "determinism": "pinned",
-  "unpinned_forks": 0,
-  "mismatches": 0,
-  "figures_checked": 34,
-  "report": "determinism_check_report_pass2.md",
-  "md5": {
-   "prompt.txt": "b5df61fbd3098bdac718e30cd60dbed6",
-   "target.zip": "e7df1037743bc2e3a73f2b9d210e5f80",
-   "submission.md": "564e9e21b1cbb883139ca651461cb4aa"
-  }
- },
- "paper_pair": 22.5,
- "effort": {
-  "date": "2026-12-15",
-  "exit": 0,
-  "rubric": "v6",
-  "level": 5,
-  "quick": 10.0,
-  "careful": 22.5,
-  "thorough": 100.0,
-  "one_lost": 60.0,
-  "two_lost_max": 35.0,
-  "largest_hint_rescues": "1 of 4"
- },
- "runs": {
-  "single_response": true,
-  "files": [
-   "runs/run1.md"
-  ],
-  "run1": null,
-  "run2": null,
-  "average": null,
-  "counterfactual_average": 18.3,
-  "first_wrong_step": {
-   "run1": "Independent step 1 (R1): dismissed_own_evidence / unfinished_or_dismissed (filed null-eigenvector diagonal scaling w_j = c_j x_j instead of MVES, dismissing its own Sheet 06 MVES sensitivity)",
-   "run2": ""
-  },
-  "triage": "SUBMIT",
-  "recorded": "2026-12-16",
-  "history": [
-   {
-    "date": "2026-12-16",
-    "architecture": 2,
+  "task": "task23",
+  "status": "PAUSED",
+  "domain": "physical-environmental-sciences",
+  "subdomain": "pollution-source-attribution",
+  "objective": "comparative-explanation",
+  "stage": 1,
+  "stage_name": "draw",
+  "updated": "2026-12-19",
+  "doctrine": "throughout",
+  "call": "",
+  "architecture": 5,
+  "loops": 0,
+  "resume": "PAUSED 2026-12-19: architecture 5 (port dredging) priced four candidates in three boxes; none has two open hard steps. Author to rule: retire, or one last draw on an operation whose present state is over-determined by redundant physical records. Do not upload prompt.txt (returned draft).",
+  "runs": {
     "single_response": true,
-    "files": [
-     "runs/run1.md"
-    ],
-    "portal_score": "owed",
-    "in_house_v6_score": 18.3,
-    "counterfactual": 18.3,
-    "committed_call": "Kestrel-North Interceptor (OFF_CALL; golden Gorse-South Bioreactor ranked #4)",
-    "hard_steps_missed": "3 of 3 (R1 dismissed_own_evidence, R2 method_shortcut/self_confirming_check, R3 first_story)",
-    "route": "SUBMIT",
-    "note": "Run 1 nailed all Layer-1 hygiene and missed all 3 independent hard steps for deep analytical reasons; holistic audit v6 passed 5/5 (Run 1 = 0.18, even counterfactual waiving rejected Sheet 06 MVES = 0.43 < 0.50)."
-   }
-  ]
- },
- "holistic": {
-  "date": "2026-12-16",
-  "mode": "holistic",
-  "single_response": true,
-  "verdict": "passed",
-  "score": 5,
-  "correctness": "passed",
-  "determinism": "pinned",
-  "run1_score": 0.18,
-  "mean_score": 0.18,
-  "steps": "3 independent steps (3 hard), labels present, heaviest step share 25%, largest item 15%",
-  "failed_checks": [],
-  "must_fix": [
-   "non-blocking: add Run 1's null-eigenvector diagonal scaling (w_j = c_j x_j) and zero-intercept OLS karst routing with refutations to Alternative Answers / Paths"
+    "files": [],
+    "run1": null,
+    "run2": null,
+    "average": null,
+    "history": [
+      {
+        "date": "2026-12-16",
+        "architecture": 2,
+        "single_response": true,
+        "files": [
+          "runs/run1.md"
+        ],
+        "portal_score": "owed",
+        "in_house_v6_score": 18.3,
+        "counterfactual": 18.3,
+        "committed_call": "Kestrel-North Interceptor (OFF_CALL; golden Gorse-South Bioreactor ranked #4)",
+        "hard_steps_missed": "3 of 3 (R1 dismissed_own_evidence, R2 method_shortcut/self_confirming_check, R3 first_story)",
+        "route": "SUBMIT",
+        "note": "Run 1 nailed all Layer-1 hygiene and missed all 3 independent hard steps for deep analytical reasons; holistic audit v6 passed 5/5 (Run 1 = 0.18, even counterfactual waiving rejected Sheet 06 MVES = 0.43 < 0.50)."
+      }
+    ]
+  },
+  "returned": {
+    "date": "2026-12-19",
+    "architecture": "v2",
+    "verdict": "Rebuild",
+    "reason": "the generated three-stream recipe (simplex unmixing, power-law tomography, LiNGAM ordering multiplied into a ranking) repeating task6 and ag_task2, formal warning; keep the remediation tender question and drop per AUD million; rebuild on real catchment monitoring records (missed storm events, flow gaps, a gauge moved or rerated, a past project against a comparison site)"
+  },
+  "submitted": "2026-12-16",
+  "portal": {
+    "task_id": "2b769a92-a02b-4eb0-aa4a-34423553d9e7",
+    "status": "RETURNED",
+    "date": "2026-12-19",
+    "verdict": "Rebuild",
+    "duplicate": "failed",
+    "review": "guidelines/client/send-backs-2026-12-19.md"
+  },
+  "spent_architectures": [
+    {
+      "architecture": 2,
+      "call": "Gorse-South Bioreactor",
+      "chain": "decomposition-attribution -> modeling -> causal-reasoning -> synthesis",
+      "precut": {
+        "date": "2026-12-15",
+        "exit": 0,
+        "checks": 121,
+        "fail": 0,
+        "warn": 0,
+        "core_level": 5
+      },
+      "leak": {
+        "date": "2026-12-15",
+        "mechanical": "REVIEW (0 LEAK, 9 harmless REVIEW)",
+        "solver_eye_read": "CLEAN (0 leaks across all 6 questions; all 9 REVIEW lines ruled harmless; 5 visual/realism polishes applied)",
+        "report": "leak_check_report.md"
+      },
+      "duplicate_check": {
+        "date": "2026-12-15",
+        "guard": "PASS",
+        "skeleton": "PASS",
+        "template": "PASS",
+        "heart": "PASS",
+        "surface": "PASS",
+        "nearest_driver": 0.04
+      },
+      "judge": {
+        "date": "2026-12-15",
+        "mode": "determinism",
+        "passes": 2,
+        "verdict": "DETERMINISTIC",
+        "disposition": "APPROVE",
+        "determinism": "pinned",
+        "unpinned_forks": 0,
+        "mismatches": 0,
+        "figures_checked": 34,
+        "report": "determinism_check_report_pass2.md",
+        "md5": {
+          "prompt.txt": "b5df61fbd3098bdac718e30cd60dbed6",
+          "target.zip": "e7df1037743bc2e3a73f2b9d210e5f80",
+          "submission.md": "564e9e21b1cbb883139ca651461cb4aa"
+        }
+      },
+      "paper_pair": 22.5,
+      "effort": {
+        "date": "2026-12-15",
+        "exit": 0,
+        "rubric": "v6",
+        "level": 5,
+        "quick": 10.0,
+        "careful": 22.5,
+        "thorough": 100.0,
+        "one_lost": 60.0,
+        "two_lost_max": 35.0,
+        "largest_hint_rescues": "1 of 4"
+      },
+      "holistic": {
+        "date": "2026-12-16",
+        "mode": "holistic",
+        "single_response": true,
+        "verdict": "passed",
+        "score": 5,
+        "correctness": "passed",
+        "determinism": "pinned",
+        "run1_score": 0.18,
+        "mean_score": 0.18,
+        "steps": "3 independent steps (3 hard), labels present, heaviest step share 25%, largest item 15%",
+        "failed_checks": [],
+        "must_fix": [
+          "non-blocking: add Run 1's null-eigenvector diagonal scaling (w_j = c_j x_j) and zero-intercept OLS karst routing with refutations to Alternative Answers / Paths"
+        ],
+        "routes": "SUBMIT",
+        "report": "runs/holistic_check_v6.md",
+        "md5": {
+          "prompt.txt": "b5df61fbd3098bdac718e30cd60dbed6",
+          "target.zip": "e7df1037743bc2e3a73f2b9d210e5f80",
+          "submission.md": "564e9e21b1cbb883139ca651461cb4aa",
+          "runs/run1.md": "d67d8eff1201b59a77ce280f4cd60ca7"
+        }
+      },
+      "zips": {
+        "target.zip": {
+          "md5": "e7df1037743bc2e3a73f2b9d210e5f80",
+          "bytes": 1385742,
+          "files": 13
+        },
+        "golden.zip": {
+          "md5": "50d22e907031fc67ff35013a33d0fa5e",
+          "bytes": 15621,
+          "files": 2
+        }
+      },
+      "v4_hardened": true,
+      "prompt_rewritten": false,
+      "route": "REBUILD",
+      "loops": 1,
+      "runs": {
+        "single_response": true,
+        "files": [
+          "runs/run1.md"
+        ],
+        "run1": null,
+        "run2": null,
+        "average": null,
+        "counterfactual_average": 18.3,
+        "first_wrong_step": {
+          "run1": "Independent step 1 (R1): dismissed_own_evidence / unfinished_or_dismissed (filed null-eigenvector diagonal scaling w_j = c_j x_j instead of MVES, dismissing its own Sheet 06 MVES sensitivity)",
+          "run2": ""
+        },
+        "triage": "SUBMIT",
+        "recorded": "2026-12-16"
+      }
+    },
+    {
+      "architecture": 3,
+      "call": "",
+      "fate": "paused 2026-12-19 on paper, never coded, never reviewed to CLEAR, never shipped",
+      "chain": "estimate (rating across a 2022 control change) -> compare (a fencing program against touched neighbours) -> link (land above drain wetlands inside the adopted baseline area)",
+      "reason": "two redraws on paper found one hard step only (the rating across the 2022 control change); no second hard step of another kind survived the closed cards and the batch's lesson allocation",
+      "reopen_if": [
+        "the author rules that a second measurement step from the review's direction (c) (storms the samplers missed, flow gaps) may stand beside the rating step, despite the one-estimate rule and C4",
+        "or a different world for the tender question, where the tenders are operating regimes with a recorded schedule"
+      ],
+      "ruling": "author, 2026-12-19: keep the tender question, change the world so the tenders are operating regimes with a recorded schedule (architecture 4)"
+    },
+    {
+      "architecture": 4,
+      "call": "",
+      "fate": "paused 2026-12-19 on paper, never coded: one hard step only (the rating across a recorded control change)",
+      "ruling": "author, 2026-12-19: the tender question is retired; a new question in the same domain and analysis type (architecture 5)"
+    }
   ],
-  "routes": "SUBMIT",
-  "report": "runs/holistic_check_v6.md",
-  "md5": {
-   "prompt.txt": "b5df61fbd3098bdac718e30cd60dbed6",
-   "target.zip": "e7df1037743bc2e3a73f2b9d210e5f80",
-   "submission.md": "564e9e21b1cbb883139ca651461cb4aa",
-   "runs/run1.md": "d67d8eff1201b59a77ce280f4cd60ca7"
-  }
- },
- "returned": [
-  {
-   "date": "2026-11-13",
-   "source": "review",
-   "by": "holistic audit (pasted by the author; runs/holistic_audit_2026-11-13.md)",
-   "why": "determinism not_pinned (margin and boundary fragility): package C sat 8.8 per cent over the 5,100 t limit and a careful run with every intermediate inside its band put C at 5,076 t; R4's band straddled the flip; the pumps' recovery and cell 4's carry unpinned",
-   "repair": "widened margin via transfer contract trailers and filed design basis; passed stage 4 judge pass 3 and 3b",
-   "repair_kind": "determinism (forcing)",
-   "commit": ""
+  "draw_finding": {
+    "date": "2026-12-19",
+    "architecture": 5,
+    "box": 3,
+    "candidates": "C and D (the port, its DMMP suitability and berth-deepening setting kept)",
+    "gate": "(a) price before you write",
+    "result": "FAIL: nothing prices as a level 4 core; no solving path written; the note's upper sections and prompt.txt still carry the returned candidate B and are marked not to be built",
+    "slot": "a new question in the task23 slot by the author's ruling (the tender question is retired); not the rebuild of the returned tender task 2b769a92",
+    "candidate_C": {
+      "question": "the 2023 upland haul closed as a mass account: tons at the landfill gate per cubic yard in place for the unsuitable mud, unit trains booked for 2027",
+      "prototype": "scratchpad t23a5/protoC.py, 60 worlds, gate about 64,600 short tons on 31,800 yards removed",
+      "careful_routes_pct": {
+        "planning factor": -13.0,
+        "in-place density only": -18.4,
+        "gate tons over pay yards": 39.9,
+        "gate tons over yards removed": 32.0
+      },
+      "one_fact_fix_pct": {
+        "gate tons shared by displacement": 0.5,
+        "gate tons shared by load count": 1.4
+      },
+      "kill": "the one fact (suitable scows sent upland through the same gate) completes the step: 9 trains in every world, the golden's booking; carried to 2027 the factor is card 36's calibration and by material card 29"
+    },
+    "candidate_D": {
+      "question": "the maintenance-against-new-work split of the three deepened berths, pinned as material above the previously dredged surface, the envelope never named in the prompt",
+      "prototype": "scratchpad t23a5/protoD.py and protoD2.py, 40 worlds a berth, cubic metres",
+      "full_archive_pct": {
+        "authorized depth": [
+          -46.4,
+          -70.4,
+          -56.0
+        ],
+        "old pay line": [
+          -7.0,
+          -48.7,
+          -23.1
+        ],
+        "last after-dredge survey": [
+          -17.6,
+          -54.1,
+          -32.2
+        ],
+        "careful reading of the pinned definition (lowest after-dredge survey)": [
+          0.5,
+          -0.3,
+          0.2
+        ],
+        "careful reading inside 5 per cent": "40 of 40 worlds on each berth"
+      },
+      "archive_after_first_deep_cut_pct": {
+        "careful reading": [
+          -3.2,
+          -46.5,
+          -19.6
+        ],
+        "cores alone, distance weighted": [
+          -0.5,
+          2.1,
+          0.4
+        ],
+        "full reconciliation": [
+          4.7,
+          2.0,
+          2.3
+        ],
+        "full reconciliation inside 5 per cent": "62, 48 and 40 per cent of worlds",
+        "2011 contract line as a flat surface": [
+          0.2,
+          13.1,
+          20.7
+        ]
+      },
+      "kill": "with the archive complete the careful reading lands, so the review's item 3 cannot be met; with the archive short the golden is not determinable to a band (ranges -14 to +19 per cent on seven cores a berth) and the cores alone do as well as the full route"
+    },
+    "screened_on_paper": "cell room per yard off the 2023 placement (card 36 as the careful route, one formula, card 29 forward); cell room through placements since the last survey (a sibling's move); settlement and infill forward (generator-written decay, cards 17 and 50); tide-gated scow access replayed (a filed rule replayed, card 49 with the fill rising); work window replayed (card 29, a sibling's pooled rate and queue replay); tiered suitability with bioassays (rule application, light step only); a failing reference sediment (this slot's spent touched comparison); dredge-unit bodies at the sampling-day mudline (card 45); survey products and datums (cards 38 and 39); shoal since sampling split by source (card 31 by mechanism); solids mass against survey volume by density (the same split as candidate D, reads as unmixing)",
+    "taught": "in the port every quantity the 2027 decision needs is a volume off the surveys under a definition (right once pinned, a second defensible reading if not) or a handling factor off a past campaign (cards 36, 29, 49, 50 or 52 once carried forward); a found record is one sentence. A hard step outside the 55 needs a present quantity that redundant records over-determine, and the port offers one such closure that is not independent of the surface step.",
+    "recommendation": "take the slot back to the author: the kept setting does not carry two hard steps under the 55 cards and the sibling exclusions; four candidates in three boxes stand at one hard step or none"
   },
-  {
-   "date": "2026-12-15",
-   "source": "review",
-   "by": "Review 2 (Task ID 2b769a92-a02b-4eb0-aa4a-34423553d9e7, Review sheet November 21, Version 17)",
-   "why": "Failed final review (Make the task harder): four post-pause test responses averaged 0.76 (0.45, 0.81, 0.88, 0.91) and all four picked package D. All four got cell 5 waste exact (701,823) and cell 4 flooded-well rise in band (77.6 to 87.2 vs 85.1 per cent); three got package C (6,351 to 6,776 vs 6,489) and D (4,442 to 4,658 vs 4,507) right; prompt's ordered figure list walked the chain. Furthermore, all three v1 deciding lessons (scaling_diminishing_returns OS-50, cancellation_of_offsetting_effects, common_error_benchmark) are now closed or Fellow-ID spent under December 2026 rules.",
-   "repair": "Full clean-sheet re-root to architecture 2 in physical-environmental-sciences / comparative-explanation (pollution-source-attribution), replacing all cracked/closed v1 stumps with three brand-new open, Level-5 independent hard analytical steps (25/25/25 + 15 REC + 10 IF, missing 2 hard steps + call = 35) combined multiplicatively in a new Tasmanian catchment remediation world (Tallowmere Basin Authority).",
-   "repair_kind": "redesign (re-root to architecture 2)",
-   "commit": ""
-  }
- ],
- "resume": "Rewrite prompt.txt in author's own voice (voice-check.py task23 --rewrite) and run /approve before uploading to portal.",
- "approved": "2026-12-17",
- "submitted": "2026-12-16",
- "portal": {
-  "task_id": "2b769a92-a02b-4eb0-aa4a-34423553d9e7",
-  "fellow_id": "d1b48eec-a3bc-463b-8b68-12075d238b7f",
-  "status": "APPROVED",
-  "date": "2026-12-17",
-  "note": "APPROVED per author authoritative platform list of 2026-12-17 (v2 Tallowmere Basin Authority)"
- },
- "prompt_rewritten": false,
- "zips": {
-  "target.zip": {
-   "md5": "e7df1037743bc2e3a73f2b9d210e5f80",
-   "bytes": 1385742,
-   "files": 13
+  "paused": {
+    "date": "2026-12-19",
+    "reason": "three draws (architectures 3 and 4, two worlds) find one hard step only: the rating across a recorded control change; every second candidate is a closed card's fix, a stated procedure, a second estimate or a lesson the batch spends",
+    "reopen_if": [
+      "retire the tender question and draw a new question in the same domain and analysis type",
+      "or a ruling that a period-by-period carry-through schedule test counts as hard when both the lodged arithmetic and the calibrated-plan fix file wrong tenders",
+      "or a ruling that two physical-relation steps may stand together, against the one-estimate rule"
+    ],
+    "batch_allotment_2026_12_19": "task23's rebuild drops the lesson 'a history carried across a dated change in how the site is operated, where the effect depends on a condition and defeats a one-factor fix' (its old step 1 on the rating across the control change). task22 holds that lesson in this batch. task23's new question takes none of: the history across a dated change, the pooled rate over units that differ, the device that operated against the supply it cut off, the non-random audit, the record that could not see late postings, closing a stock account counting each unit once."
   },
-  "golden.zip": {
-   "md5": "50d22e907031fc67ff35013a33d0fa5e",
-   "bytes": 15621,
-   "files": 2
-  }
- }
+  "draw_history": [
+    {
+      "date": "2026-12-19",
+      "architecture": 5,
+      "gate": "(a) price before you write",
+      "result": "FAIL: candidate A killed, nothing prices as a level 4 core",
+      "candidate": "A: a cement works' kiln stack, sulfur dioxide, 2024 to 2025 against the 2027 plan with a larger raw mill (link: mass on one basis; compare: the level with the raw mill running and stopped; decide: mill-stopped hours under the plan)",
+      "prototype": "/tmp/claude-0/s/959097901376/scratchpad/t23a5/proto.py (four seeds, half-hourly, two years, real magnitudes: 634 t in 2025, 133 t clinker per hour)",
+      "priced": {
+        "step1_careful_route": "+10.5 to +11.0 per cent on the 2025 mass",
+        "step1_one_fact_fix": "+2.3 to +2.4 per cent, inside a 3 per cent band: a catch",
+        "step2_careful_route": "-24.0 to -26.4 per cent on the mill-stopped level",
+        "step2_one_fact_fix": "-0.3 to +1.2 per cent (stops of six hours or more only): a catch; a cut at 600 mg/Nm3 lands -1.4 to -2.5 per cent",
+        "step3_routes": "nameplate +29 per cent, 2025 share carried -54 per cent (the golden's throughput factor was a placeholder, not modelled)",
+        "careful_run_call": "files the golden's option on both decision forms tried (required removal 45 to 46 per cent against 49): the call is reached",
+        "careful_run_score_v6": "25 of 100 on figures alone (steps lost, call kept), but zero hard steps survive the one-fact test, so the level is 2 to 3 and the bar (the call missed across two hard steps) is not met"
+      },
+      "hard_steps": 0,
+      "core_coded": false,
+      "send_back_review": "not requested: no candidate cleared pricing",
+      "next": "candidate B on the three lessons recorded in Tried and rejected (an unlabelled basis inferred against a second measurement with no shared key; group weights built from another record; a decision quantity that does not net opposite-signed errors)",
+      "note": "subdomain left as it stood; candidate A would have been emissions-inventory. The note's Build brief, Independent steps, Solving path and prompt.txt still hold the retired tender architecture and were not rewritten, because no candidate cleared pricing."
+    },
+    {
+      "date": "2026-12-19",
+      "architecture": 5,
+      "candidate": "B",
+      "gate": "(a) price before you write",
+      "result": "PASS on paper at pricing (careful run 30 of 100), then RETURN at the design-mode review",
+      "question": "why the port's dredge units tested cleaner in 2025 than in 2019, and what that leaves for the 2027 dredge programme",
+      "steps": {
+        "1": "link, hard: each unlabelled lab work order's reporting basis settled against linked percent solids",
+        "2": "compare, hard: never-dredged bed in each deepened cut from the lowest bed on the dated survey record",
+        "3": "estimate, demanding: each unit's shoal to the October 2027 survey"
+      },
+      "prototype": [
+        "/tmp/claude-0/s/959097901376/scratchpad/t23a5/protoB.py",
+        "/tmp/claude-0/s/959097901376/scratchpad/t23a5/protoB2.py"
+      ],
+      "priced": {
+        "step1": "careful route M1 -43.5 per cent and M2 -57.4 per cent (blank read as dry); one-fact fallbacks M3 +119 per cent, or M1 or M3 wrong at every cut of the drop test; band 3 per cent",
+        "step2": "over 40 worlds: design grade +42, +444, +75 per cent; old pay line +6, +308, +31; last post-dredge surface (the one-fact fix) +15.5, +341, +42; golden within 2.5 to 3.1 per cent on average; programme wrong on every route but the golden's in 40 of 40",
+        "step3": "average rate carried +20 to +48 per cent by unit; last year's rise +6 to +41; past cycles' year-four level lands (light step)",
+        "careful_run_v6": "30 (10 if step 3 goes by the average rate); both hard steps and the programme lost",
+        "one_hard_step_cracked": "57.5, the level 4 exposure"
+      },
+      "little_room": [
+        "step 1's inference from limits misfiled 1 to 4 work orders in 100 on one analyte and one aliquot: the core must use several analytes and both aliquots and assert the margin",
+        "berth D1's old-pay-line route sits 6 per cent from truth: D1 is reported and not graded alone",
+        "step 3 is light and a history lookup lands it; swap for a pay-volume reconciliation if the review reads its shape as a closed card",
+        "prototype figures are metric; the core restates in feet and cubic yards"
+      ],
+      "level": 4,
+      "hard_steps": 2,
+      "core_coded": false,
+      "send_back_review": "RETURN, design mode with siblings, 2026-12-19 (task23/send_back_review.md): step 1 is closed cards 38 and 39 and its blank field sat on the deciding units; step 2's ask handed over the envelope and repeated a sibling's snapshot carried through dated events; step 3 was a generator-written decay moving no route; the allowance in filed order is an existing decision form. The coordinator withdrew the allotment (basis mismatch, mix shift) as closed cards.",
+      "proposed_subdomain": "environmental-monitoring-exceedance",
+      "note": "prompt.txt and the note's upper sections now carry candidate B; voice-check exit 0 on the draft"
+    }
+  ]
 }

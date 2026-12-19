@@ -5,13 +5,6 @@ description: "The determinism spec, result by result: each result's estimand fil
 
 # Determinism
 
-> **RED FLAG (HARD BAN, 2026-12-17): NEVER FILE A MODEL-SELECTION CONTEST RULE TO FORCE DETERMINISM**
-> (`guidelines/client/planted-model-races-2026-12-17.md`).
-> NEVER write "select the specification with the lowest holdout RMSE/MAPE/Brier/deviance, BIC, cross-validation score,
-> or diagnostic test" into any governing document or reference answer (`template.planted_model_race_contest` BLOCK).
-> Determinism must come from pinned business WHAT definitions and methods forced by how the operational process and
-> shipped records work, NOT from a rule-file accuracy contest.
-
 A build is deterministic when a reader who follows the shipped sentences word for word, inferring nothing the files
 do not say, lands on the golden. The platform's audit reads that way. Builds fail it one way: the golden holds only
 under a reading the author supplies while the literal text supports another. So determinism is built, not inspected.
@@ -39,14 +32,15 @@ under a reading the author supplies while the literal text supports another. So 
   filed sentence at authority, stated once, never worded so the literal reading is the easy answer. The comparison
   (whose rates, which pool, which peer group) is WHAT, so a hard step that is a comparison choice cannot be saved.
   A source the golden completes says in its own documentation that it does not hold every member (never how many).
-- **The HOW** stays open and is forced ONLY by how the operational process and shipped records work (structural identity,
-  accounting closure, cross-record reconciliation, domain standard, or physical/statistical law). NEVER file a
-  model-selection contest (lowest holdout RMSE/MAPE/Brier, BIC, cross-validation, or diagnostic test) in a governing
-  document or reference answer (`planted-model-races-2026-12-17.md`; BLOCKed by `template_check.py`).
-- **Stumps are analytical or methodological**: a real analytical judgment decides each hard step, never a reading
-  and never guessing an author-planted formula. If a literal estimand makes the call easy, the stump was a fork: redraw
-  the step (`stumping`), never keep the estimand vague. What stays open is reasoning, not a knob (a tolerance, a
-  cut-off, a rounding, a nearest-k): if any value of it is as defensible as another, it is a convention to settle.
+- **The HOW** stays open only when something forces it: the data's structure rules out the other methods
+  (preferred), a governing standard's general method, or a filed selection criterion in general terms that never
+  names the method (`references/forcing-the-answer.md`). The data separates every reasonable candidate with margin,
+  asserted. A filed method makes the step rule application; nothing forcing it leaves two methods standing.
+- **Stumps are analytical**: a judgment on the records (linkage, a count under the filed definition, a comparison, at
+  most one estimate) decides each hard step, never a reading.
+  If a literal estimand makes the call easy, the stump was a fork: redraw the step (`stumping`), never keep the
+  estimand vague. What stays open is a method, not a knob (a tolerance, a cut-off, a rounding, a nearest-k): if
+  any value of it is as defensible as another, it is a convention to settle.
 - **Forcing traps, checked before data is cut:** convergence by insensitivity (the estimators agree because the
   graded quantity cannot see what they differ on); smooth data (a pack at chi-square per degree of freedom far below
   1 separates nothing, so set the graded precision from the spread on realistic noise); collinear forms (two forms
@@ -59,13 +53,10 @@ under a reading the author supplies while the literal text supports another. So 
   (a threshold, a share, a time constant) is filed at the golden's value in a file a real organisation holds, or
   estimated from the pack with its spread carried into the band. The note's `## Pinning list` names each and its
   home; `checks.py` asserts each filed value (task7 architecture 12 split loads at a balance point no file held).
-- **The variant battery (internal verification).** Every modelled transport is rebuilt inside `core.py` and
-  `checks.py` across every convention the field uses (each base or threshold at the field's values, each alternative
-  source, each component in and out, pooled against per group): twelve or more variants, each filing the golden call
-  or ruled out by named data in the fork table. The bands come from the battery; the note's `Variant battery:` line
-  records the count and result. Keep Cartesian method grids and drop-one factorials strictly inside `core.py` and
-  `checks.py`; in `submission.md` `Alternative Answers / Paths`, list up to six clean, domain-native valid routes and
-  never paste a Cartesian method grid or drop-one table into `Combine` or golden workbooks (`surface.house_template`).
+- **The variant battery.** Every modelled transport is rebuilt across every convention the field uses (each base or
+  threshold at the field's values, each alternative source, each component in and out, pooled against per group):
+  twelve or more variants, the full cross the norm, each filing the golden call or ruled out by named data in the
+  fork table. The bands come from the battery; the note's `Variant battery:` line records the count and the result.
 - **Seeds.** Every random step (a bootstrap, a simulation, a random split, a stochastic fit) has its seed fixed and
   stated in the blocks, and the call is the same at other seeds. A random replay the golden shares with an analyst
   (a corpus filed only by its distribution) is swept over eight seeds or more, the golden converged where its

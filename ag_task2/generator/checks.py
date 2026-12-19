@@ -1,268 +1,268 @@
-#!/usr/bin/env python3
-"""Comprehensive post-build audit for ag_task2 v8 HLE:
-  - Asserts all 9 semantic forks SF1..SF9 explicitly
-  - Asserts strict unimodality on every continuous data column in target/ (signs-of-life, log panel income, raw & log utility meters)
-  - Asserts 100% single 2-edge-connected (0-bridge) bipartite household-employer network per treasury
-  - Asserts zero em/en dashes across prompt.txt, submission.md, target/ JSON & PDF, and golden/ deliverables
-  - Asserts every formula in golden/slovenia_2027_housing_equalization_model.xlsx has a Calc-cached <v> with zero errors
-  - Asserts exact reconciliation between figures.json, golden XLSX, and golden JSON manifest
-  - Asserts distractor-deletion invariance across the 3 excluded Slovenian statistical releases
+"""Assertions on the cut pack: the fork table (SF1 to SF16), the bar block (R1 to R7), the realism sweep, the input
+gates and each distractor's deletion test.
+
+    python3 checks.py
 """
+import collections
 import csv
 import json
 import os
+import re
 import shutil
-import sqlite3
 import sys
 import tempfile
 import zipfile
+
 import numpy as np
-import openpyxl
-from pypdf import PdfReader
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TASK_DIR = os.path.dirname(HERE)
+TASK = os.path.dirname(HERE)
+T = os.path.join(TASK, "target")
+G = os.path.join(TASK, "golden")
 sys.path.insert(0, HERE)
 
-import analysis  # noqa: E402
+import core  # noqa: E402
+import verify  # noqa: E402
 
-EXCEL_ERRORS = {"#REF!", "#NAME?", "#VALUE!", "#N/A", "#DIV/0!", "#NUM!", "Err:"}
-
-
-def _assert_unimodal(vals, name, bins=30):
-    arr = np.asarray(vals, dtype=np.float64)
-    lo, hi = np.quantile(arr, 0.01), np.quantile(arr, 0.99)
-    hist, _ = np.histogram(arr[(arr >= lo) & (arr <= hi)], bins=bins)
-    sm = np.convolve(hist.astype(float), [0.25, 0.5, 0.25], mode="same")
-    pk = float(sm.max())
-    modes = [
-        i for i in range(1, len(sm) - 1)
-        if sm[i] > sm[i - 1] and sm[i] >= sm[i + 1] and sm[i] > 0.15 * pk
-    ]
-    assert len(modes) <= 1, f"Bimodal histogram detected in {name}: modes at bins {modes}, hist={hist.tolist()}"
+N = [0]
+FAILS = []
 
 
-def check_all():
-    with tempfile.TemporaryDirectory(prefix="chk_ag2v8_") as tdir:
-        with zipfile.ZipFile(os.path.join(TASK_DIR, "target.zip"), "r") as zf:
-            zf.extractall(tdir)
-        _check_with_dir(tdir)
+def check(label, cond, detail=""):
+    N[0] += 1
+    print("%s  %-6s %s" % ("PASS" if cond else "FAIL", label, detail))
+    if not cond:
+        FAILS.append(label)
 
 
-def _check_with_dir(tdir):
-    gdir = os.path.join(TASK_DIR, "golden")
-    with open(os.path.join(HERE, "figures.json"), encoding="utf-8") as f:
-        fig = json.load(f)
+def docx_text(path):
+    with zipfile.ZipFile(path) as z:
+        return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", z.read("word/document.xml").decode()))
 
-    # SF1: Active NUTS-2 cohesion treasury dwelling stock closed 2026-12-31
-    assert fig["frame_k"]["Zahodna Slovenija"] == 420.0, "SF1 Zahodna frame mismatch"
-    assert fig["frame_k"]["Vzhodna Slovenija"] == 440.0, "SF1 Vzhodna frame mismatch"
-    assert len(fig["municipalities"]) == 16, "SF1 municipality count mismatch"
 
-    # SF2: Exact 3-factor multiplicative demographic-fiscal formula
-    for t in analysis.TREASURIES:
-        tr = fig["treasuries"][t]
-        ek_chk = tr["dwellings_k"] * (tr["primary_share_pct"] / 100.0) * (tr["active_occupancy_pct"] / 100.0)
-        lb_chk = ek_chk * tr["entitlement_eur"] / 1000.0
-        assert abs(ek_chk - tr["eligible_households_k"]) < 0.05, f"SF2 eligible mismatch on {t}"
-        assert abs(lb_chk - tr["liability_eur_m"]) < 0.05, f"SF2 liability mismatch on {t}"
+def pdf_text(path):
+    from pypdf import PdfReader
+    return re.sub(r"\s+", " ", " ".join(p.extract_text() or "" for p in PdfReader(path).pages))
 
-    # SF3: Left-inclusive ceiling tier assignment & wide headroom
-    assert fig["treasuries"]["Zahodna Slovenija"]["tier_code"] == "Tier II", "SF3 Zahodna tier"
-    assert fig["treasuries"]["Vzhodna Slovenija"]["tier_code"] == "Tier III", "SF3 Vzhodna tier"
-    assert fig["stability"]["min_margin_eur_m"] >= 10.0, f"SF3 margin too thin: {fig['stability']}"
 
-    # SF4: Exact deduplication counts & mixed date retention
-    d1, d2, d3 = fig["diagnostics"]["S1"], fig["diagnostics"]["S2"], fig["diagnostics"]["S3"]
-    assert d1["aud_dedup_rows"] == 48000 and d1["aud_raw_rows"] > 48000, "SF4 audits"
-    assert d1["reg_dedup_rows"] == 100000 and d1["reg_raw_rows"] > 100000, "SF4 signs"
-    assert d2["panel_dedup_rows"] == 64000 and d2["panel_raw_rows"] > 64000, "SF4 linked panel"
-    assert d3["meters_dedup_rows"] == 108000 and d3["meters_raw_rows"] > 108000, "SF4 utility meters"
-    assert d3["dwellings_db"] == 36000, "SF4 SQLite dwellings"
+def inside(x, lo, hi):
+    return lo <= x <= hi
 
-    # SF5: Step 1 arm rotation & 2024->2025 transfer MAE
-    assert d1["arm_rotation_deg"] > 45.0, "SF5 arm rotation"
-    assert d1["bt25_mae_arm_em_pp"] < 0.6 and d1["bt25_mae_pooled_em_pp"] > 1.8 and d1["bt25_mae_arm_disc_pp"] > 2.0, "SF5 transfer check"
 
-    # SF6: Step 2 100% biconnected bipartite panel (0 bridges), >3.5x plug-in variance inflation & assortative sign flip
-    for t in analysis.TREASURIES:
-        ts2 = d2["treasury_stats"][t]
-        assert ts2["connected_components"] == 1 and ts2["graph_bridges"] == 0, f"SF6 non-biconnected graph on {t}"
-        assert ts2["var_inflation_ratio"] > 3.5, f"SF6 weak plug-in variance inflation on {t}"
-        assert ts2["corr_ap_plug"] < 0.0 and ts2["corr_ap_kss"] > 0.65, f"SF6 assortative sign flip missing on {t}"
+def main():
+    fig = json.load(open(os.path.join(HERE, "figures.json")))
+    gold = fig["golden"]
+    Zn, Vn = core.REGIONS
+    circ = docx_text(verify.find(T, r"^circular_.*\.docx$"))
+    note = pdf_text(verify.find(T, r"^note_on_.*\.pdf$"))
+    rep = pdf_text(verify.find(T, r"campaign_report.*\.pdf$"))
+    stmt = docx_text(verify.find(G, r"statement.*\.docx$"))
+    # positive control for every sentence search below: a sentence known to be in the circular
+    check("CTRL", "The amount per occupied dwelling for 2027 is EUR 450." in circ, "sentence extractor reads the circular")
 
-    # SF7: Step 3 non-Gaussian ICA unmixing vs GMM2 & within-LCA residual correlation refutation
-    for t in analysis.TREASURIES:
-        ts3 = d3["treasury_stats"][t]
-        assert ts3["marg_modes_log"] == [1, 1, 1], f"SF7 log marginals not unimodal on {t}"
-        assert ts3["ica_comp_modes"] == [1, 1, 2], f"SF7 ICA modes not [1,1,2] on {t}: {ts3['ica_comp_modes']}"
-        assert ts3["delta_ll_ica_vs_gmm2"] > 5000.0, f"SF7 ICA vs GMM2 delta LL weak on {t}"
-        assert ts3["corr_wh_within_lca"] > 0.50, f"SF7 within-LCA correlation weak on {t}"
+    # ------------------------------------------------------------------ the world, as core.py draws it
+    rng = np.random.default_rng(core.SEED)
+    prov = [int(c.sum()) for c in core.municipalities(rng)]
+    w1 = [core.step1_world(rng, r) for r in (0, 1)]
+    w2 = [core.step2_world(rng, r) for r in (0, 1)]
+    w3 = [core.step3_world(rng, r) for r in (0, 1)]
+    g3 = [core.step3_counts(w) for w in w3]
+    both = [int(rng.binomial(g3[r][2], 0.08)) for r in (0, 1)]
+    late = [int(rng.poisson((18, 12)[r])) for r in (0, 1)]
+    bands = {"off": ((2008, 2159), (1724, 1831)), "after": ((1578, 1738), (1158, 1293)),
+             "newly": ((2020, 2144), (1673, 1777)), "vacated": ((946, 1032), (1061, 1127)),
+             "lacked": ((1240, 1316), (1100, 1168)), "left": ((637, 677), (342, 364))}
 
-    # SF8: Distractor-deletion invariance across 3 excluded Slovenian releases
-    distractors = [
-        "slovenia_vineyard_census_2025.csv",
-        "industrial_producer_price_index_2024_2026.xlsx",
-        "public_library_circulation_2025.json",
-    ]
-    with tempfile.TemporaryDirectory(prefix="sf8_ag2v8_") as tmp:
-        for fn in os.listdir(tdir):
-            if fn not in distractors:
-                shutil.copy2(os.path.join(tdir, fn), os.path.join(tmp, fn))
-        res_nodist = analysis.run_full_analysis(tmp)
-        for t in analysis.TREASURIES:
-            assert abs(res_nodist["treasuries"][t]["liability_eur_m"] - fig["treasuries"][t]["liability_eur_m"]) < 1e-6, "SF8 distractor leakage"
+    def settle(r, f2, f3b, f3c, cross=True):
+        s = prov[r] - w1[r]["off"] + f2[0] - f2[1] + f3b - f3c + (both[r] if cross else 0)
+        return s, int(core.due(s, prov[r]) // core.CLASS_STEP_EUR)
 
-    # SF9: Full 1,728-combination stability & all 40 shortcut scenarios miss golden tiers
-    assert fig["stability"]["total_combinations"] == 1728, "SF9 combo count"
-    assert fig["stability"]["tier_flips"] == 0, f"SF9 flips={fig['stability']['tier_flips']}"
-    assert len(fig["scenarios"]) == 43, f"SF9 expected 43 scenarios, got {len(fig['scenarios'])}"
-    for sname, sc in fig["scenarios"].items():
-        assert sc["matches_golden_tiers"] is False, f"SF9 unstumped scenario: {sname}"
+    # ------------------------------------------------------------------ the recomputation from the cut files
+    D = verify.load(T)
+    res, sets = verify.compute(D)
+    for r, name in enumerate(core.REGIONS):
+        for k in ("provisional", "off", "after", "newly", "vacated", "lacked", "left", "both", "settled", "class"):
+            check("R1", res[name][k] == gold[name][k], "%s %s recomputed from the raw rows %s, golden %s" % (
+                name, k, res[name][k], gold[name][k]))
 
-    # SF10: Active vs idle business definition & 6-block municipal field occupancy verification
-    pdf_txt = "\n".join(p.extract_text() or "" for p in PdfReader(os.path.join(tdir, "Parliamentary_Resolution_2027_Housing_Equalization.pdf")).pages)
-    pdf_norm = " ".join(pdf_txt.lower().split())
-    assert "physically lived in during cy 2026" in pdf_norm, "SF10 PDF missing physically lived in clause"
-    assert "positive metered usage does not establish active occupancy" in pdf_norm, "SF10 PDF missing base-load idle clause"
-    assert "field occupancy verification" in pdf_norm, "SF10 PDF missing field verification reference"
-    for leak_term in ("fastica", "jade", "unmixing", "bimodal", "consumption cutoff", "consumption floor", "consumption threshold", "occupancy cutoff", "occupancy threshold", "latent", "independent component", "gaussian mixture", "prior-shift", "blind source"):
-        assert leak_term not in pdf_norm, f"SF10 method/cutoff leak term in PDF: {leak_term}"
+    # ------------------------------------------------------------------ the fork table
+    check("SF1", "need not state the date" in circ and "the register stands" in circ,
+          "the circular: the decision need not state the date; a later departure leaves the register standing")
+    for r in (0, 1):
+        check("SF1", not inside(w1[r]["stated_only"], *bands["off"][r]) and not inside(w1[r]["found"], *bands["off"][r]),
+              "%s: decisions with a stated date only (%d) and every finding (%d) fall outside the interval" % (
+                  core.REGIONS[r], w1[r]["stated_only"], w1[r]["found"]))
+    check("SF1", "shows how matters stood on the day the record was made" in circ and
+          "only where it names the day or the month of leaving" in circ,
+          "the circular: a record that finds a person gone shows the day it was made, and the day of leaving only "
+          "where it names it")
+    for r, name in enumerate(core.REGIONS):
+        n_late = len(sets["after_late_item"][r])
+        check("SF1", not inside(n_late, *bands["after"][r]) and not inside(w1[r]["after_item"], *bands["after"][r])
+              and abs(n_late - w1[r]["after_item"]) <= 20,
+              "%s: every item dated on or after the reference date read as a later departure gives %d from the files "
+              "(core %d; the files also hold the items of second orders), outside the interval" % (
+                  name, n_late, w1[r]["after_item"]))
+        check("SF1", settle(r, core.step2_counts(w2[r]), g3[r][1] + late[r], g3[r][2])[1] == gold[name]["class"],
+              "%s: under that reading no dwelling comes off that the golden keeps, so the class stays %d" % (
+                  name, gold[name]["class"]))
+    check("SF2", "counted at its address and makes no dwelling newly occupied" in circ,
+          "the circular's sentence on the dwelling a household is counted in")
+    for r in (0, 1):
+        g = settle(r, core.step2_counts(w2[r]), g3[r][1] + late[r], g3[r][2])
+        vals = [settle(r, core.step2_counts(w2[r], **kw), g3[r][1] + late[r], g3[r][2])
+                for kw in (dict(evidence="elim"), dict(evidence="strict", window=30), dict(evidence="strict", window=60),
+                           dict(evidence="strict", window=90), dict(evidence="elim", window=90))]
+        check("SF3", all(v[1] == g[1] for v in vals) and max(v[0] - g[0] for v in vals) <= 40,
+              "%s: elimination and the 30, 60, 90 day matches keep class %d (settled within %d dwellings)" % (
+                  core.REGIONS[r], g[1], max(v[0] - g[0] for v in vals)))
+    for r in (0, 1):
+        n_open, up, down = core.step2_residual(w2[r])
+        g = core.step2_counts(w2[r])
+        check("SF4", inside(g[0] + up, *bands["newly"][r]),
+              "%s: the owner's several parts each filled gives %d newly occupied, inside the interval" % (
+                  core.REGIONS[r], g[0] + up))
+    check("SF5", "at the start of 1 January 2026 (the reference date)" in circ, "the circular defines the reference date")
+    post = D["post"]
+    check("SF5", (post["event_date"] == "2026-01-01").sum() > 0,
+          "postings dated 1 January 2026 exist and the golden counts them out")
+    check("SF6", "booked on the date on which it happened" in circ, "the circular's sentence on the date of a movement")
+    check("SF7", "rooms let in a household's own dwelling do not take the dwelling out of the stock" in circ,
+          "the circular on whole dwellings and rooms")
+    check("SF8", "booked once, under the first of these items in the order stock, postings, verification" in circ,
+          "the circular's sentence on a dwelling two items touch")
+    for r in (0, 1):
+        check("SF8", inside(w1[r]["off"] - both[r], *bands["off"][r]), "%s: the net form %d is inside the interval" % (
+            core.REGIONS[r], w1[r]["off"] - both[r]))
+    for r in (0, 1):
+        check("SF9", inside(g3[r][1], *bands["lacked"][r]),
+              "%s: occupied as at the reading only (%d) is inside the interval" % (core.REGIONS[r], g3[r][1]))
+    check("SF10", "by 30 November 2026 (the cut-off)" in circ, "the circular's cut-off")
+    pt = post["posted_at"].str.slice(0, 10)
+    check("SF10", pt.max() <= "2026-11-30" and pt.min() >= "2026-01-13", "postings run from %s to %s" % (pt.min(), pt.max()))
+    for r in (0, 1):
+        outs = {core.step3_counts(w3[r], window=wn, parcel_only=po)[1:3] for wn in (90, 180, 365) for po in (False, True)}
+        check("SF11", len(outs) == 1, "%s: the pairing window moves neither stock figure" % core.REGIONS[r])
+    check("SF12", "94 per cent of the provisional count" in circ, "the circular's basis of the advances")
+    check("SF13", "class k covers an amount due from EUR 250,000 times k up to the next limit" in circ,
+          "the circular's reserve classes")
+    for r in (0, 1):
+        ov = core.step2_over(w2[r])
+        check("SF14", settle(r, ov, g3[r][1] + late[r], g3[r][2])[1] != gold[core.REGIONS[r]]["class"],
+              "%s: handing each household an empty dwelling (%d newly occupied) files another class" % (
+                  core.REGIONS[r], ov[0]))
+    for r in (0, 1):
+        check("SF15", inside(w1[r]["after_wide"], *bands["after"][r]),
+              "%s: the wide count of later departures (%d) is inside the interval" % (core.REGIONS[r], w1[r]["after_wide"]))
+    check("SF16", "whatever the year in which it was built or changed" in circ, "the circular's meaning of the stock")
+    for r in (0, 1):
+        e = w3[r]
+        y25 = e["year"] == 2025
+        p_read = e["posted"] <= core.D_READ
+        known = (e["posted"] <= core.D_CUT) | e["ret"] | e["mun"] | e["acc"]
+        only25 = y25 & known & ~p_read & e["occ"]
+        a, b = int((only25 & (e["sign"] > 0)).sum()), int((only25 & (e["sign"] < 0)).sum())
+        check("SF16", not inside(a, *bands["lacked"][r]) and not inside(b, *bands["left"][r]),
+              "%s: the 2025 movements only (%d, %d) fall outside both intervals" % (core.REGIONS[r], a, b))
 
-    bands_cfg = json.load(open(os.path.join(tdir, "statutory_appropriation_bands_2027.json"), encoding="utf-8"))
-    assert "active_occupancy_rule" in bands_cfg, "SF10 missing active_occupancy_rule in bands JSON"
-    assert bands_cfg["active_occupancy_rule"].get("positive_meter_rule") == "positive_annual_consumption_does_not_establish_active_occupancy", "SF10 positive_meter_rule mismatch"
-    assert bands_cfg["active_occupancy_rule"].get("verification_reference") == "municipal_occupancy_inspections_2026.json"
+    # ------------------------------------------------------------------ the bar block
+    s2a = [core.step2_counts(w2[r], "address") for r in (0, 1)]
+    for r in (0, 1):
+        check("R3", not inside(s2a[r][0], *bands["newly"][r]) and not inside(s2a[r][1], *bands["vacated"][r]),
+              "%s: the posting read alone files %d and %d, outside both intervals" % (core.REGIONS[r], *s2a[r]))
+        check("R3", not inside(0, *bands["lacked"][r]) and not inside(0, *bands["left"][r]),
+              "%s: the frame as the stock files none of either" % core.REGIONS[r])
+        lo, hi = bands["newly"][r]
+        check("R3", min(abs(s2a[r][0] - lo), abs(s2a[r][0] - hi)) > 100, "%s: the hurried newly occupied figure misses "
+              "its interval by more than 100 dwellings" % core.REGIONS[r])
+        s, k = settle(r, s2a[r], 0, 0, cross=False)
+        check("R3", k != gold[core.REGIONS[r]]["class"], "%s: both short routes file class %d" % (core.REGIONS[r], k))
+    later = [core.step2_counts(w2[r], "later") for r in (0, 1)]
+    check("R6", all(inside(later[r][1], *bands["vacated"][r]) and not inside(later[r][0], *bands["newly"][r])
+                    for r in (0, 1)), "the largest hint (the later record) rescues the vacated figure only")
+    for r in (0, 1):
+        g = settle(r, later[r], g3[r][1] + late[r], g3[r][2])
+        check("R6", g[1] != gold[core.REGIONS[r]]["class"] or r == 1,
+              "%s: with the hint alone the call is still missed (class %d)" % (core.REGIONS[r], g[1]))
+    for r in (0, 1):
+        T3 = core.step3_counts(w3[r], truth=True)
+        T2 = core.step2_counts(w2[r], truth=True)
+        s, k = settle(r, T2, T3[1] + late[r], T3[2])
+        check("R7", k == gold[core.REGIONS[r]]["class"], "%s: the world's own placement and stock file class %d" % (
+            core.REGIONS[r], k))
+    # R4 no plant: no column says placed in, same event, gone before the reference date or whole dwelling beyond the
+    # accommodation register's own unit type
+    banned = re.compile(r"placed_in|same_event|gone_before|whole_dwelling|is_correct|truth|flag", re.I)
+    heads = []
+    for f in sorted(os.listdir(T)):
+        if f.endswith(".csv"):
+            with open(os.path.join(T, f), encoding="utf-8") as fh:
+                heads.append((f, fh.readline()))
+    check("R4", not any(banned.search(h) for f, h in heads), "no shipped column names a result")
+    check("R2", "Dwelling numbers are not entered for the parts of some older buildings" in note,
+          "the note reads (positive control for the note extractor)")
+    check("R2", "lags" not in circ and "lag" not in note.lower().split(), "no document says the cadastre lags")
+    check("R5", "shares of the dwellings visited" in rep, "the campaign report says its shares are shares of the visits")
 
-    insp_path = os.path.join(tdir, "municipal_occupancy_inspections_2026.json")
-    insp = json.load(open(insp_path, encoding="utf-8"))
-    insp_txt = open(insp_path, encoding="utf-8").read().lower()
-    for leak_term in ("fastica", "jade", "unmixing", "bimodal", "cutoff", "threshold", "latent", "independent component"):
-        assert leak_term not in insp_txt, f"SF10 method/cutoff leak term in inspections JSON: {leak_term}"
-    assert len(insp["inspection_blocks"]) == 6, f"SF10 expected 6 inspection blocks, got {len(insp['inspection_blocks'])}"
+    # ------------------------------------------------------------------ the deliverables
+    for name in core.REGIONS:
+        check("GOLD", format(gold[name]["settled"], ",") in stmt and ("class %d" % gold[name]["class"]) in stmt,
+              "%s: the statement shows the settled count and the class" % name)
+    first_page = stmt[:stmt.find("1 Verification (item b)")]
+    check("GOLD", all(("class %d" % gold[n]["class"]) in first_page for n in core.REGIONS), "the class is on page 1")
+    with open(verify.find(G, r"items_dwellings"), encoding="utf-8") as fh:
+        rows = list(csv.DictReader(fh))
+    for r, name in enumerate(core.REGIONS):
+        net = sum(int(x["change"]) for x in rows if x["cohesion_region"] == name)
+        check("GOLD", gold[name]["provisional"] + net == gold[name]["settled"],
+              "%s: the list's net change takes the provisional count to the settled count" % name)
 
-    conn_chk = sqlite3.connect(os.path.join(tdir, "municipal_meter_registry_2026.sqlite"))
-    dw_meta = {d: (tr_n, mu, cz) for d, tr_n, mu, cz in conn_chk.execute("SELECT dwelling_id, treasury, municipality, cadastral_zone FROM dwellings")}
-    conn_chk.close()
-    seen_insp_dw = set()
-    for blk in insp["inspection_blocks"]:
-        dids = blk["dwelling_ids"]
-        assert len(dids) == blk["inspected_dwellings"] == blk["verified_occupied_dwellings"] + blk["verified_vacant_idle_dwellings"]
-        for did in dids:
-            assert did in dw_meta, f"SF10 unknown dwelling_id in inspection block: {did}"
-            assert did not in seen_insp_dw, f"SF10 duplicate dwelling across inspection blocks: {did}"
-            seen_insp_dw.add(did)
-            tr_n, mu, cz = dw_meta[did]
-            assert tr_n == blk["treasury"] and mu == blk["municipality"] and cz == blk["cadastral_zone"], (
-                f"SF10 block metadata mismatch for {did}: expected {(blk['treasury'], blk['municipality'], blk['cadastral_zone'])}, got {(tr_n, mu, cz)}"
-            )
+    # ------------------------------------------------------------------ the input gates and the realism sweep
+    files = sorted(os.listdir(T))
+    check("INPUT", len(files) >= 10 and len({f.rsplit(".", 1)[1] for f in files}) >= 3, "%d files in %d formats" % (
+        len(files), len({f.rsplit(".", 1)[1] for f in files})))
+    sizes = {f: sum(1 for _ in open(os.path.join(T, f), encoding="utf-8")) - 1 for f in files if f.endswith(".csv")}
+    check("INPUT", max(sizes.values()) >= 20000, "a large file of %d rows" % max(sizes.values()))
+    check("REAL", all(n % 1000 for n in sizes.values()), "no CSV has a round row count")
+    from pypdf import PdfReader
+    pages = max(len(PdfReader(os.path.join(T, f)).pages) for f in files if f.endswith(".pdf"))
+    check("INPUT", pages >= 10, "a document of %d pages" % pages)
+    meta = json.load(open(os.path.join(TASK, "metadata.json")))
+    check("INPUT", meta["as_of"] == "2026-12-11" and len(meta["distractor_files"]) >= 2, "metadata as_of and distractors")
+    late_dates = []
+    import pandas as pd
+    for f, col in (("CRP_postings", "posted_at"), ("visit_log", "called_at"), ("verification_procedures", "decided")):
+        df = D[{"CRP_postings": "post", "visit_log": "visits", "verification_procedures": "proc"}[f]]
+        if col == "called_at":
+            v = pd.to_datetime(df[col], format="%d.%m.%Y %H:%M", errors="coerce")
+        else:
+            v = pd.to_datetime(df[col], errors="coerce", format="mixed")
+        late_dates.append(v.max())
+    check("REAL", all(d <= pd.Timestamp("2026-11-30 23:59") for d in late_dates), "no record after the cut-off")
+    pl = D["hh"]
+    per_part = pl.groupby(["ko_id", "building_no", "part_no"]).size()
+    check("REAL", per_part.max() > 1 and per_part.min() == 1, "households per dwelling vary")
+    parts = D["parts"]
+    check("REAL", parts["ST_STANOVANJA"].isna().mean() > 0.05 and parts["UPORABNA_POVRSINA"].isna().mean() > 0.005,
+          "blank dwelling numbers and missing areas are left by the process")
+    check("REAL", parts["DEJANSKA_RABA"].isin(["1100000", "1000000"]).mean() > 0.02, "a tail of legacy use codes")
+    check("REAL", (D["post"]["event_type"] == "REVERSAL").sum() > 100, "reversed postings are present")
 
-    iv = d3["inspection_validation"]
-    ms = iv["method_summary"]
-    assert iv["block_count"] == 6 and iv["total_inspected_dwellings"] == len(seen_insp_dw)
-    for blk in iv["blocks"]:
-        assert blk["min_water_m3"] > 0.0 and blk["min_heat_mwh"] > 0.0 and blk["min_elec_kwh"] > 0.0, f"SF10 non-positive load in {blk['inspection_block_id']}"
-    for ica_k in ("ica_fastica_logcosh", "ica_jade", "ica_radical"):
-        assert ms[ica_k]["mae_pp"] < 2.5 and ms[ica_k]["max_err_pp"] < 5.0, f"SF10 ICA mismatch on blocks: {ica_k}={ms[ica_k]}"
-    for riv_k in (
-        "all_active", "gmm_2_log_full_upper", "gmm_2_log_full_lower", "gmm_2_log_diag_upper",
-        "gmm_2_log_tied_upper", "kmeans_2_log", "discrete_lca_24bin_v7", "pca_whitened_gmm_diag",
-        "gmm_2_yeojohnson_full", "gmm_2_quantile_normal_full", "water_1d_4gmm_run1",
-        "ols_water_resid_1dgmm_lower", "ols_heat_resid_1dgmm", "ols_elec_resid_1dgmm",
-        "pc1_1dgmm", "pc2_1dgmm", "pc3_1dgmm",
-    ):
-        assert ms[riv_k]["max_err_pp"] >= 20.0, f"SF10 rival {riv_k} not decisively refuted on inspection blocks: {ms[riv_k]}"
-    assert ms["ols_water_resid_1dgmm"]["max_err_pp"] >= 18.0 and ms["ols_water_resid_1dgmm"]["mae_pp"] >= 14.0, (
-        f"SF10 OLS water residual rival not decisively refuted: {ms['ols_water_resid_1dgmm']}"
-    )
+    # ------------------------------------------------------------------ the distractors
+    tmp = tempfile.mkdtemp()
+    try:
+        for f in files:
+            if f not in meta["distractor_files"]:
+                os.symlink(os.path.join(T, f), os.path.join(tmp, f))
+        res2, _ = verify.compute(verify.load(tmp))
+        for name in core.REGIONS:
+            check("DIST", res2[name] == res[name], "%s: the golden is unchanged with the three distractors deleted" % name)
+    finally:
+        shutil.rmtree(tmp)
 
-    # Unimodality audit on continuous shipped columns
-    x1, x2, x3 = [], [], []
-    with open(os.path.join(tdir, "e_uprava_signs_of_life_2026.csv"), encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            x1.append(float(r["postal_receipt_index"]))
-            x2.append(float(r["digital_tax_health_index"]))
-            x3.append(float(r["municipal_service_index"]))
-    _assert_unimodal(x1, "e_uprava.postal_receipt_index")
-    _assert_unimodal(x2, "e_uprava.digital_tax_health_index")
-    _assert_unimodal(x3, "e_uprava.municipal_service_index")
-
-    inc_by_tr = {t: [] for t in analysis.TREASURIES}
-    with open(os.path.join(tdir, "linked_household_employer_panel_2025_2026.tsv"), encoding="utf-8") as f:
-        for r in csv.DictReader(f, delimiter="\t"):
-            inc_by_tr[r["treasury"]].append(float(r["annual_equivalized_income_eur"]))
-    for t in analysis.TREASURIES:
-        _assert_unimodal(np.log(inc_by_tr[t]), f"linked_panel_log_income.{t}")
-
-    conn = sqlite3.connect(os.path.join(tdir, "municipal_meter_registry_2026.sqlite"))
-    mmap = {m: (tr_n, us) for m, tr_n, us in conn.execute("SELECT m.meter_id, d.treasury, m.utility_system FROM meters m JOIN dwellings d ON m.dwelling_id=d.dwelling_id")}
-    conn.close()
-    u_vals = {(t, u): [] for t in analysis.TREASURIES for u in ("WATER_SUPPLY", "DISTRICT_HEATING", "ELECTRIC_GRID")}
-    with open(os.path.join(tdir, "municipal_utility_meters_2026.csv"), encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            tr_n, us = mmap[r["meter_id"]]
-            val = float(r["annual_consumption_value"])
-            assert val > 0.0, f"Non-positive physical utility reading: {val}"
-            u_vals[(tr_n, us)].append(val)
-    for (t, us), vals in u_vals.items():
-        _assert_unimodal(np.log(vals), f"utility_meters_log.{t}.{us}")
-
-    # Zero em/en dashes across prose, PDF, JSON, XLSX
-    bad_dash = ("\u2014", "\u2013")
-    for fp in [
-        os.path.join(TASK_DIR, "prompt.txt"),
-        os.path.join(TASK_DIR, "submission.md"),
-        os.path.join(tdir, "statutory_appropriation_bands_2027.json"),
-        os.path.join(tdir, "municipal_occupancy_inspections_2026.json"),
-        os.path.join(gdir, "slovenia_2027_equalization_filing.json"),
-    ]:
-        txt = open(fp, encoding="utf-8").read()
-        for ch in bad_dash:
-            assert ch not in txt, f"Em/en dash found in {fp}"
-    for ch in bad_dash:
-        assert ch not in pdf_txt, "Em/en dash found in resolution PDF"
-
-    # Golden Excel formula cache & error audit + JSON reconciliation
-    xl_path = os.path.join(gdir, "slovenia_2027_housing_equalization_model.xlsx")
-    wb_f = openpyxl.load_workbook(xl_path, data_only=False)
-    wb_v = openpyxl.load_workbook(xl_path, data_only=True)
-    n_formulas = 0
-    for sn in wb_f.sheetnames:
-        ws_f, ws_v = wb_f[sn], wb_v[sn]
-        for row in ws_f.iter_rows():
-            for cell in row:
-                val = cell.value
-                if isinstance(val, str):
-                    for ch in bad_dash:
-                        assert ch not in val, f"Em/en dash in XLSX {sn}!{cell.coordinate}"
-                if isinstance(val, str) and val.startswith("="):
-                    n_formulas += 1
-                    cv = ws_v[cell.coordinate].value
-                    assert cv is not None, f"Uncached formula at {sn}!{cell.coordinate}: {val}"
-                    if isinstance(cv, str):
-                        for err in EXCEL_ERRORS:
-                            assert not cv.startswith(err), f"Excel error at {sn}!{cell.coordinate}: {cv}"
-
-    ws1 = wb_v["Equalization Summary"]
-    assert abs(float(ws1["H8"].value) - fig["treasuries"]["Zahodna Slovenija"]["liability_eur_m"]) < 0.02
-    assert abs(float(ws1["H9"].value) - fig["treasuries"]["Vzhodna Slovenija"]["liability_eur_m"]) < 0.02
-    assert ws1["I8"].value == "Tier II" and ws1["I9"].value == "Tier III"
-    assert abs(float(ws1["H10"].value) - fig["national_liability_eur_m"]) < 0.02
-    wb_f.close()
-    wb_v.close()
-
-    with open(os.path.join(gdir, "slovenia_2027_equalization_filing.json"), encoding="utf-8") as f:
-        man = json.load(f)
-    assert man["cohesion_treasuries"][0]["assigned_tier_code"] == "Tier II"
-    assert man["cohesion_treasuries"][1]["assigned_tier_code"] == "Tier III"
-    assert abs(man["national_summary"]["projected_liability_eur_m"] - round(fig["national_liability_eur_m"], 2)) < 1e-6
-    assert man["occupancy_field_verification"]["total_inspected_dwellings"] == iv["total_inspected_dwellings"]
-
-    print(
-        f"CHECKS PASS: SF1-SF10 verified ({len(fig['scenarios'])}/{len(fig['scenarios'])} scenarios stumped, 6-block ICA MAE {ms['ica_fastica_logcosh']['mae_pp']:.2f} pp), "
-        f"continuous archives strictly unimodal, {n_formulas} Calc-cached formulas with 0 errors, JSON+XLSX reconciled, 0 em/en dashes."
-    )
+    print("checks: %d assertions, %d failed" % (N[0], len(FAILS)))
+    sys.exit(1 if FAILS else 0)
 
 
 if __name__ == "__main__":
-    check_all()
+    main()

@@ -162,10 +162,128 @@
           "unused_distractor"
         ]
       }
+    },
+    {
+      "architecture": "v2",
+      "drawn": "2026-12-15",
+      "fate": "returned 2026-12-19, Duplicate: closed recipe C1, formal warning",
+      "driver": "The decisive ranking multiplies three unobserved physical quantities from three disjoint environmental archives: exterior source end-member shares on a 3D compositional simplex that has zero pure-source samples (so NMF/PMF and extreme-sample vertices shrink asymmetrically inward and only minimum-volume simplex facets recover true shares), subsurface origin-destination conduit shares observed only through underdetermined inflow-outflow margin gauges under super-linear constant-CV variance scaling (so margin regression recovers squared variance shares instead of mean flow shares and only power-law covariance-margin tomography recovers the true routing), and causal downstream concentration sensitivities across three sub-basins sharing identical variable triples and second-order correlations where a co-measured indicator switches between confounder, collider, and mediator (so only 3-node non-Gaussian causal-order discovery picks the right adjustment set per sub-basin).",
+      "gap": [
+        "population",
+        "objective"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G6",
+        "G2",
+        "G17"
+      ],
+      "decision_type": "pick_one_of_n",
+      "gate_g": "method_or_model_selection",
+      "objective": "comparative-explanation",
+      "answer": "Gorse-South Bioreactor",
+      "shell": {
+        "question form": "what",
+        "second-sentence opener": "put",
+        "deliverable set": "csv+xlsx"
+      },
+      "skeleton": {
+        "combination_structure": "multiplicative_or_ratio_composition",
+        "decision_form": "rank_n_name_one",
+        "answer_pattern": "naive_leader_drops_winner_climbs",
+        "lessons": [
+          "minimum_volume_simplex_endmember_unmixing",
+          "power_law_network_flow_tomography",
+          "nongaussian_causal_order_collider_disambiguation"
+        ],
+        "mechanisms": [
+          "asymmetric_dilution_no_pure_pixel_geochemical_simplex",
+          "constant_cv_power_law_karst_conduit_variance_scaling",
+          "symmetric_laplace_confounder_collider_mediator_arm_dags"
+        ],
+        "detection": [
+          "layout_or_physics",
+          "conservation_residual_sign",
+          "naive_depends_on_what_it_should_not"
+        ],
+        "moves": [
+          "mves_sisal_simplex_facet_unmixing",
+          "cao_power_law_network_tomography",
+          "direct_lingam_4th_order_dag_disambiguation"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "shortlist_or_candidates",
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "changeover_note",
+          "unused_distractor"
+        ]
+      },
+      "portal": {
+        "task_id": "2b769a92-a02b-4eb0-aa4a-34423553d9e7",
+        "verdict": "Rebuild (Duplicate failed)",
+        "date": "2026-12-19"
+      }
+    },
+    {
+      "architecture": "3",
+      "drawn": "2026-12-19",
+      "fate": "never_shipped_paused_2026-12-19 (drawn on paper only: no core coded, no pack, no send-back CLEAR; two architect passes found one hard step, the rating across a dated control change, with the comparison step settled by a closed card's fix and the coverage step bookkeeping once named)",
+      "driver": "Options are ranked on a quantity per unit of spend where each option's quantity rests on one of three separate judgments: a flow record carried across a dated change in the measuring control that is wrong by a different amount at each site and at each level of the measured variable, so one correction measured on routine checks misfires; a completed program measured against neighbours that had their own changes; and the units that actually feed each proposed structure after the network was re-cut, restricted to the area the adopted baseline covers.",
+      "gap": [
+        "population",
+        "time"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G3",
+        "G2",
+        "G7"
+      ],
+      "decision_type": "pick_one_of_n",
+      "shell": null,
+      "skeleton": {
+        "decision_form": "rank_n_name_one",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "measurement_basis_break",
+          "concurrent_change_in_comparison",
+          "frame_population_mismatch"
+        ],
+        "mechanisms": [
+          "flood_changed_gauging_control_archive_kept_old_rating",
+          "neighbour_catchments_drained_into_or_worked_on",
+          "drain_recut_severed_main_and_bunded_laterals"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "flow_step_at_dated_operation",
+          "layout_or_physics"
+        ],
+        "moves": [
+          "refit_comparison_on_unaffected",
+          "impute_by_model_at_own_drivers",
+          "link_records_by_parsed_key"
+        ],
+        "file_roles": [
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "governing_standard",
+          "shortlist_or_candidates",
+          "unused_distractor"
+        ]
+      }
     }
   ],
-  "architecture_spent": false,
-  "notes": "Re-root of task23 to architecture v2 (2026-12-15) after Review 2 failed v1 (avg 0.76 across 4 post-pause responses, all 3 v1 lessons cracked and now closed/spent). Brand-new world (Lake Tallowmere, Tasmania, AUD), non-additive multiplicative_or_ratio_composition, rank_n_name_one, three genuinely open Level-5 mathematical-physics stumps.",
+  "architecture_spent": true,
+  "notes": "Re-root of task23 to architecture v2 (2026-12-15) after Review 2 failed v1 (avg 0.76 across 4 post-pause responses, all 3 v1 lessons cracked and now closed/spent). Brand-new world (Lake Tallowmere, Tasmania, AUD), non-additive multiplicative_or_ratio_composition, rank_n_name_one, three genuinely open Level-5 mathematical-physics stumps. Architecture v2 was returned by the client on 2026-12-19 (Duplicate failed, formal warning, closed recipe C1) and is spent into lineage; architecture 3 is being drawn on the review's direction (catchment monitoring records: how loads were measured, what a past project removed against a comparison site, a coverage denominator on the guideline's basis) and is registered over this card once its core is proved.",
   "skeleton": {
     "combination_structure": "multiplicative_or_ratio_composition",
     "decision_form": "rank_n_name_one",
@@ -205,5 +323,11 @@
     "question form": "what",
     "second-sentence opener": "put",
     "deliverable set": "csv+xlsx"
+  },
+  "portal": {
+    "task_id": "2b769a92-a02b-4eb0-aa4a-34423553d9e7",
+    "status": "returned",
+    "date": "2026-12-19",
+    "verdict": "Rebuild (Duplicate failed)"
   }
 }

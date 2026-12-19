@@ -8,36 +8,35 @@ effort: xhigh
 
 # /draw
 
-> **MANDATORY GATE (2026-12-17): ZERO DUPLICATES, ZERO TEMPLATES, ZERO PLANTED CONTESTS**
-> Design around **unique production-mirroring synthetic data (closely mirroring production systems and
-> business-realistic) OR real public data** (never disjoint `simulate_world1/2/3` toys or textbook `N(0,1)` round
-> grids), using **steps of genuinely different kinds** (at most ONE `model_or_estimator_choice` step) and **zero
-> holdout/BIC/CV model-selection contest rules**. Enforced as hard `BLOCK`s by `template_check.py` and
-> `construction_tells.py`.
-
 Do the stump architect's work for `$ARGUMENTS` in this thread: read `.claude/agents/stump-architect.md` and follow it
 as written, with `stumping` as the rule behind it. The only difference from the spawned agent is that you commit.
-**Run `python3 .claude/skills/fingerprint/portfolio_audit.py brief <taskNN>` FIRST** so every closed recipe, saturated
-combine archetype, returned duplicate build, and closed broad concept family is known before choosing any idea.
-Invent three virgin candidates from first principles in the assigned domain's real operational process
-(`stumping/references/client-examples-2026-12-08.md` calibrates depth only, never a menu of moves to copy;
-**NEVER read, inspect, or borrow from any other task's `DESIGN_NOTE.md`, `core.py`, `runs/`, or winning `L###`
-mechanisms**; use `portfolio_audit.py brief`, `guard.py`, `skeleton.py`, and `precedents.json` `R###` reflexes strictly
-as a negative blocklist). Take the first core that clears level 4 (default level 5) with its margin and mathematical
-identifiability proved, and keep to the two-hour box.
+Read `DUPLICATES.md` and `guidelines/client/send-backs-2026-12-19.md` first. Start from the records (generated locally, modelled on a named real release),
+screen three candidates of steps of different kinds, write the `## Solving path`, and before any core is coded spawn
+the `send-back-reviewer` in design mode (this command licenses it): only a CLEAR goes on to `core.py`, a RETURN
+redraws the core, a REVISE fixes its items and is reviewed once more. Take the first core that clears level 4 with its
+margin designed in, and keep to the two-hour box.
+
+**Drawing in parallel.** Siblings cannot see each other's designs, so the spawning thread owns their difference:
+before any architect starts, it allots every step of every sibling its own insufficient analysis (CLAUDE.md, the
+insufficient analyses careful runs ship) and its own data device, with no lesson, device or document genre given
+twice, and puts the allotment and each sibling's exclusions in each brief. Each note writes `Insufficient analysis
+defeated:` per step in its `## Solving path`; `precut.py` fails a lesson shared with any build in flight. When all
+siblings have returned, one `send-back-reviewer` runs in siblings mode over all of them before any `core.py` is
+coded, and guard registration runs one sibling at a time. An allotted lesson is checked against the client's 55 closed strategies (`overused-stumping-strategies-2026-12-11.md`) before it is handed out: a lesson that is a card (a mix shift is 29, 32 and 55; a restated basis is 38 and 39; a break in the history is 18 and 52) is never allotted, so allot record mechanisms the cards do not name (state rebuilt from device events, a queue or schedule replayed, a physical account that must close, a surface rebuilt from dated surveys). A solving path goes to review only with its scratch prototype's prices beside it: the realistic careful run at 45 or under and every hard step's strongest careful route outside its band at the calibrated scale; a path the prototype has not priced is not reviewed.
 
 - `taskNN <domain> <analysis type>` or `new ...`: stages 0 to 2 for a new build.
-- `taskNN from 1`: a re-root. Read ONLY this task's own `## Tried and rejected`, its own `runs/`, and its own reviews
-  first (never another task's); `architecture` goes up by one; a landed scaffold is never re-pointed (`stumping`, re-root rules).
+- `taskNN from 1`: a re-root. Read the build's `## Tried and rejected`, its `runs/` and every review first;
+  `architecture` goes up by one; a landed scaffold is never re-pointed (`stumping`, re-root rules).
+- `taskNN rebuild`: a build the client returned on Duplicate. The review's "keep" items are kept and nothing else;
+  the old solving path is spent into `## Tried and rejected`, the reviewer paragraph shows the new path is not the
+  old one, and the send-back reviewer reads the old review beside the new path.
 - `taskNN repair <finding>`: a returned build whose core must change (not difficult enough, a forced member, a figure
   the audit found unforced). The world is kept only where the reviewer asked; the core is re-proved in core.py.
 
-When `generator/core.py`, `python3 .claude/skills/fingerprint/portfolio_audit.py check taskNN --enforce` (**0 BLOCK**),
-`python3 .claude/skills/fingerprint/template_check.py taskNN` (**0 BLOCK**), `precut.py taskNN`, and `voice-check.py taskNN`
-all exit 0, run `duplicate-auditor` (`design` mode) to verify `Verdict: UNIQUE` in `taskNN/duplicate_audit_report.md`,
-then show the author the draw in ten lines, the core table (member, golden and band, family spread, the hurried, direct
-and rigorous routes, opened by), what each route earns on the v6 rubric (each step's share, each step lost alone, any two
-hard steps, the reflex, rigorous and four run routes), the referee and its scores, and any assertion with little room.
+When `generator/core.py` and `precut.py taskNN` exit 0 and `voice-check.py taskNN` passes the draft prompt, show the
+author the draw in ten lines, the core table (member, golden and band, family spread, the hurried, direct and rigorous
+routes, opened by), the solving path's reviewer paragraph and the send-back reviewer's verdict, what each route earns on the v6 rubric (each step's share, each step lost alone, any two hard
+steps, the reflex, rigorous and four run routes), the referee and its scores, and any assertion with little room.
 Commit `DRAWN (taskNN)` on `main` with the task folder and card, push, and name the next step: `/build taskNN from 3`.
 
 Do not build the pack, the goldens or `submission.md` here. A core that will not hold is dropped and redrawn in this

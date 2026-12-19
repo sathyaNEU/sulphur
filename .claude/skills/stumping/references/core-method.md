@@ -15,17 +15,12 @@ How the architect finds two or three sharp, independent stumps and proves them b
   flips (beyond the member's margin), moves (beyond the band) or is silent (inside the band: a free criterion).
 
 ## 2. The hour
-**0 to 10 minutes.** Choose a `skeleton.combination_structure` distinct from the last three builds
-(`policy_dial_or_rule_optimization`, `multiplicative_or_ratio_composition`, `root_cause_reconciled_bridge`,
-`constrained_allocation_or_schedule`, `single_figure_and_uncertainty_bound`, `multi_period_trajectory_or_timing`,
-`counterfactual_or_program_verdict`, or `entity_or_schema_conformance_audit`). Never default to symmetric geographic or
-coded units summed across three identical-unit channels against per-unit caps (`additive_channels_vs_unit_threshold` is
-retired and blocked).
+**0 to 10 minutes.** Four to eight graded members read against a line the organisation holds (a threshold, a budget, a
+cap); a mixed golden outcome so no blanket call is right; the member axis along a difference in how records are made;
+one or two members far from their line as texture.
 
-**10 to 25.** Decompose the decision into three independent steps with heterogeneous functional roles and units (for
-example: physical quantity x marginal economic rate x tail-volatility buffer; or ratio estimate, uncertainty width, and
-carrying cost; or distinct root-cause attribution mechanisms reconciled into a budget allocation), and ask of every
-factor:
+**10 to 25.** Write each member's figure as an identity in the organisation's own quantities (a level times a share
+times a rate, a stock plus flows) and ask of every factor:
 
 | Axis | The question | The hurried route it invites |
 |---|---|---|
@@ -35,10 +30,8 @@ factor:
 | against | What will a rigorous run compare or calibrate it against; is it exchangeable? | the pack's units as control |
 | unit | At what unit or support is it recorded, against the decision's unit? | the record's grain as the decision's |
 
-Each honest "the record does not hold that" is a candidate. Give each kept step a distinct refutation/evidence check
-(conservation balance, event-time placebo, conflict markers, pairwise disagreement matrix, residual autocorrelation or
-variogram, cross-cohort decoupling); never repeat uniform closed-archive holdout backtests across all three steps. Keep
-three on different axes.
+Each honest "the record does not hold that" is a candidate. A fix complete once named is a demanding step at most; one
+that still needs a fitted or rebuilt estimate is hard. Keep three on different axes.
 
 **25 to 35.** Per candidate, on paper: the hurried route, the direct route (the most direct evidence read raw), the
 rigorous standard route (never a strawman), the golden (an estimator across two or more records in three or more
@@ -82,9 +75,6 @@ If a run handed all the said-out-loud sentences still has an afternoon of constr
 Inside each stump, three or more of: units built from records sharing no key or grain; the piece the referee scores
 fitted and scored; a re-estimate beyond it; the result carried to each member through its own mix; a bound elsewhere.
 
-## 5. Never the same core, lesson, or structure twice
-After `CORE PASS`, write the skeleton and run `skeleton.py check` and `template_check.py`. Draw the axes, the member
-geometry, the verification mode, the combination structure, and the underlying stumping lessons fresh from this
-domain's own data-generating process. **Neither a stumping lesson nor a structure may be copied or recycled across
-builds** (and never read or borrow from another task's `DESIGN_NOTE.md`, `core.py`, `runs/`, or winning `L###`
-mechanisms).
+## 5. Never the same core twice
+After `CORE PASS`, write the skeleton and run `skeleton.py check`. Draw the axes, the member geometry, the referee's
+kind and the arrangement of checked, bounded and broken members fresh. A lesson can come back; a structure cannot.

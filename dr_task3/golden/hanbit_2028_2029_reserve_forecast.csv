@@ -1,6 +1,0 @@
-review_period,own_physical_floor_crucibles,pool_realized_inflow_crucibles,pool_outbound_obligation_crucibles,opening_reserve_crucibles,deliverable_qualified_supply_crucibles,projected_puller_consumption_crucibles,net_reserve_change_crucibles,ending_reserve_crucibles,continuity_floor_crucibles,floor_headroom_crucibles,floor_breach_flag,capital_order_trigger
-2027-12-31,977.0,770.1,171.0,1576.1,0.0,0.0,0.0,1576.1,1190.0,386.1,NO,OPENING_BASELINE
-2028-H1,,,,1576.1,507.9,746.0,-238.1,1338.0,1190.0,148.0,NO,ABOVE_FLOOR
-2028-H2,,,,1338.0,533.6,743.7,-210.1,1128.0,1190.0,-62.0,YES,FIRST_BREACH_ORDER_TRIGGER
-2029-H1,,,,1128.0,557.3,810.0,-252.7,875.3,1190.0,-314.7,YES,BELOW_CONTINUITY_FLOOR
-2029-H2,,,,875.3,580.7,584.9,-4.2,871.1,1190.0,-318.9,YES,BELOW_CONTINUITY_FLOOR

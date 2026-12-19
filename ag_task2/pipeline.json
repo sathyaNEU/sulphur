@@ -1,67 +1,74 @@
 {
   "task": "ag_task2",
-  "architecture": "v8",
+  "architecture": "v9",
   "doctrine": "independent-steps-2026-12-07",
-  "status": "APPROVED",
-  "stage": 7,
-  "approved": "2026-12-17",
+  "status": "BUILD",
+  "stage": 3,
   "portal": {
     "task_id": "fac646a6-d610-4695-9aa5-4263a35acb5f",
-    "status": "APPROVED",
-    "date": "2026-12-17"
+    "status": "RETURNED",
+    "date": "2026-12-19",
+    "verdict": "Rebuild",
+    "duplicate": "failed",
+    "review": "guidelines/client/send-backs-2026-12-19.md"
   },
-  "route": "SUBMIT",
+  "route": "REBUILD",
   "domain": "survey-research-official-statistics",
   "subdomain": "census-register-administrative-data-quality",
   "objective": "etl",
-  "world": "Statistical Office of Slovenia, Register Transition Directorate (SURS-RTD, Ljubljana, Slovenia, CY 2027)",
-  "core_level": 5,
-  "as_of": "2026-12-31",
+  "world": "Statistical Office, register statistics unit (Ljubljana), compiling for the Ministry of Finance's Budget Directorate the settled count of occupied dwellings at 1 January 2026 on which the 2027 housing equalization is settled for Zahodna Slovenija and Vzhodna Slovenija",
+  "core_level": 4,
+  "as_of": "2026-12-11",
   "deliverables": [
-    "slovenia_2027_housing_equalization_model.xlsx",
-    "slovenia_2027_equalization_filing.json"
+    "golden/settlement_statement_occupied_dwellings_2026.docx",
+    "golden/settlement_items_dwellings_added_removed.csv"
   ],
-  "drawn_at": "2026-12-14T02:10:00Z",
-  "ready_at": "2026-12-16T06:16:00Z",
-  "returned": [
-    {
-      "date": "2026-12-15",
-      "task_id": "fac646a6-d610-4695-9aa5-4263a35acb5f",
-      "version": 45,
-      "verdict": "Fix and resubmit",
-      "repair": "determinism",
-      "fork": "SF10: ActiveOcc active vs vacant/idle business definition despite base building utility loads, plus empirical grounding linking the latent ICA occupancy mode to physical occupancy",
-      "move": "Pinned the business definition of active vs vacant/idle dwellings (base building water, frost-protection heating, and standby electrical load do not establish active occupancy) in Parliamentary_Resolution_2027_Housing_Equalization.pdf Sec 2 and statutory_appropriation_bands_2027.json without naming any unmixing method or cutoff, and shipped municipal_occupancy_inspections_2026.json (6 purposive GDPR block-aggregated field verification blocks across 317 dwellings: 213 occupied, 104 vacant/idle) confirming ICA concordance (1.37 pp MAE, 3.32 pp max error on v8c Step-3-hardened build) while refuting all-active, OLS-residual and PCA 1D GMMs, 3D GMM2 (both polarities), 24-bin LCA, 1D water GMM, and naive block-level shortcuts.",
-      "rejudge_report": "determinism_check_report_pass3.md",
-      "rejudge_verdict": "DETERMINISTIC",
-      "rejudge_disposition": "APPROVE"
+  "drawn_at": "2026-12-19T00:00:00Z",
+  "returned": {
+    "date": "2026-12-19",
+    "architecture": "v8",
+    "verdict": "Rebuild",
+    "reason": "the generated three-stream skeleton of task6 with its prior-shift module repeated and an ICA step repeating task23, formal warning; keep the housing equalization question and the regional reserve tiers; rebuild on public Slovenian dwelling and census releases (non-random audits, dwellings changing use during the year, late filings)",
+    "previous": {
+      "architecture": "v8",
+      "world": "Statistical Office of Slovenia, Register Transition Directorate (SURS-RTD, Ljubljana, Slovenia, CY 2027)",
+      "as_of": "2026-12-31",
+      "core_level": 5,
+      "deliverables": [
+        "slovenia_2027_housing_equalization_model.xlsx",
+        "slovenia_2027_equalization_filing.json"
+      ],
+      "drawn_at": "2026-12-14T02:10:00Z",
+      "ready_at": "2026-12-16T06:16:00Z",
+      "checksums_md5": {
+        "prompt.txt": "f1c01ea25f326a8a1c9d1f7e9f9b2bab",
+        "target.zip": "54e2a973054e5e0ddb7c0d4a6775153d",
+        "golden.zip": "e0a210fbba645d89942ec58c9fa7032f",
+        "submission.md": "92bdbd6968e08f5fa3a3ca3f8b8b7bc6"
+      },
+      "checks": {
+        "leak_verdict": "CLEAR",
+        "determinism_verdict": "DETERMINISTIC",
+        "determinism_disposition": "APPROVE",
+        "determinism_report": "determinism_check_report_pass3.md",
+        "must_fix": [],
+        "precut": "PASS (102 checks, 0 FAIL, 0 WARN)",
+        "effort": "PASS (level 5, quick 10.0, careful 10.0, thorough 100.0, any 2 hard lost = 35.0)",
+        "surface_house_template_tells": "0/8",
+        "template_check": "PASS (0 BLOCK, 0 WARN)",
+        "containers": "PASS (0 FAIL, 0 WARN)",
+        "figures_check": "PASS (449 figures, 0 absent)",
+        "steps_block_check": "PASS (3 independent steps + Combine; 3 valid routes, 2 wrong approaches)",
+        "stump_block_check": "PASS (1852 words, Response 1 single-response mode, 3 hard steps with 3 parts, every quote found)",
+        "voice_check": "PASS (0/9 signals)",
+        "freeze_check": "PASS (11 of 13 target files bit-for-bit identical to 36abe4f; Steps 1-2 untouched)",
+        "byte_identical_rebuild": "PASS (target.zip SHA256=459807c41bdbb330)"
+      },
+      "prompt_rewritten": true,
+      "stage_name": "returned",
+      "resume": "/draw ag_task2 (rebuild: new core on the review's direction; the old architecture is spent)"
     }
-  ],
-  "checksums_md5": {
-    "prompt.txt": "f1c01ea25f326a8a1c9d1f7e9f9b2bab",
-    "target.zip": "54e2a973054e5e0ddb7c0d4a6775153d",
-    "golden.zip": "e0a210fbba645d89942ec58c9fa7032f",
-    "submission.md": "92bdbd6968e08f5fa3a3ca3f8b8b7bc6"
   },
-  "checks": {
-    "leak_verdict": "CLEAR",
-    "determinism_verdict": "DETERMINISTIC",
-    "determinism_disposition": "APPROVE",
-    "determinism_report": "determinism_check_report_pass3.md",
-    "must_fix": [],
-    "precut": "PASS (102 checks, 0 FAIL, 0 WARN)",
-    "effort": "PASS (level 5, quick 10.0, careful 10.0, thorough 100.0, any 2 hard lost = 35.0)",
-    "surface_house_template_tells": "0/8",
-    "template_check": "PASS (0 BLOCK, 0 WARN)",
-    "containers": "PASS (0 FAIL, 0 WARN)",
-    "figures_check": "PASS (449 figures, 0 absent)",
-    "steps_block_check": "PASS (3 independent steps + Combine; 3 valid routes, 2 wrong approaches)",
-    "stump_block_check": "PASS (1852 words, Response 1 single-response mode, 3 hard steps with 3 parts, every quote found)",
-    "voice_check": "PASS (0/9 signals)",
-    "freeze_check": "PASS (11 of 13 target files bit-for-bit identical to 36abe4f; Steps 1-2 untouched)",
-    "byte_identical_rebuild": "PASS (target.zip SHA256=459807c41bdbb330)"
-  },
-  "prompt_rewritten": true,
   "holistic": [
     {
       "date": "2026-12-14",
@@ -317,5 +324,98 @@
       }
     ]
   },
-  "updated": "2026-12-16"
+  "updated": "2026-12-19",
+  "stage_name": "build",
+  "resume": "/build ag_task2 from 3: core repaired a second time (office dates on working days, step 1's records drawn in core); re-cut the pack, goldens and blocks around generator/core.py, gates --full, then the one re-judge, re-read and pack re-review, then READY.",
+  "draw": {
+    "date": "2026-12-19",
+    "state": "design complete: send-back review CLEAR (design mode), generator/core.py at CORE PASS level 4, card registered (no BLOCK), DESIGN_NOTE.md at precut exit 0, prompt.txt through the voice gate; the build writes its generator around core.py and replaces the dead architecture's files under generator/, golden/, the zips and submission.md",
+    "call": "Zahodna Slovenija reserve class 36 (amount due EUR 9,051,093); Vzhodna Slovenija reserve class 39 (EUR 9,920,493)",
+    "policy_values": "advances on 94 per cent of the provisional count; EUR 450 per occupied dwelling; reserve classes in steps of EUR 250,000",
+    "lessons": [
+      "demanding: every dwelling the inspection campaign found struck, when the circular takes a dwelling off only where the case shows every registered person gone before the reference date",
+      "link (hard): occupancy counted at the address when the unit is the dwelling, for households posted to an apartment building with no dwelling number",
+      "count (hard): the dwelling stock taken from one source without carrying it from the opening settled stock, every physical event once"
+    ],
+    "send_back_review": "CLEAR on 2026-12-19 (design mode); conditions (a) to (c) are printed by core.py; the pack-mode review is owed at stage 4",
+    "reviewer_condition_step1": "step 1's short route alone moves a class (29 / 33 against 36 / 39), so no missed call may be credited to step 1 in the Valid Stump answer",
+    "batch_note": "not to be submitted on the same day or in one batch with task23, task19 or task5",
+    "profile": "each",
+    "steps": {
+      "step 1": "demanding, 20, no stump",
+      "step 2": "hard, 28, S2",
+      "step 3": "hard, 27, S3"
+    },
+    "paper_prices": {
+      "step 2 lost alone": 57,
+      "step 3 lost alone": 58,
+      "both hard steps lost": 30,
+      "reflex": 30,
+      "rigorous": 36,
+      "calibrated": 30,
+      "cutoff": 30,
+      "generous": 30,
+      "hedge": 30
+    },
+    "removed_stale_files": [
+      "generator/effort.json",
+      "generator/checks.py"
+    ],
+    "stale_until_build": [
+      "every other file under generator/ but core.py",
+      "golden/",
+      "golden.zip",
+      "target.zip",
+      "submission.md",
+      "metadata.json",
+      "the determinism and leak reports",
+      "runs/"
+    ]
+  },
+  "precut": {
+    "exit": 0,
+    "date": "2026-12-19",
+    "last_line": "PASS  ag_task2: 116 checks, 0 FAIL, 2 WARN",
+    "warns": [
+      "generator/checks.py not written yet (the fork rows owe assertions at stage 3)",
+      "generator/effort.json not written yet (the effort test is paper until stage 3)"
+    ],
+    "after_core_repair": {
+      "date": "2026-12-19",
+      "repair": "pack review item 7: the campaign's findings follow from the reason of the order and the dwelling's state on the day of the call (generator/core.py step1_world on its own stream; the main stream and every other array unchanged)",
+      "step1": "come off 2,096 / 1,778 (was 2,078 / 1,777); shown left on or after the reference date 1,627 / 1,194 (was 1,552 / 1,201); found 6,046 / 4,938 (was 5,979 / 4,882)",
+      "margins": "Zahodna 83 dwellings to its nearest limit, 2.1 times the family spread (was 101, 2.5); Vzhodna 200, 14.3 times (was 199, 14.2)",
+      "exit": 1,
+      "last_line": "FAIL  ag_task2: 116 checks, 1 FAIL, 0 WARN",
+      "fails": [
+        "send-back reviewer CLEAR: send_back_review.md carries the pack-mode Verdict REVISE; every other row passes (116 checks, 0 FAIL, 0 WARN with the design-mode review in place)"
+      ],
+      "owed_by_the_build": [
+        "generator/world.py, build.py, checks.py, verify.py and docs.py around core.step1_world's returned orders, findings and persons",
+        "the circular's sentence on what a record made after the reference date shows, and the SF1 assertion extended to it"
+      ]
+    },
+    "after_core_repair_2": {
+      "date": "2026-12-19",
+      "repair": "pack re-review items 1 and 4, judge pass 2 items 1 and 2: every office date core places is drawn on working days (no LAST_WORK; a referral's lodging and item are spans of working days back from the call; the cadastre's posting day is posted_day); each person's day of leaving, the statements and the month each names (the month in which, by the statement, the registered person moved away), a second order's item with the person and day it names, and the found persons' mail not collected or refused are drawn in generator/core.py step1_world on default_rng([SEED, 2, r]); the main stream, the campaign stream's draws and the waiting-time scale 53 / 65 are unchanged",
+      "step1": "come off 2,065 / 1,755 (was 2,096 / 1,778); shown left on or after the reference date 1,646 / 1,207 (was 1,627 / 1,194); found 6,046 / 4,938 (unchanged); second orders 216 / 212 (unchanged)",
+      "steps_2_and_3": "no figure moved",
+      "call": "classes 36 / 39; settled count 340,192 / 372,345 (was 340,161 / 372,322); amount due EUR 9,051,093 / 9,920,493 (was 9,037,143 / 9,910,143)",
+      "margins": "Zahodna 114 dwellings to its nearest limit, 2.8 times the family spread (was 83, 2.1); Vzhodna 177, 12.6 times (was 200, 14.3)",
+      "core": "CORE PASS level 4; profile each; routes table wrong on every route; step 1's short route files 29 / 33; steps independent",
+      "moved_and_not_retuned": [
+        "step 3's short route alone files 35 / 38 (was 34 / 38), still wrong in both regions",
+        "on core's arithmetic the stock account with last year's outstanding items forgotten files 36 / 39, Zahodna 10 dwellings inside its lower limit (was 35 / 39, 21 past it); its two figures are lost either way; on the cut pack the judge's replay of that route was 312 dwellings short in Zahodna"
+      ],
+      "owed_by_the_build": [
+        "generator/world.py, build.py, checks.py, verify.py and docs.py re-cut around core's new rows (orders.lodged and item on working days; findings.other_fact, moved_in, second_person, second_day, second_shows, has_mail, mail_person, mail_item, mail_lodged, mail_refused; persons.p_left, stmt_month, stmt_other; step 3 posted_day); core.LAST_WORK no longer exists",
+        "every office date the build writes itself drawn on working days with core's wd_index, wd_span, wd_between and office_days, asserted with core.clock_profile (1.3); e-filing alone keeps a small weekend share and a Monday catch-up",
+        "core.STATEMENT_MONTH_MEANS filed in the campaign report's section on statements and in the code list; 'last saw the registered person' removed",
+        "every golden deliverable, submission.md, figures.json and effort.json re-cut on the new step 1 figures and amounts"
+      ]
+    }
+  },
+  "author_rulings": {
+    "2026-12-19_campaign_wait_scale": "Author kept the referral waiting-time scale at 53 / 65, set on the build's stream with the counts in view (blind calibration 56 / 64 files class 36 at a 29-dwelling margin)."
+  }
 }

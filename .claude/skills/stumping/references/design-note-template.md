@@ -1,7 +1,7 @@
 # The design note
 
 `precut.py` reads the headings, labels and table columns below exactly, and `effort.py` reads `## Results chain` and
-`## Effort test`. The nine required sections come first; precut.py fails a note without them. Write in the build's
+`## Effort test`. The ten required sections come first; precut.py fails a note without them. Write in the build's
 own nouns, replace every angle bracket, and take every figure from `generator/core.py` or `effort.py`, never typed.
 
 ## Required
@@ -47,6 +47,31 @@ Pair test: <from core.py: each step's figures with every other step's stumps los
 Combine: <how the step results feed the call; a Combine figure needs two steps right and is never graded>
 Points shape: <from core.py's v6 table: each share (20 to 30, about 75 in all), the largest item (under 20), one hard
   step lost, two lost, the reflex route>
+
+## Solving path
+
+Reviewer paragraph: <the solving path written the way a client reviewer would describe it to a colleague, plain and
+  unflattering: which records each step works on, what it has to find, link, count or compare, what the call is made
+  from. If it reads like "three steps each on a generated export, the textbook estimator wrong, one advanced method
+  right, the results substituted into the tiers", the draw is closed (references/closed-recipes.md)>
+
+| Step | Work kind | Its own records | Insufficient analysis and its figure | Named method needed |
+|---|---|---|---|---|
+| Independent step 1 | link | <files> | <the reasonable route that stops short, with the figure> | none |
+| Independent step 2 | count | <files> | <...> | none |
+| Independent step 3 | estimate | <files> | <...> | <the one estimation method, from how the process works> |
+
+Work kinds are `link`, `count`, `compare`, `estimate`, `decide` (stumping section 1): two or more distinct, at most one
+`estimate`.
+
+Data origin: <generated locally, modelled on: the named real release and its publisher; the world's as-of day (the
+  build date or earlier); the process that writes the
+  records, the real magnitudes it is calibrated to, and why no outcome column is written from a formula a step recovers>
+Generated from my formula: <no, and why (the client's question 1 of 2026-12-17)>
+Contest on fit: <no, and how the one estimation step's method follows from the process (question 2)>
+Closed recipes: <C1 to C5 of closed-recipes.md, each `clear` with the reason>
+Setting: <the decision's setting against the saturated settings table, `clear` with the reason>
+Send-back reviewer: <the verdict line of send_back_review.md: CLEAR, REVISE or RETURN, with the date>
 
 ## Alternative paths
 

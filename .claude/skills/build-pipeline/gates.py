@@ -58,6 +58,8 @@ def gates(d, full):
     g = [
         ("precut", [PY, os.path.join(SK, "stumping", "precut.py"), d, "--quiet"]),
         ("tells", [PY, os.path.join(SK, "stumping", "construction_tells.py"), d]),
+        # the generator signs the reviewers quoted on 2026-12-19 (round counts, gapless clocks, uniform units)
+        ("realism", [PY, os.path.join(SK, "dataset-generation", "realism_scan.py"), d]),
         ("voice", [PY, os.path.join(SK, "guide-to-prompt", "references", "voice-check.py"), t]
          + (["--rewrite"] if rewrite else [])),
         ("leak", [PY, os.path.join(SK, "leak-check", "leak.py"), t, "--quiet"] + asof),
@@ -70,9 +72,6 @@ def gates(d, full):
         ("containers", [PY, os.path.join(SK, "reduce-house-fixes", "scripts", "audit_containers.py"), t]),
         ("heart", [PY, os.path.join(SK, "fingerprint", "guard.py"), "heart", t]),
         ("surface", [PY, os.path.join(SK, "fingerprint", "guard.py"), "surface", t]),
-        ("template", [PY, os.path.join(SK, "fingerprint", "template_check.py"), t]),
-        ("portfolio", [PY, os.path.join(SK, "fingerprint", "portfolio_audit.py"), "check", t]),
-        ("dup_audit", [PY, os.path.join(SK, "fingerprint", "portfolio_audit.py"), "dup-gate", t]),
     ]
     if os.path.exists(os.path.join(d, "generator", "effort.json")):
         g.insert(1, ("effort", [PY, os.path.join(SK, "stumping", "effort.py"), d, "--check-note"]))

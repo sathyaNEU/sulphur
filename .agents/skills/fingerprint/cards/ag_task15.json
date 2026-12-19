@@ -1,0 +1,255 @@
+{
+  "task": "ag_task15",
+  "architecture": "v3",
+  "architecture_spent": false,
+  "drawn": "2026-12-18",
+  "domain": "product-analytics",
+  "subdomain": "churn-propensity-uplift-modeling",
+  "objective": "opportunity-sizing-decision",
+  "shape": "05",
+  "decision_type": "pick_one_of_n",
+  "answer_unit": "named_option",
+  "answer_shape": "scenarios-flip",
+  "weight": "allocation",
+  "chain_signature": [
+    "assembly-reconciliation",
+    "missingness-measurement",
+    "causal-reasoning",
+    "decomposition-attribution",
+    "modeling",
+    "synthesis"
+  ],
+  "layer2_family": "allocation_constraints",
+  "layer2_pattern": "bipartite_royalty_pool_cascade_shelf_and_bursty_fifo_wallet",
+  "layer1": [
+    "Q2 2026 publisher imprint acquisition transferring 28 former Indie_Audio imprints into Major_Frontlist effective 2026-04-01",
+    "mobile offline-sync duplicate playback sessions and <30-second non-royalty preview skips in raw listening telemetry",
+    "Austrian 10% reduced audiobook VAT (UStG) and cap=3 zero-balance wallet stockout truncation splitting desired unlocks across credit_wallet_monthly_2024_2026.csv and catalog_entitlement_log_2024_2026.csv"
+  ],
+  "stump_class": "analytical",
+  "stump_strategy": "decomposition_attribution",
+  "decisive_rule_filed": true,
+  "official_decoy": false,
+  "validated_decoy": false,
+  "gap": [
+    "rule",
+    "objective"
+  ],
+  "pattern": [
+    "none"
+  ],
+  "generators": [
+    "G8",
+    "G6",
+    "G9"
+  ],
+  "gate_g": "binding_constraint",
+  "calibration_form": "settled_transaction_ledger",
+  "context_artifact": "planning_thread",
+  "role_family": "product_manager",
+  "question_form": "what",
+  "opening_move": "question-first",
+  "forum": "executive_team",
+  "forcing_event": "launch_or_rollout",
+  "org_family": "media_or_publishing",
+  "niche": "Austrian consumer audiobook and podcast subscription platform choosing one FY2027 product roadmap option under a binding 42% gross margin floor and EUR 240k upfront cash cap",
+  "world": {
+    "geography": "Austria (Vienna headquarters and Graz content-licensing operations)",
+    "currency": "EUR",
+    "organisation": "Klangwerk Audio GmbH",
+    "invented_names": [
+      "Klangwerk Audio GmbH",
+      "Commuter_Audio_Companion",
+      "Unlimited_Backlist_Pass",
+      "Frontlist_Spotlight_Shelf",
+      "Rollover_Credit_Plus",
+      "Podcast_AdFree_Club"
+    ],
+    "people": [
+      "Katharina Hofer",
+      "Lukas Berger",
+      "Hannah Gruber",
+      "Tobias Brenner"
+    ]
+  },
+  "spine": {
+    "file": "listening_sessions_2025_2026.csv",
+    "entity": "subscriber listening session and catalog playback event",
+    "grain": "session by subscriber account, catalog title, and billing month",
+    "rows": 1411332,
+    "source": "process_mirror: unified Austrian audiobook platform subscriber, playback, home-shelf, and credit-wallet operations calibrated to public European streaming royalty and VAT rules"
+  },
+  "deliverables": [
+    "klangwerk_fy2027_roadmap_brief.html",
+    "klangwerk_fy2027_option_sizing.xlsx",
+    "klangwerk_fy2027_unit_economics.csv"
+  ],
+  "answer": "Commuter_Audio_Companion",
+  "answer_source": "ag_task15/submission.md",
+  "driver": "Choosing one FY2027 product roadmap option maximizing net incremental contribution within a binding 42% gross margin floor and EUR 240k upfront cap requires three independent derivations on one unified subscriber and catalog universe: settling bipartite subscriber-level User-Centric publisher pools with contractual Greater-Of per-hour minimums rather than platform-aggregate pro-rata shares; attributing multi-slot Home-Shelf starts via top-to-bottom cascading examination with full-screen player stopping and scroll abandonment on aggregated layout-slot logs rather than fixed-position PBM; and replaying exact periodic steady-state stateful 24-month FIFO credit-wallet rollover inventories across cap=3 to cap=9 after reconstructing cap-truncated zero-balance binge demand while preserving multi-month burst-and-drought clustering.",
+  "driver_concrete": "For Klangwerk Audio GmbH in FY2027, Commuter_Audio_Companion (+EUR 341.9k net incremental contribution, 74.9% gross margin, EUR 165k upfront) beats Podcast_AdFree_Club (+EUR 290.4k), Rollover_Credit_Plus (+EUR 254.3k), Frontlist_Spotlight_Shelf (+EUR 164.1k), and margin-disqualified Unlimited_Backlist_Pass (+EUR 218.7k at 40.2% < 42.0% floor), whereas missing User-Centric Greater-Of settlement picks Unlimited_Backlist_Pass, missing Cascading shelf examination picks Frontlist_Spotlight_Shelf, and missing bursty stockout-reconstructed FIFO wallet replay picks Rollover_Credit_Plus.",
+  "stump": "A rigorous analyst who applies platform-aggregate pro-rata royalty pooling, fits a fixed-position PBM (R^2 = 0.9855 across all 84 layout-slot cells), and runs a stateful FIFO credit queue with stationary per-user Poisson(lambda_i) draws picks Frontlist_Spotlight_Shelf (+EUR 548.4k) or Unlimited_Backlist_Pass (+EUR 548.1k) or Rollover_Credit_Plus (+EUR 501.8k) instead of Commuter_Audio_Companion (+EUR 341.9k).",
+  "analyst_test": "After cleaning offline duplicates, stripping Austrian 10% audiobook VAT, fitting an EM fixed-position PBM at R^2 = 0.9855 across all 84 shelf cells, and running a per-user stateful FIFO wallet simulation under stationary Poisson(lambda_i), a rigorous analyst misses the EUR 329k Major_Backlist Greater-Of surge that disqualifies Unlimited_Backlist_Pass below 42% margin, overstates Frontlist_Spotlight_Shelf by +EUR 384k from top-slot click-stopping, and understates Rollover_Credit_Plus royalty cost by EUR 248k from multi-month burst clustering.",
+  "domain_test": "Audiobook subscription roadmap sizing turns natively on User-Centric vs Pro-Rata publisher licensing pools with per-hour Greater-Of minimums, top-to-bottom cascading mobile Home-Shelf examination, and expiring monthly audiobook credit wallets; swapping nouns outside digital audio subscriptions breaks the commercial physics.",
+  "skeleton": {
+    "decision_form": "pick_one_of_few_options",
+    "combination_structure": "constrained_option_contribution_comparison",
+    "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+    "step_kinds": [
+      "definition_or_measurement_judgment",
+      "attribution_or_causal_analysis",
+      "decision_or_tradeoff_analysis"
+    ],
+    "lessons": [
+      "bipartite_user_centric_greater_of_royalty_settlement",
+      "cascading_shelf_examination_attribution",
+      "stateful_bursty_fifo_credit_wallet_breakage"
+    ],
+    "mechanisms": [
+      "subscriber_publisher_user_centric_greater_of_floor",
+      "aggregated_layout_slot_cascade_click_stopping",
+      "cap_truncated_bursty_fifo_credit_wallet_replay"
+    ],
+    "detection": [
+      "conservation_residual_sign",
+      "naive_depends_on_what_it_should_not",
+      "second_source_at_other_grain"
+    ],
+    "moves": [
+      "user_centric_bipartite_greater_of_settlement",
+      "aggregated_layout_slot_cascade_mle",
+      "stockout_reconstructed_bursty_fifo_wallet_replay"
+    ],
+    "file_roles": [
+      "primary_record",
+      "second_grain_source",
+      "reference_register",
+      "quotes_or_costs",
+      "notes_file_or_email",
+      "unused_distractor"
+    ]
+  },
+  "lineage": [
+    {
+      "architecture": "v1",
+      "fate": "spent 2026-12-17 on single-response platform run 1 (ag_task15/runs/arch1_run1.md, 28m, 166 resources): frontier solver cracked all three Blueprint-1 engines (posterior tail integration R254, capacity-overflow Wald-Bloom IV R255, EWMA flagged-day baseline freeze replay R256) and reached Tier_C; re-rooted to v2 on brand-new world, combination structure, and three virgin open mechanisms.",
+      "driver": "Choosing one operating package maximizing multiplicative net value requires integrating full per-unit conditional posterior tail probabilities rather than thresholding shrunken point estimates, estimating causal lift per completed contact by retaining post-attempt unreachable dispositions inside capacity-overflow reached arms via Wald-Bloom IV, and recursively replaying adaptive flagged-day baseline exclusion on raw intake telemetry across counterfactual trigger dials.",
+      "stump": "A rigorous frontier solver fits REML/EB BLUP point thresholds ($7.92M), drops UNREACHABLE_ADMIN rows as routine cleaning on overflow days (+24.89 pp), and statically re-thresholds logged z-scores validated at 99.99% on incumbent dial 1.85 (91.3% capture at dial 2.75), picking Tier_D (+$1,177.7k perceived vs +$126.8k true) instead of Tier_C (+$394.6k).",
+      "gap": [
+        "objective",
+        "population",
+        "time"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "decision_type": "pick_one_of_n",
+      "gate_g": "binding_constraint",
+      "skeleton": {
+        "combination_structure": "multiplicative_or_ratio_composition",
+        "decision_form": "pick_one_of_few_options",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "posterior_tail_probability_integration",
+          "asymmetric_post_cutoff_eligibility_itt",
+          "recursive_baseline_exclusion_feedback"
+        ],
+        "mechanisms": [
+          "workspace_seat_utilization_eb_tail_integral",
+          "savedesk_shift_overflow_unreachable_wald_iv",
+          "engagement_ewma_flagged_day_exclusion_replay"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "natural_experiment_in_record",
+          "naive_depends_on_what_it_should_not"
+        ],
+        "moves": [
+          "hierarchical_posterior_tail_integration",
+          "overflow_cutoff_itt_wald_bloom_iv",
+          "recursive_state_feedback_telemetry_replay"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "shortlist_or_candidates",
+          "primary_record",
+          "panel_or_survey_sample",
+          "sampling_dispositions",
+          "event_timeline",
+          "reference_register",
+          "unused_distractor"
+        ]
+      }
+    },
+    {
+      "architecture": "v2",
+      "drawn": "2026-12-17",
+      "fate": "RETURNED on 2026-12-18 (portal e10c0e38) for Gen-2 policy-PDF + 3-disjoint-estimator-stream template repetition; retired and re-rooted to Architecture v3",
+      "domain": "product-analytics",
+      "objective": "opportunity-sizing-decision",
+      "gap": [
+        "rule",
+        "objective",
+        "population"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G17",
+        "G18",
+        "G12"
+      ],
+      "gate_g": "signal_vs_noise_or_hold",
+      "decision_type": "go_hold_or_stop",
+      "driver": "Issuing a Go/Hold/Stop program verdict under coupled financial authorization gates requires separating passive default-tier inattention from active menu preferences via price-dependent Default-Specific Consideration Slutsky-asymmetry MLE, recovering structural spending elasticity from a discrete fee notch by adjusting counterfactual bunching for dominated-region optimization frictions under nonlinear notch indifference, and projecting two-sided supply-expansion order growth via Choo-Siow transferable-utility bilateral matching equilibrium with endogenous unmatched outside options.",
+      "skeleton": {
+        "combination_structure": "counterfactual_or_program_verdict",
+        "decision_form": "go_hold_stop_on_figure",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "default_specific_consideration_slutsky_asymmetry",
+          "notch_bunching_dominated_region_friction",
+          "choo_siow_transferable_utility_matching"
+        ],
+        "mechanisms": [
+          "checkout_default_fee_slutsky_asymmetry_dsc",
+          "free_shipping_notch_dominated_region_friction",
+          "metro_buyer_artisan_choo_siow_equilibrium"
+        ],
+        "detection": [
+          "naive_depends_on_what_it_should_not",
+          "layout_or_physics",
+          "second_source_at_other_grain"
+        ],
+        "moves": [
+          "default_consideration_slutsky_mle",
+          "dominated_region_notch_bunching_inversion",
+          "choo_siow_surplus_fixed_point_equilibrium"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "panel_or_survey_sample",
+          "reference_register",
+          "event_timeline",
+          "unused_distractor"
+        ]
+      }
+    }
+  ],
+  "lineage_shells": [
+    {
+      "question form": "what",
+      "second-sentence opener": "commercial",
+      "deliverable set": "csv+xlsx"
+    }
+  ],
+  "client_domain": "product-analytics",
+  "registered": "2026-12-18T21:10:00Z",
+  "shell": {
+    "question form": "what",
+    "second-sentence opener": "product",
+    "deliverable set": "csv+html+xlsx"
+  }
+}

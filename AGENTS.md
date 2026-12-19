@@ -1,10 +1,11 @@
 # AGENTS.md: Antigravity workspace manual (Sulfur)
 
-This repository holds the Sulfur task builds (`task1` up), the client's bar (`guidelines/client/`), and the skills and
-subagents Antigravity shares with Claude Code. **There is one copy of them**, in `.claude/skills/` and
-`.claude/agents/`; `.agents/skills` and `.agents/agents` are links to it. Edit a skill or agent once, never mirrored.
+This repository holds the Sulfur task builds (`task1` up), the client's bar (`guidelines/client/`), and Antigravity's
+own skills and subagents in `.agents/skills/` and `.agents/agents/`. They are a separate copy, not links: Claude Code
+keeps its own harness in `.claude/`, and neither side edits the other's. Read `DUPLICATES.md` at the repository root
+before any draw or rebuild: it records why the 2026-12 builds came back as duplicates.
 
-**`CLAUDE.md` is the rulebook for both tools**: read it before every draw. It holds the stop rule (no in-house
+**`.agents/RULEBOOK.md` is Antigravity's rulebook** (`CLAUDE.md` is Claude Code's): read it before every draw. It holds the stop rule (no in-house
 solver), the **2026-12-17 Anti-Template & Planted-Contest Rules** (`guidelines/client/anti-templating-audit-2026-12-17.md`,
 `guidelines/client/planted-model-races-2026-12-17.md`), the client's bar of 2026-12-07, what a stump is (analytical or
 methodological, beyond the box, never a planted thing), **strict cross-task isolation** (NEVER read, imitate, or borrow
@@ -33,7 +34,7 @@ Before every draw, build, or upload:
 ## Skills (`.agents/skills/<name>/SKILL.md`)
 
 Read the skill before the work it governs; when two apply, follow both in pipeline order. The routing table is in
-`CLAUDE.md` (Skill routing). The commands are skills of their own: `draw`, `build`, `leak-check`, `approve`,
+`.agents/RULEBOOK.md` (Skill routing). The commands are skills of their own: `draw`, `build`, `leak-check`, `approve`,
 `holistic-check`, `triage-runs`, `fix-determinism`, `fix-rubric`, each with its `model` and `effort` in its frontmatter.
 
 ## Subagents (`.agents/agents/`)
@@ -79,4 +80,4 @@ python3 .agents/skills/build-pipeline/gates.py taskNN --full
 
 One branch, `main`, always pushed: stage paths by name (never `git add -A`), add `target.zip`, the golden ZIP and
 `golden/` with `git add -f` from READY on, `git pull --rebase origin main` before every push, never force-push. The
-rest is in `CLAUDE.md` (Git).
+rest is in `.agents/RULEBOOK.md` (Git).

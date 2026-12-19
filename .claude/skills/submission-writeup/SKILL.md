@@ -65,13 +65,11 @@ disclaimer, placeholder or TODO; no markdown table and no filler (robust, levera
   R^2, never R2). Only Combine joins results.
 - Every random step states its seed, and the call holds across seeds. Cite a pinned convention ("per the
   surveillance protocol"), never restate it; name only files the pack ships.
-- **Combine** (ungraded): how the independent results assemble into the final recommendation in plain domain language
-  (never recite internal generator scaffolding such as "drop-one lattice", "Cartesian method grid", "0/N flips", or
-  "F1/F2/F3 closed-archive falsification"), why the main shortcut or alternative changes the decision, the pins that
-  anchor the estimand, and the decision margin.
-- **Golden deliverables** use authentic domain-native sheet names and structures (never `Step1/2/3`, `Falsification`,
-  `Method Grid`, `Drop-One`, or `Robustness & Routes` boilerplate tabs). Internal variant batteries and factorial checks
-  belong only in `generator/core.py`, `checks.py`, and `DESIGN_NOTE.md`.
+- **Combine** (ungraded): how the results make the call; the independence as figures (the headline figure and the
+  call with each step left out alone, and in pairs where needed: the guide's retail states "any one short route
+  alone still says sign, any two flip it" with both ranges); why this is the only answer (the pins that fix the
+  target and the test, the data facts that force each method, the variants that keep the call), naming each rival
+  and the fact that rules it out; the thinnest margin and by how much.
 
 > Independent step 1: Testing-adjusted excess cases a week by district
 > 1. Ranked districts on raw weekly cases in `case_line_list.csv`: Brenton leads at 63 a week (the hurried read).

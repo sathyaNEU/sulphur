@@ -26,8 +26,10 @@ and proves the scope. Invoke `supplemental-stumping`, `stumping` and `build-pipe
 3. **Rebuild the earned steps.**
    - A reflex step is rebuilt around the move beyond it (the same quantity where this world breaks a precondition of
      the textbook method), or replaced by a consequence of a stump the runs lost (the estimate for every member, the
-     rejected option on the same footing, the distance to the line). A method or estimator choice decides each hard
-     step; none turns on a field reading, a filed rule, a planted row or a built-in factor.
+     rejected option on the same footing, the distance to the line). A judgment on the records (a linkage, a count
+     under the filed definition, a comparison, at most one estimate) decides each hard step; none turns on a field
+     reading, a filed rule, a planted row or a built-in factor, and the repair never adds a named-method step to a
+     build that already has one (`stumping/references/closed-recipes.md`).
    - Three or more independent steps, two or more hard, each ending on its result in its `Independent step N`
      section, its figures moving with its own stumps only (a figure two steps move is Combine work, never asked for);
      a step whose share passes 30 is split, never padded. One to four hard, multi-faceted asks: a rebuilt result

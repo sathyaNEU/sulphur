@@ -1,1474 +1,1638 @@
 {
-  "resolution_ref": "DZ-RS-2026-418",
-  "as_of_date": "2026-12-31",
-  "frame_k": {
-    "Zahodna Slovenija": 420.0,
-    "Vzhodna Slovenija": 440.0
+ "F1a": {
+  "Vzhodna Slovenija": 1778,
+  "Zahodna Slovenija": 2096
+ },
+ "F1b": {
+  "Vzhodna Slovenija": 1194,
+  "Zahodna Slovenija": 1627
+ },
+ "F2a": {
+  "Vzhodna Slovenija": 1725,
+  "Zahodna Slovenija": 2082
+ },
+ "F2b": {
+  "Vzhodna Slovenija": 1094,
+  "Zahodna Slovenija": 1002
+ },
+ "F3b": {
+  "Vzhodna Slovenija": 1134,
+  "Zahodna Slovenija": 1278
+ },
+ "F3c": {
+  "Vzhodna Slovenija": 353,
+  "Zahodna Slovenija": 657
+ },
+ "both": {
+  "Vzhodna Slovenija": 29,
+  "Zahodna Slovenija": 47
+ },
+ "call": [
+  "Zahodna Slovenija class 36",
+  "Vzhodna Slovenija class 39"
+ ],
+ "core_lines": [
+  "CALIBRATION (every magnitude: its source, or flagged where no published figure is held)",
+  "  occupied dwellings, 2021 register census, Zahodna / Vzhodna                              332,279 / 366,468                                published (Statistical Office, 2021 register-based census)",
+  "  growth of occupied dwellings 2021 to 2026                                                2.40 / 1.70 per cent                             assumed from completions of about 5,000 a year on a stock of 864,323; flagged",
+  "  municipalities, Zahodna / Vzhodna                                                        64 / 148                                         from the 212 municipalities and the four western statistical regions; flagged (from memory)",
+  "  dwellings completed in 2025                                                              4,843 new build, 175 extension, 69 change of use published (Statistical Office, dwellings completed 2025)",
+  "  dwellings completed in 2023 and 2024                                                     4,919 and 5,165 in all                           published; split by kind in the 2025 proportions",
+  "  share of new-build dwellings in one-dwelling houses                                      0.45                                             assumed; flagged",
+  "  divisions of a dwelling into two, a year                                                 240                                              no published figure held; assumed order of magnitude; flagged",
+  "  mergers of two dwellings, a year                                                         110                                              no published figure held; assumed; flagged",
+  "  dwellings demolished, a year                                                             380                                              no published figure held; assumed order of magnitude (a few hundred); flagged",
+  "  whole dwellings registered as accommodation establishments, a year                       1,150                                            no published figure held; assumed from the growth of the accommodation register; flagged",
+  "  dwellings changed to business use, a year                                                160                                              no published figure held; assumed; flagged",
+  "  whole-dwelling establishments deregistered back to housing, a year                       310                                              no published figure held; assumed; flagged",
+  "  cadastre posting lag and eventual coverage by kind of event                              see EVENT_KINDS                                  assumed from the cadastre's practice (use codes seldom updated, self-built houses posted late); flagged",
+  "  campaign: dwellings visited, Zahodna / Vzhodna                                           about 24,600 / 23,400                            assumed; no published campaign; flagged",
+  "  campaign: orders issued on referral, share of a region's orders                          0.28 / 0.24 (the rest on an area proposal)       assumed; flagged",
+  "  campaign: referral orders on returned official mail / on an owner's or landlord's notice 0.58 / 0.42                                      assumed; flagged",
+  "  campaign: the household had left when the mail came back / when the owner gave notice    0.58 / 0.80                                      assumed; flagged",
+  "  campaign: households of a proposed area that left with no deregistration between July 2024 and the cut-off 0.090 / 0.075                                    assumed; flagged",
+  "  campaign: days from a referral's lodging to the call that recorded the finding           12 and a gamma of shape 2, scale 53 / 65         assumed, set so that the findings split as this world was first drawn; flagged",
+  "  campaign: decision states the date / owner's notice names the day / another dated fact in the case 0.35 / 0.80 / 0.30                               assumed (the evidence mix this world was first drawn on: 0.35, 0.42, 0.23); flagged",
+  "  campaign: share found without a registered resident (an outcome of the rows above)       about 0.24 / 0.21                                outcome; was assumed outright at 0.240 / 0.205",
+  "  late-posted arrivals through the foreigners' office (households, event on or before 1 January) about 3,300                                      assumed from immigration of the order of 25 to 30 thousand persons a year; flagged",
+  "  late-posted arrivals at counters and by e-filing (households)                            about 4,000                                      assumed; flagged",
+  "  late-posted departures of whole households and deaths of last members                    about 2,250                                      assumed; flagged",
+  "  late arrivals posted with no dwelling number whose consenting person is the first-listed owner of one part 0.56 (0.75 where the dwelling is lived in)       assumed; flagged",
+  "  the same, consenting person matches no first-listed owner / owns several parts at the address 0.38 / 0.06                                      assumed; flagged",
+  "  household with a later counter record carrying the dwelling number, by the cut-off       0.50 (foreigners' office) / 0.62 (counter)       assumed; flagged",
+  "  accommodation register rows / addresses with registered persons and no dwelling part     about 19 thousand / about 11 thousand            assumed pack sizes; flagged",
+  "POLICY VALUES (the circular's): advances on 94% of the provisional count; EUR 450 per occupied dwelling; reserve classes in steps of EUR 250,000",
+  "THE WORLD",
+  "  Zahodna Slovenija: provisional count 340509; campaign visited 24616 dwellings, found 6046 without a registered resident",
+  "    step 1  orders on an area proposal 17626, of them found without a registered resident 1322 (7.5%); on returned mail 4047, found 2366 (58.5%); on an owner's notice 2943, found 2358 (80.1%); on referral together 28.4% of the orders and 78.1% of the findings",
+  "            share of a unit's orders issued on referral from 10% to 100% across the 20 units (median 51%, 2 units with referral orders only); in 9 of the 9 units with 100 orders or more of each kind the referral orders find nobody more often; households gone before the reference date 3698 of the 6046 found; come off by reason of the order: area 374, returned mail 870, owner's notice 852",
+  "    step 1  come off 2096 | shown gone after the reference date 1627 | the visit only 1172 | records disagree 216 | struck before the reading 297 | second order 216 | appeared or appeal 422 | decisions with a stated date only 938",
+  "    step 2  dwellings reached by late-posted arrivals 4119 (households 5496), of them posted with no dwelling number in a building of several 1923 (households 2914); late-posted whole-household departures and last deaths 1496, sole household of the dwelling 1422",
+  "            newly occupied 2082, vacated 1002, net +1080 (the world's own placement: 2084, 1006)",
+  "    step 3  events of 2025: 3081 gained, 1060 lost; posted to the cadastre by the reading 1898, by the cut-off 2980; in no register 21",
+  "            net movement of the stock in 2025 +2018; standing but missing from the frame 2287, of them occupied 1278; occupied and out of the stock 657; net on the count +621 (the world's own: 2318, 1300, 660); of the occupied dwellings the frame lacks, first household posted late 27; occupied dwellings out of the stock that verification also takes off (booked once, under stock) 47",
+  "            of these, from events before 2025 that last year's settlement already listed and the cadastre had still not posted at the reading: 531 of the occupied dwellings the frame lacks, 427 of those out of the stock",
+  "    settled count 340161; amount due EUR 9,037,143; class 36 (limits EUR 9,000,000 and 9,250,000; nearest limit 83 dwellings away)",
+  "  Vzhodna Slovenija: provisional count 372659; campaign visited 23418 dwellings, found 4938 without a registered resident",
+  "    step 1  orders on an area proposal 17878, of them found without a registered resident 1204 (6.7%); on returned mail 3231, found 1857 (57.5%); on an owner's notice 2309, found 1877 (81.3%); on referral together 23.7% of the orders and 75.6% of the findings",
+  "            share of a unit's orders issued on referral from 4% to 100% across the 39 units (median 28%, 5 units with referral orders only); in 17 of the 17 units with 100 orders or more of each kind the referral orders find nobody more often; households gone before the reference date 3148 of the 4938 found; come off by reason of the order: area 336, returned mail 710, owner's notice 732",
+  "    step 1  come off 1778 | shown gone after the reference date 1194 | the visit only 940 | records disagree 186 | struck before the reading 272 | second order 212 | appeared or appeal 356 | decisions with a stated date only 803",
+  "    step 2  dwellings reached by late-posted arrivals 3181 (households 3992), of them posted with no dwelling number in a building of several 781 (households 1159); late-posted whole-household departures and last deaths 1510, sole household of the dwelling 1423",
+  "            newly occupied 1725, vacated 1094, net +631 (the world's own placement: 1721, 1098)",
+  "    step 3  events of 2025: 2553 gained, 744 lost; posted to the cadastre by the reading 1523, by the cut-off 2429; in no register 31",
+  "            net movement of the stock in 2025 +1808; standing but missing from the frame 1956, of them occupied 1134; occupied and out of the stock 353; net on the count +781 (the world's own: 1991, 1156, 355); of the occupied dwellings the frame lacks, first household posted late 7; occupied dwellings out of the stock that verification also takes off (booked once, under stock) 29",
+  "            of these, from events before 2025 that last year's settlement already listed and the cadastre had still not posted at the reading: 498 of the occupied dwellings the frame lacks, 225 of those out of the stock",
+  "    settled count 372322; amount due EUR 9,910,143; class 39 (limits EUR 9,750,000 and 10,000,000; nearest limit 200 dwellings away)",
+  "VARIANT BATTERY: 48 rebuilds admitted (test: the rebuild contradicts no sentence of the circular and uses only records in the pack), 4 refused",
+  "  Zahodna Slovenija: settled count from +0 to +40 dwellings about the golden (spread 40); nearest class limit 83 dwellings away, 2.1 times the spread",
+  "  Vzhodna Slovenija: settled count from +0 to +14 dwellings about the golden (spread 14); nearest class limit 200 dwellings away, 14.3 times the spread",
+  "  admitted  placement by a later record or the owner's only part; events paired within 90 days on the parcel or the address",
+  "  admitted  placement also by the owner's only part with nobody registered; events paired within 90 days on the parcel or the address",
+  "  admitted  placement by a later record or the owner's only part, an arrival within 30 days put in the dwelling just left; events paired within 90 days on the parcel or the address",
+  "  admitted  placement by a later record or the owner's only part, an arrival within 60 days put in the dwelling just left; events paired within 90 days on the parcel or the address",
+  "  admitted  placement by a later record or the owner's only part, an arrival within 90 days put in the dwelling just left; events paired within 90 days on the parcel or the address",
+  "  admitted  placement also by the owner's only part with nobody registered, an arrival within 30 days put in the dwelling just left; events paired within 90 days on the parcel or the address",
+  "  admitted  placement also by the owner's only part with nobody registered, an arrival within 60 days put in the dwelling just left; events paired within 90 days on the parcel or the address",
+  "  admitted  placement also by the owner's only part with nobody registered, an arrival within 90 days put in the dwelling just left; events paired within 365 days on the parcel",
+  "  ... and 40 more admitted on the same test; every admitted rebuild files classes (36, 39): yes",
+  "  refused: the circular says a household the registers do not place makes no dwelling newly occupied  (a household whose owner has several parts with nobody registered counted as one dwelling newly occupied)",
+  "  refused: the circular says the decision need not state the date  (only decisions that state a date taken as established)",
+  "  refused: the circular books a movement on the date it happened  (events dated by the cadastre's posting date)",
+  "  refused: the circular counts the state on the reference date  (postings with an event date after 1 January 2026 brought in)",
+  "STEP FIGURES BY ROUTE (Zahodna / Vzhodna)",
+  "  step 1 come off: golden 2096 / 1778 | net of the dwellings booked under stock 2049 / 1749 (a defensible form, inside the graded interval) | every finding struck 6046 / 4938 | decisions with a stated date only 938 / 803",
+  "  step 1 left on or after the reference date: golden 1627 / 1194 | keeping cases that also hold a disagreeing record 1686 / 1247 (a defensible form, inside the graded interval) | with the persons who appeared or won an appeal added 2049 / 1550 (not a departure; outside) | with every referral item dated on or after the reference date read as a later departure 2339 / 1714 (it shows the day it was made; outside); findings on referral with nothing dated but such an item and the visit 688 / 506",
+  "  step 2 newly occupied: graded interval 2020 to 2144 / 1673 to 1777",
+  "      golden                                  2082 /      1725",
+  "      posting read alone                      1279 /      1375  outside",
+  "      handed an empty dwelling                3640 /      2330  outside",
+  "      owner's only part alone                 1817 /      1610  outside",
+  "      owner's first empty part                1930 /      1658  outside",
+  "      later record alone                      1853 /      1623  outside",
+  "      later records read as a sample          2762 /      1982  outside",
+  "  step 2 vacated: graded interval 946 to 1032 / 1061 to 1127",
+  "      golden                                  1002 /      1094",
+  "      posting read alone                      1136 /      1141  outside",
+  "      handed an empty dwelling                1136 /      1141  outside",
+  "      owner's only part alone                 1044 /      1115  outside",
+  "      owner's first empty part                1044 /      1115  outside",
+  "      later record alone                      1029 /      1102  inside",
+  "      later records read as a sample           881 /      1043  outside",
+  "  step 3 standing, missing from the frame: graded interval 2218 to 2356 / 1897 to 2015",
+  "      golden                                  2287 /      1956",
+  "      frame as the stock                         0 /         0  outside",
+  "      change log by event date                 914 /       749  outside",
+  "      every difference applied                6920 /      5841  outside",
+  "      change log scaled by the returns        1018 /       865  outside",
+  "  step 3 of them occupied: graded interval 1240 to 1316 / 1100 to 1168",
+  "      golden                                  1278 /      1134",
+  "      frame as the stock                         0 /         0  outside",
+  "      change log by event date                 455 /       380  outside",
+  "      every difference applied                5911 /      5019  outside",
+  "      change log scaled by the returns         506 /       439  outside",
+  "  step 3 occupied, out of the stock: graded interval 637 to 677 / 342 to 364",
+  "      golden                                   657 /       353",
+  "      frame as the stock                         0 /         0  outside",
+  "      change log by event date                  35 /        25  outside",
+  "      every difference applied                3988 /      1740  outside",
+  "      change log scaled by the returns          39 /        29  outside",
+  "  step 3 with the year's account closed and last year's outstanding items forgotten: occupied dwellings the frame lacks 747 / 636 (outside), out of the stock 230 / 128 (outside); classes 35 / 39 against 36 / 39 (Zahodna 21 dwellings past its limit)",
+  "CONDITION (a): the Office's ownership basis extended to every arrival with a consenting owner, the rest left at the address",
+  "  the owner's only part: newly occupied 1817 / 1610 (golden 2082 / 1725) outside the band; vacated 1044 / 1115 (golden 1002 / 1094) outside the band; classes filed 35 / 39 (golden 36 / 39): a wrong class",
+  "  the owner's first empty part where there are several: newly occupied 1930 / 1658 (golden 2082 / 1725) outside the band; vacated 1044 / 1115 (golden 1002 / 1094) outside the band; classes filed 35 / 39 (golden 36 / 39): a wrong class",
+  "CONDITION (b): step 1's short route alone (every finding struck) files classes 29 / 33 against 36 / 39: it MOVES a class by itself, so no missed call may be credited to step 1",
+  "THE CAMPAIGN'S ORDERS (a finding is the dwelling's state on the day of the call; the reason on file for the order decides how often that state is empty)",
+  "  Zahodna Slovenija: nobody registered found living there at 67.6% of the orders on referral and 7.5% of the orders on an area proposal (9.0 times); in 9 of 9 units compared; a unit's share of orders on referral runs from 10% to 100%: holds",
+  "  Vzhodna Slovenija: nobody registered found living there at 67.4% of the orders on referral and 6.7% of the orders on an area proposal (10.0 times); in 17 of 17 units compared; a unit's share of orders on referral runs from 4% to 100%: holds",
+  "  the days from a referral's lodging to the call are assumed (12 and a gamma of shape 2, scale 53 / 65); dwellings that come off, classes and dwellings to the nearest limit at the settings about it:",
+  "      scale 50 / 62: come off 2041 / 1750, classes 36 / 39, nearest limit 138 / 172 dwellings away; step 3's account with last year's outstanding items forgotten files 36 / 39",
+  "      scale 51 / 63: come off 2056 / 1761, classes 36 / 39, nearest limit 123 / 183 dwellings away; step 3's account with last year's outstanding items forgotten files 36 / 39",
+  "      scale 52 / 64: come off 2074 / 1769, classes 36 / 39, nearest limit 105 / 191 dwellings away; step 3's account with last year's outstanding items forgotten files 36 / 39",
+  "      scale 53 / 65: come off 2096 / 1778, classes 36 / 39, nearest limit 83 / 200 dwellings away; step 3's account with last year's outstanding items forgotten files 35 / 39  (filed)",
+  "      scale 54 / 66: come off 2115 / 1782, classes 36 / 39, nearest limit 64 / 204 dwellings away; step 3's account with last year's outstanding items forgotten files 35 / 39",
+  "      scale 55 / 67: come off 2131 / 1792, classes 36 / 39, nearest limit 48 / 214 dwellings away; step 3's account with last year's outstanding items forgotten files 35 / 39",
+  "      scale 56 / 68: come off 2150 / 1795, classes 36 / 39, nearest limit 29 / 217 dwellings away; step 3's account with last year's outstanding items forgotten files 35 / 39",
+  "CONDITION (c): households the registers narrow to a consenting owner's several parts and no further",
+  "  Zahodna Slovenija: 43 such dwellings; newly occupied recounts from 2082 (all left at the address) to 2117 (each in a part with nobody registered), band 2020 to 2144; vacated recounts from 997 to 1002, band 964 to 1032: every recount inside",
+  "  Vzhodna Slovenija: 18 such dwellings; newly occupied recounts from 1725 (all left at the address) to 1738 (each in a part with nobody registered), band 1673 to 1777; vacated recounts from 1093 to 1094, band 1061 to 1127: every recount inside",
+  "SETTING GRIDS (no one setting lands two of a step's graded figures)",
+  "  step 2, the posting read alone with an arrival within  15 days put in the dwelling just left: newly occupied 1279 / 1375 misses, vacated 1072 / 1117 misses",
+  "  step 2, the posting read alone with an arrival within  30 days put in the dwelling just left: newly occupied 1279 / 1375 misses, vacated 1029 / 1102 lands",
+  "  step 2, the posting read alone with an arrival within  60 days put in the dwelling just left: newly occupied 1279 / 1375 misses, vacated 967 / 1084 lands",
+  "  step 2, the posting read alone with an arrival within  90 days put in the dwelling just left: newly occupied 1279 / 1375 misses, vacated 925 / 1064 misses",
+  "  step 2, the posting read alone with an arrival within 180 days put in the dwelling just left: newly occupied 1279 / 1375 misses, vacated 855 / 1040 misses",
+  "  step 3, the change log by event date as posted by 12 January  : missing from the frame 0 / 0 misses, of them occupied 0 / 0 misses, out of the stock 0 / 0 misses",
+  "  step 3, the change log by event date as posted by 31 March    : missing from the frame 412 / 333 misses, of them occupied 178 / 146 misses, out of the stock 18 / 6 misses",
+  "  step 3, the change log by event date as posted by 30 June     : missing from the frame 712 / 589 misses, of them occupied 337 / 289 misses, out of the stock 28 / 12 misses",
+  "  step 3, the change log by event date as posted by 30 September: missing from the frame 864 / 702 misses, of them occupied 427 / 355 misses, out of the stock 32 / 24 misses",
+  "  step 3, the change log by event date as posted by 30 November : missing from the frame 914 / 749 misses, of them occupied 455 / 380 misses, out of the stock 35 / 25 misses",
+  "FALSIFICATION CHECK (opening settled stock plus the movements booked, less the frame and the dwellings named one by one; a true account leaves zero): the account 12; the frame as the stock 1127; the change log by event date -398; every register's events added 3442",
+  "GRADED INTERVALS (the family's range widened by a quarter, stretched by half about the golden, never narrower than 3 per cent each side)",
+  "  F1a_ZS  golden  2096  interval  2008 to  2159",
+  "  F1b_ZS  golden  1627  interval  1578 to  1738",
+  "  F2a_ZS  golden  2082  interval  2020 to  2144",
+  "  F2b_ZS  golden  1002  interval   946 to  1032",
+  "  F3b_ZS  golden  1278  interval  1240 to  1316",
+  "  F3c_ZS  golden   657  interval   637 to   677",
+  "  F1a_VS  golden  1778  interval  1724 to  1831",
+  "  F1b_VS  golden  1194  interval  1158 to  1293",
+  "  F2a_VS  golden  1725  interval  1673 to  1777",
+  "  F2b_VS  golden  1094  interval  1061 to  1127",
+  "  F3b_VS  golden  1134  interval  1100 to  1168",
+  "  F3c_VS  golden   353  interval   342 to   364",
+  "VALID ROUTES (admitted forms; newly occupied, vacated, settled count, class; Zahodna / Vzhodna)",
+  "  a later record or the owner's only part (the golden)                               2082 / 1725, 1002 / 1094, 340161 / 372322, 36 / 39",
+  "  also the owner's only part with nobody registered                                  2092 / 1730, 1002 / 1094, 340171 / 372327, 36 / 39",
+  "  the golden's evidence and an arrival within 30 days put in the dwelling just left  2082 / 1725, 981 / 1089, 340182 / 372327, 36 / 39",
+  "  the golden's evidence and an arrival within 90 days put in the dwelling just left  2082 / 1725, 972 / 1085, 340191 / 372331, 36 / 39",
+  "  elimination and the 90 day match together                                          2092 / 1730, 972 / 1085, 340201 / 372336, 36 / 39",
+  "  the pairing of two records of one event at 90, 180 or 365 days, on the parcel or on the parcel or the address, moves no graded figure and no class; the net movement of the stock in 2025 runs from 1998 to 2078 in Zahodna and 1794 to 1868 in Vzhodna",
+  "ROUTES AGAINST THE CLASSES (amount due in EUR; class)",
+  "  golden                          9,037,143 (36)      9,910,143 (39)",
+  "  the world's own                 9,044,793 (36)      9,915,543 (39)",
+  "  step 2 short route alone        8,615,493 (34)      9,731,493 (38)   wrong",
+  "  step 3 short route alone        8,736,543 (34)      9,545,643 (38)   wrong",
+  "  both short routes               8,314,893 (33)      9,366,993 (37)   wrong",
+  "  step 2 over-corrected alone     9,677,943 (38)     10,161,243 (40)   wrong",
+  "  step 3 over-corrected alone     9,623,043 (38)     11,034,243 (44)   wrong",
+  "  direct                          6,473,043 (25)      7,839,693 (31)   wrong",
+  "  rigorous                        8,808,543 (35)      9,657,243 (38)   wrong",
+  "  generous                       10,263,843 (41)     11,285,343 (45)   wrong",
+  "  calibrated                      9,328,695 (37)      9,881,972 (39)   wrong",
+  "  hedge                           9,193,743 (36)     10,061,793 (40)   wrong",
+  "  cut-off                         8,525,043 (34)      9,539,793 (38)   wrong",
+  "| Member | Line | Golden | Family spread | Reflex route | Direct | Rigorous | Opened by |",
+  "|---|---|---|---|---|---|---|---|",
+  "| Vzhodna Slovenija | 250000/500000/750000/1e+06/1.25e+06/1.5e+06/1.75e+06/2e+06/2.25e+06/2.5e+06/2.75e+06/3e+06/3.25e+06/3.5e+06/3.75e+06/4e+06/4.25e+06/4.5e+06/4.75e+06/5e+06/5.25e+06/5.5e+06/5.75e+06/6e+06/6.25e+06/6.5e+06/6.75e+06/7e+06/7.25e+06/7.5e+06/7.75e+06/8e+06/8.25e+06/8.5e+06/8.75e+06/9e+06/9.25e+06/9.5e+06/9.75e+06/1e+07/1.025e+07/1.05e+07/1.075e+07/1.1e+07/1.125e+07/1.15e+07/1.175e+07/1.2e+07/1.225e+07/1.25e+07/1.275e+07/1.3e+07/1.325e+07/1.35e+07/1.375e+07/1.4e+07/1.425e+07/1.45e+07/1.475e+07 | 9.91e+06 | 6.3e+03 | 9.367e+06 | 7.84e+06 | 9.657e+06 | S3 |",
+  "| Zahodna Slovenija | 250000/500000/750000/1e+06/1.25e+06/1.5e+06/1.75e+06/2e+06/2.25e+06/2.5e+06/2.75e+06/3e+06/3.25e+06/3.5e+06/3.75e+06/4e+06/4.25e+06/4.5e+06/4.75e+06/5e+06/5.25e+06/5.5e+06/5.75e+06/6e+06/6.25e+06/6.5e+06/6.75e+06/7e+06/7.25e+06/7.5e+06/7.75e+06/8e+06/8.25e+06/8.5e+06/8.75e+06/9e+06/9.25e+06/9.5e+06/9.75e+06/1e+07/1.025e+07/1.05e+07/1.075e+07/1.1e+07/1.125e+07/1.15e+07/1.175e+07/1.2e+07/1.225e+07/1.25e+07/1.275e+07/1.3e+07/1.325e+07/1.35e+07/1.375e+07/1.4e+07/1.425e+07/1.45e+07/1.475e+07 | 9.037e+06 | 1.8e+04 | 8.315e+06 | 6.473e+06 | 8.809e+06 | S2 |",
+  "| Run route | Call | Vzhodna Slovenija | Zahodna Slovenija |",
+  "|---|---|---|---|",
+  "| calibrated | wrong | 9.882e+06 | 9.329e+06 |",
+  "| cutoff | wrong | 9.54e+06 | 8.525e+06 |",
+  "| generous | wrong | 1.129e+07 | 1.026e+07 |",
+  "| hedge | wrong | 1.006e+07 | 9.194e+06 |",
+  "| Figure | Step | Golden | Band (3% floor) | S2 lost | S3 lost | Reflex route |",
+  "|---|---|---|---|---|---|---|",
+  "| F1a_VS | R1 | 1778 | 1742 to 1785 | - | - | earned |",
+  "| F1a_ZS | R1 | 2096 | 2037 to 2108 | - | - | earned |",
+  "| F1b_VS | R1 | 1194 | 1181 to 1260 | - | - | earned |",
+  "| F1b_ZS | R1 | 1627 | 1612 to 1701 | - | - | earned |",
+  "| F2a_VS | R2 | 1725 | 1724 to 1731 | moves | - | lost |",
+  "| F2a_ZS | R2 | 2082 | 2080 to 2094 | moves | - | lost |",
+  "| F2b_VS | R2 | 1094 | 1083 to 1096 | moves | - | lost |",
+  "| F2b_ZS | R2 | 1002 | 964.5 to 1010 | moves | - | lost |",
+  "| F3b_VS | R3 | 1134 | 1134 to 1134 | - | moves | lost |",
+  "| F3b_ZS | R3 | 1278 | 1278 to 1278 | - | moves | lost |",
+  "| F3c_VS | R3 | 353 | 353 to 353 | - | moves | lost |",
+  "| F3c_ZS | R3 | 657 | 657 to 657 | - | moves | lost |",
+  "| Step | Stumps | Share |",
+  "|---|---|---|",
+  "| R1 | none (demanding) | 20.0 |",
+  "| R2 | S2 | 28.0 |",
+  "| R3 | S3 | 27.0 |",
+  "| Route | Call | v6 rubric |",
+  "|---|---|---|",
+  "| golden | right | 100 |",
+  "| R2 lost alone | wrong | 57 |",
+  "| R3 lost alone | wrong | 58 |",
+  "| R2 and R3 lost | wrong | 30 |",
+  "| reflex route (every stump lost) | wrong | 30 |",
+  "| rigorous standard route | wrong | 36 |",
+  "| calibrated run route | wrong | 30 |",
+  "| cutoff run route | wrong | 30 |",
+  "| generous run route | wrong | 30 |",
+  "| hedge run route | wrong | 30 |",
+  "PASS  shape                                    2 members, 2 stumps (two or more of each)",
+  "PASS  golden files the truth's call            golden (39, 36), truth (39, 36)",
+  "PASS  variant battery                          48 variants, the call holds under every one",
+  "PASS  lattice complete                         every stump alone, all together, all but one",
+  "PASS  reflex route misses the call             open members: Vzhodna Slovenija, Zahodna Slovenija",
+  "PASS  stump S2                                 dropped alone moves its member Zahodna Slovenija (worth 4.22e+05, 23.4 times the family's spread 1.8e+04); fixed alone on the reflex route still misses",
+  "PASS  stump S3                                 dropped alone moves its member Vzhodna Slovenija (worth 3.64e+05, 57.9 times the family's spread 6.3e+03); fixed alone on the reflex route still misses",
+  "PASS  no easier route on an open member        the direct and the rigorous standard routes land wrong on every open member",
+  "PASS  distinct wrong answers                   2 distinct wrong calls across the lattice, 1 among the single drops",
+  "PASS  falsification check                      golden off by 12; rivals off by change log by event date 398, every register added 3.44e+03, frame as the stock 1.13e+03",
+  "PASS  run routes listed                        the four routes the runs take are implemented: calibrated, cutoff, generous, hedge",
+  "PASS  run routes land wrong                    each files a wrong call: calibrated (39, 37); cutoff (38, 34); generous (45, 41); hedge (40, 36)",
+  "PASS  both sides of the line                   the shortcuts and the run routes miss above and below the golden's classes",
+  "PASS  stump S2 two-sided                       lost alone and over-corrected alone both file a wrong call (over: (40, 38))",
+  "PASS  stump S3 two-sided                       lost alone and over-corrected alone both file a wrong call (over: (44, 38))",
+  "PASS  stumps on different axes                 axes: unit, when",
+  "PASS  three or more independent steps, two or more hard 3 steps, 2 hard (R1 demanding: no stump; R2 hard: S2; R3 hard: S3)",
+  "PASS  graded figures by step                   every figure in one step; criteria per step: R1 4, R2 4, R3 4",
+  "PASS  every graded figure banded by the battery each figure's band holds its twelve or more variants",
+  "PASS  steps independent (the pair test in arithmetic) no figure moves with another step's stump",
+  "PASS  each hard step falls with its own stump  each hard step loses half its points or more when its stumps are lost",
+  "PASS  points shape                             shares R1 20.0, R2 28.0, R3 27.0 (20 to 30, never above 30; total 75.0, about 75); largest item 8.4 (under 20)",
+  "PASS  one hard step lost (the client's 0.60 to 0.75) R2 lost alone earns 57; R3 lost alone earns 58 (by the client's construction one missed step never clears the bar; the run must miss two)",
+  "PASS  two hard steps lost, the run lands under the bar R2+R3 lost earns 30 (45 or under; the bar is the pair's average under 50, built against the strongest careful run)",
+  "PASS  the reflex route on the v6 rubric        every stump lost earns 30 (35 or under; 10 of it is instruction following)",
+  "PASS  one stump fixed alone earns more, a third at most S2 fixed alone earns 58; S3 fixed alone earns 57",
+  "PASS  the rigorous standard route on the v6 rubric it earns 36 (45 or under: the most rigorous standard design misses two hard steps)",
+  "PASS  the calibrated route on the v6 rubric    it earns 30 (45 or under; built against the strongest careful run)",
+  "PASS  the cutoff route on the v6 rubric        it earns 30 (45 or under; built against the strongest careful run)",
+  "PASS  the generous route on the v6 rubric      it earns 30 (45 or under; built against the strongest careful run)",
+  "PASS  the hedge route on the v6 rubric         it earns 30 (45 or under; built against the strongest careful run)",
+  "PASS  stump S2 coded one-fact catch check      the one-step fix once named misses the call and keeps 40% of step R2 (the step stays hard once named)",
+  "PASS  stump S3 coded one-fact catch check      the one-step fix once named misses the call and keeps 0% of step R3 (the step stays hard once named)",
+  "PASS  open members opened by different stumps  2: Zahodna Slovenija by S2; Vzhodna Slovenija by S3",
+  "CORE PASS level 4  ag_task2"
+ ],
+ "core_numbers": [
+  "-398",
+  "0",
+  "0.06",
+  "0.075",
+  "0.090",
+  "0.205",
+  "0.21",
+  "0.23",
+  "0.24",
+  "0.240",
+  "0.28",
+  "0.30",
+  "0.35",
+  "0.38",
+  "0.42",
+  "0.45",
+  "0.50",
+  "0.56",
+  "0.58",
+  "0.60",
+  "0.62",
+  "0.75",
+  "0.80",
+  "03",
+  "03,",
+  "04",
+  "05,",
+  "06",
+  "07",
+  "1",
+  "1,150",
+  "1.006",
+  "1.025",
+  "1.026",
+  "1.05",
+  "1.075",
+  "1.1",
+  "1.125",
+  "1.129",
+  "1.13",
+  "1.15",
+  "1.175",
+  "1.2",
+  "1.225",
+  "1.25",
+  "1.275",
+  "1.3",
+  "1.325",
+  "1.35",
+  "1.375",
+  "1.4",
+  "1.425",
+  "1.45",
+  "1.475",
+  "1.5",
+  "1.70",
+  "1.75",
+  "1.8",
+  "10",
+  "10,000,000",
+  "10,061,793",
+  "10,161,243",
+  "10,263,843",
+  "10.0",
+  "100",
+  "1002",
+  "1002,",
+  "1006",
+  "1010",
+  "1018",
+  "1029",
+  "1032",
+  "1040",
+  "1043",
+  "1044",
+  "105",
+  "1060",
+  "1061",
+  "1064",
+  "1072",
+  "1080",
+  "1083",
+  "1084",
+  "1085,",
+  "1089,",
+  "1093",
+  "1094",
+  "1094,",
+  "1096",
+  "1098",
+  "11",
+  "11,034,243",
+  "11,285,343",
+  "110",
+  "1100",
+  "1102",
+  "1115",
+  "1117",
+  "1127",
+  "1134",
+  "1136",
+  "1141",
+  "1156,",
+  "1158",
+  "1159",
+  "1168",
+  "1172",
+  "1181",
+  "1194",
+  "12",
+  "1204",
+  "123",
+  "1240",
+  "1247",
+  "1260",
+  "1278",
+  "1279",
+  "128",
+  "1293",
+  "1300,",
+  "1316",
+  "1322",
+  "1375",
+  "138",
+  "14",
+  "14.3",
+  "1422",
+  "1423",
+  "146",
+  "148",
+  "1496,",
+  "15",
+  "1510,",
+  "1523,",
+  "1550",
+  "1578",
+  "160",
+  "1610",
+  "1612",
+  "1623",
+  "1627",
+  "1658",
+  "1673",
+  "1686",
+  "17",
+  "1701",
+  "1714",
+  "172",
+  "1721,",
+  "1724",
+  "1725",
+  "1725,",
+  "1730,",
+  "1731",
+  "1738",
+  "1740",
+  "1742",
+  "1749",
+  "175",
+  "1750,",
+  "1761,",
+  "17626,",
+  "1769,",
+  "1777",
+  "1778",
+  "1778,",
+  "178",
+  "1782,",
+  "1785",
+  "17878,",
+  "1792,",
+  "1794",
+  "1795,",
+  "18",
+  "180",
+  "1808",
+  "1817",
+  "183",
+  "1831",
+  "1853",
+  "1857",
+  "186",
+  "1868",
+  "1877",
+  "1897",
+  "1898,",
+  "19",
+  "191",
+  "1923",
+  "1930",
+  "1956",
+  "1956,",
+  "1982",
+  "1991,",
+  "1998",
+  "2",
+  "2,",
+  "2,250",
+  "2.1",
+  "2.25",
+  "2.40",
+  "2.5",
+  "2.75",
+  "20",
+  "20.0",
+  "200",
+  "2008",
+  "2015",
+  "2018",
+  "2020",
+  "2021",
+  "2023",
+  "2024",
+  "2025",
+  "2026",
+  "2037",
+  "204",
+  "2041",
+  "2049",
+  "2056",
+  "2074",
+  "2078",
+  "2080",
+  "2082",
+  "2082,",
+  "2084,",
+  "2092",
+  "2094",
+  "2096",
+  "21",
+  "2108",
+  "2115",
+  "2117",
+  "212",
+  "2131",
+  "214",
+  "2144",
+  "2150",
+  "2159",
+  "216",
+  "217",
+  "2218",
+  "225",
+  "2287",
+  "2287,",
+  "23,400",
+  "23.4",
+  "23.7",
+  "230",
+  "2309,",
+  "2318,",
+  "2330",
+  "2339",
+  "23418",
+  "2356",
+  "2358",
+  "2366",
+  "24",
+  "24,600",
+  "240",
+  "2429",
+  "24616",
+  "25",
+  "250,000",
+  "250000",
+  "2553",
+  "27",
+  "27.0",
+  "272",
+  "2762",
+  "28",
+  "28.0",
+  "28.4",
+  "289",
+  "29",
+  "2914",
+  "2943,",
+  "297",
+  "2980",
+  "3",
+  "3,",
+  "3,300",
+  "3.25",
+  "3.44",
+  "3.5",
+  "3.64",
+  "3.75",
+  "30",
+  "30,",
+  "3081",
+  "31",
+  "310",
+  "3148",
+  "3181",
+  "32",
+  "3231,",
+  "33",
+  "332,279",
+  "333",
+  "336,",
+  "337",
+  "34",
+  "340161",
+  "340171",
+  "340182",
+  "340191",
+  "340201",
+  "340509",
+  "342",
+  "3442",
+  "35",
+  "353",
+  "355",
+  "356",
+  "36",
+  "36,",
+  "364",
+  "3640",
+  "365",
+  "366,468",
+  "3698",
+  "37",
+  "372322",
+  "372322,",
+  "372327,",
+  "372331,",
+  "372336,",
+  "372659",
+  "374,",
+  "38",
+  "38,",
+  "380",
+  "39",
+  "39,",
+  "398,",
+  "3988",
+  "3992",
+  "4",
+  "4,",
+  "4,000",
+  "4,843",
+  "4,919",
+  "4.22",
+  "4.25",
+  "4.5",
+  "4.75",
+  "40",
+  "40,",
+  "4047,",
+  "41",
+  "4119",
+  "412",
+  "422",
+  "427",
+  "43",
+  "439",
+  "44",
+  "44,",
+  "45",
+  "45,",
+  "450",
+  "455",
+  "47",
+  "48",
+  "4938",
+  "498",
+  "5",
+  "5,000",
+  "5,165",
+  "5.25",
+  "5.5",
+  "5.75",
+  "50",
+  "50,",
+  "500000",
+  "5019",
+  "506",
+  "51",
+  "52",
+  "53",
+  "531",
+  "54",
+  "5496",
+  "55",
+  "56",
+  "57",
+  "57.5",
+  "57.9",
+  "58",
+  "58.5",
+  "5841",
+  "589",
+  "5911",
+  "6",
+  "6,473,043",
+  "6.25",
+  "6.3",
+  "6.473",
+  "6.5",
+  "6.7",
+  "6.75",
+  "60",
+  "6046",
+  "62",
+  "621",
+  "63",
+  "631",
+  "636",
+  "637",
+  "64",
+  "65",
+  "657",
+  "66",
+  "660",
+  "67",
+  "67.4",
+  "67.6",
+  "677",
+  "68",
+  "688",
+  "69",
+  "6920",
+  "7",
+  "7,839,693",
+  "7.25",
+  "7.5",
+  "7.75",
+  "7.84",
+  "702",
+  "710,",
+  "712",
+  "732",
+  "744",
+  "747",
+  "749",
+  "75",
+  "75.0",
+  "75.6",
+  "750000",
+  "78.1",
+  "781",
+  "8",
+  "8,314,893",
+  "8,525,043",
+  "8,615,493",
+  "8,736,543",
+  "8,808,543",
+  "8.25",
+  "8.315",
+  "8.4",
+  "8.5",
+  "8.525",
+  "8.75",
+  "8.809",
+  "80.1",
+  "803",
+  "81.3",
+  "83",
+  "852",
+  "855",
+  "864",
+  "864,323",
+  "865",
+  "870,",
+  "881",
+  "9",
+  "9,000,000",
+  "9,037,143",
+  "9,044,793",
+  "9,193,743",
+  "9,250,000",
+  "9,328,695",
+  "9,366,993",
+  "9,539,793",
+  "9,545,643",
+  "9,623,043",
+  "9,657,243",
+  "9,677,943",
+  "9,731,493",
+  "9,750,000",
+  "9,881,972",
+  "9,910,143",
+  "9,915,543",
+  "9.0",
+  "9.037",
+  "9.194",
+  "9.25",
+  "9.329",
+  "9.367",
+  "9.5",
+  "9.54",
+  "9.657",
+  "9.75",
+  "9.882",
+  "9.91",
+  "90",
+  "90,",
+  "914",
+  "925",
+  "938",
+  "94",
+  "940",
+  "946",
+  "964",
+  "964.5",
+  "967",
+  "972",
+  "981",
+  "997"
+ ],
+ "derived": {
+  "Vzhodna Slovenija": {
+   "advances_eur": "157,634,757",
+   "class_from": "9,750,000",
+   "class_to": "10,000,000",
+   "due_eur": "9,910,143",
+   "net_postings": "+631",
+   "net_stock": "+781",
+   "room_dwellings": 199,
+   "settled_eur": "167,544,900",
+   "verification_net": 1749
   },
-  "municipalities": [
-    {
-      "nuts2": "SI04",
-      "treasury": "Zahodna Slovenija",
-      "nuts3": "SI041",
-      "municipality": "Ljubljana",
-      "dwellings_k": 138.0
-    },
-    {
-      "nuts2": "SI04",
-      "treasury": "Zahodna Slovenija",
-      "nuts3": "SI042",
-      "municipality": "Kranj",
-      "dwellings_k": 48.0
-    },
-    {
-      "nuts2": "SI04",
-      "treasury": "Zahodna Slovenija",
-      "nuts3": "SI044",
-      "municipality": "Koper",
-      "dwellings_k": 46.0
-    },
-    {
-      "nuts2": "SI04",
-      "treasury": "Zahodna Slovenija",
-      "nuts3": "SI041",
-      "municipality": "Domzale",
-      "dwellings_k": 39.0
-    },
-    {
-      "nuts2": "SI04",
-      "treasury": "Zahodna Slovenija",
-      "nuts3": "SI041",
-      "municipality": "Kamnik",
-      "dwellings_k": 37.0
-    },
-    {
-      "nuts2": "SI04",
-      "treasury": "Zahodna Slovenija",
-      "nuts3": "SI043",
-      "municipality": "Nova Gorica",
-      "dwellings_k": 42.0
-    },
-    {
-      "nuts2": "SI04",
-      "treasury": "Zahodna Slovenija",
-      "nuts3": "SI042",
-      "municipality": "Skofja Loka",
-      "dwellings_k": 36.0
-    },
-    {
-      "nuts2": "SI04",
-      "treasury": "Zahodna Slovenija",
-      "nuts3": "SI044",
-      "municipality": "Izola",
-      "dwellings_k": 34.0
-    },
-    {
-      "nuts2": "SI03",
-      "treasury": "Vzhodna Slovenija",
-      "nuts3": "SI032",
-      "municipality": "Maribor",
-      "dwellings_k": 98.0
-    },
-    {
-      "nuts2": "SI03",
-      "treasury": "Vzhodna Slovenija",
-      "nuts3": "SI034",
-      "municipality": "Celje",
-      "dwellings_k": 62.0
-    },
-    {
-      "nuts2": "SI03",
-      "treasury": "Vzhodna Slovenija",
-      "nuts3": "SI037",
-      "municipality": "Novo mesto",
-      "dwellings_k": 54.0
-    },
-    {
-      "nuts2": "SI03",
-      "treasury": "Vzhodna Slovenija",
-      "nuts3": "SI034",
-      "municipality": "Velenje",
-      "dwellings_k": 48.0
-    },
-    {
-      "nuts2": "SI03",
-      "treasury": "Vzhodna Slovenija",
-      "nuts3": "SI032",
-      "municipality": "Ptuj",
-      "dwellings_k": 46.0
-    },
-    {
-      "nuts2": "SI03",
-      "treasury": "Vzhodna Slovenija",
-      "nuts3": "SI031",
-      "municipality": "Murska Sobota",
-      "dwellings_k": 45.0
-    },
-    {
-      "nuts2": "SI03",
-      "treasury": "Vzhodna Slovenija",
-      "nuts3": "SI036",
-      "municipality": "Krsko",
-      "dwellings_k": 44.0
-    },
-    {
-      "nuts2": "SI03",
-      "treasury": "Vzhodna Slovenija",
-      "nuts3": "SI033",
-      "municipality": "Slovenj Gradec",
-      "dwellings_k": 43.0
-    }
-  ],
-  "bands": [
-    {
-      "tier_code": "Tier I",
-      "tier_name": "Standard Reserve",
-      "min_liability_eur_m": 0.0,
-      "max_liability_eur_m_exclusive": 110.0,
-      "statutory_appropriation_cap_eur_m": 110.0
-    },
-    {
-      "tier_code": "Tier II",
-      "tier_name": "Enhanced Reserve",
-      "min_liability_eur_m": 110.0,
-      "max_liability_eur_m_exclusive": 185.0,
-      "statutory_appropriation_cap_eur_m": 185.0
-    },
-    {
-      "tier_code": "Tier III",
-      "tier_name": "Expanded Reserve",
-      "min_liability_eur_m": 185.0,
-      "max_liability_eur_m_exclusive": 295.0,
-      "statutory_appropriation_cap_eur_m": 295.0
-    },
-    {
-      "tier_code": "Tier IV",
-      "tier_name": "Emergency Reserve",
-      "min_liability_eur_m": 295.0,
-      "max_liability_eur_m_exclusive": null,
-      "statutory_appropriation_cap_eur_m": 370.0
-    }
-  ],
-  "grant_rule": {
-    "income_threshold_eur": 35000.0,
-    "annual_grant_below_threshold_eur": 1800.0,
-    "annual_grant_at_or_above_threshold_eur": 0.0,
-    "eligibility_unit": "individual_resident_household",
-    "income_basis": "employer_standardized_permanent_annual_equivalized_income",
-    "income_normalization": "employment_weighted_geometric_mean_employer_pay_zero_log_mean_no_variance_smearing"
-  },
-  "treasuries": {
-    "Zahodna Slovenija": {
-      "dwellings_k": 420.0,
-      "primary_share_pct": 96.09,
-      "active_occupancy_pct": 86.18,
-      "eligible_households_k": 347.81,
-      "entitlement_eur": 382.73,
-      "liability_eur_m": 133.12,
-      "tier_code": "Tier II",
-      "tier_name": "Enhanced Reserve",
-      "appropriation_cap_eur_m": 185.0,
-      "headroom_to_nearest_band_eur_m": 23.12,
-      "variant_liability_min_eur_m": 128.25,
-      "variant_liability_max_eur_m": 139.74,
-      "variant_eligible_min_k": 343.89,
-      "variant_eligible_max_k": 350.67
-    },
-    "Vzhodna Slovenija": {
-      "dwellings_k": 440.0,
-      "primary_share_pct": 70.81,
-      "active_occupancy_pct": 57.7,
-      "eligible_households_k": 179.76,
-      "entitlement_eur": 1496.88,
-      "liability_eur_m": 269.08,
-      "tier_code": "Tier III",
-      "tier_name": "Expanded Reserve",
-      "appropriation_cap_eur_m": 295.0,
-      "headroom_to_nearest_band_eur_m": 25.92,
-      "variant_liability_min_eur_m": 263.83,
-      "variant_liability_max_eur_m": 277.14,
-      "variant_eligible_min_k": 177.74,
-      "variant_eligible_max_k": 181.73
-    }
-  },
-  "national_eligible_k": 527.57,
-  "national_liability_eur_m": 402.2,
-  "national_appropriation_cap_eur_m": 480.0,
-  "stability": {
-    "total_combinations": 1728,
-    "tier_flips": 0,
-    "min_margin_eur_m": 17.86
-  },
-  "variants": {
-    "S1": {
-      "S1_v01_arm_gauss_em": {
-        "Zahodna Slovenija": 96.08552107007691,
-        "Vzhodna Slovenija": 70.81105488600072
-      },
-      "S1_v02_arm_lda_em": {
-        "Zahodna Slovenija": 96.04165361702266,
-        "Vzhodna Slovenija": 70.67260097862554
-      },
-      "S1_v03_arm_saerens_logit_em": {
-        "Zahodna Slovenija": 96.12525216374162,
-        "Vzhodna Slovenija": 70.6369844551952
-      },
-      "S1_v04_arm_bbse_soft": {
-        "Zahodna Slovenija": 96.20434591081717,
-        "Vzhodna Slovenija": 70.67723583888434
-      },
-      "S1_v05_arm_bbse_hard": {
-        "Zahodna Slovenija": 96.14022817640736,
-        "Vzhodna Slovenija": 70.56291112776267
-      },
-      "S1_v06_arm_probit_em": {
-        "Zahodna Slovenija": 96.18113971065458,
-        "Vzhodna Slovenija": 70.33494002665142
-      },
-      "S1_v07_arm_shrunk_em": {
-        "Zahodna Slovenija": 96.03464346629906,
-        "Vzhodna Slovenija": 70.73144559327488
-      },
-      "S1_v08_arm_mlls_newton": {
-        "Zahodna Slovenija": 96.08554213230953,
-        "Vzhodna Slovenija": 70.81115633980382
-      },
-      "S1_v09_arm_2025_only_em": {
-        "Zahodna Slovenija": 95.96754862547465,
-        "Vzhodna Slovenija": 70.87177928032466
-      },
-      "S1_v10_arm_2024_only_em": {
-        "Zahodna Slovenija": 96.2956061634495,
-        "Vzhodna Slovenija": 71.2802957379214
-      },
-      "S1_v11_arm_trimmed_em": {
-        "Zahodna Slovenija": 95.67820855016292,
-        "Vzhodna Slovenija": 70.39029769852337
-      },
-      "S1_v12_arm_proj_hist_em": {
-        "Zahodna Slovenija": 96.25528057863323,
-        "Vzhodna Slovenija": 70.32752413511834
-      }
-    },
-    "S2": {
-      "S2_v01_kss_leaveout_akm": {
-        "Zahodna Slovenija": 382.73225361236905,
-        "Vzhodna Slovenija": 1496.8834281670372
-      },
-      "S2_v02_andrews_exact_trace_akm": {
-        "Zahodna Slovenija": 393.1855100625314,
-        "Vzhodna Slovenija": 1487.6791752185716
-      },
-      "S2_v03_kss_stayer_sige2_akm": {
-        "Zahodna Slovenija": 387.2590300973855,
-        "Vzhodna Slovenija": 1492.7884008625042
-      },
-      "S2_v04_andrews_hutchinson_mc": {
-        "Zahodna Slovenija": 392.0724542398224,
-        "Vzhodna Slovenija": 1488.4154658486918
-      },
-      "S2_v05_kss_jlt_proj_akm": {
-        "Zahodna Slovenija": 383.79836210860464,
-        "Vzhodna Slovenija": 1497.925658669028
-      },
-      "S2_v06_split_sample_crossfit": {
-        "Zahodna Slovenija": 372.93272098870574,
-        "Vzhodna Slovenija": 1490.3135354259543
-      },
-      "S2_v07_eb_hetero_var_mle": {
-        "Zahodna Slovenija": 398.50008743232064,
-        "Vzhodna Slovenija": 1484.359703272664
-      },
-      "S2_v08_kss_trimmed_1pct_akm": {
-        "Zahodna Slovenija": 385.88279651526534,
-        "Vzhodna Slovenija": 1494.5056158006323
-      },
-      "S2_v09_andrews_stayer_mean_akm": {
-        "Zahodna Slovenija": 392.2932015234542,
-        "Vzhodna Slovenija": 1492.0645285993664
-      },
-      "S2_v10_blm_grouped_fe_k14": {
-        "Zahodna Slovenija": 393.3298766307647,
-        "Vzhodna Slovenija": 1523.8937132018302
-      },
-      "S2_v11_kss_stayer_mean_akm": {
-        "Zahodna Slovenija": 381.83138675019,
-        "Vzhodna Slovenija": 1501.2769184860808
-      },
-      "S2_v12_blm_grouped_fe_k20": {
-        "Zahodna Slovenija": 389.51956195505045,
-        "Vzhodna Slovenija": 1524.9724481356445
-      }
-    },
-    "S3": {
-      "S3_v01_fastica_logcosh_gmm": {
-        "Zahodna Slovenija": 86.18473373608641,
-        "Vzhodna Slovenija": 57.69608487117942
-      },
-      "S3_v02_fastica_exp_gmm": {
-        "Zahodna Slovenija": 86.18711883274054,
-        "Vzhodna Slovenija": 57.69572872279741
-      },
-      "S3_v03_fastica_cube_gmm": {
-        "Zahodna Slovenija": 86.24731840494162,
-        "Vzhodna Slovenija": 57.70012371193474
-      },
-      "S3_v04_jade_4th_cumulant_gmm": {
-        "Zahodna Slovenija": 86.24450313322792,
-        "Vzhodna Slovenija": 57.70042068548845
-      },
-      "S3_v05_fastica_logcosh_kde_valley": {
-        "Zahodna Slovenija": 86.70555555555556,
-        "Vzhodna Slovenija": 57.94444444444444
-      },
-      "S3_v06_jade_kde_valley": {
-        "Zahodna Slovenija": 86.6888888888889,
-        "Vzhodna Slovenija": 57.92777777777778
-      },
-      "S3_v07_fastica_logcosh_otsu": {
-        "Zahodna Slovenija": 85.69444444444444,
-        "Vzhodna Slovenija": 57.81111111111111
-      },
-      "S3_v08_fastica_deflation_gmm": {
-        "Zahodna Slovenija": 86.19098169864378,
-        "Vzhodna Slovenija": 57.69869264047267
-      },
-      "S3_v09_fastica_trimmed_1pct_gmm": {
-        "Zahodna Slovenija": 86.23162131382568,
-        "Vzhodna Slovenija": 57.43811967318513
-      },
-      "S3_v10_radical_min_mi_gmm": {
-        "Zahodna Slovenija": 86.19372280144171,
-        "Vzhodna Slovenija": 57.68849129060054
-      },
-      "S3_v11_fastica_exp_kde_valley": {
-        "Zahodna Slovenija": 86.70555555555556,
-        "Vzhodna Slovenija": 57.93888888888888
-      },
-      "S3_v12_fastica_cube_otsu": {
-        "Zahodna Slovenija": 85.57777777777777,
-        "Vzhodna Slovenija": 57.77777777777777
-      }
-    }
-  },
-  "rivals": {
-    "S1": {
-      "hist_2425_audit_mean": {
-        "Zahodna Slovenija": 89.94166666666666,
-        "Vzhodna Slovenija": 94.5375
-      },
-      "pooled_logit_raw": {
-        "Zahodna Slovenija": 88.3923817662513,
-        "Vzhodna Slovenija": 87.83431583410425
-      },
-      "arm_disc_logit_2025": {
-        "Zahodna Slovenija": 90.43308495501957,
-        "Vzhodna Slovenija": 86.76456860341204
-      },
-      "arm_disc_logit_pooled": {
-        "Zahodna Slovenija": 94.27706618395472,
-        "Vzhodna Slovenija": 83.89191800895328
-      },
-      "arm_disc_year_extrap": {
-        "Zahodna Slovenija": 76.80749333103002,
-        "Vzhodna Slovenija": 86.85686894626271
-      },
-      "pooled_saerens_em": {
-        "Zahodna Slovenija": 69.70703056513108,
-        "Vzhodna Slovenija": 73.9637568616256
-      }
-    },
-    "S2": {
-      "raw_annual_income_emp": {
-        "Zahodna Slovenija": 727.3125,
-        "Vzhodna Slovenija": 1121.9625
-      },
-      "household_2yr_mean_emp": {
-        "Zahodna Slovenija": 697.05,
-        "Vzhodna Slovenija": 1160.8875
-      },
-      "stayer_1d_variance_deconv": {
-        "Zahodna Slovenija": 682.0475791823966,
-        "Vzhodna Slovenija": 1173.3292102235064
-      },
-      "akm_plugin_emp": {
-        "Zahodna Slovenija": 651.4875000000001,
-        "Vzhodna Slovenija": 1209.1499999999999
-      },
-      "akm_plugin_norm": {
-        "Zahodna Slovenija": 650.676876862448,
-        "Vzhodna Slovenija": 1209.0627741330643
-      },
-      "akm_naive_half_sige2": {
-        "Zahodna Slovenija": 569.756833687229,
-        "Vzhodna Slovenija": 1303.5442983412822
-      },
-      "akm_ridge_shrinkage": {
-        "Zahodna Slovenija": 568.4201434924765,
-        "Vzhodna Slovenija": 1309.6876282774024
-      },
-      "crossed_reml_cov0": {
-        "Zahodna Slovenija": 280.0131432583445,
-        "Vzhodna Slovenija": 1617.4283748483354
-      }
-    },
-    "S3": {
-      "kmeans_2_log": {
-        "Zahodna Slovenija": 36.16666666666667,
-        "Vzhodna Slovenija": 36.56666666666666
-      },
-      "gmm_2_raw_diag": {
-        "Zahodna Slovenija": 17.86741153970248,
-        "Vzhodna Slovenija": 19.532128620136856
-      },
-      "gmm_2_log_diag": {
-        "Zahodna Slovenija": 18.60809809515903,
-        "Vzhodna Slovenija": 23.529831771930994
-      },
-      "gmm_2_log_full": {
-        "Zahodna Slovenija": 38.39678587115421,
-        "Vzhodna Slovenija": 40.32122359230127
-      },
-      "gmm_2_log_full_lower": {
-        "Zahodna Slovenija": 61.60321412884579,
-        "Vzhodna Slovenija": 59.67877640769873
-      },
-      "gmm_2_log_tied": {
-        "Zahodna Slovenija": 7.0010881746029225,
-        "Vzhodna Slovenija": 6.828443487760075
-      },
-      "gmm_3_log_full": {
-        "Zahodna Slovenija": 23.85865737515109,
-        "Vzhodna Slovenija": 20.656172981696713
-      },
-      "gmm_4_log_full": {
-        "Zahodna Slovenija": 13.878489119262921,
-        "Vzhodna Slovenija": 12.600149567727742
-      },
-      "gmm_2_yeojohnson_full": {
-        "Zahodna Slovenija": 40.11363465854773,
-        "Vzhodna Slovenija": 38.61441148387848
-      },
-      "gmm_2_quantile_normal_full": {
-        "Zahodna Slovenija": 31.944220195908724,
-        "Vzhodna Slovenija": 42.732025781704856
-      },
-      "pca_whitened_gmm_diag": {
-        "Zahodna Slovenija": 37.63244472168735,
-        "Vzhodna Slovenija": 32.627471337939525
-      },
-      "pca_whitened_gmm_diag_n10": {
-        "Zahodna Slovenija": 37.63244472168735,
-        "Vzhodna Slovenija": 32.627471337939525
-      },
-      "water_1d_4gmm_run1": {
-        "Zahodna Slovenija": 78.50459603381323,
-        "Vzhodna Slovenija": 80.30453122526129
-      },
-      "ols_water_resid_1dgmm": {
-        "Zahodna Slovenija": 31.98923639666407,
-        "Vzhodna Slovenija": 68.97538601272818
-      },
-      "ols_water_resid_1dgmm_lower": {
-        "Zahodna Slovenija": 68.01076360333593,
-        "Vzhodna Slovenija": 31.02461398727182
-      },
-      "ols_heat_resid_1dgmm": {
-        "Zahodna Slovenija": 75.23393438885009,
-        "Vzhodna Slovenija": 38.340230568535375
-      },
-      "ols_elec_resid_1dgmm": {
-        "Zahodna Slovenija": 23.615229897418597,
-        "Vzhodna Slovenija": 21.03248700453775
-      },
-      "pc1_1dgmm": {
-        "Zahodna Slovenija": 31.185786695626984,
-        "Vzhodna Slovenija": 31.32970457568449
-      },
-      "pc2_1dgmm": {
-        "Zahodna Slovenija": 61.25559539230645,
-        "Vzhodna Slovenija": 54.85142711114085
-      },
-      "pc3_1dgmm": {
-        "Zahodna Slovenija": 28.268674302521426,
-        "Vzhodna Slovenija": 67.07124321404935
-      },
-      "discrete_lca_24bin_v7": {
-        "Zahodna Slovenija": 41.85863821899982,
-        "Vzhodna Slovenija": 46.80081254306832
-      },
-      "any_nonzero_naive": {
-        "Zahodna Slovenija": 100.0,
-        "Vzhodna Slovenija": 100.0
-      },
-      "block_mean_naive": {
-        "Zahodna Slovenija": 67.5,
-        "Vzhodna Slovenija": 66.87898089171975
-      },
-      "block_ols_naive": {
-        "Zahodna Slovenija": 46.00600531759121,
-        "Vzhodna Slovenija": 46.14613656599787
-      },
-      "weakly_sup_logit_naive": {
-        "Zahodna Slovenija": 71.47091387815253,
-        "Vzhodna Slovenija": 64.57855825893085
-      }
-    }
-  },
-  "diagnostics": {
-    "S1": {
-      "aud_raw_rows": 48140,
-      "aud_dedup_rows": 48000,
-      "reg_raw_rows": 100320,
-      "reg_dedup_rows": 100000,
-      "arm_rotation_deg": 54.31,
-      "digital_share_2026": {
-        "Zahodna Slovenija": 0.8998,
-        "Vzhodna Slovenija": 0.1808
-      },
-      "bt25_mae_arm_em_pp": 0.123,
-      "bt25_mae_arm_disc_pp": 4.483,
-      "bt25_mae_pooled_em_pp": 2.532,
-      "per_treasury_arm_gauss_em": {
-        "Zahodna Slovenija": 96.21,
-        "Vzhodna Slovenija": 71.82
-      },
-      "per_treasury_arm_gauss_em_liab_eur_m": {
-        "Zahodna Slovenija": 133.29,
-        "Vzhodna Slovenija": 272.92
-      }
-    },
-    "S2": {
-      "panel_raw_rows": 64120,
-      "panel_dedup_rows": 64000,
-      "treasury_stats": {
-        "Zahodna Slovenija": {
-          "n_workers": 16000,
-          "n_firms": 1600,
-          "n_movers": 4877,
-          "connected_components": 1,
-          "graph_bridges": 0,
-          "max_leverage_h": 0.5011,
-          "mu_alpha_log": 10.56799,
-          "mu_alpha_eur": 38870.49,
-          "sig_e_hat": 0.2803,
-          "var_a_plug": 0.08755,
-          "sd_a_plug": 0.2959,
-          "bias_eps_kss": 0.03937,
-          "bias_psi_kss": 0.03087,
-          "var_a_kss": 0.0173,
-          "sd_a_kss": 0.1315,
-          "var_a_andrews": 0.0182,
-          "var_inflation_ratio": 5.06,
-          "var_p_plug": 0.07668,
-          "var_p_kss": 0.04179,
-          "var_a_reml": 0.0107,
-          "var_p_reml": 0.0909,
-          "cov_coworker": 0.0973,
-          "cov_ap_plug": -0.00699,
-          "cov_ap_kss": 0.02389,
-          "corr_ap_plug": -0.085,
-          "corr_ap_kss": 0.888,
-          "elig_share_kss_pct": 21.26,
-          "log_inc_modes": 1
-        },
-        "Vzhodna Slovenija": {
-          "n_workers": 16000,
-          "n_firms": 1600,
-          "n_movers": 4926,
-          "connected_components": 1,
-          "graph_bridges": 0,
-          "max_leverage_h": 0.4788,
-          "mu_alpha_log": 10.3311,
-          "mu_alpha_eur": 30671.74,
-          "sig_e_hat": 0.2792,
-          "var_a_plug": 0.08815,
-          "sd_a_plug": 0.2969,
-          "bias_eps_kss": 0.03909,
-          "bias_psi_kss": 0.03017,
-          "var_a_kss": 0.01889,
-          "sd_a_kss": 0.1374,
-          "var_a_andrews": 0.01971,
-          "var_inflation_ratio": 4.67,
-          "var_p_plug": 0.07872,
-          "var_p_kss": 0.04455,
-          "var_a_reml": 0.0107,
-          "var_p_reml": 0.0921,
-          "cov_coworker": 0.0947,
-          "cov_ap_plug": -0.00872,
-          "cov_ap_kss": 0.02145,
-          "corr_ap_plug": -0.105,
-          "corr_ap_kss": 0.74,
-          "elig_share_kss_pct": 83.16,
-          "log_inc_modes": 1
-        }
-      },
-      "split_sample_seeds": [
-        101,
-        102
-      ],
-      "hutchinson_probes": 120,
-      "jlt_projections": 160,
-      "hutchinson_jlt_seeds": [
-        9727,
-        9728
-      ]
-    },
-    "S3": {
-      "meters_raw_rows": 108360,
-      "meters_dedup_rows": 108000,
-      "dwellings_db": 36000,
-      "operators_db": 12,
-      "water_1d_floors_m3": [
-        7,
-        7
-      ],
-      "treasury_stats": {
-        "Zahodna Slovenija": {
-          "marg_modes_log": [
-            1,
-            1,
-            1
-          ],
-          "marg_modes_raw": [
-            1,
-            1,
-            1
-          ],
-          "ica_comp_modes": [
-            1,
-            1,
-            2
-          ],
-          "ica_sep_sigma": 4.65,
-          "ica_occ_dir": [
-            0.302,
-            0.714,
-            0.632
-          ],
-          "ll_ica_kde": 42497.6,
-          "ll_gmm2_full": 34234.9,
-          "ll_gmm3_full": 39533.9,
-          "delta_ll_ica_vs_gmm2": 8262.7,
-          "corr_wh_within_lca": 0.901,
-          "corr_wh_within_lca_weighted": 0.83,
-          "marginal_means": [
-            82.8,
-            9.89,
-            3712.67
-          ]
-        },
-        "Vzhodna Slovenija": {
-          "marg_modes_log": [
-            1,
-            1,
-            1
-          ],
-          "marg_modes_raw": [
-            1,
-            1,
-            1
-          ],
-          "ica_comp_modes": [
-            1,
-            1,
-            2
-          ],
-          "ica_sep_sigma": 4.69,
-          "ica_occ_dir": [
-            0.308,
-            0.712,
-            0.632
-          ],
-          "ll_ica_kde": 42594.4,
-          "ll_gmm2_full": 34122.2,
-          "ll_gmm3_full": 37955.6,
-          "delta_ll_ica_vs_gmm2": 8472.2,
-          "corr_wh_within_lca": 0.872,
-          "corr_wh_within_lca_weighted": 0.822,
-          "marginal_means": [
-            82.67,
-            9.89,
-            3715.24
-          ]
-        }
-      },
-      "inspection_validation": {
-        "source_file": "municipal_occupancy_inspections_2026.json",
-        "block_count": 6,
-        "total_inspected_dwellings": 317,
-        "total_verified_occupied": 213,
-        "total_verified_vacant_idle": 104,
-        "blocks": [
-          {
-            "inspection_block_id": "BLK-SI04-01",
-            "treasury": "Zahodna Slovenija",
-            "municipality": "Ljubljana",
-            "inspection_date": "2026-11-10",
-            "inspector_lead": "Rok Vidmar",
-            "inspection_program": "Vacancy and probate estate verification",
-            "inspected_dwellings": 54,
-            "verified_occupied_dwellings": 10,
-            "verified_vacant_idle_dwellings": 44,
-            "verified_occupancy_pct": 18.52,
-            "mean_water_m3": 67.16,
-            "mean_heat_mwh": 7.52,
-            "mean_elec_kwh": 3007.5,
-            "min_water_m3": 56.76,
-            "min_heat_mwh": 6.24,
-            "min_elec_kwh": 2564.9,
-            "ica_pred_pct": 21.84,
-            "all_active_pred_pct": 100.0,
-            "gmm2_full_upper_pred_pct": 47.57,
-            "gmm2_full_lower_pred_pct": 52.43,
-            "ols_water_resid_pred_pct": 83.36,
-            "lca24_pred_pct": 6.02,
-            "water_1d_4gmm_pred_pct": 81.19
-          },
-          {
-            "inspection_block_id": "BLK-SI04-02",
-            "treasury": "Zahodna Slovenija",
-            "municipality": "Kranj",
-            "inspection_date": "2026-11-18",
-            "inspector_lead": "Tjasa Hribar",
-            "inspection_program": "Active residential occupancy verification",
-            "inspected_dwellings": 49,
-            "verified_occupied_dwellings": 45,
-            "verified_vacant_idle_dwellings": 4,
-            "verified_occupancy_pct": 91.84,
-            "mean_water_m3": 166.2,
-            "mean_heat_mwh": 15.6,
-            "mean_elec_kwh": 3897.8,
-            "min_water_m3": 84.3,
-            "min_heat_mwh": 7.81,
-            "min_elec_kwh": 2524.8,
-            "ica_pred_pct": 91.72,
-            "all_active_pred_pct": 100.0,
-            "gmm2_full_upper_pred_pct": 100.0,
-            "gmm2_full_lower_pred_pct": 0.0,
-            "ols_water_resid_pred_pct": 77.87,
-            "lca24_pred_pct": 98.23,
-            "water_1d_4gmm_pred_pct": 85.27
-          },
-          {
-            "inspection_block_id": "BLK-SI04-03",
-            "treasury": "Zahodna Slovenija",
-            "municipality": "Koper",
-            "inspection_date": "2026-11-27",
-            "inspector_lead": "Matej Kovacic",
-            "inspection_program": "Municipal multi-family tenant verification",
-            "inspected_dwellings": 57,
-            "verified_occupied_dwellings": 53,
-            "verified_vacant_idle_dwellings": 4,
-            "verified_occupancy_pct": 92.98,
-            "mean_water_m3": 53.83,
-            "mean_heat_mwh": 7.82,
-            "mean_elec_kwh": 4026.9,
-            "min_water_m3": 15.5,
-            "min_heat_mwh": 3.75,
-            "min_elec_kwh": 2822.6,
-            "ica_pred_pct": 92.95,
-            "all_active_pred_pct": 100.0,
-            "gmm2_full_upper_pred_pct": 4.85,
-            "gmm2_full_lower_pred_pct": 95.15,
-            "ols_water_resid_pred_pct": 14.3,
-            "lca24_pred_pct": 0.0,
-            "water_1d_4gmm_pred_pct": 66.61
-          },
-          {
-            "inspection_block_id": "BLK-SI03-01",
-            "treasury": "Vzhodna Slovenija",
-            "municipality": "Maribor",
-            "inspection_date": "2026-12-02",
-            "inspector_lead": "Branka Mlakar",
-            "inspection_program": "Vacancy and probate estate verification",
-            "inspected_dwellings": 52,
-            "verified_occupied_dwellings": 9,
-            "verified_vacant_idle_dwellings": 43,
-            "verified_occupancy_pct": 17.31,
-            "mean_water_m3": 70.37,
-            "mean_heat_mwh": 8.44,
-            "mean_elec_kwh": 3329.7,
-            "min_water_m3": 58.13,
-            "min_heat_mwh": 6.87,
-            "min_elec_kwh": 2842.4,
-            "ica_pred_pct": 19.36,
-            "all_active_pred_pct": 100.0,
-            "gmm2_full_upper_pred_pct": 42.06,
-            "gmm2_full_lower_pred_pct": 57.94,
-            "ols_water_resid_pred_pct": 89.73,
-            "lca24_pred_pct": 14.84,
-            "water_1d_4gmm_pred_pct": 83.15
-          },
-          {
-            "inspection_block_id": "BLK-SI03-02",
-            "treasury": "Vzhodna Slovenija",
-            "municipality": "Celje",
-            "inspection_date": "2026-12-11",
-            "inspector_lead": "Damjan Kosir",
-            "inspection_program": "Active residential occupancy verification",
-            "inspected_dwellings": 47,
-            "verified_occupied_dwellings": 43,
-            "verified_vacant_idle_dwellings": 4,
-            "verified_occupancy_pct": 91.49,
-            "mean_water_m3": 149.09,
-            "mean_heat_mwh": 15.17,
-            "mean_elec_kwh": 3957.9,
-            "min_water_m3": 91.0,
-            "min_heat_mwh": 9.99,
-            "min_elec_kwh": 2509.9,
-            "ica_pred_pct": 90.65,
-            "all_active_pred_pct": 100.0,
-            "gmm2_full_upper_pred_pct": 100.0,
-            "gmm2_full_lower_pred_pct": 0.0,
-            "ols_water_resid_pred_pct": 96.31,
-            "lca24_pred_pct": 100.0,
-            "water_1d_4gmm_pred_pct": 86.7
-          },
-          {
-            "inspection_block_id": "BLK-SI03-03",
-            "treasury": "Vzhodna Slovenija",
-            "municipality": "Novo mesto",
-            "inspection_date": "2026-12-16",
-            "inspector_lead": "Alenka Rozman",
-            "inspection_program": "Municipal multi-family tenant verification",
-            "inspected_dwellings": 58,
-            "verified_occupied_dwellings": 53,
-            "verified_vacant_idle_dwellings": 5,
-            "verified_occupancy_pct": 91.38,
-            "mean_water_m3": 54.07,
-            "mean_heat_mwh": 8.14,
-            "mean_elec_kwh": 4211.7,
-            "min_water_m3": 33.58,
-            "min_heat_mwh": 6.08,
-            "min_elec_kwh": 3371.4,
-            "ica_pred_pct": 89.52,
-            "all_active_pred_pct": 100.0,
-            "gmm2_full_upper_pred_pct": 5.25,
-            "gmm2_full_lower_pred_pct": 94.75,
-            "ols_water_resid_pred_pct": 38.77,
-            "lca24_pred_pct": 1.72,
-            "water_1d_4gmm_pred_pct": 70.27
-          }
-        ],
-        "method_summary": {
-          "ica_fastica_logcosh": {
-            "mae_pp": 1.37,
-            "max_err_pp": 3.32,
-            "zahodna_mae_pp": 1.16,
-            "zahodna_max_err_pp": 3.32,
-            "vzhodna_mae_pp": 1.59,
-            "vzhodna_max_err_pp": 2.06
-          },
-          "ica_jade": {
-            "mae_pp": 1.45,
-            "max_err_pp": 3.63,
-            "zahodna_mae_pp": 1.32,
-            "zahodna_max_err_pp": 3.63,
-            "vzhodna_mae_pp": 1.58,
-            "vzhodna_max_err_pp": 2.07
-          },
-          "ica_radical": {
-            "mae_pp": 1.33,
-            "max_err_pp": 3.24,
-            "zahodna_mae_pp": 1.1,
-            "zahodna_max_err_pp": 3.24,
-            "vzhodna_mae_pp": 1.56,
-            "vzhodna_max_err_pp": 2.02
-          },
-          "kmeans_2_log": {
-            "mae_pp": 37.25,
-            "max_err_pp": 92.98,
-            "zahodna_mae_pp": 37.36,
-            "zahodna_max_err_pp": 92.98,
-            "vzhodna_mae_pp": 37.14,
-            "vzhodna_max_err_pp": 91.38
-          },
-          "ols_water_resid_1dgmm": {
-            "mae_pp": 47.89,
-            "max_err_pp": 78.68,
-            "zahodna_mae_pp": 52.5,
-            "zahodna_max_err_pp": 78.68,
-            "vzhodna_mae_pp": 43.28,
-            "vzhodna_max_err_pp": 72.42
-          },
-          "ols_water_resid_1dgmm_lower": {
-            "mae_pp": 33.98,
-            "max_err_pp": 87.8,
-            "zahodna_mae_pp": 26.29,
-            "zahodna_max_err_pp": 69.7,
-            "vzhodna_mae_pp": 41.66,
-            "vzhodna_max_err_pp": 87.8
-          },
-          "ols_heat_resid_1dgmm": {
-            "mae_pp": 25.28,
-            "max_err_pp": 68.71,
-            "zahodna_mae_pp": 16.59,
-            "zahodna_max_err_pp": 41.59,
-            "vzhodna_mae_pp": 33.97,
-            "vzhodna_max_err_pp": 68.71
-          },
-          "ols_elec_resid_1dgmm": {
-            "mae_pp": 46.31,
-            "max_err_pp": 81.9,
-            "zahodna_mae_pp": 43.55,
-            "zahodna_max_err_pp": 79.48,
-            "vzhodna_mae_pp": 49.08,
-            "vzhodna_max_err_pp": 81.9
-          },
-          "pc1_1dgmm": {
-            "mae_pp": 26.63,
-            "max_err_pp": 62.64,
-            "zahodna_mae_pp": 26.86,
-            "zahodna_max_err_pp": 61.34,
-            "vzhodna_mae_pp": 26.4,
-            "vzhodna_max_err_pp": 62.64
-          },
-          "pc2_1dgmm": {
-            "mae_pp": 21.37,
-            "max_err_pp": 24.96,
-            "zahodna_mae_pp": 21.15,
-            "zahodna_max_err_pp": 24.96,
-            "vzhodna_mae_pp": 21.59,
-            "vzhodna_max_err_pp": 23.74
-          },
-          "pc3_1dgmm": {
-            "mae_pp": 49.17,
-            "max_err_pp": 77.58,
-            "zahodna_mae_pp": 57.05,
-            "zahodna_max_err_pp": 77.58,
-            "vzhodna_mae_pp": 41.28,
-            "vzhodna_max_err_pp": 71.24
-          },
-          "all_active": {
-            "mae_pp": 32.75,
-            "max_err_pp": 82.69,
-            "zahodna_mae_pp": 32.22,
-            "zahodna_max_err_pp": 81.48,
-            "vzhodna_mae_pp": 33.27,
-            "vzhodna_max_err_pp": 82.69
-          },
-          "gmm_2_log_full_upper": {
-            "mae_pp": 40.79,
-            "max_err_pp": 88.13,
-            "zahodna_mae_pp": 41.78,
-            "zahodna_max_err_pp": 88.13,
-            "vzhodna_mae_pp": 39.8,
-            "vzhodna_max_err_pp": 86.13
-          },
-          "gmm_2_log_full_lower": {
-            "mae_pp": 43.9,
-            "max_err_pp": 91.84,
-            "zahodna_mae_pp": 42.64,
-            "zahodna_max_err_pp": 91.84,
-            "vzhodna_mae_pp": 45.17,
-            "vzhodna_max_err_pp": 91.49
-          },
-          "gmm_2_log_diag_upper": {
-            "mae_pp": 37.93,
-            "max_err_pp": 92.93,
-            "zahodna_mae_pp": 39.66,
-            "zahodna_max_err_pp": 92.93,
-            "vzhodna_mae_pp": 36.2,
-            "vzhodna_max_err_pp": 91.14
-          },
-          "gmm_2_log_tied_upper": {
-            "mae_pp": 56.32,
-            "max_err_pp": 92.98,
-            "zahodna_mae_pp": 54.99,
-            "zahodna_max_err_pp": 92.98,
-            "vzhodna_mae_pp": 57.66,
-            "vzhodna_max_err_pp": 91.38
-          },
-          "discrete_lca_24bin_v7": {
-            "mae_pp": 35.42,
-            "max_err_pp": 92.98,
-            "zahodna_mae_pp": 37.29,
-            "zahodna_max_err_pp": 92.98,
-            "vzhodna_mae_pp": 33.54,
-            "vzhodna_max_err_pp": 89.66
-          },
-          "pca_whitened_gmm_diag": {
-            "mae_pp": 44.58,
-            "max_err_pp": 88.76,
-            "zahodna_mae_pp": 45.49,
-            "zahodna_max_err_pp": 65.75,
-            "vzhodna_mae_pp": 43.66,
-            "vzhodna_max_err_pp": 88.76
-          },
-          "gmm_2_yeojohnson_full": {
-            "mae_pp": 30.49,
-            "max_err_pp": 76.38,
-            "zahodna_mae_pp": 32.37,
-            "zahodna_max_err_pp": 76.38,
-            "vzhodna_mae_pp": 28.61,
-            "vzhodna_max_err_pp": 71.36
-          },
-          "gmm_2_quantile_normal_full": {
-            "mae_pp": 33.92,
-            "max_err_pp": 91.27,
-            "zahodna_mae_pp": 36.16,
-            "zahodna_max_err_pp": 91.27,
-            "vzhodna_mae_pp": 31.68,
-            "vzhodna_max_err_pp": 75.08
-          },
-          "water_1d_4gmm_run1": {
-            "mae_pp": 31.23,
-            "max_err_pp": 65.84,
-            "zahodna_mae_pp": 31.87,
-            "zahodna_max_err_pp": 62.67,
-            "vzhodna_mae_pp": 30.58,
-            "vzhodna_max_err_pp": 65.84
-          },
-          "block_ols_naive": {
-            "mae_pp": 16.75,
-            "max_err_pp": 28.06,
-            "zahodna_mae_pp": 16.9,
-            "zahodna_max_err_pp": 28.06,
-            "vzhodna_mae_pp": 16.61,
-            "vzhodna_max_err_pp": 24.53
-          },
-          "weakly_sup_logit_naive": {
-            "mae_pp": 1.86,
-            "max_err_pp": 5.77,
-            "zahodna_mae_pp": 1.76,
-            "zahodna_max_err_pp": 5.26,
-            "vzhodna_mae_pp": 1.96,
-            "vzhodna_max_err_pp": 5.77
-          }
-        }
-      },
-      "k4_muni_gmm_run1": {
-        "zahodna_pct": 88.84,
-        "vzhodna_pct": 72.5,
-        "vzhodna_seed_min_pct": 72.37,
-        "vzhodna_seed_max_pct": 73.11,
-        "celje_pred_pct": 99.8,
-        "celje_verified_occ": 43,
-        "celje_verified_vac": 4,
-        "celje_inspected": 47,
-        "celje_verified_pct": 91.49,
-        "celje_binom_p": 2.8638596955040865e-06,
-        "vzhodna_mae_pp": 5.12,
-        "zahodna_liab_eur_m": 137.22,
-        "zahodna_tier": "Tier II",
-        "vzhodna_liab_eur_m": 338.13,
-        "vzhodna_liab_max_eur_m": 340.97,
-        "vzhodna_tier": "Tier IV"
-      }
-    }
-  },
-  "scenarios": {
-    "all_frontier_pipeline": {
-      "Zahodna_eur_m": 79.06,
-      "Zahodna_tier": "Tier I",
-      "Vzhodna_eur_m": 318.37,
-      "Vzhodna_tier": "Tier IV",
-      "matches_golden_tiers": false
-    },
-    "v7_frontier_lca_pipeline": {
-      "Zahodna_eur_m": 103.45,
-      "Zahodna_tier": "Tier I",
-      "Vzhodna_eur_m": 216.02,
-      "Vzhodna_tier": "Tier III",
-      "matches_golden_tiers": false
-    },
-    "v8b_run1_exact_pipeline": {
-      "Zahodna_eur_m": 84.0,
-      "Zahodna_tier": "Tier I",
-      "Vzhodna_eur_m": 259.83,
-      "Vzhodna_tier": "Tier III",
-      "matches_golden_tiers": false
-    },
-    "reflex_naive_pipeline": {
-      "Zahodna_eur_m": 99.37,
-      "Zahodna_tier": "Tier I",
-      "Vzhodna_eur_m": 170.66,
-      "Vzhodna_tier": "Tier II",
-      "matches_golden_tiers": false
-    },
-    "reflex_gmm2_pipeline": {
-      "Zahodna_eur_m": 105.49,
-      "Zahodna_tier": "Tier I",
-      "Vzhodna_eur_m": 188.18,
-      "Vzhodna_tier": "Tier III",
-      "matches_golden_tiers": false
-    },
-    "drop_s1_pooled_logit": {
-      "Zahodna_eur_m": 122.46,
-      "Zahodna_tier": "Tier II",
-      "Vzhodna_eur_m": 333.77,
-      "Vzhodna_tier": "Tier IV",
-      "matches_golden_tiers": false
-    },
-    "drop_s1_v7_2025_logit": {
-      "Zahodna_eur_m": 125.29,
-      "Zahodna_tier": "Tier II",
-      "Vzhodna_eur_m": 329.71,
-      "Vzhodna_tier": "Tier IV",
-      "matches_golden_tiers": false
-    },
-    "drop_s1_arm_disc_pooled": {
-      "Zahodna_eur_m": 130.61,
-      "Zahodna_tier": "Tier II",
-      "Vzhodna_eur_m": 318.79,
-      "Vzhodna_tier": "Tier IV",
-      "matches_golden_tiers": false
-    },
-    "drop_s1_v5_year_extrap": {
-      "Zahodna_eur_m": 106.41,
-      "Zahodna_tier": "Tier I",
-      "Vzhodna_eur_m": 330.06,
-      "Vzhodna_tier": "Tier IV",
-      "matches_golden_tiers": false
-    },
-    "drop_s1_pooled_em": {
-      "Zahodna_eur_m": 96.57,
-      "Zahodna_tier": "Tier I",
-      "Vzhodna_eur_m": 281.06,
-      "Vzhodna_tier": "Tier III",
-      "matches_golden_tiers": false
-    },
-    "drop_s2_raw_annual": {
-      "Zahodna_eur_m": 252.96,
-      "Zahodna_tier": "Tier III",
-      "Vzhodna_eur_m": 201.69,
-      "Vzhodna_tier": "Tier III",
-      "matches_golden_tiers": false
-    },
-    "drop_s2_hh_2yr_mean": {
-      "Zahodna_eur_m": 242.44,
-      "Zahodna_tier": "Tier III",
-      "Vzhodna_eur_m": 208.68,
-      "Vzhodna_tier": "Tier III",
-      "matches_golden_tiers": false
-    },
-    "drop_s2_stayer_1d_deconv": {
-      "Zahodna_eur_m": 237.22,
-      "Zahodna_tier": "Tier III",
-      "Vzhodna_eur_m": 210.92,
-      "Vzhodna_tier": "Tier III",
-      "matches_golden_tiers": false
-    },
-    "drop_s2_akm_plugin_emp": {
-      "Zahodna_eur_m": 226.59,
-      "Zahodna_tier": "Tier III",
-      "Vzhodna_eur_m": 217.36,
-      "Vzhodna_tier": "Tier III",
-      "matches_golden_tiers": false
-    },
-    "drop_s2_akm_plugin_norm": {
-      "Zahodna_eur_m": 226.31,
-      "Zahodna_tier": "Tier III",
-      "Vzhodna_eur_m": 217.34,
-      "Vzhodna_tier": "Tier III",
-      "matches_golden_tiers": false
-    },
-    "drop_s2_akm_naive_half_sige2": {
-      "Zahodna_eur_m": 198.17,
-      "Zahodna_tier": "Tier III",
-      "Vzhodna_eur_m": 234.33,
-      "Vzhodna_tier": "Tier III",
-      "matches_golden_tiers": false
-    },
-    "drop_s2_akm_ridge": {
-      "Zahodna_eur_m": 197.7,
-      "Zahodna_tier": "Tier III",
-      "Vzhodna_eur_m": 235.43,
-      "Vzhodna_tier": "Tier III",
-      "matches_golden_tiers": false
-    },
-    "drop_s2_crossed_reml_cov0": {
-      "Zahodna_eur_m": 97.39,
-      "Zahodna_tier": "Tier I",
-      "Vzhodna_eur_m": 290.75,
-      "Vzhodna_tier": "Tier III",
-      "matches_golden_tiers": false
-    },
-    "drop_s3_kmeans_log": {
-      "Zahodna_eur_m": 55.86,
-      "Zahodna_tier": "Tier I",
-      "Vzhodna_eur_m": 170.54,
-      "Vzhodna_tier": "Tier II",
-      "matches_golden_tiers": false
-    },
-    "drop_s3_gmm_raw_diag": {
-      "Zahodna_eur_m": 27.6,
-      "Zahodna_tier": "Tier I",
-      "Vzhodna_eur_m": 91.09,
-      "Vzhodna_tier": "Tier I",
-      "matches_golden_tiers": false
-    },
-    "drop_s3_gmm_log_diag": {
-      "Zahodna_eur_m": 28.74,
-      "Zahodna_tier": "Tier I",
-      "Vzhodna_eur_m": 109.74,
-      "Vzhodna_tier": "Tier I",
-      "matches_golden_tiers": false
-    },
-    "drop_s3_gmm_log_full": {
-      "Zahodna_eur_m": 59.31,
-      "Zahodna_tier": "Tier I",
-      "Vzhodna_eur_m": 188.05,
-      "Vzhodna_tier": "Tier III",
-      "matches_golden_tiers": false
-    },
-    "drop_s3_gmm_log_full_lower": {
-      "Zahodna_eur_m": 95.15,
-      "Zahodna_tier": "Tier I",
-      "Vzhodna_eur_m": 278.33,
-      "Vzhodna_tier": "Tier III",
-      "matches_golden_tiers": false
-    },
-    "drop_s3_gmm_log_tied": {
-      "Zahodna_eur_m": 10.81,
-      "Zahodna_tier": "Tier I",
-      "Vzhodna_eur_m": 31.85,
-      "Vzhodna_tier": "Tier I",
-      "matches_golden_tiers": false
-    },
-    "drop_s3_gmm3_log_full": {
-      "Zahodna_eur_m": 36.85,
-      "Zahodna_tier": "Tier I",
-      "Vzhodna_eur_m": 96.34,
-      "Vzhodna_tier": "Tier I",
-      "matches_golden_tiers": false
-    },
-    "drop_s3_gmm4_log_full": {
-      "Zahodna_eur_m": 21.44,
-      "Zahodna_tier": "Tier I",
-      "Vzhodna_eur_m": 58.76,
-      "Vzhodna_tier": "Tier I",
-      "matches_golden_tiers": false
-    },
-    "drop_s3_gmm_yj_full": {
-      "Zahodna_eur_m": 61.96,
-      "Zahodna_tier": "Tier I",
-      "Vzhodna_eur_m": 180.09,
-      "Vzhodna_tier": "Tier II",
-      "matches_golden_tiers": false
-    },
-    "drop_s3_gmm_qt_full": {
-      "Zahodna_eur_m": 49.34,
-      "Zahodna_tier": "Tier I",
-      "Vzhodna_eur_m": 199.29,
-      "Vzhodna_tier": "Tier III",
-      "matches_golden_tiers": false
-    },
-    "drop_s3_pca_white_gmm": {
-      "Zahodna_eur_m": 58.13,
-      "Zahodna_tier": "Tier I",
-      "Vzhodna_eur_m": 152.17,
-      "Vzhodna_tier": "Tier II",
-      "matches_golden_tiers": false
-    },
-    "drop_s3_pca_white_gmm_n10": {
-      "Zahodna_eur_m": 58.13,
-      "Zahodna_tier": "Tier I",
-      "Vzhodna_eur_m": 152.17,
-      "Vzhodna_tier": "Tier II",
-      "matches_golden_tiers": false
-    },
-    "drop_s3_water_1d_4gmm_run1": {
-      "Zahodna_eur_m": 121.25,
-      "Zahodna_tier": "Tier II",
-      "Vzhodna_eur_m": 374.53,
-      "Vzhodna_tier": "Tier IV",
-      "matches_golden_tiers": false
-    },
-    "drop_s3_ols_water_resid": {
-      "Zahodna_eur_m": 49.41,
-      "Zahodna_tier": "Tier I",
-      "Vzhodna_eur_m": 321.69,
-      "Vzhodna_tier": "Tier IV",
-      "matches_golden_tiers": false
-    },
-    "drop_s3_ols_water_resid_lower": {
-      "Zahodna_eur_m": 105.05,
-      "Zahodna_tier": "Tier I",
-      "Vzhodna_eur_m": 144.69,
-      "Vzhodna_tier": "Tier II",
-      "matches_golden_tiers": false
-    },
-    "drop_s3_ols_heat_resid": {
-      "Zahodna_eur_m": 116.2,
-      "Zahodna_tier": "Tier II",
-      "Vzhodna_eur_m": 178.81,
-      "Vzhodna_tier": "Tier II",
-      "matches_golden_tiers": false
-    },
-    "drop_s3_ols_elec_resid": {
-      "Zahodna_eur_m": 36.47,
-      "Zahodna_tier": "Tier I",
-      "Vzhodna_eur_m": 98.09,
-      "Vzhodna_tier": "Tier I",
-      "matches_golden_tiers": false
-    },
-    "drop_s3_pc1_1dgmm": {
-      "Zahodna_eur_m": 48.17,
-      "Zahodna_tier": "Tier I",
-      "Vzhodna_eur_m": 146.12,
-      "Vzhodna_tier": "Tier II",
-      "matches_golden_tiers": false
-    },
-    "drop_s3_pc2_1dgmm": {
-      "Zahodna_eur_m": 94.61,
-      "Zahodna_tier": "Tier I",
-      "Vzhodna_eur_m": 255.82,
-      "Vzhodna_tier": "Tier III",
-      "matches_golden_tiers": false
-    },
-    "drop_s3_pc3_1dgmm": {
-      "Zahodna_eur_m": 43.66,
-      "Zahodna_tier": "Tier I",
-      "Vzhodna_eur_m": 312.81,
-      "Vzhodna_tier": "Tier IV",
-      "matches_golden_tiers": false
-    },
-    "drop_s3_v7_24bin_lca": {
-      "Zahodna_eur_m": 64.65,
-      "Zahodna_tier": "Tier I",
-      "Vzhodna_eur_m": 218.27,
-      "Vzhodna_tier": "Tier III",
-      "matches_golden_tiers": false
-    },
-    "drop_s3_any_nonzero": {
-      "Zahodna_eur_m": 154.46,
-      "Zahodna_tier": "Tier II",
-      "Vzhodna_eur_m": 466.38,
-      "Vzhodna_tier": "Tier IV",
-      "matches_golden_tiers": false
-    },
-    "drop_s3_block_mean_naive": {
-      "Zahodna_eur_m": 104.26,
-      "Zahodna_tier": "Tier I",
-      "Vzhodna_eur_m": 311.91,
-      "Vzhodna_tier": "Tier IV",
-      "matches_golden_tiers": false
-    },
-    "drop_s3_block_ols_naive": {
-      "Zahodna_eur_m": 71.06,
-      "Zahodna_tier": "Tier I",
-      "Vzhodna_eur_m": 215.22,
-      "Vzhodna_tier": "Tier III",
-      "matches_golden_tiers": false
-    },
-    "drop_s3_weakly_sup_logit": {
-      "Zahodna_eur_m": 110.39,
-      "Zahodna_tier": "Tier II",
-      "Vzhodna_eur_m": 301.18,
-      "Vzhodna_tier": "Tier IV",
-      "matches_golden_tiers": false
-    }
-  },
-  "step_bands": {
-    "S1": {
-      "Zahodna Slovenija": [
-        93.2,
-        98.97
-      ],
-      "Vzhodna Slovenija": [
-        68.69,
-        72.94
-      ]
-    },
-    "S2": {
-      "Zahodna Slovenija": [
-        363.6,
-        401.87
-      ],
-      "Vzhodna Slovenija": [
-        1422.04,
-        1571.73
-      ]
-    },
-    "S3": {
-      "Zahodna Slovenija": [
-        83.6,
-        88.77
-      ],
-      "Vzhodna Slovenija": [
-        55.97,
-        59.43
-      ]
-    }
-  },
-  "r1_conformed_archives": {
-    "frame_total_k": 860.0,
-    "s1_audits_dedup": 48000,
-    "s1_signs_dedup": 100000,
-    "s2_panel_dedup": 64000,
-    "s3_meters_dedup": 108000,
-    "s3_dwellings_db": 36000
-  },
-  "r2_primary_share_pct": {
-    "Zahodna Slovenija": 96.09,
-    "Vzhodna Slovenija": 70.81
-  },
-  "r3_entitlement_eur": {
-    "Zahodna Slovenija": 382.73,
-    "Vzhodna Slovenija": 1496.88
-  },
-  "r4_active_occupancy_pct": {
-    "Zahodna Slovenija": 86.18,
-    "Vzhodna Slovenija": 57.7
-  },
-  "r5_empirical_verifications": {
-    "s1_arm_rotation_deg": 54.31,
-    "s1_bt25_mae_gap_pp": 2.409,
-    "s2_var_inflation_ratio_min": 4.67,
-    "s2_corr_ap_kss_min": 0.74,
-    "s3_delta_ll_ica_vs_gmm2_min": 8262.7,
-    "s3_corr_wh_within_lca_min": 0.872
-  },
-  "r6_ceiling_tier_call": "Zahodna:Tier II|Vzhodna:Tier III",
-  "national_weighted_primary_pct": 83.15,
-  "national_weighted_occupancy_pct": 71.61,
-  "national_weighted_entitlement_eur": 762.36,
-  "constants": {
-    "seed": 9427,
-    "treasury_count": 2,
-    "municipality_count": 16,
-    "ceiling_tier_bounds_eur_m": [
-      110.0,
-      185.0,
-      295.0
-    ],
-    "ceiling_tier_caps_eur_m": [
-      110.0,
-      185.0,
-      295.0,
-      370.0
-    ],
-    "income_threshold_eur": 35000.0,
-    "statutory_grant_eur": 1800.0,
-    "archive_years": [
-      2024,
-      2025,
-      2026
-    ],
-    "panel_years": [
-      2025,
-      2026
-    ],
-    "pct_scale": 100,
-    "eur_m_scale": 1000,
-    "s1_digital_pct_2026": {
-      "Zahodna Slovenija": 90.0,
-      "Vzhodna Slovenija": 18.1
-    },
-    "s2_households_per_treasury": 16000,
-    "s2_employers_per_treasury": 1600,
-    "s3_utility_systems": 3,
-    "s3_dwellings_per_treasury": 18000,
-    "step_variants_each": 12,
-    "total_step_variants": 36,
-    "total_combinations": 1728,
-    "tier_flips": 0,
-    "min_margin_eur_m": 17.86,
-    "v6_reflex_score": 10,
-    "v6_rigorous_score": 10,
-    "v6_two_lost_score": 35,
-    "v6_one_lost_score": 60
+  "Zahodna Slovenija": {
+   "advances_eur": "144,035,307",
+   "class_from": "9,000,000",
+   "class_to": "9,250,000",
+   "due_eur": "9,037,143",
+   "net_postings": "+1080",
+   "net_stock": "+621",
+   "room_dwellings": 82,
+   "settled_eur": "153,072,450",
+   "verification_net": 2049
   }
+ },
+ "golden": {
+  "Vzhodna Slovenija": {
+   "advance_basis": 350299.46,
+   "after": 1194,
+   "appeared_appeal": 356,
+   "both": 29,
+   "class": 39,
+   "disagree": 186,
+   "due": 9910143.000000017,
+   "found": 4938,
+   "lacked": 1134,
+   "late": 7,
+   "left": 353,
+   "newly": 1725,
+   "off": 1778,
+   "provisional": 372659,
+   "second_order": 212,
+   "settled": 372322,
+   "struck_before": 272,
+   "vacated": 1094,
+   "visit_only": 940,
+   "visited": 23418
+  },
+  "Zahodna Slovenija": {
+   "advance_basis": 320078.46,
+   "after": 1627,
+   "appeared_appeal": 422,
+   "both": 47,
+   "class": 36,
+   "disagree": 216,
+   "due": 9037143.000000017,
+   "found": 6046,
+   "lacked": 1278,
+   "late": 27,
+   "left": 657,
+   "newly": 2082,
+   "off": 2096,
+   "provisional": 340509,
+   "second_order": 216,
+   "settled": 340161,
+   "struck_before": 297,
+   "vacated": 1002,
+   "visit_only": 1172,
+   "visited": 24616
+  }
+ },
+ "pack_routes": {
+  "30 day match": {
+   "Vzhodna Slovenija": {
+    "after": 1194,
+    "appeared_appeal": 356,
+    "both": 29,
+    "class": 39,
+    "disagree": 186,
+    "due": 9912393.0,
+    "found": 4938,
+    "lacked": 1134,
+    "left": 353,
+    "newly": 1725,
+    "off": 1778,
+    "provisional": 372659,
+    "second_order": 212,
+    "settled": 372327,
+    "settled_change": 5,
+    "struck_before": 272,
+    "vacated": 1089,
+    "visit_only": 940,
+    "visited": 23418
+   },
+   "Zahodna Slovenija": {
+    "after": 1627,
+    "appeared_appeal": 422,
+    "both": 47,
+    "class": 36,
+    "disagree": 216,
+    "due": 9047043.0,
+    "found": 6046,
+    "lacked": 1278,
+    "left": 657,
+    "newly": 2082,
+    "off": 2096,
+    "provisional": 340509,
+    "second_order": 216,
+    "settled": 340183,
+    "settled_change": 22,
+    "struck_before": 297,
+    "vacated": 980,
+    "visit_only": 1172,
+    "visited": 24616
+   }
+  },
+  "60 day match": {
+   "Vzhodna Slovenija": {
+    "after": 1194,
+    "appeared_appeal": 356,
+    "both": 29,
+    "class": 39,
+    "disagree": 186,
+    "due": 9914193.0,
+    "found": 4938,
+    "lacked": 1134,
+    "left": 353,
+    "newly": 1725,
+    "off": 1778,
+    "provisional": 372659,
+    "second_order": 212,
+    "settled": 372331,
+    "settled_change": 9,
+    "struck_before": 272,
+    "vacated": 1085,
+    "visit_only": 940,
+    "visited": 23418
+   },
+   "Zahodna Slovenija": {
+    "after": 1627,
+    "appeared_appeal": 422,
+    "both": 47,
+    "class": 36,
+    "disagree": 216,
+    "due": 9050643.0,
+    "found": 6046,
+    "lacked": 1278,
+    "left": 657,
+    "newly": 2082,
+    "off": 2096,
+    "provisional": 340509,
+    "second_order": 216,
+    "settled": 340191,
+    "settled_change": 30,
+    "struck_before": 297,
+    "vacated": 972,
+    "visit_only": 1172,
+    "visited": 24616
+   }
+  },
+  "90 day match": {
+   "Vzhodna Slovenija": {
+    "after": 1194,
+    "appeared_appeal": 356,
+    "both": 29,
+    "class": 39,
+    "disagree": 186,
+    "due": 9914643.0,
+    "found": 4938,
+    "lacked": 1134,
+    "left": 353,
+    "newly": 1725,
+    "off": 1778,
+    "provisional": 372659,
+    "second_order": 212,
+    "settled": 372332,
+    "settled_change": 10,
+    "struck_before": 272,
+    "vacated": 1084,
+    "visit_only": 940,
+    "visited": 23418
+   },
+   "Zahodna Slovenija": {
+    "after": 1627,
+    "appeared_appeal": 422,
+    "both": 47,
+    "class": 36,
+    "disagree": 216,
+    "due": 9053793.0,
+    "found": 6046,
+    "lacked": 1278,
+    "left": 657,
+    "newly": 2082,
+    "off": 2096,
+    "provisional": 340509,
+    "second_order": 216,
+    "settled": 340198,
+    "settled_change": 37,
+    "struck_before": 297,
+    "vacated": 965,
+    "visit_only": 1172,
+    "visited": 24616
+   }
+  },
+  "UNKNOWN and moving-in dates dropped": {
+   "Vzhodna Slovenija": {
+    "after": 1207,
+    "appeared_appeal": 356,
+    "both": 25,
+    "class": 39,
+    "disagree": 173,
+    "due": 9986193.0,
+    "found": 4938,
+    "lacked": 1134,
+    "left": 353,
+    "newly": 1725,
+    "off": 1605,
+    "provisional": 372659,
+    "second_order": 212,
+    "settled": 372491,
+    "settled_change": 169,
+    "struck_before": 272,
+    "vacated": 1094,
+    "visit_only": 1113,
+    "visited": 23418
+   },
+   "Zahodna Slovenija": {
+    "after": 1640,
+    "appeared_appeal": 422,
+    "both": 43,
+    "class": 36,
+    "disagree": 203,
+    "due": 9140643.0,
+    "found": 6046,
+    "lacked": 1278,
+    "left": 657,
+    "newly": 2082,
+    "off": 1862,
+    "provisional": 340509,
+    "second_order": 216,
+    "settled": 340391,
+    "settled_change": 230,
+    "struck_before": 297,
+    "vacated": 1002,
+    "visit_only": 1406,
+    "visited": 24616
+   }
+  },
+  "both short routes": {
+   "Vzhodna Slovenija": {
+    "class": 37,
+    "settled": 371103
+   },
+   "Zahodna Slovenija": {
+    "class": 33,
+    "settled": 338529
+   }
+  },
+  "change log alone": {
+   "Vzhodna Slovenija": {
+    "after": 1194,
+    "appeared_appeal": 356,
+    "both": 1,
+    "class": 38,
+    "disagree": 186,
+    "due": 9745893.0,
+    "found": 4938,
+    "lacked": 475,
+    "left": 31,
+    "newly": 1725,
+    "off": 1778,
+    "provisional": 372659,
+    "second_order": 212,
+    "settled": 371957,
+    "settled_change": -365,
+    "struck_before": 272,
+    "vacated": 1094,
+    "visit_only": 940,
+    "visited": 23418
+   },
+   "Zahodna Slovenija": {
+    "after": 1627,
+    "appeared_appeal": 422,
+    "both": 3,
+    "class": 35,
+    "disagree": 216,
+    "due": 8954793.0,
+    "found": 6046,
+    "lacked": 532,
+    "left": 50,
+    "newly": 2082,
+    "off": 2096,
+    "provisional": 340509,
+    "second_order": 216,
+    "settled": 339978,
+    "settled_change": -183,
+    "struck_before": 297,
+    "vacated": 1002,
+    "visit_only": 1172,
+    "visited": 24616
+   }
+  },
+  "decisions that state a date only": {
+   "Vzhodna Slovenija": {
+    "after": 619,
+    "appeared_appeal": 356,
+    "both": 12,
+    "class": 41,
+    "disagree": 0,
+    "due": 10341243.0,
+    "found": 4938,
+    "lacked": 1134,
+    "left": 353,
+    "newly": 1725,
+    "off": 803,
+    "provisional": 372659,
+    "second_order": 212,
+    "settled": 373280,
+    "settled_change": 958,
+    "struck_before": 272,
+    "vacated": 1094,
+    "visit_only": 2676,
+    "visited": 23418
+   },
+   "Zahodna Slovenija": {
+    "after": 827,
+    "appeared_appeal": 422,
+    "both": 25,
+    "class": 38,
+    "disagree": 0,
+    "due": 9548343.0,
+    "found": 6046,
+    "lacked": 1278,
+    "left": 657,
+    "newly": 2082,
+    "off": 938,
+    "provisional": 340509,
+    "second_order": 216,
+    "settled": 341297,
+    "settled_change": 1136,
+    "struck_before": 297,
+    "vacated": 1002,
+    "visit_only": 3346,
+    "visited": 24616
+   }
+  },
+  "elimination": {
+   "Vzhodna Slovenija": {
+    "after": 1194,
+    "appeared_appeal": 356,
+    "both": 29,
+    "class": 39,
+    "disagree": 186,
+    "due": 9912393.0,
+    "found": 4938,
+    "lacked": 1134,
+    "left": 353,
+    "newly": 1730,
+    "off": 1778,
+    "provisional": 372659,
+    "second_order": 212,
+    "settled": 372327,
+    "settled_change": 5,
+    "struck_before": 272,
+    "vacated": 1094,
+    "visit_only": 940,
+    "visited": 23418
+   },
+   "Zahodna Slovenija": {
+    "after": 1627,
+    "appeared_appeal": 422,
+    "both": 47,
+    "class": 36,
+    "disagree": 216,
+    "due": 9043443.0,
+    "found": 6046,
+    "lacked": 1278,
+    "left": 657,
+    "newly": 2096,
+    "off": 2096,
+    "provisional": 340509,
+    "second_order": 216,
+    "settled": 340175,
+    "settled_change": 14,
+    "struck_before": 297,
+    "vacated": 1002,
+    "visit_only": 1172,
+    "visited": 24616
+   }
+  },
+  "elimination and the 90 day match": {
+   "Vzhodna Slovenija": {
+    "after": 1194,
+    "appeared_appeal": 356,
+    "both": 29,
+    "class": 39,
+    "disagree": 186,
+    "due": 9916443.0,
+    "found": 4938,
+    "lacked": 1134,
+    "left": 353,
+    "newly": 1730,
+    "off": 1778,
+    "provisional": 372659,
+    "second_order": 212,
+    "settled": 372336,
+    "settled_change": 14,
+    "struck_before": 272,
+    "vacated": 1085,
+    "visit_only": 940,
+    "visited": 23418
+   },
+   "Zahodna Slovenija": {
+    "after": 1627,
+    "appeared_appeal": 422,
+    "both": 47,
+    "class": 36,
+    "disagree": 216,
+    "due": 9059643.0,
+    "found": 6046,
+    "lacked": 1278,
+    "left": 657,
+    "newly": 2096,
+    "off": 2096,
+    "provisional": 340509,
+    "second_order": 216,
+    "settled": 340211,
+    "settled_change": 50,
+    "struck_before": 297,
+    "vacated": 966,
+    "visit_only": 1172,
+    "visited": 24616
+   }
+  },
+  "every finding struck": {
+   "Vzhodna Slovenija": {
+    "class": 33,
+    "settled": 369162
+   },
+   "Zahodna Slovenija": {
+    "class": 29,
+    "settled": 336211
+   }
+  },
+  "evidence checks": {
+   "28": [
+    "consent key = owner of the dwelling-number part:",
+    2005,
+    "of",
+    2945,
+    "; another part's owner:",
+    0
+   ],
+   "31": [
+    "late registrations with a consent key",
+    17654,
+    "matching a first-listed owner key",
+    12005
+   ],
+   "82": [
+    "moving-in date agrees with the person's other dated records",
+    3,
+    "of",
+    3
+   ],
+   "97": [
+    "moving-in dates (single-person dwellings)",
+    112,
+    "; with another dated record",
+    4,
+    "; agree",
+    4
+   ],
+   "mail_MOVED": [
+    "returned mail",
+    "MOVED",
+    "dated before the reference date, agrees with the person's other dated records",
+    316,
+    "of",
+    353
+   ],
+   "mail_UNKNOWN": [
+    "returned mail",
+    "UNKNOWN",
+    "dated before the reference date, agrees with the person's other dated records",
+    250,
+    "of",
+    278
+   ]
+  },
+  "frame as the stock": {
+   "Vzhodna Slovenija": {
+    "class": 38,
+    "settled": 371512
+   },
+   "Zahodna Slovenija": {
+    "class": 34,
+    "settled": 339493
+   }
+  },
+  "golden": {
+   "Vzhodna Slovenija": {
+    "after": 1194,
+    "appeared_appeal": 356,
+    "both": 29,
+    "class": 39,
+    "disagree": 186,
+    "due": 9910143.0,
+    "found": 4938,
+    "lacked": 1134,
+    "left": 353,
+    "newly": 1725,
+    "off": 1778,
+    "provisional": 372659,
+    "second_order": 212,
+    "settled": 372322,
+    "settled_change": 0,
+    "struck_before": 272,
+    "vacated": 1094,
+    "visit_only": 940,
+    "visited": 23418
+   },
+   "Zahodna Slovenija": {
+    "after": 1627,
+    "appeared_appeal": 422,
+    "both": 47,
+    "class": 36,
+    "disagree": 216,
+    "due": 9037143.0,
+    "found": 6046,
+    "lacked": 1278,
+    "left": 657,
+    "newly": 2082,
+    "off": 2096,
+    "provisional": 340509,
+    "second_order": 216,
+    "settled": 340161,
+    "settled_change": 0,
+    "struck_before": 297,
+    "vacated": 1002,
+    "visit_only": 1172,
+    "visited": 24616
+   }
+  },
+  "last year's outstanding items left out": {
+   "Vzhodna Slovenija": {
+    "after": 1194,
+    "appeared_appeal": 356,
+    "both": 29,
+    "class": 39,
+    "disagree": 186,
+    "due": 9758493.0,
+    "found": 4938,
+    "lacked": 794,
+    "left": 350,
+    "newly": 1725,
+    "off": 1778,
+    "provisional": 372659,
+    "second_order": 212,
+    "settled": 371985,
+    "settled_change": -337,
+    "struck_before": 272,
+    "vacated": 1094,
+    "visit_only": 940,
+    "visited": 23418
+   },
+   "Zahodna Slovenija": {
+    "after": 1627,
+    "appeared_appeal": 422,
+    "both": 47,
+    "class": 35,
+    "disagree": 216,
+    "due": 8896743.0,
+    "found": 6046,
+    "lacked": 954,
+    "left": 645,
+    "newly": 2082,
+    "off": 2096,
+    "provisional": 340509,
+    "second_order": 216,
+    "settled": 339849,
+    "settled_change": -312,
+    "struck_before": 297,
+    "vacated": 1002,
+    "visit_only": 1172,
+    "visited": 24616
+   }
+  },
+  "late arrivals with no part not used": {
+   "Vzhodna Slovenija": {
+    "after": 1194,
+    "appeared_appeal": 356,
+    "both": 29,
+    "class": 39,
+    "disagree": 186,
+    "due": 9906993.0,
+    "found": 4938,
+    "lacked": 1127,
+    "left": 353,
+    "newly": 1725,
+    "off": 1778,
+    "provisional": 372659,
+    "second_order": 212,
+    "settled": 372315,
+    "settled_change": -7,
+    "struck_before": 272,
+    "vacated": 1094,
+    "visit_only": 940,
+    "visited": 23418
+   },
+   "Zahodna Slovenija": {
+    "after": 1627,
+    "appeared_appeal": 422,
+    "both": 47,
+    "class": 36,
+    "disagree": 216,
+    "due": 9024993.0,
+    "found": 6046,
+    "lacked": 1251,
+    "left": 657,
+    "newly": 2082,
+    "off": 2096,
+    "provisional": 340509,
+    "second_order": 216,
+    "settled": 340134,
+    "settled_change": -27,
+    "struck_before": 297,
+    "vacated": 1002,
+    "visit_only": 1172,
+    "visited": 24616
+   }
+  },
+  "late items read as later departures": {
+   "Vzhodna Slovenija": 1719,
+   "Zahodna Slovenija": 2353
+  },
+  "later departure ranked before disagreement": {
+   "Vzhodna Slovenija": {
+    "after": 1247,
+    "appeared_appeal": 356,
+    "both": 29,
+    "class": 39,
+    "disagree": 133,
+    "due": 9910143.0,
+    "found": 4938,
+    "lacked": 1134,
+    "left": 353,
+    "newly": 1725,
+    "off": 1778,
+    "provisional": 372659,
+    "second_order": 212,
+    "settled": 372322,
+    "settled_change": 0,
+    "struck_before": 272,
+    "vacated": 1094,
+    "visit_only": 940,
+    "visited": 23418
+   },
+   "Zahodna Slovenija": {
+    "after": 1686,
+    "appeared_appeal": 422,
+    "both": 47,
+    "class": 36,
+    "disagree": 157,
+    "due": 9037143.0,
+    "found": 6046,
+    "lacked": 1278,
+    "left": 657,
+    "newly": 2082,
+    "off": 2096,
+    "provisional": 340509,
+    "second_order": 216,
+    "settled": 340161,
+    "settled_change": 0,
+    "struck_before": 297,
+    "vacated": 1002,
+    "visit_only": 1172,
+    "visited": 24616
+   }
+  },
+  "moving-in dates dropped": {
+   "Vzhodna Slovenija": {
+    "after": 1194,
+    "appeared_appeal": 356,
+    "both": 28,
+    "class": 39,
+    "disagree": 186,
+    "due": 9924093.0,
+    "found": 4938,
+    "lacked": 1134,
+    "left": 353,
+    "newly": 1725,
+    "off": 1746,
+    "provisional": 372659,
+    "second_order": 212,
+    "settled": 372353,
+    "settled_change": 31,
+    "struck_before": 272,
+    "vacated": 1094,
+    "visit_only": 972,
+    "visited": 23418
+   },
+   "Zahodna Slovenija": {
+    "after": 1627,
+    "appeared_appeal": 422,
+    "both": 44,
+    "class": 36,
+    "disagree": 216,
+    "due": 9061893.0,
+    "found": 6046,
+    "lacked": 1278,
+    "left": 657,
+    "newly": 2082,
+    "off": 2038,
+    "provisional": 340509,
+    "second_order": 216,
+    "settled": 340216,
+    "settled_change": 55,
+    "struck_before": 297,
+    "vacated": 1002,
+    "visit_only": 1230,
+    "visited": 24616
+   }
+  },
+  "posting read alone": {
+   "Vzhodna Slovenija": {
+    "after": 1194,
+    "appeared_appeal": 356,
+    "both": 29,
+    "class": 38,
+    "disagree": 186,
+    "due": 9726093.0,
+    "found": 4938,
+    "lacked": 1134,
+    "left": 353,
+    "newly": 1363,
+    "off": 1778,
+    "provisional": 372659,
+    "second_order": 212,
+    "settled": 371913,
+    "settled_change": -409,
+    "struck_before": 272,
+    "vacated": 1141,
+    "visit_only": 940,
+    "visited": 23418
+   },
+   "Zahodna Slovenija": {
+    "after": 1627,
+    "appeared_appeal": 422,
+    "both": 47,
+    "class": 34,
+    "disagree": 216,
+    "due": 8603343.0,
+    "found": 6046,
+    "lacked": 1278,
+    "left": 657,
+    "newly": 1252,
+    "off": 2096,
+    "provisional": 340509,
+    "second_order": 216,
+    "settled": 339197,
+    "settled_change": -964,
+    "struck_before": 297,
+    "vacated": 1136,
+    "visit_only": 1172,
+    "visited": 24616
+   }
+  },
+  "returned mail UNKNOWN dropped": {
+   "Vzhodna Slovenija": {
+    "after": 1207,
+    "appeared_appeal": 356,
+    "both": 26,
+    "class": 39,
+    "disagree": 173,
+    "due": 9971793.0,
+    "found": 4938,
+    "lacked": 1134,
+    "left": 353,
+    "newly": 1725,
+    "off": 1638,
+    "provisional": 372659,
+    "second_order": 212,
+    "settled": 372459,
+    "settled_change": 137,
+    "struck_before": 272,
+    "vacated": 1094,
+    "visit_only": 1080,
+    "visited": 23418
+   },
+   "Zahodna Slovenija": {
+    "after": 1640,
+    "appeared_appeal": 422,
+    "both": 46,
+    "class": 36,
+    "disagree": 203,
+    "due": 9115893.0,
+    "found": 6046,
+    "lacked": 1278,
+    "left": 657,
+    "newly": 2082,
+    "off": 1920,
+    "provisional": 340509,
+    "second_order": 216,
+    "settled": 340336,
+    "settled_change": 175,
+    "struck_before": 297,
+    "vacated": 1002,
+    "visit_only": 1348,
+    "visited": 24616
+   }
+  }
+ },
+ "provisional": {
+  "Vzhodna Slovenija": 372659,
+  "Zahodna Slovenija": 340509
+ },
+ "rows": {
+  "accom": 19293,
+  "annex": 5989,
+  "areas": 556,
+  "changelog": 66315,
+  "circular": 1,
+  "civil": 37349,
+  "codes": 212,
+  "decisions": 3178,
+  "foreign": 41810,
+  "golden_items": 13123,
+  "nopart": 10940,
+  "note": 4,
+  "parts": 899062,
+  "permits": 4004,
+  "placement": 867863,
+  "pop": 1628,
+  "postings": 181999,
+  "procedures": 32298,
+  "provisional": 212,
+  "referrals": 42058,
+  "report": 11,
+  "returns": 2915,
+  "sales": 5697,
+  "visits": 90428
+ },
+ "settled": {
+  "Vzhodna Slovenija": 372322,
+  "Zahodna Slovenija": 340161
+ }
 }

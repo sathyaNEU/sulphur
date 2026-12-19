@@ -24,16 +24,18 @@ Sulfur's and Mark's strategies minus every form Mark measured as not working.
 python3 .claude/skills/build-pipeline/status.py      # the board
 ```
 
-`/build`, `/fix-determinism` and `/fix-rubric` run at max effort; `/triage-runs`, `/approve`, `/leak-check` and every
-spawned agent at medium. No in-house solver runs: the platform's two runs are the only stump evidence.
+Models and effort per command are in `CLAUDE.md` (Commands and roles). No in-house solver runs: the platform's
+response is the only stump evidence. Read `DUPLICATES.md` before any draw.
 
 ## Layout
 
 | Path | What it holds |
 |---|---|
 | `CLAUDE.md` | the contract: the Sulfur standard, Mark's measured laws, routing, commands, workflow, git, the current spec |
-| `.claude/skills/` | eleven skills, one per stage, scripts beside the skill that owns them |
-| `.claude/commands/`, `.claude/agents/` | six commands; the determinism judge and the run triage agents |
+| `.claude/skills/` | Claude Code's skills, one per stage, scripts beside the skill that owns them; the workflow commands (`/draw`, `/build`, `/approve` ...) are skills |
+| `.claude/agents/` | the stump architect, the send-back reviewer, the determinism judge, the leak reader and the run triage |
+| `.agents/` | Antigravity's own separate copy and its `RULEBOOK.md` (`AGENTS.md`); never linked to `.claude/` |
+| `DUPLICATES.md` | why the December builds came back as duplicates, and what changed |
 | `.claude/skills/fingerprint/cards/` | each Sulfur build's card (`taskNN.json`); the approved builds, the already-submitted duplicate baseline, are the rows of `.claude/skills/stumping/references/shipped-ledger.md` |
 | `guidelines/` | the client's Sulfur export (`client/`) and the determinism judge's system prompt |
 | `taskNN/` | the builds |

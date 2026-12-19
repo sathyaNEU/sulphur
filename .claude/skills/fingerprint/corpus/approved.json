@@ -1,5 +1,5 @@
 {
-  "_about": "Our builds the client has approved, the only ones of ours that count as teaching a lesson in skeleton.py's lesson count (the client's 'already taught' means accepted tasks in its dataset). A card records identity, never outcome, so approvals live here; the build-pipeline's APPROVED commit adds a row. Every other live build of ours still meets the pair severities, and a lesson two of our live builds share is a WARN (a house lesson).",
+  "_about": "Our builds the client has approved, the only ones of ours that count as teaching a lesson in skeleton.py's lesson count (the client's 'already taught' means accepted tasks in its dataset). A card records identity, never outcome, so approvals live here; the build-pipeline's APPROVED commit adds a row. Every other live build of ours still meets the pair severities, and a lesson two of our live builds share is a WARN (a house lesson). Approved builds only, as the author's portal sheet of 2026-12-19 lists them; a build the portal shows as returned or rejected never appears here, whatever an in-house audit said.",
   "approved": [
     {
       "task": "task457",
@@ -42,55 +42,43 @@
       "task": "ag_task10",
       "architecture": "4",
       "date": "2026-12-10",
-      "source": "the author's report of 2026-12-10 (Wisla Transport Indemnity 2027 Polish commercial fleet Solvency II growth capacity admission, architecture v4 on file; passed review)"
+      "source": "the author's report of 2026-12-10 (Wisla Transport Indemnity 2027 Polish commercial fleet Solvency II growth capacity admission, architecture v4 on file; passed review)",
+      "recipe_closed": "three disjoint estimation streams, one named method each, substituted into a filed tier, gate or ranking: the recipe the client returns since 2026-12-13 (DUPLICATES.md); this build counts as a baseline every new draw is compared against, never as a pattern to follow"
     },
     {
       "task": "ag_task5",
       "architecture": "5",
       "date": "2026-12-10",
-      "source": "the author's report of 2026-12-10 (Lindholmen Precision Assembly 2027 Gothenburg ergonomic workstation redesign designations, architecture v5 on file; passed review)"
+      "source": "the author's report of 2026-12-10 (Lindholmen Precision Assembly 2027 Gothenburg ergonomic workstation redesign designations, architecture v5 on file; passed review)",
+      "recipe_closed": "three disjoint estimation streams, one named method each, substituted into a filed tier, gate or ranking: the recipe the client returns since 2026-12-13 (DUPLICATES.md); this build counts as a baseline every new draw is compared against, never as a pattern to follow"
     },
     {
       "task": "task39",
       "architecture": "1",
       "date": "2026-12-12",
-      "source": "the author's report of 2026-12-12 (Rijnveld Spaar- en Handelsbank N.V. January 2027 severe-stress 30-day liquidity net outflow forecast and 8 EUR 25M standby HQLA tranches, architecture v1 on file; passed review)"
+      "source": "the author's report of 2026-12-12 (Rijnveld Spaar- en Handelsbank N.V. January 2027 severe-stress 30-day liquidity net outflow forecast and 8 EUR 25M standby HQLA tranches, architecture v1 on file; passed review)",
+      "recipe_closed": "three disjoint estimation streams, one named method each, substituted into a filed tier, gate or ranking: the recipe the client returns since 2026-12-13 (DUPLICATES.md); this build counts as a baseline every new draw is compared against, never as a pattern to follow"
     },
     {
       "task": "task34",
       "architecture": "5",
       "date": "2026-12-13",
-      "source": "reviewer Slack approval of 2026-12-13 (60f7ae51, Svealand Kredit- och Handelsbank AB 2027 regional SME credit allocation, architecture v5 on file; approved one-time for new stumping lessons)"
+      "source": "reviewer Slack approval of 2026-12-13 (60f7ae51, Svealand Kredit- och Handelsbank AB 2027 regional SME credit allocation, architecture v5 on file; approved one-time for new stumping lessons)",
+      "recipe_closed": "three disjoint estimation streams, one named method each, substituted into a filed tier, gate or ranking: the recipe the client returns since 2026-12-13 (DUPLICATES.md); this build counts as a baseline every new draw is compared against, never as a pattern to follow"
     },
     {
       "task": "task38",
       "architecture": "5",
       "date": "2026-12-13",
-      "source": "reviewer Slack approval of 2026-12-13 (ff19f7b8, Straits Interbank Clearing Pte. Ltd. 2028 payment corridor mandatory remediation escrow, architecture v5 on file; approved one-time for new stumping lessons)"
+      "source": "reviewer Slack approval of 2026-12-13 (ff19f7b8, Straits Interbank Clearing Pte. Ltd. 2028 payment corridor mandatory remediation escrow, architecture v5 on file; approved one-time for new stumping lessons)",
+      "recipe_closed": "three disjoint estimation streams, one named method each, substituted into a filed tier, gate or ranking: the recipe the client returns since 2026-12-13 (DUPLICATES.md); this build counts as a baseline every new draw is compared against, never as a pattern to follow"
     },
     {
       "task": "task6",
       "architecture": "22",
       "date": "2026-12-16",
-      "source": "the author's report of 2026-12-16 (Waalkade Datatechniek B.V. 2027 Vortex-ML v4.0 Hub-Maasvlakte production release certification deploying Cold-Chain and holding Core-Sorting and Peak-Automated, architecture v22 on file; passed review)"
-    },
-    {
-      "task": "task22",
-      "architecture": "19",
-      "date": "2026-12-16",
-      "source": "the author's report of 2026-12-16 (Waitaki-Canterbury Grid Lines Ltd FY2028/29 South Island New Zealand NZD 32.0M reliability capital budget allocation across three network workstreams, architecture v19 on file; passed review)"
-    },
-    {
-      "task": "ag_task2",
-      "architecture": "8",
-      "date": "2026-12-17",
-      "source": "the author's approved list of 2026-12-17 (fac646a6-d610-4695-9aa5-4263a35acb5f, Statistical Office of Slovenia CY 2027 housing equalization reserve tiers, architecture v8 on file; passed review)"
-    },
-    {
-      "task": "task23",
-      "architecture": "2",
-      "date": "2026-12-17",
-      "source": "the author's approved list of 2026-12-17 (2b769a92-a02b-4eb0-aa4a-34423553d9e7, Lake Tallowmere Basin Authority phosphorus-remediation ranking selecting Gorse-South Bioreactor, architecture v2 on file; passed review)"
+      "source": "the author's report of 2026-12-16 (Waalkade Datatechniek B.V. 2027 Vortex-ML v4.0 Hub-Maasvlakte production release certification deploying Cold-Chain and holding Core-Sorting and Peak-Automated, architecture v22 on file; passed review)",
+      "recipe_closed": "three disjoint estimation streams, one named method each, substituted into a filed tier, gate or ranking: the recipe the client returns since 2026-12-13 (DUPLICATES.md); this build counts as a baseline every new draw is compared against, never as a pattern to follow"
     }
   ]
 }

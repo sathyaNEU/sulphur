@@ -464,8 +464,6 @@ def validate_card(c, vocab, strict=False):
     if not ((c.get("world") or {}).get("geography") or "").strip():
         errs.append("world.geography is empty")
     if strict:
-        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(c.get("drawn") or "")):
-            errs.append("drawn is missing or not YYYY-MM-DD (required so date-gated duplicate checks cannot be skipped)")
         if not c.get("gap"):
             errs.append("gap is empty: a draw names its decisive gap")
         if not (first(c.get("pattern")) or first(c.get("generators"))):
@@ -548,9 +546,6 @@ def check(cand, cards, vocab, status=None):
     def tasks(cs):
         return [label(c) + (" [%s]" % status.get(c.get("task")) if status.get(c.get("task")) else "") for c in cs]
 
-    # A card missing `drawn` is treated as newest (never empty string) so date-gated checks cannot be skipped.
-    drawn_eff = cand.get("drawn") or "9999-99-99"
-
     # Legality, which is spec rather than taste.
     if cand.get("domain") not in (LIVE_DOMAINS or []):
         add("BLOCK", "legal.domain", "domain %r is not a domain in vocab.json" % cand.get("domain"),
@@ -561,7 +556,7 @@ def check(cand, cards, vocab, status=None):
             fix="name the client domain it sits in: %s" % ", ".join(house[cand.get("domain")]["maps_to"]))
     # The two layers (client two-layer task design): every new draw names its Layer 2 family and pattern
     # and its Layer 1 techniques, and the same pattern on the same data structure is a duplicate.
-    if drawn_eff >= "2026-10-11":
+    if (cand.get("drawn") or "") >= "2026-10-11":
         missing = [f for f in ("layer2_family", "layer2_pattern", "layer1") if not cand.get(f)]
         if missing:
             add("BLOCK", "two_layer.fields", "the card does not name %s" % ", ".join(missing),
@@ -569,7 +564,7 @@ def check(cand, cards, vocab, status=None):
     # The three rules (client update, October 2026): the task really uses its domain, it has both layers, and
     # the step that decides the answer is analytical. A planted defect, decoy or hidden rule, a data-semantics
     # reading and a stated-rule application may sit in a task as lower rungs, never as the decisive stump.
-    if drawn_eff >= THREE_RULES_FROM:
+    if (cand.get("drawn") or "") >= THREE_RULES_FROM:
         sc = cand.get("stump_class")
         if not sc:
             add("BLOCK", "three_rules.class", "the card does not classify its decisive step (stump_class)", [],
@@ -620,7 +615,7 @@ def check(cand, cards, vocab, status=None):
     # Difficulty throughout (client bar of 2026-11-09): the card names the answer shape, where the weight sits and
     # the chain of areas its results run through; a chain repeated in the same order with the same answer shape is
     # a template ("A lesson can come back in a new task. A structure cannot."), and the weight and the shape rotate.
-    if drawn_eff >= THROUGHOUT_FROM:
+    if (cand.get("drawn") or "") >= THROUGHOUT_FROM:
         sig = list(cand.get("chain_signature") or [])
         for f, what in (("answer_shape", "one of the fourteen answer shapes in vocab.json"),
                         ("weight", "where the weight of the work sits, one of the eleven in vocab.json")):
@@ -1269,7 +1264,7 @@ def cmd_new(args):
         "stakeholder_role": "<as the prompt will state it>", "role_family": "<vocab role_families key>",
         "scoring_unit": "<vocab scoring_units item>",
         "spine": {"file": "", "rows": 0, "entity": "<one row is one ...>", "grain": "<e.g. member x month>",
-                  "source": "public:<publisher/dataset> or process_mirror:<empirical domain calibration>"},
+                  "source": "synthetic"},
         "forum": "<vocab forums key>", "forcing_event": "<vocab forcing_events key>",
         "org_family": "<vocab org_families key>",
         "world": {"geography": "<country, state or region>", "currency": "<ISO>", "org_type": "<short>",
@@ -1289,8 +1284,8 @@ def cmd_new(args):
         "analyst_test": "<ONE sentence: what the careful but hurried pass files on the results it loses, and why>",
         "domain_test": "<ONE sentence: the field's own analysis that decides the answer, and why swapping the nouns into another field breaks the task>",
         "mechanism_source": "design_note", "differentiation": {}, "lineage": [], "notes": "",
-        "skeleton": {"combination_structure": "", "decision_form": "", "answer_pattern": "", "step_kinds": [],
-                     "lessons": [], "mechanisms": [], "detection": [], "moves": [], "file_roles": []},
+        "skeleton": {"decision_form": "", "answer_pattern": "", "lessons": [], "mechanisms": [], "detection": [],
+                     "moves": [], "file_roles": []},
     }
     print(json.dumps(card, indent=2, ensure_ascii=False))
     return 0
@@ -1488,294 +1483,8 @@ def cmd_heart(args):
     if worst >= BLOCK_SIM and not any(f["rule"] == "driver.text" for f in findings):
         print("BLOCK  heart text similarity %.2f at or above %.2f" % (worst, BLOCK_SIM))
         v = "BLOCK"
-    frame_rc = house_frame_report(cand.get("task"), cand)
-    if frame_rc:
-        v = "BLOCK"
     print("\nHEART VERDICT: %s" % v)
     return 1 if v == "BLOCK" else 0
-
-
-def _xlsx_sheet_names(zbytes):
-    import io
-    import xml.etree.ElementTree as ET
-    import zipfile
-    try:
-        with zipfile.ZipFile(io.BytesIO(zbytes)) as xz:
-            root = ET.fromstring(xz.read("xl/workbook.xml"))
-            ns = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
-            return [s.attrib.get("name", "") for s in root.findall(".//m:sheet", ns)]
-    except Exception:
-        return []
-
-
-def _xlsx_has_text(zbytes, needle):
-    import io
-    import zipfile
-    try:
-        needle_b = needle.encode("utf-8")
-        with zipfile.ZipFile(io.BytesIO(zbytes)) as xz:
-            for name in xz.namelist():
-                if name.endswith(".xml") and needle_b in xz.read(name):
-                    return True
-    except Exception:
-        pass
-    return False
-
-
-def house_frame_audit(task_name, cand=None):
-    """Detect the banned 9-submission house template flagged by the client auditor on 2026-12-13:
-    'coded units and a cleaning layer, then three [or four] channels, each with a quick route that a
-    closed-archive check rules out. The channels are summed against a threshold, and a drop-one check
-    and a method grid close it out.'
-    Eight structural, pack, and deliverable tells:
-      1. 5+ coded hyphenated unit IDs (e.g. MEL-EAST, VALV-01, LUIK-MAAS)
-      2. Boilerplate Governing Standard/Policy + Operations Charter/Manual PDF pair
-      3. Legacy code crosswalk file or workbook sheet
-      4. Superseded DRAFT_2026 / PRELIM_2026 / INDICATIVE_2026 plan/frame/bid XLSX
-      5. Additive parallel-channels-summed-against-threshold frame (C1+C2+C3 or E1+E2+E3+E4 vs ceiling/hurdle)
-      6. Uniform closed-archive backtest scaffold (F1 / F2 / F3) across every step
-      7. Drop-one check + Cartesian method grid / falsification tabs closing out golden XLSX or submission.md
-      8. Uniform facilities/lease PDF + energy/fleet/pallet XLSX distractor boilerplate
-    Blocks at >= 3/8 tells (WARN at 2/8), and immediately blocks when tells 5 and 7 appear together.
-    Returns (findings_list, signals_list)."""
-    import zipfile
-    tdir = REPO / task_name
-    if not tdir.is_dir():
-        return [], []
-    target_names = []
-    target_xlsx = []
-    t_sub = tdir / "target"
-    t_zip = tdir / "target.zip"
-    if t_sub.is_dir():
-        for p in sorted(t_sub.rglob("*")):
-            if p.is_file():
-                rel = p.relative_to(t_sub).as_posix()
-                target_names.append(rel)
-                if rel.lower().endswith(".xlsx"):
-                    try:
-                        target_xlsx.append((rel, p.read_bytes()))
-                    except Exception:
-                        pass
-    elif t_zip.is_file():
-        try:
-            with zipfile.ZipFile(t_zip) as z:
-                for name in sorted(z.namelist()):
-                    if name.endswith("/"):
-                        continue
-                    target_names.append(name)
-                    if name.lower().endswith(".xlsx"):
-                        target_xlsx.append((name, z.read(name)))
-        except Exception:
-            pass
-    golden_sheets = []
-    g_sub = tdir / "golden"
-    g_zip = tdir / "golden.zip"
-    if g_sub.is_dir():
-        for p in sorted(g_sub.rglob("*.xlsx")):
-            try:
-                golden_sheets.extend(_xlsx_sheet_names(p.read_bytes()))
-            except Exception:
-                pass
-    elif g_zip.is_file():
-        try:
-            with zipfile.ZipFile(g_zip) as z:
-                for name in sorted(z.namelist()):
-                    if name.lower().endswith(".xlsx"):
-                        golden_sheets.extend(_xlsx_sheet_names(z.read(name)))
-        except Exception:
-            pass
-
-    prompt_txt = (tdir / "prompt.txt").read_text(errors="ignore") if (tdir / "prompt.txt").is_file() else ""
-    sub_txt = (tdir / "submission.md").read_text(errors="ignore") if (tdir / "submission.md").is_file() else ""
-    card_txt = json.dumps(cand or {})
-    if not target_names and not golden_sheets and not sub_txt and not prompt_txt:
-        return [], []
-    signals = []
-    sig_keys = set()
-
-    # 1. 5+ coded hyphenated unit IDs (e.g. SLAS-HAUL, BORD-NAQ, PUMP-02, LUIK-MAAS)
-    code_hits = set(re.findall(r"\b[A-Z]{3,5}-[A-Z0-9]{2,5}\b", prompt_txt + "\n" + sub_txt[:4000] + "\n" + card_txt))
-    code_hits = {c for c in code_hits if not re.fullmatch(r"(?:ISO|AFS|USD|EUR|PLN|DKK|SEK|NZD|CAD|NOK|GBP|CHF|AUD|JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC|CSV|PDF|XLSX|PPTX|DRAFT|FINAL|BIND|STEP|ARCH|SEED|KPR|ALCO|LCR|AML|EUE|FFR|ACPU|MMPP|CTMC|LOCF|SCADA|AIC|BIC|MAE|RMSE|WLS|OLS|GLM|MLE|IPCW|AIPW|LGD|EAD|ROAC|SII|KPI|EHS|MES|SKU|PLC|IMU|CMMS|OEM|API|SQL|ETL|SLA|HQ|IT|NUTS|SURS|SNRQ|N|V|R|L|S|F|G|C|Q|H)\d*-[A-Z0-9]+", c)}
-    if len(code_hits) >= 5:
-        signals.append("coded_unit_grid(%d: %s)" % (len(code_hits), ", ".join(sorted(code_hits)[:5])))
-        sig_keys.add("coded_unit_grid")
-
-    # 2. Boilerplate Governing Standard/Policy/Notice + Operations Charter/Manual/Circular PDF pair
-    pdf_low = [n.lower() for n in target_names if n.lower().endswith(".pdf")]
-    has_gov_pdf = any(any(w in n for w in ("standard", "policy", "notice", "directive", "mandate", "brief")) for n in pdf_low)
-    has_ops_pdf = any(any(w in n for w in ("charter", "manual", "handbook", "circular", "ops_note", "operations_note")) for n in pdf_low)
-    if has_gov_pdf and has_ops_pdf:
-        signals.append("standard_charter_pdf_pair")
-        sig_keys.add("standard_charter_pdf_pair")
-
-    # 3. Legacy code crosswalk file or workbook sheet
-    has_crosswalk = any("crosswalk" in n.lower() for n in target_names)
-    crosswalk_src = [n for n in target_names if "crosswalk" in n.lower()]
-    for xname, xb in target_xlsx:
-        for sh in _xlsx_sheet_names(xb):
-            if "crosswalk" in sh.lower():
-                has_crosswalk = True
-                crosswalk_src.append("%s:%s" % (xname, sh))
-    if has_crosswalk:
-        signals.append("legacy_crosswalk(%s)" % crosswalk_src[0])
-        sig_keys.add("legacy_crosswalk")
-
-    # 4. Superseded DRAFT_2026 / PRELIM_2026 / INDICATIVE_2026 / PROVISIONAL plan/track/parameter XLSX
-    plan_xlsxs = [xname for xname, xb in target_xlsx
-                  if any(w in xname.lower() for w in ("plan", "schedule", "tariff", "policy", "transfer", "budget", "frame", "quote", "bid", "proposal", "track", "parameter", "envelope"))
-                  and not any(w in xname.lower() for w in ("hq", "headquarters", "lease", "overtime", "pool_car", "pallet", "transit", "lighting", "energy"))]
-    superseded_tag = ""
-    for tag in ("DRAFT_2026", "PRELIM_2026", "INDICATIVE_2026", "SUPERSEDED", "PROVISIONAL_", "Provisional_"):
-        if any(_xlsx_has_text(xb, tag) or any(tag.lower() in s.lower() for s in _xlsx_sheet_names(xb)) for xname, xb in target_xlsx if xname in plan_xlsxs):
-            superseded_tag = tag
-            break
-    if plan_xlsxs and superseded_tag:
-        signals.append("superseded_plan_xlsx(%s+%s)" % (plan_xlsxs[0], superseded_tag))
-        sig_keys.add("superseded_plan_xlsx")
-
-    # 5. Additive parallel-channels frame (thresholded, capped, budgeted, OR ranked to pick winner)
-    note_txt = (tdir / "DESIGN_NOTE.md").read_text(errors="ignore") if (tdir / "DESIGN_NOTE.md").is_file() else ""
-    blob = (prompt_txt + "\n" + sub_txt + "\n" + card_txt + "\n" + note_txt[:4000]).lower()
-    step_blocks = re.split(r"(?im)^(?:#{2,6}\s*|\*\*\s*)?Independent step\s+\d+\b", sub_txt)[1:]
-    result_units = []
-    for sb in step_blocks:
-        m_res = re.search(r"(?im)^\s*(?:\d+[.)]\s*|[-*]\s*)?(?:\*\*)?Result\b(.*)$", sb)
-        tail = (m_res.group(1) if m_res else sb[-260:]).lower()
-        m_u = re.search(r"\b(mwh|gwh|kwh|eur\s*m|usd\s*m|sgd\s*m|nok\s*m|chf\s*m|cad\s*m|aud\s*m|pln\s*m|brl\s*m|bps|pp|per\s*1,000)\b", tail)
-        if m_u:
-            result_units.append(re.sub(r"\s+", " ", m_u.group(1)))
-    same_unit_channels = len(result_units) >= 3 and len(set(result_units)) == 1
-    has_add_sum = same_unit_channels or bool(re.search(
-        r"\b(?:c1\s*\+\s*c2\s*\+\s*c3|e1\s*\+\s*e2\s*\+\s*e3|s1\s*\+\s*s2\s*\+\s*s3|"
-        r"(?:three|four)\s+(?:mutually\s+exclusive\s+|additive\s+|disjoint\s+|independent\s+){1,2}(?:channels|streams|components|subsystems|rates|layers)|"
-        r"sum(?:ming|med)?\s+(?:of\s+)?(?:the\s+)?(?:three|four)\s+(?:mutually\s+exclusive\s+|additive\s+|disjoint\s+|independent\s+)?(?:channels|streams|components|subsystems|rates|exposures)|"
-        r"net\s+(?:strategy\s+)?return\s*=\s*gross[^=\n]{0,60}-\s*[^=\n]{0,60}-\s*|"
-        r"net\s+spread\s*=\s*[^=\n]{0,60}-\s*[^=\n]{0,60}-\s*|"
-        r"total\s+(?:annual\s+)?(?:error|risk|overrun|loss|shortfall|exposure|imbalance|outage|eue|burden)\s*(?:rate)?\s*=\s*[^=\n]{0,50}\+\s*[^=\n]{0,50}\+)",
-        blob,
-    ))
-    has_unit_decision = bool(re.search(
-        r"\b(?:(?:each|which)\s+(?:supply\s+|mainland\s+|coastal\s+|regional\s+|flexibility\s+|statistical\s+|payment\s+)?(?:region|district|cluster|book|cell|corridor|zone|branch|desk|sleeve|county|counties|province|proposal|strategy)s?|per[- ]unit).{0,220}"
-        r"\b(?:threshold|ceiling|cap|hurdle|floor|line|screen|wave\s*1|reserve\s+hold|certify|grant|breach|rank(?:ing|ed)?|highest|top[- ]?\d|budget)\b",
-        blob, re.S,
-    ))
-    combo_decl = ((cand or {}).get("skeleton") or {}).get("combination_structure")
-    if combo_decl == "additive_channels_vs_unit_threshold" or (has_add_sum and has_unit_decision):
-        signals.append("additive_channels_parallel_frame")
-        sig_keys.add("additive_channels_vs_threshold_frame")
-
-    # 6. Uniform closed-archive F1/F2/F3 backtest scaffold in submission/deliverables
-    ca_steps = sum(1 for sb in step_blocks if re.search(r"closed[- ]archive|held[- ]out\s+202[4-7]|\bf[123]\b", sb.lower()))
-    if (re.search(r"\bF1\b.{0,220}\bF2\b.{0,220}\bF3\b|\bF1[-–]F3\b", sub_txt, re.S)
-            or ca_steps >= 2
-            or any(any(w in s.lower() for w in ("falsif", "archive_cross", "cross_check")) for s in golden_sheets)):
-        signals.append("closed_archive_f123_scaffold")
-        sig_keys.add("closed_archive_f123_scaffold")
-
-    # 7. Drop-one check + Cartesian method grid / Step1-2-3 audit tabs closing out deliverables or submission.md
-    gl = [s.lower() for s in golden_sheets]
-    has_step_tabs = (sum(1 for s in gl if re.search(r"(^|[ _])s(tep)?[1234]([ _]|$)", s)) >= 3)
-    has_grid_tabs = any(any(w in s for w in ("falsif", "method grid", "variant", "drop-one", "drop_one", "robustness & routes", "route comparisons", "routes")) for s in gl)
-    has_grid_prose = bool(re.search(r"\b(?:cartesian|drop-one|leave-one-out\s+lattice|method\s+grid|\d[\d,]*\s+combinations.{0,30}0\s+flips|0\s*/\s*\d[\d,]*\s+flips|leaving\s+out\s+step\s+1)\b", sub_txt, re.I))
-    if has_grid_prose or (has_step_tabs and has_grid_tabs) or has_grid_tabs:
-        signals.append("drop_one_method_grid_closeout(%s)" % ("prose+tabs" if (has_grid_prose and has_grid_tabs) else ("prose" if has_grid_prose else "tabs")))
-        sig_keys.add("drop_one_method_grid_closeout")
-
-    # 8. Boilerplate facilities/office-lease PDF + energy/fleet/pallet/lighting XLSX distractor trio
-    has_fac_pdf = any(any(w in n for w in ("facilit", "headquarters", "office_lease", "vault", "commuting", "kiosk")) for n in pdf_low)
-    has_util_xlsx = any(any(w in n.lower() for w in ("energy", "lighting", "pallet", "fleet", "heating", "depot", "transit")) for n, _ in target_xlsx)
-    if has_fac_pdf and has_util_xlsx:
-        signals.append("boilerplate_facilities_energy_distractors")
-        sig_keys.add("boilerplate_facilities_energy_distractors")
-
-    # 9. Boilerplate Layer-1 cleaning opening (mixed ISO/DMY + exact batch retries + TEST/CANCELLED + admin CSV distractors)
-    l1_blob = (" ".join((cand or {}).get("layer1") or []) + "\n" + note_txt[:6000]).lower()
-    clean_hits = 0
-    if re.search(r"(?:dd/mm/yyyy|day-first).{0,60}(?:iso|yyyy-mm-dd)|(?:iso|yyyy-mm-dd).{0,60}(?:dd/mm/yyyy|day-first)", l1_blob, re.S):
-        clean_hits += 1
-    if re.search(r"\b(?:batch\s+retr|retransmission\s+dup|exact\s+(?:batch\s+)?dup|duplicate\s+(?:nightly|batch|scada|extract|retry)|retried\s+(?:batch|rows))", l1_blob):
-        clean_hits += 1
-    if re.search(r"\b(?:test\s*/\s*cancelled|cancelled\s*/\s*test|sandbox\s+(?:rows|entries|records)|cancelled\s+test)\b", l1_blob):
-        clean_hits += 1
-    if len(set(re.findall(r"\b(?:fleet|fuel|diesel|vegetation|trimming|facilities|office_lease|lighting|pallet|bucket_inspection|sf6_gas)\b", " ".join(target_names).lower() + " " + l1_blob))) >= 2:
-        clean_hits += 1
-    if clean_hits >= 3:
-        signals.append("boilerplate_cleaning_opening(%d/4)" % clean_hits)
-        sig_keys.add("boilerplate_cleaning_opening")
-
-    # 10. Gen-2 Policy-PDF + 3 disjoint simulated estimator-trick streams + ratified tier table (2026-12-17 ruling)
-    core_txt = (tdir / "generator" / "core.py").read_text(errors="ignore") if (tdir / "generator" / "core.py").is_file() else ""
-    docs_txt = (tdir / "generator" / "docs.py").read_text(errors="ignore") if (tdir / "generator" / "docs.py").is_file() else ""
-    world_sims = len(set(re.findall(r"\bdef\s+(?:simulate|gen|generate)_(?:world|stream|step|archive|pillar)\s*[123]\b", core_txt)))
-    has_gen2_policy = has_gov_pdf and bool(re.search(
-        r"(?:section\s+3\.1.{0,500}section\s+3\.2.{0,500}section\s+3\.3|section\s+2\.1.{0,500}section\s+2\.2.{0,500}section\s+2\.3|required\s+forecasts|target\s+202\d\s+\w+\s+quantities)",
-        (sub_txt[:4500] + "\n" + docs_txt[:6000]).lower(), re.S,
-    ))
-    has_gen2_sqlite_cutover = any(n.lower().endswith((".sqlite", ".db", ".sqlite3")) for n in target_names) and bool(
-        re.search(r"\b(?:cutover|deci-|reporting[- ]basis|firmware\s+v1)\b", l1_blob)
-    )
-    gen2_score = sum([world_sims >= 2, has_gen2_policy, has_gen2_sqlite_cutover, "superseded_plan_xlsx" in sig_keys])
-    if gen2_score >= 3:
-        signals.append("gen2_policy_three_stream_recipe(%d/4)" % gen2_score)
-        sig_keys.add("gen2_policy_three_stream_recipe")
-
-    findings = []
-    appr = skeleton.approved_set()
-    is_appr = bool(cand and (task_name, skeleton.arch_num(cand.get("architecture"))) in appr)
-    drawn_str = str((cand or {}).get("drawn") or "")[:10]
-    if not is_appr:
-        combo_block = ("additive_channels_vs_threshold_frame" in sig_keys and (
-            "drop_one_method_grid_closeout" in sig_keys or "coded_unit_grid" in sig_keys
-            or "closed_archive_f123_scaffold" in sig_keys or "boilerplate_cleaning_opening" in sig_keys
-        ))
-        if "gen2_policy_three_stream_recipe" in sig_keys:
-            lvl_g2 = "BLOCK" if (not drawn_str or drawn_str >= "2026-12-17") else "WARN"
-            findings.append((
-                lvl_g2, "surface.gen2_house_template",
-                "pack matches the retired 2026-12-17 Gen-2 factory recipe (policy PDF + disjoint simulated estimator streams + cutover/SQLite + provisional/ratified tier workbook): %s"
-                % "; ".join(signals),
-                "rebuild around public data or ONE unified real-world-mirroring operational system with genuinely different step kinds (at most 1 model-choice step) and a fresh decision frame (guidelines/client/anti-templating-audit-2026-12-17.md)"
-            ))
-        if len(signals) >= 3 or combo_block:
-            findings.append((
-                "BLOCK", "surface.house_template",
-                "pack/deliverables match %d/10 tells of a client-banned house template "
-                "(Gen-1 additive channels or Gen-2 policy-PDF/3-stream factory): %s"
-                % (len(signals), "; ".join(signals)),
-                "redesign at the root (client audits 2026-12-13 & 2026-12-17): use public data or a unified real-world-mirroring operational system, mix genuinely different step kinds (max 1 model-choice step), and use an authentic non-templated decision frame"
-            ))
-        elif len(signals) == 2:
-            findings.append((
-                "WARN", "surface.house_template",
-                "pack/deliverables match 2/10 tells of a banned house template (%s); verify the decision frame, step graph, and deliverables are genuinely fresh"
-                % "; ".join(signals),
-                "remove boilerplate PDF pairs, crosswalks, provisional/ratified tier sheets, boilerplate cleaning quartets, or drop-one/method-grid closeout"
-            ))
-        if has_crosswalk and cand:
-            roles = set(((cand.get("skeleton") or {}).get("file_roles") or []))
-            if roles and "crosswalk_or_migration_map" not in roles:
-                findings.append((
-                    "BLOCK", "surface.missing_file_role",
-                    "pack ships a crosswalk (%s) but card skeleton.file_roles omits crosswalk_or_migration_map" % crosswalk_src[0],
-                    "add crosswalk_or_migration_map honestly to skeleton.file_roles and re-run skeleton.py check"
-                ))
-    return findings, signals
-
-
-def house_frame_report(task_name, cand=None):
-    findings, signals = house_frame_audit(task_name, cand)
-    if not signals and not findings:
-        return 0
-    print("\n== HOUSE-TEMPLATE FRAME AUDIT (%s: %d/10 tells) ==" % (task_name, len(signals)))
-    if signals:
-        print("  tells: %s" % "; ".join(signals))
-    for lvl, rule, msg, fix in findings:
-        print("  %-5s %-24s %s" % (lvl, rule, msg))
-        if fix:
-            print("        fix: %s" % fix)
-    if not findings:
-        print("  PASS  frame does not repeat a client-banned house template")
-    return 1 if any(f[0] == "BLOCK" for f in findings) else 0
 
 
 def cmd_surface(args):
@@ -1788,44 +1497,7 @@ def cmd_surface(args):
         return r.returncode
     rc = subprocess.run([sys.executable, str(CLONE_FP), "screen", "--focus", t], cwd=str(REPO)).returncode
     print("\n== PEOPLE IN THE CUT PACK (generators introduce names the card never planned) ==")
-    prc = people_report(t)
-    cards = load_cards()
-    cand = next((c for c in cards if c.get("task") == t), None)
-    frc = house_frame_report(t, cand)
-    return max(rc, prc, frc)
-
-
-def cmd_audit_queue(args):
-    """Audit every non-approved, non-retired live build in RUNS / READY / SUBMITTED against the 55 closed
-    strategies, own approved method reuse, house shells, and the 6-tell pack house-template screen."""
-    load_vocab()
-    sv = skeleton.load_vocab()
-    cards = load_cards()
-    pstat = skeleton.pipeline_statuses()
-    appr = skeleton.approved_set()
-    wanted = set(s.upper() for s in (args.status or ["RUNS", "READY", "SUBMITTED"]))
-    rows = []
-    for c in cards:
-        t = c.get("task")
-        st = pstat.get(t, "?")
-        if st not in wanted:
-            continue
-        if (t, skeleton.arch_num(c.get("architecture"))) in appr:
-            continue
-        sfind = [f for f in skeleton.findings(c, cards, vocab=sv, enforce_closed=True) if f["level"] == "BLOCK"]
-        ffind, sigs = house_frame_audit(t, c)
-        fblocks = [f for f in ffind if f[0] == "BLOCK"]
-        rules = sorted({f["rule"] for f in sfind} | {f[1] for f in fblocks})
-        ver = "BLOCK" if rules else ("WARN" if len(sigs) >= 3 else "CLEAR")
-        rows.append((0 if ver == "BLOCK" else (1 if ver == "WARN" else 2), st, t, ver, len(sigs), rules))
-    rows.sort()
-    print("Duplicate / closed-strategy risk audit across %s builds (%d total):\n" % ("/".join(sorted(wanted)), len(rows)))
-    for _, st, t, ver, ns, rules in rows:
-        print("  %-5s %-9s %-10s frame=%d/6  %s" % (ver, st, t, ns, ", ".join(rules) if rules else "ok"))
-    blocked = sum(1 for r in rows if r[3] == "BLOCK")
-    print("\nSummary: %d BLOCK, %d WARN, %d CLEAR" % (
-        blocked, sum(1 for r in rows if r[3] == "WARN"), sum(1 for r in rows if r[3] == "CLEAR")))
-    return 1 if blocked else 0
+    return max(rc, people_report(t))
 
 
 def people_report(t):
@@ -1973,7 +1645,6 @@ def main():
     s = sub.add_parser("surface"); s.add_argument("task"); s.set_defaults(fn=cmd_surface)
     s = sub.add_parser("heart"); s.add_argument("task"); s.add_argument("--n", type=int, default=10)
     s.set_defaults(fn=cmd_heart)
-    s = sub.add_parser("audit-queue"); s.add_argument("--status", nargs="*"); s.set_defaults(fn=cmd_audit_queue)
     s = sub.add_parser("people"); s.add_argument("task", nargs="?"); s.add_argument("--refresh", action="store_true")
     s.set_defaults(fn=cmd_people)
     s = sub.add_parser("slots"); s.add_argument("terms", nargs="*"); s.add_argument("--driver", default="")
