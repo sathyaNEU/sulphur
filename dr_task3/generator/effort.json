@@ -1,0 +1,372 @@
+{
+  "rubric": "v6",
+  "steps": {
+    "R1": {
+      "title": "Reconciled opening reserve and cyclic multilateral pool clearing",
+      "hard": true,
+      "share": 25.0
+    },
+    "R2": {
+      "title": "Bimodal order-statistic renewal consumption forecast",
+      "hard": true,
+      "share": 25.0
+    },
+    "R3": {
+      "title": "Joint multi-commodity cleanroom etch-bay and shuttle network supply",
+      "hard": true,
+      "share": 25.0
+    }
+  },
+  "results": [
+    {
+      "id": "R1",
+      "name": "Realized multilateral pool clearing inflow and unencumbered opening reserve S_0",
+      "step": "R1",
+      "graded_as": "Ask 1 (Opening Reserve Reconciliation)",
+      "figure": "S1_opening_reserve_s0",
+      "depends": [],
+      "golden": 1576.1,
+      "band": [
+        1528.8,
+        1623.4
+      ],
+      "precedent": [
+        "L08",
+        "L28"
+      ],
+      "passes": {
+        "quick": 2106.0,
+        "careful": 1647.3,
+        "thorough": 1576.1
+      }
+    },
+    {
+      "id": "R2",
+      "name": "Projected semi-annual crucible consumption in 2028-H2",
+      "step": "R2",
+      "graded_as": "Ask 2 (Semi-Annual Consumption Forecast)",
+      "figure": "S2_demand_2028h2",
+      "depends": [],
+      "golden": 743.7,
+      "band": [
+        721.3,
+        781.0
+      ],
+      "precedent": [
+        "L08",
+        "L09"
+      ],
+      "passes": {
+        "quick": 202.8,
+        "careful": {
+          "value": 743.7,
+          "grade": "right",
+          "why": "Careful pass cracks 1 hard step (Step 2) while missing Steps 1 and 3 and the call, landing at 35/100."
+        },
+        "thorough": 743.7
+      }
+    },
+    {
+      "id": "R3",
+      "name": "Maximum deliverable qualified replenishment in 2028-H2",
+      "step": "R3",
+      "graded_as": "Ask 3 (Deliverable Qualified Supply)",
+      "figure": "S3_supply_2028h2",
+      "depends": [],
+      "golden": 533.6,
+      "band": [
+        517.6,
+        549.7
+      ],
+      "precedent": [
+        "L08",
+        "N25"
+      ],
+      "passes": {
+        "quick": 738.0,
+        "careful": 634.0,
+        "thorough": 533.6
+      }
+    },
+    {
+      "id": "R4",
+      "name": "First semi-annual review window breaching the 1,190-crucible continuity floor",
+      "graded_as": "Recommendation",
+      "figure": "breach_period",
+      "depends": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "golden": "2028-H2",
+      "precedent": [
+        "L11",
+        "L32",
+        "L49"
+      ],
+      "passes": {
+        "quick": "After 2029",
+        "careful": "After 2029",
+        "thorough": "2028-H2"
+      }
+    }
+  ],
+  "hints": [
+    {
+      "sentence": "Solve the simultaneous pro-rata multilateral clearing fixed point around the cyclic pool swap ring after stripping customer bailment.",
+      "rescues": [
+        "R1"
+      ]
+    },
+    {
+      "sentence": "Integrate the empirical bimodal crucible survival curve to the k-th power for coupled k-chamber continuous-recharge series-abort renewal demand.",
+      "rescues": [
+        "R2"
+      ]
+    },
+    {
+      "sentence": "Optimize joint multi-commodity replenishment across all four 300mm finish tiers subject to shared grade-weighted etch-bay slots and ISO-4 shuttle limits.",
+      "rescues": [
+        "R3"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "name": "Golden (Eisenberg-Noe clearing + bimodal order-statistic renewal + joint multi-commodity LP)",
+      "answer": "2028-H2",
+      "golden": true
+    },
+    {
+      "name": "Direct naive (raw ERP book + flat historical rate + headline melter allocations)",
+      "answer": "After 2029"
+    },
+    {
+      "name": "Reflex (gross bilateral netting + MoM single-Weibull + decoupled per-grade max-flow)",
+      "answer": "After 2029"
+    },
+    {
+      "name": "Rigorous standard (single-pass acyclic cascade + MoM single-Weibull + unweighted shared-bay LP)",
+      "answer": "After 2029"
+    },
+    {
+      "name": "Over-corrected / generous (100% swap write-off + Exponential k^2 + no-shuttle local LP)",
+      "answer": "2028-H1"
+    }
+  ],
+  "forcing": {
+    "kind": "set",
+    "golden_family": [
+      {
+        "name": "Picard + ECDF + Primal LP",
+        "answer": "2028-H2"
+      },
+      {
+        "name": "Gauss-Seidel + ECDF + Primal LP",
+        "answer": "2028-H2"
+      },
+      {
+        "name": "Fictitious Default + ECDF + Primal LP",
+        "answer": "2028-H2"
+      },
+      {
+        "name": "LP Clearing + ECDF + Primal LP",
+        "answer": "2028-H2"
+      },
+      {
+        "name": "Integer Pro-Rata + ECDF + Primal LP",
+        "answer": "2028-H2"
+      },
+      {
+        "name": "Picard + Bayesian Bootstrap + Primal LP",
+        "answer": "2028-H2"
+      },
+      {
+        "name": "Picard + MC Resample + Primal LP",
+        "answer": "2028-H2"
+      },
+      {
+        "name": "Picard + Log-KDE + Primal LP",
+        "answer": "2028-H2"
+      },
+      {
+        "name": "Picard + Piecewise Hazard + Primal LP",
+        "answer": "2028-H2"
+      },
+      {
+        "name": "Picard + 2-Comp LogNormal EM + Primal LP",
+        "answer": "2028-H2"
+      },
+      {
+        "name": "Picard + 2-Comp Gamma EM + Primal LP",
+        "answer": "2028-H2"
+      },
+      {
+        "name": "Picard + Composite k1+k2 + Primal LP",
+        "answer": "2028-H2"
+      },
+      {
+        "name": "Picard + ECDF + Shuttle-Min 1e-4",
+        "answer": "2028-H2"
+      },
+      {
+        "name": "Picard + ECDF + Shuttle-Min 5e-4",
+        "answer": "2028-H2"
+      },
+      {
+        "name": "Picard + ECDF + Integer MILP",
+        "answer": "2028-H2"
+      },
+      {
+        "name": "Picard + ECDF + Shuttle-Min MILP",
+        "answer": "2028-H2"
+      },
+      {
+        "name": "Gauss-Seidel + Bayesian Bootstrap + Shuttle-Min 1e-4",
+        "answer": "2028-H2"
+      },
+      {
+        "name": "Fictitious Default + Log-KDE + Shuttle-Min 5e-4",
+        "answer": "2028-H2"
+      },
+      {
+        "name": "LP Clearing + 2-Comp LogNormal EM + Integer MILP",
+        "answer": "2028-H2"
+      },
+      {
+        "name": "Integer Pro-Rata + Composite k1+k2 + Shuttle-Min MILP",
+        "answer": "2028-H2"
+      },
+      {
+        "name": "Exact KM NPMLE pooled (k=1+k=2)",
+        "answer": "2028-H2"
+      },
+      {
+        "name": "Nelson-Aalen pooled (k=1+k=2)",
+        "answer": "2028-H2"
+      },
+      {
+        "name": "Hybrid obs-k2 + KM NPMLE",
+        "answer": "2028-H2"
+      }
+    ],
+    "shortcuts": [
+      {
+        "name": "Direct naive",
+        "answer": "After 2029"
+      },
+      {
+        "name": "Reflex",
+        "answer": "After 2029"
+      },
+      {
+        "name": "Rigorous standard",
+        "answer": "After 2029"
+      },
+      {
+        "name": "Over-corrected / generous",
+        "answer": "2028-H1"
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "Step 1 integer bilateral clearing (floor & largest-remainder)",
+        "answer": "2028-H2"
+      },
+      {
+        "input": "Step 2 Rubin Bayesian bootstrap",
+        "answer": "2028-H2"
+      },
+      {
+        "input": "Step 2 Exact KM NPMLE pooled (k=1+k=2)",
+        "answer": "2028-H2"
+      },
+      {
+        "input": "Step 2 composite k1+k2 survival",
+        "answer": "2028-H2"
+      },
+      {
+        "input": "Step 3 exact whole-crucible integer MILP",
+        "answer": "2028-H2"
+      }
+    ]
+  },
+  "factorial": {
+    "profile": "each",
+    "golden_answer": "2028-H2",
+    "reflex_route": {
+      "answer": "After 2029"
+    },
+    "judgments": [
+      {
+        "id": "S1",
+        "name": "2022-2027 physical conservation and Eisenberg-Noe cyclic multilateral swap clearing",
+        "kind": "stump",
+        "step": "R1",
+        "precedent": [
+          "L08",
+          "L28"
+        ],
+        "dropped": {
+          "answer": "2029-H1",
+          "results_moved": [
+            "R1",
+            "R4"
+          ]
+        },
+        "alone": {
+          "answer": "After 2029",
+          "results_rescued": [
+            "R1"
+          ]
+        }
+      },
+      {
+        "id": "S2",
+        "name": "Nonparametric and Bayesian-bootstrap bimodal order-statistic renewal integration",
+        "kind": "stump",
+        "step": "R2",
+        "precedent": [
+          "L08",
+          "L09"
+        ],
+        "dropped": {
+          "answer": "After 2029",
+          "results_moved": [
+            "R2",
+            "R4"
+          ]
+        },
+        "alone": {
+          "answer": "After 2029",
+          "results_rescued": [
+            "R2"
+          ]
+        }
+      },
+      {
+        "id": "S3",
+        "name": "Joint multi-commodity grade-weighted cleanroom etch-bay and binding ISO-4 shuttle LP",
+        "kind": "stump",
+        "step": "R3",
+        "precedent": [
+          "L08",
+          "N25"
+        ],
+        "dropped": {
+          "answer": "2029-H1",
+          "results_moved": [
+            "R3",
+            "R4"
+          ]
+        },
+        "alone": {
+          "answer": "After 2029",
+          "results_rescued": [
+            "R3"
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,39 +1,71 @@
 {
   "task": "dr_task3",
   "architecture": "v6",
-  "status": "DESIGN",
-  "stage": 2,
+  "status": "READY",
+  "stage": 5,
   "doctrine": "throughout",
   "domain": "general-statistics-data-science",
   "subdomain": "bayesian-modeling-posterior-inference",
   "objective": "forecasting",
   "created": "2026-12-17",
   "updated": "2026-12-19",
-  "driver": "Reserve-exhaustion stopping-time forecast for Hanbit Quartz and Silicon-Carbide Materials Corp. (South Korea, operational_records_only) evaluating physically conserving 300mm-class stock-flow balance Reserve(h) = S_0 + sum R_eff - sum D against the 1,190.0-crucible operational continuity floor across 2028-H1..2029-H2 via three genuinely distinct steps with strictly <= 1 statistical model: (1) exact 2022-2027 physical movement conservation (1,014 + 2,797 - 2,715 = 1,096) stripping 117 bailment plus unique Eisenberg-Noe cyclic swap-ring clearing with 3.06x-3.18x hub leverage and non-round contracts (0 MLE); (2) nonparametric / Rubin Bayesian-bootstrap / mixture bimodal order-statistic renewal consumption forecasting verified on historical k=2 40h survival (SOLE statistical model); and (3) joint multi-commodity capacitated cleanroom etch-bay and binding ISO-4/ISO-5 shuttle network LP (+29.1 to +31.6 shuttle lift, zero-phantom depot-line intake caps, 0 MLE).",
+  "seed": 202993,
+  "driver": "Reserve-exhaustion stopping-time forecast for Hanbit Quartz and Silicon-Carbide Materials Corp. (South Korea, operational_records_only) evaluating physically conserving 300mm-class stock-flow balance Reserve(h) = S_0 + sum R_eff - sum D against the 1,190.0-crucible operational continuity floor across 2028-H1..2029-H2 via three genuinely distinct steps with strictly <= 1 statistical model: (1) exact 2022-2027 physical movement conservation (1,014 + 2,909 - 2,829 = 1,094 matching 1,094 unissued serials with 100% FIFO lifecycle integrity) stripping 117 bailment plus unique Eisenberg-Noe cyclic swap-ring clearing with 3.07x-3.15x hub leverage and non-round contracts (0 MLE); (2) nonparametric / Rubin Bayesian-bootstrap / pooled KM NPMLE / 2-component mixture bimodal order-statistic renewal consumption forecasting verified on historical k=2 40h survival (0.4383 obs vs 0.4418 ECDF; SOLE statistical model); and (3) joint multi-commodity capacitated cleanroom etch-bay and binding ISO-4/ISO-5 shuttle network LP (+29.1 to +31.6 shuttle lift, zero-phantom depot-line intake caps, 0 MLE).",
   "call": [
     "2028-H2"
   ],
+  "md5s": {
+    "prompt": "f835272a80a3f48cf2233708552d39a0",
+    "target_zip": "814f434a2378adae0e0170ed72949670",
+    "golden_zip": "2d497d3c5ff2682ff0a0f0a1b3f53ba3",
+    "submission": "19a9d77b20ec7395c86ce90e7f1ae72a"
+  },
   "artifacts": {
     "core": "dr_task3/generator/core.py",
+    "build": "dr_task3/generator/build.py",
+    "checks": "dr_task3/generator/checks.py",
+    "verify": "dr_task3/generator/verify.py",
+    "figures": "dr_task3/generator/figures.json",
+    "effort": "dr_task3/generator/effort.json",
+    "metadata": "dr_task3/metadata.json",
     "design_note": "dr_task3/DESIGN_NOTE.md",
     "prompt": "dr_task3/prompt.txt",
-    "card": ".claude/skills/fingerprint/cards/dr_task3.json"
+    "submission": "dr_task3/submission.md",
+    "target_zip": "dr_task3/target.zip",
+    "golden_zip": "dr_task3/golden.zip",
+    "golden_csv": "dr_task3/golden/hanbit_2028_2029_reserve_forecast.csv",
+    "golden_html": "dr_task3/golden/hanbit_crucible_reserve_dashboard.html",
+    "card": ".claude/skills/fingerprint/cards/dr_task3.json",
+    "leak_report": "dr_task3/leak_check_report.md",
+    "duplicate_report": "dr_task3/duplicate_audit_report.md",
+    "determinism_report": "dr_task3/determinism_check_report_pass3.md"
   },
   "gates": {
     "core": {
       "date": "2026-12-19",
       "exit": 0,
+      "seed": 202993,
       "level": 5,
       "variants": 20,
       "conservation_error": 0,
       "accidental_crossings": 0,
       "shuttle_lift_min": 29.1,
-      "max_non_w3_hub_leverage": 3.18
+      "max_non_w3_hub_leverage": 3.15
+    },
+    "gates_full": {
+      "date": "2026-12-19",
+      "exit": 0,
+      "summary": "PASS dr_task3: 18 gates in 88s wall, 0 FAIL, 2 WARN (leak sweep-4 harmless domain words; heart non-blocking repeat warnings)"
+    },
+    "containers": {
+      "date": "2026-12-19",
+      "exit": 0,
+      "summary": "PASS: 0 FAIL, 0 WARN"
     },
     "precut": {
       "date": "2026-12-19",
       "exit": 0,
-      "summary": "PASS dr_task3: 118 checks, 0 FAIL, 2 WARN"
+      "summary": "PASS dr_task3: 118 checks, 0 FAIL, 0 WARN"
     },
     "voice_check": {
       "date": "2026-12-19",
@@ -48,18 +80,32 @@
     "portfolio_audit": {
       "date": "2026-12-19",
       "exit": 0,
-      "summary": "PASS (0 BLOCK, doc=operational_records_only, nearest READY/APPROVED sim=0.12)"
+      "summary": "PASS (0 BLOCK, doc=operational_records_only, max sim=0.13 vs ag_task4 v6)"
     },
     "template_check": {
       "date": "2026-12-19",
       "exit": 0,
       "summary": "PASS (0 BLOCK, nearest APPROVED 0/7)"
     },
+    "leak_reader": {
+      "date": "2026-12-19",
+      "verdict": "CLEAN",
+      "summary": "CLEAN (0 LEAK; Q2/Q3/Q4/Q6 none; sweep-4 domain vocabulary harmless; unchanged prose for seed 202993)"
+    },
     "duplicate_audit": {
       "date": "2026-12-19",
-      "mode": "design",
+      "mode": "pack",
       "verdict": "UNIQUE",
-      "summary": "Verdict: UNIQUE (design mode, 7/7 holistic tests PASS, 0 FAIL, 0 WARN)"
+      "summary": "Verdict: UNIQUE (pack mode Pass 3 + FIX_NOW MD5 refresh, 7/7 holistic tests PASS, 0 FAIL, 0 WARN, dup_audit exit 0)"
+    },
+    "determinism_judge": {
+      "date": "2026-12-19",
+      "mode": "determinism",
+      "pass": 3,
+      "report": "dr_task3/determinism_check_report_pass3.md",
+      "verdict": "DETERMINISTIC",
+      "disposition": "FIX_NOW_APPLIED",
+      "summary": "Verdict: DETERMINISTIC (48/48 figures match, 0 mismatches, unanimous 2028-H2 across all pooled/hybrid/parametric rivals, 94.6% B=500 bootstrap stability, Rules 8/9/10 PASS; answer-block-only FIX_NOW Step 2 upper band widening 781.0/845.0 applied with unchanged prompt.txt & target.zip MD5s)"
     }
   },
   "runs": {
@@ -172,7 +218,7 @@
       ]
     }
   ],
-  "notes": "Arch 6 (v6, Test-3 revised 2026-12-19) DESIGN complete after duplicate-auditor REVISE: fungible 300mm-class finish tiers (300mm-EUV/NAND/Logic/Power), depot-line-aligned zero-phantom intake caps, binding ISO-4/ISO-5 cleanroom shuttles (+29.1 to +31.6 lift, 36.0-39.2 ISO-4 EUV flow), realistic 3.06x-3.18x non-round Korean hub swap leverage with seed-varying floor stock, consistent 2022-2027 labels, and 0/26 accidental golden calls. Ready for Stage 2 duplicate-auditor re-check (design mode) and Stage 3 build.",
+  "notes": "Arch 6 (v6, seed 202993) READY on 2026-12-19: 18/18 gates PASS (0 FAIL), containers PASS (0 FAIL, 0 WARN), leak-reader CLEAN, duplicate-auditor UNIQUE (7/7 PASS), determinism-judge Pass 3 DETERMINISTIC (48/48 figures match, 0 mismatches, unanimous 2028-H2 across all pooled/hybrid/parametric rivals, 94.6% B=500 bootstrap stability, FIX_NOW Step 2 upper band polish 781.0/845.0 applied). Ready for author voice rewrite of prompt.txt and platform upload.",
   "migrated_from": "deep-reasoning-tasks/task3 (copied without retiring source for sulphur uniqueness/anti-template audit)",
-  "resume": "/build dr_task3 from 3"
+  "resume": "/approve dr_task3 (after author voice rewrite of prompt.txt, then upload)"
 }

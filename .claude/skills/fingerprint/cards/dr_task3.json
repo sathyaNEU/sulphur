@@ -16,14 +16,14 @@
     "none"
   ],
   "generators": [
-    "G10",
+    "G8",
     "G17",
     "G19"
   ],
   "gate_g": "forecasting",
-  "calibration_form": "prior_period_close_out",
-  "context_artifact": "monitoring_export",
-  "role_family": "capacity_planner",
+  "calibration_form": "physical_verification",
+  "context_artifact": "none",
+  "role_family": "operations_director",
   "scoring_unit": "per active unit per period",
   "opening_move": "question-first",
   "question_form": "when",
@@ -38,13 +38,13 @@
   "layer2_family": "allocation_constraints",
   "layer2_pattern": "eisenberg_noe_swap_clearing_bimodal_order_statistic_renewal_multicommodity_network_lp",
   "layer1": [
-    "physical_movement_ledger.csv logs 6 continuous years (2022-01 to 2027-12) of serialized 300mm melter receipts, zero-sum inter-depot cleanroom shuttles, and crystal-pulling consumptions across 5 asymmetric South Korean depots closing exact 0-error integer conservation (1,014 + 2,797 - 2,715 = 1,096) alongside 6% blank optional carrier notes",
-    "depot_erp_snapshots.csv, fab_bailment_balances.csv, pool_swap_obligations.csv, and pool_warehouse_audits.csv record year-end book stock co-mingled with 117 customer bailment units plus non-round bilateral lending obligations across HQSM and 6 Korean industry partner hubs (realistic 3.06x-3.18x hub leverage)",
-    "puller_consumption_log.csv records every completed 2022-2027 single-chamber (k=1) and twin-chamber (k=2) Czochralski crystal-puller run across 17 lines (the exact 2,715 crucibles reconciling Step 1 physical stock) with realistic 5% missing optional operator comments",
+    "physical_movement_ledger.csv logs 6 continuous years (2022-01 to 2027-12) of serialized 300mm melter receipts, zero-sum inter-depot cleanroom shuttles, and crystal-pulling consumptions across 5 asymmetric South Korean depots closing exact 0-error integer conservation (1,014 + 2,909 - 2,829 = 1,094) alongside 6% blank optional carrier notes",
+    "depot_erp_snapshots.csv, fab_bailment_balances.csv, pool_swap_obligations.csv, and pool_warehouse_audits.csv record year-end book stock co-mingled with 117 customer bailment units plus non-round bilateral lending obligations across HQSM and 6 Korean industry partner hubs (realistic 3.07x-3.15x hub leverage)",
+    "puller_consumption_log.csv records every completed 2022-2027 single-chamber (k=1) and twin-chamber (k=2) Czochralski crystal-puller run across 17 lines (the exact 2,829 crucibles reconciling Step 1 physical stock) with realistic 5% missing optional operator comments",
     "melter_supply_allocations.xlsx, depot_etch_certifications.csv, and inter_depot_shuttle_permits.tsv define contracted 300mm deliveries, shared grade-weighted cleanroom etch bays, binding ISO-4/ISO-5 shuttle corridors (+29.1 to +31.6 lift), and zero-phantom depot-line intake caps alongside two unlabelled semiconductor plant distractors (cleanroom_gowning_audits.csv and wafer_box_barcode_scans.ndjson)"
   ],
   "answer_shape": "timeline",
-  "weight": "measurement",
+  "weight": "allocation",
   "chain_signature": [
     "assembly-reconciliation",
     "modeling",
@@ -53,9 +53,9 @@
     "self-verification"
   ],
   "niche": "Reserve exhaustion stopping-time forecasting for Hanbit Quartz and Silicon-Carbide Materials Corp. ultra-high-purity quartz crucible inventories across five South Korean semiconductor supply depots over 2028-H1 through 2029-H2",
-  "driver": "Determining when Hanbit Quartz and Silicon-Carbide Materials Corp. projected semi-annual unencumbered 300mm-class UHP quartz crucible strategic reserve Reserve(h) = S_0 + sum R_eff - sum D first falls to or below its 1,190-unit operational continuity floor across 2028-H1 through 2029-H2 requires three independent reasoning steps on ONE physically conserving South Korean depot-and-puller ledger: (1) exact 2022-2027 physical floor conservation stripping co-mingled fab bailment plus solving the unique Eisenberg-Noe pro-rata multilateral clearing fixed point around a cyclic industry crucible swap ring with realistic 3.06x-3.18x hub buffer leverage and non-round obligations where non-adjacent Daegu Kiln outage cascades through solvent-looking direct counterparties (0 MLE); (2) nonparametric / Rubin Bayesian-bootstrap / mixture order-statistic series-abort renewal forecasting r_g(k) = k / integral S_g(t)^k dt on completed bimodal crucible lifetimes for lines migrating to k=3,4 continuous-recharge trains (SOLE statistical modeling step, empirically verified on k=2 40h survival); and (3) joint multi-commodity capacitated replenishment network LP across 4 melters, 5 certified depots with shared grade-weighted cleanroom etch bays, binding ISO-4/ISO-5 cleanroom shuttles, and depot-line-aligned fab intake ceilings (0 MLE).",
-  "driver_concrete": "Across 2028-H1 through 2029-H2, Reserve(h) = S_0 + sum_{tau<=h} R_eff(tau) - sum_{tau<=h} D(tau) is evaluated against the 1,190.0-unit continuity floor: Step 1 closes exact 2022-2027 physical conservation (1,014 + 2,797 - 2,715 = 1,096 floor, 0 error), strips 117 bailment units (979 own floor), and solves the cyclic Eisenberg-Noe clearing ring (non-W3 hub leverage 3.06x-3.18x; 773.5 realized vs 1,012.0 gross inflow) to S_0 = 1,581.5; Step 2 integrates bimodal 300mm crucible survival curves (verified on k=2 40h survival: 0.4483 vs 0.4706 observed, vs 0.7686 single-Weibull) to D = (748.0, 752.5, 810.9, 583.4); Step 3 solves the joint multi-commodity network LP across fungible 300mm finish tiers with binding ISO-4/ISO-5 shuttles (+29.1 to +31.6 shuttle lift, 36.0-39.2 ISO-4 EUV flow) and zero-phantom depot-line intake caps to R_eff = (507.9, 533.6, 557.3, 580.7), yielding Reserve = (1341.4, 1122.5, 868.9, 866.2) and first floor breach in 2028-H2 (0/26 accidental golden crossings).",
-  "stump": "Careful analysts who check direct counterparties only (all solvent on paper) or run a single-pass acyclic cascade without cyclic Eisenberg-Noe clearing (overstating S_0 at 1,651.5-1,820.0), fit a textbook single-Weibull or linear/2-point extrapolation to crucible lifetimes (understating 2028-H2..2029-H1 consumption to 496.2-676.5), and solve decoupled per-grade max-flows or unweighted shared-bay LPs (overstating 2028-H2 supply at 634.0-638.0) miss all three steps and project Reserve >= 1,747 across all four windows (falsely reporting After 2029 instead of 2028-H2), while writing off all receivables, assuming memoryless Exponential k^2 scaling, or running no-shuttle nearest-hub greedy allocation crashes 2028-H1 below 1,190.0 (falsely reporting 2028-H1).",
+  "driver": "Determining when Hanbit Quartz and Silicon-Carbide Materials Corp. projected semi-annual unencumbered 300mm-class UHP quartz crucible strategic reserve Reserve(h) = S_0 + sum R_eff - sum D first falls to or below its 1,190-unit operational continuity floor across 2028-H1 through 2029-H2 requires three independent reasoning steps on ONE physically conserving South Korean depot-and-puller ledger: (1) exact 2022-2027 physical floor conservation stripping co-mingled fab bailment plus solving the unique Eisenberg-Noe pro-rata multilateral clearing fixed point around a cyclic industry crucible swap ring with realistic 3.07x-3.15x hub buffer leverage and non-round obligations where non-adjacent Daegu Kiln outage cascades through solvent-looking direct counterparties (0 MLE); (2) nonparametric / Rubin Bayesian-bootstrap / mixture order-statistic series-abort renewal forecasting r_g(k) = k / integral S_g(t)^k dt on completed bimodal crucible lifetimes for lines migrating to k=3,4 continuous-recharge trains (SOLE statistical modeling step, empirically verified on k=2 40h survival); and (3) joint multi-commodity capacitated replenishment network LP across 4 melters, 5 certified depots with shared grade-weighted cleanroom etch bays, binding ISO-4/ISO-5 cleanroom shuttles, and depot-line-aligned fab intake ceilings (0 MLE).",
+  "driver_concrete": "Across 2028-H1 through 2029-H2 (locked primary seed 202993), Reserve(h) = S_0 + sum_{tau<=h} R_eff(tau) - sum_{tau<=h} D(tau) is evaluated against the 1,190.0-unit continuity floor: Step 1 closes exact 2022-2027 physical conservation (1,014 + 2,909 - 2,829 = 1,094 floor, 0 error), strips 117 bailment units (977 own floor), and solves the cyclic Eisenberg-Noe clearing ring (non-W3 hub leverage 3.07x-3.15x; 770.1 realized vs 1,012.0 gross inflow) to S_0 = 1,576.1; Step 2 integrates bimodal 300mm crucible survival curves (verified on k=2 40h survival: 0.4418 vs 0.4383 observed, vs 0.7619 single-Weibull) to D = (746.0, 743.7, 810.0, 584.9); Step 3 solves the joint multi-commodity network LP across fungible 300mm finish tiers with binding ISO-4/ISO-5 shuttles (+29.1 to +31.6 shuttle lift, 36.0-39.2 ISO-4 EUV flow) and zero-phantom depot-line intake caps to R_eff = (507.9, 533.6, 557.3, 580.7), yielding Reserve = (1338.0, 1128.0, 875.3, 871.1) and first floor breach in 2028-H2 (0/26 accidental golden crossings).",
+  "stump": "Careful analysts who check direct counterparties only (all solvent on paper) or run a single-pass acyclic cascade without cyclic Eisenberg-Noe clearing (overstating S_0 at 1,647.3-1,818.0), fit a textbook single-Weibull or linear/2-point extrapolation to crucible lifetimes (understating 2028-H2..2029-H1 consumption to 529.7-679.2), and solve decoupled per-grade max-flows or unweighted shared-bay LPs (overstating 2028-H2 supply at 634.0-638.0) miss all three steps and project Reserve >= 1,745 across all four windows (falsely reporting After 2029 instead of 2028-H2), while writing off all receivables, assuming memoryless Exponential k^2 scaling, or running no-shuttle nearest-hub greedy allocation crashes 2028-H1 below 1,190.0 (falsely reporting 2028-H1).",
   "analyst_test": "A careful statistician who closes exact 2022-2027 physical depot conservation, strips customer bailment, obeys every operational rule in hqsm_depot_operations_spec.docx, and runs clean Python workflows still misses all three independent steps and files the wrong breach period if they accept direct-counterparty paper solvency or acyclic propagation instead of the cyclic Eisenberg-Noe fixed point, fit a single-Weibull or 2-point extrapolation instead of nonparametric/Bayesian-bootstrap bimodal order-statistic renewal integration, and run decoupled per-grade max-flows or unweighted bay caps instead of the joint grade-weighted multi-commodity network LP.",
   "domain_test": "Core statistical and mathematical operations research define every step: unique fixed-point clearing on a cyclic obligations network (Step 1, 0 MLE), nonparametric ECDF / Rubin Bayesian-bootstrap / KDE / mixture order-statistic minimum-lifetime renewal integration (Step 2, SOLE statistical model), and exact primal-dual multi-commodity capacitated network optimization (Step 3, 0 MLE).",
   "deliverables": [
@@ -390,7 +390,7 @@
       }
     }
   ],
-  "notes": "Arch 6 (v6, Test-3 revised 2026-12-19) clearing all 4 Test-3 realism requirements from duplicate-auditor (fungible 300mm-class finish tiers, depot-line-aligned zero-phantom intake caps, binding ISO-4/ISO-5 shuttles lifting supply +29.1 to +31.6 units/half-year, realistic 3.06x-3.18x non-round Korean hub swap leverage with seed-varying floor stock, consistent 2022-2027 naming, and 0/26 accidental golden calls). Assigned pairing exception (--force on ban.pairing only): both dr_task3 and task4 carry the client-assigned lane (general-statistics-data-science / forecasting).",
+  "notes": "Arch 6 (v6, Test-3 revised 2026-12-19, locked primary seed 202993) clearing all 4 Test-3 realism requirements from duplicate-auditor (fungible 300mm-class finish tiers, depot-line-aligned zero-phantom intake caps, binding ISO-4/ISO-5 shuttles lifting supply +29.1 to +31.6 units/half-year, realistic 3.07x-3.15x non-round Korean hub swap leverage with seed-varying floor stock, consistent 2022-2027 naming, and 0/26 accidental golden calls). Assigned pairing exception (--force on ban.pairing only): both dr_task3 and task4 carry the client-assigned lane (general-statistics-data-science / forecasting).",
   "shell": {
     "question form": "when",
     "second-sentence opener": "hanbit",
@@ -413,5 +413,5 @@
       "deliverable set": "py+xlsx"
     }
   ],
-  "registered": "2026-12-19T04:19:53Z"
+  "registered": "2026-12-19T05:12:32Z"
 }
