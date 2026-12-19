@@ -1,242 +1,192 @@
 Verdict: REVISE
 
-Mode: pack (the cut pack under target/ and target.zip as of commit 977d9eeb, generator/core.py, realism_scan.py), 2026-12-19.
-Reviewer: send-back reviewer, cold. Read: the six send-backs, the 12-13 audit, the 12-17 notice, closed-recipes.md, the
-shipped ledger, the portfolio digest (--skip ag_task2), prompt.txt, the note's Solving path, Independent steps and the
-World and Files lines, generator/core.py, the target/ file list with row counts, the realism scan, and targeted checks on
-the shipped files (dates, identifiers, document properties, residue). Not read: cards, vocab, precedents, Stump core,
+Mode: pack re-review after one fix pass on the REVISE of the same day (items 1 to 9). Cut pack as of commit 0ae21ff5
+(target/ and target.zip, 23 entries, byte-identical to target/), generator/core.py, realism_scan.py. 2026-12-19.
+Reviewer: send-back reviewer, cold. Read: the six send-backs, the 12-13 audit, the 12-17 notice, closed-recipes.md,
+the shipped ledger, the portfolio digest (--skip ag_task2), prompt.txt, the note's Solving path, Independent steps
+and the World and Files lines, generator/core.py, the target/ file list and row counts, the realism scan, and
+recomputations on the shipped files (weekday and holiday profiles per office clock, cut dates against names and
+stamps, cadastral code order, number years, round counts, the campaign report against the visit log, the finding
+rate by order basis and unit, authors in bodies and properties). Not read: cards, vocab, precedents, Stump core,
 submission.md, other builds' notes or cores.
 
-Siblings: task22 (PAUSED, mid-redraw) and task23 (PAUSED). No sibling shares a step, an insufficient analysis or a data
-device with this build on the steps the call turns on. Two near points and one batch condition are in section 8.
+Siblings: task22 and task23 (both DRAWING, redrawing on new questions). Neither is near this design on the record
+available to me; see section 8.
 
 ## 1. The path in my words
 
-The Budget Directorate paid each cohesion region's 2027 housing equalization advance on 94 per cent of a provisional
-count of occupied dwellings at 1 January 2026, and the Statistical Office has to settle that count. The solver builds the
-settlement statement the circular lays down, region by region. First, it takes the inspection campaign's roughly 5,979 and
-4,882 dwellings "found without a registered resident". For each one it pulls together the referral items, the
-administrative unit's procedure and every call in the visit log, and keeps only the dwellings where every person
-registered there is shown gone before 1 January. Most of what the visits found months later does not meet that test.
-Second, it works through the three offices' postings made after the provisional reading. Arrivals posted to an apartment
-building with no dwelling number have to be placed in a dwelling, from the household's later counter record or from the
-consenting owner's single part. Only then can a dwelling be counted as gaining its first registered household or losing
-its last. Third, it carries the dwelling stock from last year's settled annex through 2025, pairing each event across the
-cadastre change log, the completions returns, the municipal decisions and the accommodation register so that each event
-counts once. The differences from the cadastre frame then form an itemised list, and the solver reads which items had
-registered residents. The three counts go into the statement. The amount due (EUR 450 times the settled count, less the
-advance) falls into a EUR 250 thousand reserve class. No step fits anything. Every result is a count of dwellings reached
-by reading, linking and pairing records.
+The Budget Directorate paid each cohesion region's 2027 advance on 94 per cent of a provisional count of occupied
+dwellings at 1 January 2026. The Statistical Office now settles that count line by line in the circular's statement.
+Step 1 takes the 6,046 and 4,938 dwellings the Inspectorate's campaign reports as "no registered person found". For
+each one it brings together the referral item, the administrative unit's procedure and every call in the visit log,
+and keeps a dwelling only where every person registered there is shown gone before the reference date: 2,096 and
+1,778. The rest are departures after the date, a state seen only on the day of the visit, records that disagree,
+persons who appeared, persons already struck, or a second order. Step 2 takes the postings of three offices made
+after the provisional reading. It places each arrival that was posted to a multi-dwelling building with no dwelling
+number into a dwelling, using the household's later counter record or the consenting owner's only part, and only
+then counts dwellings that went from no registered household to some, or from some to none. Step 3 carries the
+dwelling stock from last year's settled annex through 2025, pairing each physical event across the cadastre change
+log, the completions returns, the municipal decisions and the accommodation register so that it counts once. It
+closes the account against the cadastre frame and reads which of the differences carried registered residents. The
+three counts go into the statement, and EUR 450 per settled dwelling less the advance falls into a reserve class.
+Nothing is fitted. Every result is a count of dwellings reached by reading, linking and pairing records.
 
 ## 2. The recipe test
 
-- **C1** (generated streams, one planted identification each, named method, substituted into a line). Closest on file:
-  this build's own returned version (fac646a6: prior-shift EM, leave-out correction, ICA against reserve tiers) and the
-  approved task6 it was compared with. Closest approved register build: ag_task5 (dual-system capture-recapture on two
-  incident registers). The topology the reviewer described is still here: three items per region added into a formula
-  and binned into classes. The client kept that on purpose ("Keep the housing equalization question and the regional
-  reserve tiers"). What makes C1 C1 is missing. No step has a textbook estimator that loses to a named method, no
-  parameter is recovered, and no stream has one structure that a fit picks out. core.py confirms this: step1_world,
-  step2_world and step3_world draw records, and the golden is a count over them under the circular's meanings
-  (step2_counts, step3_counts), with no likelihood, regression or mixture anywhere. Not matched.
-- **C2** (coded units on parallel additive channels, boilerplate cleaning, F1/F2/F3 close-out). Closest: ag_task1 and
-  task33 (returned), and the in-flight ag_task3, ag_task6, ag_task8, ag_task9 and ag_task11 (six ACTIVE units, DRAFT rows
-  dropped, replay rows, slash dates, three channels against a threshold). This pack has two regions, not a coded grid. It
-  has no exact duplicate rows in any large file, no TEST, DRAFT or CANCELLED rows, one date format per file, and no
-  distractor named as excluded. The three items are the lines of a statutory statement and each dwelling is booked once,
-  not as parallel estimates. Not matched. One caution: core.py's internal figure ids are F1a to F3c. Keep those labels out
-  of submission.md and the golden (they are absent from the golden files today).
-- **C3** (planted model race). No shipped document, and nothing in core.py, sets a criterion by which a model wins. I
-  grepped the circular, the note, the report and the workbooks for holdout, RMSE, MAPE, BIC, cross-validation, "best fit"
-  and "model" and found none. Not matched.
-- **C4** (spent lessons). Nothing models visit intensity, unmixes a signal, re-estimates a class mix per domain, or
-  orders causes from non-Gaussian shocks. The inspection campaign is non-random (orders on referral or on area proposal)
-  but no step extrapolates from it. Not matched.
+- **C1.** Closest: this build's returned version (fac646a6: prior-shift EM, leave-out, ICA against tiers), the
+  approved task6, and the approved ag_task5 (capture-recapture on two registers). The statement's three lines still
+  add into a formula binned into classes, as the client asked when it said to keep the question and the tiers. What
+  makes C1 C1 is absent: no step's golden runs an estimator, and no stream carries one structure a method recovers.
+  core.py's step1_world, step2_world and step3_world draw records, and the goldens are counts over them
+  (step2_counts, step3_counts). Not matched.
+- **C2.** Closest: ag_task1 and task33 (returned), and the in-flight coded-unit builds. Here there are two regions,
+  not a grid. There are no TEST, DRAFT or replay rows, one date format per file, no distractor named as excluded, and
+  each dwelling is booked once. Not matched.
+- **C3.** No shipped document or core path states a criterion by which a model wins. Not matched.
+- **C4.** No visit intensity is modelled and no mix is unmixed or re-estimated. The campaign is non-random, now
+  visibly so (section 7), but no step extrapolates from it. Not matched.
+- **C5.** See section 7. This is the one remaining open point, and it is not at the return level.
 
 ## 3. The client's two questions
 
-1. *Did I generate the data the answer depends on, using a formula I chose?* No, in the reviewers' sense. The pack is a
-   local simulation, as every build here is. The deciding figures are counts of simulated dwellings that meet the
-   circular's definitions, and no outcome column is written from a form that a step's golden then fits. core.py's
-   calibration table flags every share it assumes (evidence mix, consent mix, posting lags, pairing misses). What the
-   author chose with the counts in view are the circular's three policy values (0.94, EUR 450, EUR 250 thousand). They are
-   round, policy-shaped, and the only designed margin. The warning goes the other way: in this pack the answer to Q1 holds
-   up only as long as the records look made by offices. Section 7 lists where they do not yet, and a reviewer who sees a
-   generator's calendar reads "the data is generated, with the answer built in" whatever core.py says.
-2. *Does any winning model come from a contest the author set up?* No. No step selects a model, and the rival routes are
-   ruled out by the records (the dated facts in each case, the household's own later record, the account that has to
-   close).
+1. *Generated with a formula I chose?* No. No outcome column is written from a form a golden fits. The step 1
+   finding now follows from the order's basis, the day the household left and the day of the call
+   (`found = left < day`, core.py line 185), which is how a visit finds nobody. One caution: core.py line 133 and the
+   note say the campaign's waiting times were "set so that the findings split as this world was first drawn", that
+   is, tuned after the repair to keep step 1's counts where the class margins were fixed. That is not a fitted form,
+   but it is a second place where a margin was designed. The note's sentence "the margin is designed in one place
+   only" is therefore not true as written (change 3).
+2. *A contest the author set up?* No. No step selects a model. The rival routes are ruled out by the dated facts,
+   the household's own later record, and the account that must close.
 
 ## 4. Steps of different kinds
 
-- **Step 1** (20 points, light). Counting under a filed definition on messy records, with an attribution of the campaign's
-  total. It is more than a sentence and a filter. Per dwelling, the solver has to bring together three record systems and
-  judge each registered person's departure date against the reference date. It is the kind the client asked for in the
-  ag_task4 send-back ("applies a rule from a shipped policy ... to messy records"). Named method: none.
-- **Step 2** (28, hard). Link: households placed into dwellings with no shared key (address against dwelling grain).
+- **Step 1** (20, the lighter step). Count under a filed definition on messy records, with an attribution of the
+  report's total across three record systems per dwelling. Named method: none.
+- **Step 2** (28, hard). Link: households to dwellings with no shared key (address grain against dwelling grain).
   Named method: none.
-- **Step 3** (27, hard). Count through an account. Opening stock plus movements must equal the closing stock, with events
-  paired across four registers and last year's outstanding items carried. It is link and count, not estimate. Named
-  method: none.
-- Named-method steps: 0. Kinds: three different ones, with no estimate step.
-- A risk, not a defect: step 1's short route ("strike every finding") moves both classes alone (29 / 34 against 36 / 39),
-  further than either hard step's. The call therefore does turn on the step that the circular's wording settles. Condition
-  (b) of the design review stands: no missed call is credited to step 1 in the Valid Stump answer. If Response 1 misses
-  only through step 1, the submission has no analytical stump to claim.
+- **Step 3** (27, hard). Count through an account closed from an opening stock, with events paired across four
+  registers. Named method: none.
+- Named-method steps: 0. Kinds: three, with no estimate step.
+- Standing condition: step 1's short route alone files 29 / 33 against 36 / 39. A missed call is never credited to
+  step 1 in the Valid Stump answer.
 
 ## 5. The setting
 
-This is a public finance settlement of an intergovernmental transfer on a register count: the question the client told
-the author to keep. It is not the saturated distribution-reliability benefit-cost setting. Against the digest, the setting
-sits in a crowded corner of our own portfolio. task19 (READY) settles a 2027/28 grant determination on district
-populations and splits each register gap into entries that should not count, residents listed elsewhere and residents on
-no list. task5 (READY) sets a staffing order on estimated residents with a population account. task457 (approved) puts a
-docket on register reports. The kind of question is the same in all of them: a payment or allocation settled on a register
-count corrected for coverage. ag_task2 is the one the client asked for, so it is not the repeat. If task19 or task5 goes
-in after it, though, the client will read the three together. The note's batch rule (not with task23, task19 or task5)
-is necessary and not enough on its own. See change 9.
+This is a public finance settlement of a transfer on a register count, the question the client told the author to
+keep. It is not the saturated reliability benefit-cost setting. In our own portfolio it sits beside task19 (READY,
+a grant determination on register populations) and task5 (READY, staffing on a population account). ag_task2 is
+the one the client asked for. The batch condition of the last review stands (change 5).
 
 ## 6. The lesson
 
-The call turns on step 2 (address-grain occupancy against dwelling-grain placement) and step 3 (the cadastre frame taken
-as the stock, against an account closed from the opening settled stock with each event once). Neither is on the spent
-list. Kin on file:
-- task457 (approved): a record that could not see part of the period, cured by grossing up. Step 3's frame does not see
-  unposted events, but the cure here is finding them in other registers, not estimating them.
-- task39 (approved) step 2: stock-flow conservation of deposits and facilities. That step conserves balances; this one
-  pairs physical events across registers that disagree.
-- task40 step 1 (READY): identity closure by redirect chains. That step merges accounts; this one places households in
-  dwellings.
-None repeats the deciding move. Step 1's lesson (a finding describes the day of the visit, not the reference date) is new
-on file, and it is the light step.
+The call turns on step 2 (occupancy at the address grain against the dwelling a household is placed in) and step 3
+(the frame taken as the stock against an account closed from the settled opening stock). Neither is spent. On file,
+task457 grosses up a record that could not see part of the period, task39 conserves balances, and task40 merges
+identities through redirects; none of them places households or pairs physical events across registers. Step 1's
+lesson (a finding describes the day of the visit, not the reference date) is new, and it is the light step.
 
 ## 7. Real data and our own resemblance (C5)
 
-What reads right:
-- Municipality codes are the real ones (001 Ajdovščina, 005 Borovnica, 044 Kanal, 095 Preddvor).
-- Numeric consent keys carry valid tax-number check digits (47658959).
-- Each file keeps its own date format, and the column names belong to the exporting systems (DATUM_VPISA, EidHisnaStevilka).
-- No exact duplicate rows, no TEST or DRAFT rows, no residue: no "golden", "stump", "core.py", "v9" or "architecture" in
-  any shipped file or document property.
-- The golden DOCX carries an author, an editor and dates, all on or before 11 December 2026, and its signatories appear in
-  its body.
-- The governing text is a ministry circular in DOCX, beside an office note and an inspectorate report, not a charter PDF.
-- The three distractors are named by no document.
-- Deliverables are a Word statement and a CSV list, not the old workbook-plus-JSON pair.
-
-The package does not wear the old layout.
-
-What reads as generated (the realism scan passes it with two warnings, but these were found by hand):
-- **Clocks with no calendar.**
-  - residence_verification_procedures.csv: decisions fall evenly across all seven weekdays (Saturday 3,677, Sunday 3,746,
-    Tuesday 3,392), and "opened" and "appeal_decided" are about 29 to 32 per cent weekend.
-  - municipal_decisions...csv: "decided" and "effective_from" are 28 per cent weekend.
-  - The inspection visit log has 1,108 calls on Easter Monday, 1,097 on 27 April, 422 on 1 May and 352 on 25 June 2026.
-    The two April holidays are about twice an ordinary working day.
-  - The cadastre change log posts on 1 January 2025 (18), 25 December 2025 (18), 1 January 2026 (17), 1 May (69) and
-    25 June (44).
-  - The civil-status weekly batches are posted on 25 December, 1 January and 25 June.
-  - The brief promised "clocks have the gaps the offices' calendars and holidays leave". Only the population-register
-    postings and the civil batches' weekdays honour it.
-- **Records after the file's own cut and stamp.**
-  - KN_change_log_parts_20250101_20261130.csv holds 7 postings dated 1 to 9 December 2026, yet its name ends 30 November
-    and its stamp is 1 December 04:48.
-  - accommodation_establishments_register_20261130.csv (stamped 1 December) holds 2 deregistrations after 30 November, one
-    dated 11 December.
-- **Identifiers that follow the format but not the scheme.** Cadastral municipality codes are dealt out in municipality-code
-  order: Ajdovščina 0001 to 0018, Ljubljana 0806 to 0922, Maribor 1012 to 1069, Črnomelj 0213 to 0227. Anyone who works
-  with the Surveying and Mapping Authority's files knows KO numbering runs geographically from Prekmurje, so KO 0001 in
-  Ajdovščina is the ISIN AU00000000UV of this pack.
-- **Numbering that disagrees with dates.** 3,066 referrals lodged in 2025 carry a /2026 number (NPP-00034/2026 lodged
-  01.07.2025).
-- **Round counts.** household_placement_20260112.csv has 866,900 rows (scan WARN, the second-largest file), and the
-  population-register postings hold exactly 300 REVERSAL rows.
-- **A shipped table that does not reproduce.** The campaign report's "By month of the last call" table matches the
-  orders' month of first call in the visit log (February 3,651, October 2,222). By last call the log gives February 1,836,
-  October 4,084 and November 602, where the report prints November 0. A solver who checks the report against the log
-  finds a broken document.
-- **An audit whose non-randomness leaves no trace.** core.py draws the campaign's findings as one binomial per region
-  (0.240 / 0.205), independent of the order's basis. So visits on referral (returned mail, an owner's notice) find nobody
-  less often than area sweeps (22.6 against 25.3 per cent in Zahodna, 18.9 against 22.0 in Vzhodna). Meanwhile the
-  report's own section 1 says earlier referral visits found nobody "in a large part". The client asked for "audits that
-  were not drawn at random". Here the order basis is a label with no effect, and the referral share sits at 32 to 43 per
-  cent in every one of 59 units.
-- **Staff across organisations.** Blanka Kosi is the author of the Inspectorate's campaign report and the last editor of
-  the Statistical Office's completions returns. Apart from the circular and the golden, no document names its own author
-  in its body (Damir Sever, Sandi Rus, Jani Erjavec, Nives Bevc appear only in properties).
-- **Smaller points.** The office note is 4 pages and the campaign report 11, against the brief's 14 and 18. The 10-page
-  floor is met by the report alone. civil_status_weekly_batches has no missing value in 37,599 rows (scan WARN).
-- **Pace.** The return came in on 2026-12-19, and the redraw, the core, the pack and the full gate all landed the same
-  day, beside two sibling redraws. The reviewer named "whole tasks produced within hours" as a tell. The platform title and
-  the paste must not carry pipeline.json's "v9".
+Checked on the cut pack, item by item from the last review:
+- **Item 2, cuts: fixed.** The change log's last posting is 30 November 2026 (stamp 1 December), and the
+  accommodation register's last deregistration is 26 November. No record, stamp, zip entry or document property is
+  after 11 December 2026.
+- **Item 3, cadastral codes: fixed.** KO codes now run geographically: Odranci 64 to 68 and Murska Sobota 126 to 142
+  at the low end, Maribor 276 to 333, Celje 811 to 843, Ljubljana 1714 to 1830, Kranj 2034 to 2069, Koper 2494 to
+  2528. The correlation with municipality code is minus 0.18.
+- **Item 4, numbering: fixed.** 0 of 42,058 referral numbers and 0 of 32,298 procedure numbers carry a year other
+  than the year lodged or opened.
+- **Item 5, round counts: fixed.** The household placement has 867,863 rows and there are 313 reversals. The
+  realism scan reports 0 FAIL and 0 WARN.
+- **Item 6, the monthly table: fixed in substance.** It reproduces exactly when each order is counted in the month of
+  the call that recorded the finding: Zahodna February 2,040 / 509 to October 2,840 / 737, summing to 6,046, and
+  Vzhodna summing to 4,938. The table's footnote says so. However, its heading ("By month of the last call") and the
+  annex's line ("Visits counted in the month of the last call of the order") are literally false for 6 orders, whose
+  last entry is a statement taken in November (3 in each region). Section 3 says an inspector calls "up to three
+  times", while the log numbers statement entries as calls 4 to 8 (1,606 rows). A solver who checks the report
+  against the log meets both points.
+- **Item 7, the audit's non-randomness: fixed, and well.** Referral orders find nobody 67.6 and 67.4 per cent of the
+  time, against 7.5 and 6.7 for area orders. Within referrals, owners' notices find nobody 80 to 81 per cent of the
+  time against 58 per cent for returned mail. The referral share runs from 4 to 100 per cent across 58 units, and
+  the report's section 1 ("a large part of the visits made on referral found nobody") is now true. core.py draws this
+  from the process (the item's lag after a departure, whether the cause holds, the call day), not from a label.
+- **Item 8, staff: fixed.** Blanka Kosi no longer edits Office files (the completions returns are Jani Erjavec's,
+  last edited by Sandi Rus). The report, the note and the 2025 annex name their author in the body, matching the
+  properties. The circular is signed by the division head named in its properties.
+- **Item 1, office calendars: half fixed, with a new signature.** Weekend and holiday office dates are gone from
+  every file: 0 weekend and 0 holiday in procedures opened and decided, appeals, municipal decisions and effective
+  dates, referrals lodged, cadastre postings, civil batches, counter postings and inspection calls. Event dates
+  (departures, transactions, events on the change log) still fall on any day, as they should. But the weekend and
+  holiday mass was moved onto the adjoining working day instead of being drawn on working days:
+  - Mondays carry about three times an ordinary weekday in every office file. Median per day, Monday against
+    Tuesday to Friday: counter postings (UE) 1,192 against 398 to 409, all within the counters' 08:00 to 16:00
+    hours; municipal decisions 9 against 3; cadastre postings 28,258 against about 9,300 in total; procedures opened
+    13,791 against 4,245 to 5,291; referrals lodged 14,535 against about 6,200; accommodation registrations 7,694
+    against about 2,800.
+  - The working day after a holiday carries four times: counter postings on Tuesday 7 April are 2,191 and on Tuesday
+    28 April 2,355, against about 540.
+  - Inspection calls are doubled on Fridays (median 727 against about 425, with first calls 16,106 against about
+    8,000) and on the working day before a holiday (Thursday 30 April 901, Friday 3 April 877).
+  - A counter cannot take Saturday's arrivals on Monday at three times its weekday rate inside the same opening
+    hours, and municipal decisions are not signed in Monday triples. Anyone who counts by weekday, the first check
+    the last review ran, sees a generator that drew calendar days and shifted them. The one place a Monday surplus is
+    natural is e-filing posted by a clerk after a weekend. There the known remainder (no weekend posting) is right
+    as it stands.
+- **Known remainder, owners' notices as uncollected mail.** The pack's referral items are internally consistent by
+  referrer (OWNER with OWNER_NOTICE, POST with RETURNED_MAIL), so I could not locate the few mis-written items. An
+  owner's item recorded as the post's NOT_COLLECTED code is a dated fact of the wrong kind on a step 1 case file, so
+  it should be written as what it is.
+- **Unchanged, still right.** Municipality codes are real and tax-number check digits are valid. Each file has one
+  date format, and column names belong to the exporting systems. There is no residue in any shipped file or property
+  (no version label, script name or "golden"), and metadata.json's title carries none. The governing text is a DOCX
+  circular, not a charter, and no document names a distractor. The deliverables are a Word statement and a CSV.
+- **Pace.** The redraw, the core, the pack and two fix passes all landed on 2026-12-19. That is a reason for change 5,
+  not a pack defect.
 
 ## 8. Siblings
 
-- **Insufficient analyses.**
-  - task22: a pooled trip rate over units that differ; trip history carried across a scheme fitted bay by bay; the breaker
-    that operated taken for the supply cut.
-  - task23: the archive flow carried across a control change; a before-and-after or a touched neighbour; capture credited
-    from a plan that predates the re-cut.
-  - ag_task2: every visit finding struck; occupancy at the address grain; the frame taken as the stock.
-  - No two are the same on a step the call turns on.
-- **Nearest pair.** ag_task2 step 2 and task22 step 3 both start from the record's own unit not being the unit counted (an
-  arrival posted to a building; a breaker against the feeders it supplies). The work differs: placing households by
-  evidence against rebuilding supply intervals through topology. task22 is mid-redraw, so its redraw must not turn its
-  deciding step into "reassign the record to the true unit".
-- **Shared device on the light step.** ag_task2 step 1 and task23 step 2 both ship an official report whose headline figure
-  is the tempting wrong route (the Inspectorate's 5,979 / 4,882; the completion report's 41 per cent). Because step 1's
-  short route moves both classes here, this is a step the call can turn on. The batch rule already keeps ag_task2 and
-  task23 apart. Keep it.
-- **Sequence of work kinds.** ag_task2 is count-under-definition, link, account; task23 is estimate, compare, link; task22
-  is estimate, decide, count. These are distinct.
-- **Data devices.** ag_task2 has posting lags, batch offices and late postings; task23 has a control change and a re-cut;
-  task22 has a dated scheme rollout and an event-log topology. These are distinct.
-- **Genres.** ag_task2 has a circular, a method note and an inspectorate report; task23 has a guideline, a completion report
-  and a letter; task22 has a standard and setting sheets. These are distinct.
-- **Answer shapes.** ag_task2 gives two reserve classes from a statement; task23 the top tender in a ranking; task22
-  keep-or-drop a clause at two kinds of site. These are distinct.
+task22 and task23 are DRAWING on new questions I have not read, and the digest still shows their previous lessons.
+On those lessons, no sibling shares an insufficient analysis, a work-kind sequence, a data device, a genre or an
+answer shape with this build on a step the call turns on. Two conditions carry over to whatever they redraw into:
+- Neither may make its deciding step "the record's own unit is not the unit counted, reassign it". That is step 2's
+  lesson here.
+- Neither may ship an official report whose headline figure is the tempting wrong route. Here that is step 1's
+  device, and its short route moves both classes.
 
 ## What the author must change
 
-1. Put every office's clock on its calendar. Procedures opened and decided, appeals, municipal decisions and their
-   effective dates, accommodation registrations, inspection calls, cadastre postings and civil-status batch postings
-   happen on Slovenian working days. Only event dates (moves, births, deaths, departures, contracts) fall on any day.
-   Re-run step 1's figures afterwards, since the decision dates sit on its case files.
-2. Cut every file at the date in its name and before its stamp. Drop or re-date the 7 change-log postings of 1 to 9
-   December and the 2 accommodation deregistrations after 30 November. Otherwise rename the files and stamp them after
-   their last record and on or before 11 December.
-3. Give cadastral municipalities codes in the real scheme's geographic order (low codes in Prekmurje, the Ljubljana and
-   Maribor ranges where they sit), not dealt out in municipality-code order. Carry the same codes through the parts file,
-   the change log, the placement, the visit log, the decisions and the golden CSV.
-4. Number referrals and procedures by the year they were lodged or opened.
-5. Break the two round counts. The household placement row count should come out of the simulation and not a multiple of
-   100, and the 300 reversals should be whatever the process yields.
-6. Make the campaign report reproduce from the visit log. Either title the monthly table by the month of the first call,
-   or recompute it by last call so that November shows its 602 orders.
-7. Let the order's basis matter the way the process makes it matter. Visits on returned mail and owners' notices should
-   find nobody far more often than area sweeps, and the referral share should vary between units as caseloads do. The
-   report's section 1 then says something true. Hold step 1's own meaning and the classes fixed, and show in core.py that
-   36 / 39 and step 1's split survive.
-8. Keep staff within their organisations. An Inspectorate author does not edit the Office's completions returns. Have the
-   report, the note and the annex name their author or signatory in the body, consistent with the properties.
-9. Portfolio condition, not a pack fix. This build is the third register-count-for-a-payment build in our portfolio,
-   after task19 (READY) and task5 (READY), and the client asked for this one. Do not upload ag_task2 on the same day as
-   task22 or task23, nor in a batch with task19 or task5, and route task19 and task5 to a send-back review against
-   ag_task2 before either is submitted. Keep core.py's F-ids out of everything the client sees.
+1. **Draw office dates on working days. Do not shift calendar-day draws to the nearest working day.** Counter
+   postings, procedures opened and decided, appeals, municipal decisions and effective dates, referrals lodged,
+   cadastre postings, accommodation registrations and inspection calls should each be drawn from their office's
+   working days with a flat or mildly varying weekday rhythm. Weekend arrivals walk in through the following week.
+   Leave Monday's catch-up only on the e-filing channel. Do the same for core.py's LAST_WORK uses (lodged, item) and
+   the build's writer. Afterwards, no office file's Monday, Friday, or day before or after a holiday may sit above
+   about 1.3 times its weekday median. Re-run core.py and show that step 1's split and classes 36 / 39 hold.
+2. **Make the report say what its tables count.** Retitle "By month of the last call" and Annex 1 as the month of
+   the call at which the finding was recorded, or count the 6 November statement entries. Either say in section 3
+   that a statement is logged as a further entry after the calls, or number statements apart from calls 1 to 3.
+3. **Write the margin as it was made.** The note (and any block that repeats it) says the margin is designed only in
+   the circular's three values, yet core.py tunes the campaign's waiting times so that step 1's counts stay put.
+   State both, or untune the waits and re-cut the policy values once. Do not tune further.
+4. **Write each referral item as what it is.** An owner's or landlord's notice is never carried with the post's
+   NOT_COLLECTED code, including on a second order.
+5. **Portfolio condition, standing from the last review.** Do not upload on the same day as task22 or task23, nor in
+   a batch with task19 or task5. Route task19 and task5 to a send-back review against ag_task2 before either is
+   submitted. No core F-ids and no "v9" on the platform title or in the paste.
 
 ## What is working
 
-- The solving path is new in the way the client asked for. It starts from register records with their own mess (late
-  batch postings, blank dwelling numbers, visits long after the date that matters, events one register has and another
-  lacks). It has steps of three different kinds, no estimate and no named method. The answer is a count that exists before
-  any method is applied, and a falsification check (the stock account must close) rules between readings without scoring
-  the target.
-- The settlement statement is a real public finance artefact. The circular gives the business meanings (what "not lived
-  in" requires, where a household is counted, what the stock is, booked once under the first of stock, postings,
-  verification) and never the procedure. It names no file and excludes no distractor.
-- The two hard steps each move both regions' classes on their own (classes 34 / 38 each), as the client's direction asked
-  ("independent steps that each change a region's tier on their own"). The defensible forms stay 2.5 and 14.2 times inside
-  the nearest limit.
-- The package no longer looks like Template B. There is no charter PDF, no parameter file, no "per Section 1.x", no replay
-  rows, no generic out-of-scope CSVs and no residue. The deliverables are a Word statement and a dwelling-level CSV.
-- The identifiers that matter most to a Slovenian reader are right: municipality codes and tax-number check digits.
+- The solving path is new in the way the client asked. It is register records with their own mess, three steps of
+  three kinds, no estimate, no named method, and a count that exists before any method. A falsification check (the
+  stock account must close) rules between readings without scoring the target.
+- The repair to item 7 is the right one. The audit's non-randomness is now a property of the process (an owner's
+  notice finds nobody four in five times, an area sweep one in fourteen), the report's own sentence is true, and
+  the step 1 lesson (a finding describes the visit's day, not the reference date) is carried by the records rather
+  than a label.
+- Every identifier a Slovenian register worker would check now passes: real municipality codes, cadastral
+  municipalities in their geographic order, year-correct case numbers, and valid tax-number check digits.
+- Cuts, stamps and authorship are consistent across organisations. The report reproduces from the log on the
+  definition it gives. The scan is clean, and target.zip matches target/.
+- The two hard steps each move both regions' classes on their own, and the defensible forms stay well inside the
+  nearest limit.

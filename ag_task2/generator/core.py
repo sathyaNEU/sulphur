@@ -6,10 +6,16 @@ files, the three offices' late postings with the households they move, and three
 four registers record them. Every figure below is a count over simulated dwellings, households and events; nothing is
 fitted and no column is written from a form an analysis recovers. The policy values of the settlement circular (the
 share of the provisional count the advances were paid on, the amount per dwelling, the step of the reserve classes)
-are typed here as the circular files them, and they are the only place a margin is designed. The inspection campaign
-is drawn on a stream of its own, order by order (the reason on file, the day of the call, the day the household left),
-and a finding is the dwelling's state on the day of the call; its waiting times are set so that the findings split
-where this world was first drawn, which is where the policy values were fixed.
+are typed here as the circular files them. The margin is designed in two places and no third: those three policy
+values, and the campaign's waiting times (scale 53 / 65), which the author set with the counts in view and ruled to
+keep. The inspection campaign is drawn on a stream of its own, order by order (the reason on file, the day of the
+call, the day the household left), and a finding is the dwelling's state on the day of the call.
+
+Every date an office makes (a call, a lodging, a referral's item, a cadastre posting) is drawn on that office's
+working days; none is drawn on the calendar and moved to the working day beside it. The records behind step 1's
+states (each person's day of leaving, the statements and the month each names, a second order's item and the person
+and day it names, mail that came back not collected or refused) are drawn here too, on a stream of their own, so that
+the build writes each record as what it is and no record dates a person against the states the counts rest on.
 
 The file prints the calibration table, the world, each step's figures on every route, the variant battery with the
 test that admits or refuses each rebuild, the three conditions set at the design review (the ownership route on step
@@ -58,7 +64,10 @@ CAL = [
     ("campaign: referral orders on returned official mail / on an owner's or landlord's notice", "0.58 / 0.42", "assumed; flagged"),
     ("campaign: the household had left when the mail came back / when the owner gave notice", "0.58 / 0.80", "assumed; flagged"),
     ("campaign: households of a proposed area that left with no deregistration between July 2024 and the cut-off", "0.090 / 0.075", "assumed; flagged"),
-    ("campaign: days from a referral's lodging to the call that recorded the finding", "12 and a gamma of shape 2, scale 53 / 65", "assumed, set so that the findings split as this world was first drawn; flagged"),
+    ("campaign: days from a referral's lodging to the call that recorded the finding", "12 and a gamma of shape 2, scale 53 / 65", "assumed; the scale set by the author with the counts in view and kept on the author's ruling; counted on the unit's working days at the calendar's share of them (0.69); flagged"),
+    ("campaign: days from a referral's item to its lodging", "2 to 30, counted on working days (1 to 21)", "assumed; flagged"),
+    ("found dwellings with mail not collected or refused on a referral without an order", "0.0128 / 0.0104 a dwelling, 0.30 of it refused", "the rate of the register's other referrals (15,800 / 14,100 a year, 0.55 returned mail, half of it not collected or refused, over the provisional counts); flagged"),
+    ("a statement taken beside a decision's stated date or the referral's item", "0.30 of the cases (the same draw as the row above on another dated fact)", "assumed; flagged"),
     ("campaign: decision states the date / owner's notice names the day / another dated fact in the case", "0.35 / 0.80 / 0.30", "assumed (the evidence mix this world was first drawn on: 0.35, 0.42, 0.23); flagged"),
     ("campaign: share found without a registered resident (an outcome of the rows above)", "about 0.24 / 0.21", "outcome; was assumed outright at 0.240 / 0.205"),
     ("late-posted arrivals through the foreigners' office (households, event on or before 1 January)", "about 3,300", "assumed from immigration of the order of 25 to 30 thousand persons a year; flagged"),
@@ -113,7 +122,78 @@ def workdays():
 
 
 WORK = workdays()
-LAST_WORK = np.maximum.accumulate(np.where(WORK, np.arange(WORK.size), 0))   # the last working day up to each day
+WD = np.flatnonzero(WORK)                 # the offices' working days, in order
+WD_UPTO = np.cumsum(WORK)                 # working days up to and including each day
+# A span drawn in calendar days is counted on an office's working days at the calendar's own share of working days
+# (1 January 2025 to the cut-off). The share is measured from the calendar above, not set.
+WORK_SHARE = float(WORK[D_2025:D_CUT + 1].mean())
+# the month of each day, counted from January 2023 (0): December 2025 is 35, January 2026 is 36
+MONTH = np.array([(d.year - 2023) * 12 + d.month - 1 for d in
+                  (datetime.date(2023, 1, 1) + datetime.timedelta(days=int(k)) for k in range(WORK.size))])
+# The meaning of the month a statement names, as the campaign report and the code list file it (the build quotes it).
+STATEMENT_MONTH_MEANS = ("Month in which, by the statement of the neighbour or the building manager, the registered "
+                         "person moved away from the dwelling")
+# Every date an office makes is drawn on that office's working days. No date is drawn on the calendar and then moved
+# to the working day before or after it, so no Monday, Friday or day next to a holiday carries its neighbours' load.
+
+
+def wd_index(day):
+    """The place of a working day among the working days."""
+    return WD_UPTO[day] - 1
+
+
+def wd_span(days):
+    """A span of calendar days as the working days an office counts in it (one at the least)."""
+    return np.maximum(1, np.rint(np.asarray(days, float) * WORK_SHARE)).astype(int)
+
+
+def wd_between(u, lo, hi):
+    """A uniform draw u (0 to 1) placed on the working days from day lo to day hi, both included."""
+    a, b = WD_UPTO[lo - 1], WD_UPTO[hi] - 1
+    return WD[a + np.floor(u * (b - a + 1)).astype(int)]
+
+
+def office_days(t, anchors, not_before=None):
+    """Moments on the calendar clock (day numbers with a fraction) put on an office's working days. Between two
+    anchor days the office's working days share the calendar time equally, which is the office's own clock: no
+    working day takes the weekend or the holiday beside it. A moment on or before an anchor stays on or before it,
+    so a count taken at an anchor is the same on either clock. Moments after the last anchor are not placed (-1).
+    Where the working day would fall before not_before (the day of the event the record posts), the clock runs from
+    that day to the next anchor instead."""
+    t = np.asarray(t, float)
+    out = np.full(t.shape, -1)
+    a = sorted(anchors)
+    for lo, hi in zip(a[:-1], a[1:]):
+        m = np.isfinite(t) & (t > lo) & (t <= hi)
+        days = WD[(WD > lo) & (WD <= hi)]
+        out[m] = days[np.minimum(days.size - 1, np.floor((t[m] - lo) / (hi - lo) * days.size).astype(int))]
+        if not_before is not None:
+            for k in np.flatnonzero(m & (out < not_before)):
+                later = days[days >= not_before[k]]
+                if later.size:
+                    span = max(1e-9, hi - (not_before[k] - 1))
+                    out[k] = later[min(later.size - 1, int((t[k] - (not_before[k] - 1)) / span * later.size))]
+    return out
+
+
+def clock_profile(days, lo=None, hi=None):
+    """How an office's dates sit on its working days: (dates on a day off, the highest weekday's median daily count
+    over the median of all its working days, the load of the working days next to a day off that is no weekend over
+    the load of the ten working days about each of them)."""
+    days = np.asarray(days, int)
+    days = days[days >= 0]
+    lo, hi = (int(days.min()) if lo is None else lo), (int(days.max()) if hi is None else hi)
+    days = days[(days >= lo) & (days <= hi)]
+    off = int((~WORK[days]).sum())
+    wd = WD[(WD >= lo) & (WD <= hi)]
+    cnt = np.bincount(days, minlength=hi + 1)[wd].astype(float)
+    med = max(1.0, float(np.median(cnt)))
+    by_weekday = [float(np.median(cnt[(wd + 6) % 7 == k])) for k in range(5)]
+    free = np.flatnonzero(~WORK & ((np.arange(WORK.size) + 6) % 7 < 5))
+    beside = np.flatnonzero(np.isin(wd, [WD[WD < f][-1] for f in free if (WD < f).any()] + [WD[WD > f][0] for f in free if (WD > f).any()]))
+    near = sum(float(np.median(cnt[max(0, k - 5):k + 6])) for k in beside)
+    return off, max(by_weekday) / med, (float(cnt[beside].sum()) / near if near else 1.0)
+
 
 # The inspection campaign (every value assumed, no published campaign held; flagged in the calibration table).
 # An order is issued on a referral (official mail came back, or an owner or landlord gave notice) or on an area
@@ -131,8 +211,8 @@ CAMPAIGN = {
     "left_unnoticed": (0.090, 0.075),     # of the households in a proposed area, those that left with no
                                           # deregistration between July 2024 and the cut-off (the day spread evenly)
     "wait": (12, 2.0, (53.0, 65.0)),      # days from the lodging of a referral to the finding call: floor, gamma
-                                          # shape and scale (four months in the west, nearer five in the east); set so
-                                          # that the findings split as this world was first drawn
+                                          # shape and scale (four months in the west, nearer five in the east); the
+                                          # scale is the author's ruling and is not moved here
     "lag_mail": (5, 1.4, 55.0),           # days from the departure to the returned mail: floor, gamma
     "lag_notice": (3, 1.2, 35.0),         # days from the departure to the owner's notice: floor, gamma
     "decision_dates": 0.35,               # the decision states the date from which the person did not live there
@@ -141,6 +221,11 @@ CAMPAIGN = {
     "struck_before": 0.17,                # where the referral's item, or in a proposed area the departure, lies two
                                           # months or more before the reference date: the persons a procedure had
                                           # already struck before the provisional reading
+    # Mail that came back not collected or refused, on a referral no order was issued on. The rate is the one the
+    # register's other referrals run at: about 15,800 / 14,100 referrals lodged in the year from 1 July 2025 with no
+    # order behind them, 0.55 of them on returned mail, half of that not collected (0.35) or refused (0.15), over the
+    # provisional counts of 340,509 / 372,659 dwellings.
+    "other_mail": {"rate": (15800 * 0.55 * 0.50 / 340509, 14100 * 0.55 * 0.50 / 372659), "refused": 0.30},
 }
 
 
@@ -172,10 +257,17 @@ def step1_world(rng, r):
     basis = np.where(on_ref, np.where(c.random(visited) < C["returned_mail"], 1, 2), 0)   # 0 area, 1 mail, 2 notice
     day = c.choice(np.flatnonzero(WORK[D_CAMPAIGN[0]:D_CAMPAIGN[1] + 1]) + D_CAMPAIGN[0], visited)
     # ---- a referral's history: lodged, the item it rests on, and the departure where the cause holds ----
-    lodged = day - C["wait"][0] - c.gamma(C["wait"][1], C["wait"][2][r], visited)
-    lodged = LAST_WORK[np.where(lodged < D_REFERRALS_FROM, c.uniform(D_REFERRALS_FROM, day - C["wait"][0], visited),
-                                lodged).astype(int)]
-    item = LAST_WORK[lodged - c.integers(2, 31, visited)]
+    # The call is on a working day. The wait back to the lodging and the days from the item to the lodging are spans
+    # of the unit's working days, so the lodging and the item are drawn on working days and never moved onto one. A
+    # wait that would reach back past the day the campaign took referrals from is drawn again, evenly over the
+    # working days from that day to the shortest wait before the call.
+    i_day = wd_index(day)
+    i_lodged = i_day - wd_span(C["wait"][0] + c.gamma(C["wait"][1], C["wait"][2][r], visited))
+    i_from, i_last = WD_UPTO[D_REFERRALS_FROM - 1], i_day - wd_span(C["wait"][0])
+    i_lodged = np.where(i_lodged < i_from, i_from + np.floor(c.random(visited) * (i_last - i_from + 1)).astype(int),
+                        i_lodged)
+    lodged = WD[i_lodged]
+    item = WD[i_lodged - wd_span(c.integers(2, 31, visited))]
     lag = np.where(basis == 1, C["lag_mail"][0] + c.gamma(C["lag_mail"][1], C["lag_mail"][2], visited),
                    C["lag_notice"][0] + c.gamma(C["lag_notice"][1], C["lag_notice"][2], visited))
     holds = on_ref & (c.random(visited) < np.where(basis == 1, C["cause_holds"][0], C["cause_holds"][1]))
@@ -196,12 +288,12 @@ def step1_world(rng, r):
     early = np.where(f_basis > 0, f_item, f_left) < D_REF - 60
     flag = np.where(early & (c.random(n) < C["struck_before"]), 1,
                     c.choice([0, 2, 3], n, p=[0.83 / 0.94, 0.04 / 0.94, 0.07 / 0.94]))
-    first_of = np.full(n, -1)                                  # a second order is on a dwelling of the same unit
+    first_drawn = np.full(n, -1)                               # a second order is on a dwelling of the same unit
     for i in np.flatnonzero(flag == 2):                        # that another order also found empty, its household
         seen = f_item[i] if f_basis[i] > 0 else f_day[i]       # gone before this order's own item or call
-        pool = np.flatnonzero((flag == 0) & (f_unit == f_unit[i]) & (f_left < seen) & ~np.isin(np.arange(n), first_of))
-        if pool.size:
-            first_of[i] = int(pool[c.integers(pool.size)])
+        pool = np.flatnonzero((flag == 0) & (f_unit == f_unit[i]) & (f_left < seen) & ~np.isin(np.arange(n), first_drawn))
+        if pool.size:                                          # (which dwelling it is, is settled below, once the
+            first_drawn[i] = int(pool[c.integers(pool.size)])  # persons' records are drawn)
         else:
             flag[i] = 0
     # what dates the departure in the case: 0 the decision states the date, 1 dated facts elsewhere in the case,
@@ -210,8 +302,9 @@ def step1_world(rng, r):
     # that names the day the person left.
     names_day = (f_basis == 2) & (c.random(n) < C["notice_names_day"])
     item_dates = ((f_basis > 0) & (f_item < D_REF)) | names_day
-    case_ev = np.where(c.random(n) < C["decision_dates"], 0,
-                       np.where(item_dates | (c.random(n) < C["other_dated_fact"]), 1, 2))
+    decision_states = c.random(n) < C["decision_dates"]
+    other_fact = c.random(n) < C["other_dated_fact"]           # a neighbour or the manager gave a statement, or new
+    case_ev = np.where(decision_states, 0, np.where(item_dates | other_fact, 1, 2))    # occupants gave their day
     idx = np.repeat(np.arange(n), npers)
     first = np.r_[True, idx[1:] != idx[:-1]]
     stag = (~first) & (c.random(idx.size) < 0.15)       # a later member whose date falls on the other side
@@ -233,13 +326,105 @@ def step1_world(rng, r):
     # the same count where a case that also holds a disagreeing record for another person is still read as a later
     # departure (a defensible form of the figure; the circular's test is failed either way)
     after_wide = clean & some((p_ev < 2) & ~p_before & ~conflict)
+
+    # ---- the records behind these states, on a stream of their own: nothing above depends on a draw below ----
+    d = np.random.default_rng([SEED, 2, r])
+    pstart = np.r_[0, np.cumsum(npers)[:-1]]
+    f_left, f_day = f_left.astype(int), f_day.astype(int)
+    # Each person's own day of leaving. It is the household's, except for a member whose date falls on the other
+    # side of the reference date: one who left in 2025 before the household did, or one who stayed on after the
+    # household and left between the reference date and the call.
+    p_left = np.where(~stag, f_left[idx], np.where(p_before, d.integers(D_2025 + 14, D_REF, idx.size),
+                                                   d.integers(D_REF, f_day[idx], idx.size)))
+    assert ((p_left < D_REF) == p_before).all() and (p_left < f_day[idx]).all()
+    # A statement names a month, and its meaning is STATEMENT_MONTH_MEANS: the month in which, by the statement, the
+    # registered person moved away. The neighbour or manager names the month the person did leave; where a person's
+    # dated facts disagree, a second voice names a month on the other side of the reference date. A statement is
+    # taken wherever one was to be had (other_fact), also where a decision or the referral's item dates the person,
+    # and wherever nothing else stands behind a person's dated fact.
+    in_case = np.isin(flag, (0, 3))[idx]                       # registered at the reading, a procedure opened
+    by_item = first & item_dates[idx] & (f_basis[idx] > 0)     # the referral's own item dates its named person
+    lone = (p_ev == 1) & ~by_item
+    room = p_left + 6 < np.minimum(D_REF, f_day[idx]) - 1
+    occupants = in_case & lone & ~conflict & first & (npers[idx] == 1) & p_before & room & (d.random(idx.size) < 0.35)
+    moved_in = np.full(n, -1)                                  # the day other occupants say they moved in: after
+    g = np.flatnonzero(occupants)                              # the registered person left, before the reference date
+    moved_in[idx[g]] = d.integers(p_left[g] + 5, np.minimum(D_REF, f_day[idx[g]]) - 1)
+    states = in_case & ~occupants & (lone | ((p_ev < 2) & ~lone & ~conflict & other_fact[idx]))
+    stmt_month = np.where(states, MONTH[p_left], -1)
+    stmt_other = np.where(in_case & conflict, np.where(p_before, d.integers(36, MONTH[f_day[idx]] + 1),
+                                                       d.integers(24, 36, idx.size)), -1)
+    told = states & ((p_ev == 0) | by_item)                    # a statement beside a decision's date or the item
+
+    # A second order is on a dwelling another order also found empty. Where it rests on a referral, its item is a
+    # record of the first order's case and names one of the persons registered there, so it must be true of that
+    # person: the person had left before the item was made. An item made before the reference date, and an owner's
+    # notice that names the day the person left, date the person, so they name a person whose other records date the
+    # leaving too. Mail that came back with the addressee moved or unknown is written as returned mail and an owner's
+    # notice as an owner's notice. The dwelling is drawn among those of the unit whose persons the item is true of.
+    first_of = np.full(n, -1)
+    second_person = np.full(n, -1)          # the person the item names (an index into the persons)
+    second_day = np.full(n, -1)             # the day of leaving an owner's notice names, where it names one
+    second_shows = np.zeros(n, int)         # 0 the day it was made only, 1 gone before the reference date, 2 after it
+    late_second = np.zeros(n, bool)
+    unpaired = 0
+    taken = np.zeros(n, bool)
+    for i in np.flatnonzero(flag == 2):
+        referred, made = f_basis[i] > 0, int(f_item[i])
+        base = (flag == 0) & (f_left < (made if referred else f_day[i]))
+        fits = (p_left < made) & ((p_ev < 2) if (made < D_REF or names_day[i]) else True) if referred else None
+        pool = np.zeros(0, int)
+        for scope in ((f_unit == f_unit[i]) & ~taken, f_unit == f_unit[i], ~taken):
+            cand = base & scope
+            if referred:
+                cand &= some(fits & cand[idx])
+            pool = np.flatnonzero(cand)
+            if pool.size:
+                break
+        if not pool.size:                   # no dwelling's records agree with the item: counted, and refused in main
+            unpaired += 1
+            first_of[i] = first_drawn[i]
+            second_person[i] = pstart[first_drawn[i]] if referred else -1
+            continue
+        j = int(pool[d.integers(pool.size)])
+        first_of[i], taken[j] = j, True
+        if referred:
+            who = pstart[j] + int(np.flatnonzero(fits[pstart[j]:pstart[j] + npers[j]])[0])
+            second_person[i] = who
+            if names_day[i]:
+                second_day[i] = p_left[who]
+            second_shows[i] = 1 if (made < D_REF or 0 <= second_day[i] < D_REF) else (2 if names_day[i] else 0)
+            late_second[j] |= (made >= D_REF) and not names_day[i]
     # the short reading of a referral's item: one dated on or after the reference date (mail that came back then, a
     # notice given then that names no day) taken to show that the person left on or after it
-    after_item = after | (clean & ~off & ~some(conflict) & (f_basis > 0) & (f_item >= D_REF))
+    late_item = ((f_basis > 0) & (f_item >= D_REF) & ~names_day) | late_second
+    after_item = after | (clean & ~off & ~some(conflict) & late_item)
+
+    # Mail to a registered person that came back not collected or refused, on a referral no order was issued on, at
+    # the rate of the register's other referrals. A refused item is one the person was there to refuse, so it is made
+    # before that person left; an item not collected shows nothing of where the person was.
+    M = C["other_mail"]
+    has_mail = np.isin(flag, (0, 3)) & (d.random(n) < M["rate"][r])
+    mail_person = pstart + np.floor(d.random(n) * npers).astype(int)
+    mail_lodged = wd_between(d.random(n), D_REFERRALS_FROM, D_REFERRALS_FROM + 364)
+    mail_item = WD[wd_index(mail_lodged) - wd_span(d.integers(3, 40, n))]
+    mail_refused = has_mail & (mail_item < p_left[mail_person]) & (d.random(n) < M["refused"])
+    # the two readings of such mail a file must not turn on: taken as showing the person gone on the day it came back
+    # (a dwelling comes off where every person is then shown gone before the reference date), and a refused item on
+    # or after the reference date taken as showing a later departure
+    mailed = np.zeros(idx.size, bool)
+    mailed[mail_person[has_mail & (mail_item < D_REF)]] = True
+    off_mail = clean & every((((p_ev < 2) & p_before) | (mailed & ((p_ev == 2) | p_before))) & ~conflict
+                             & ~(mailed & (p_ev < 2) & ~p_before))
+    refused_late = np.zeros(idx.size, bool)
+    refused_late[mail_person[mail_refused & (mail_item >= D_REF)]] = True
+    after_refused = after | (clean & ~off & ~some(conflict) & some(refused_late))
+
     by_basis = [(int((basis == k).sum()), int((found & (basis == k)).sum())) for k in (0, 1, 2)]
     share_u = np.array([on_ref[unit == u].mean() for u in range(U) if (unit == u).any()])
     rate_u = [(found[(unit == u) & on_ref].mean(), found[(unit == u) & ~on_ref].mean()) for u in range(U)
               if min(((unit == u) & on_ref).sum(), ((unit == u) & ~on_ref).sum()) >= 100]
+    sec = (flag == 2) & (f_basis > 0)
     return {"visited": visited, "found": n, "off": int(off.sum()), "stated_only": int(stated_only.sum()),
             "after": int(after.sum()), "after_wide": int(after_wide.sum()),
             "visit_only": int((clean & some(p_ev == 2) & ~off & ~after & ~some(conflict)).sum()),
@@ -247,18 +432,46 @@ def step1_world(rng, r):
             "flags": [int((flag == k).sum()) for k in (1, 2, 3)],
             "stated_cases": int((clean & every(p_ev == 0)).sum()),
             "by_basis": by_basis, "before": int(hh_before.sum()), "after_item": int(after_item.sum()),
-            "item_only": int((clean & (f_basis > 0) & every(p_ev == 2)).sum()),
+            "item_only": int((clean & every(p_ev == 2) & late_item).sum()),
             "off_by_basis": [int((off & (f_basis == k)).sum()) for k in (0, 1, 2)],
             "unit_referral_share": (float(share_u.min()), float(np.median(share_u)), float(share_u.max())),
             "units_referral_only": int((share_u == 1.0).sum()), "units_compared": len(rate_u),
             "units_referral_higher": int(sum(a > b for a, b in rate_u)),
+            # second orders: on an area proposal, on returned mail, on an owner's notice; items that show the day
+            # they were made only, the person gone before the reference date, the person left after it; items with
+            # no dwelling whose records agree; dwellings other than the first pass drew
+            "second": [int(((flag == 2) & (f_basis == k)).sum()) for k in (0, 1, 2)]
+            + [int((sec & (second_shows == k)).sum()) for k in (0, 1, 2)]
+            + [unpaired, int(((flag == 2) & (first_of != first_drawn)).sum())],
+            # statements: persons with one, of them beside a decision's date or the referral's item, persons with a
+            # second statement on the other side, dwellings where other occupants gave their moving-in day
+            "statements": [int(states.sum()), int(told.sum()), int((stmt_other >= 0).sum()), int((moved_in >= 0).sum())],
+            # mail not collected or refused on the found persons: items, refused, made before the reference date
+            "mail": [int(has_mail.sum()), int(mail_refused.sum()), int((has_mail & (mail_item < D_REF)).sum())],
+            "off_mail": int(off_mail.sum()), "after_refused": int(after_refused.sum()),
+            # the short reading of a late item held throughout: the person it names is taken to have left on or
+            # after the reference date, so a dwelling otherwise shown gone before it has records that disagree
+            "off_item": int((off & ~late_item).sum()),
             # the state the build writes its records around: one row per order, then one per finding and per person
             "orders": {"unit": unit, "basis": basis, "day": day, "lodged": lodged, "item": item, "left": left,
                        "found": found},
             "findings": {"order": row, "npers": npers, "flag": flag, "first_of": first_of, "names_day": names_day,
                          "case_ev": case_ev, "off": off, "after": after, "after_wide": after_wide,
-                         "stated_only": stated_only},
-            "persons": {"finding": idx, "p_before": p_before, "p_ev": p_ev, "conflict": conflict}}
+                         "stated_only": stated_only, "other_fact": other_fact, "moved_in": moved_in,
+                         # a second order's item: the person it names, the day of leaving a notice names (-1 where
+                         # it names none), and what it shows of that person. Its kind is the order's basis and its
+                         # own day the order's item day: returned mail (the addressee moved or unknown) or an
+                         # owner's notice, never mail that was not collected.
+                         "second_person": second_person, "second_day": second_day, "second_shows": second_shows,
+                         # mail not collected or refused on a referral without an order: whether the dwelling has
+                         # one, the person it names, the days it came back and was lodged, and whether refused
+                         "has_mail": has_mail, "mail_person": mail_person, "mail_item": mail_item,
+                         "mail_lodged": mail_lodged, "mail_refused": mail_refused},
+            # p_left is the person's own day of leaving. stmt_month is the month a statement names for the person
+            # (STATEMENT_MONTH_MEANS; months counted from January 2023, -1 where there is no statement) and
+            # stmt_other the month a second, disagreeing statement names.
+            "persons": {"finding": idx, "p_before": p_before, "p_ev": p_ev, "conflict": conflict, "p_left": p_left,
+                        "stmt_month": stmt_month, "stmt_other": stmt_other}}
 
 
 def step2_world(rng, r):
@@ -386,6 +599,10 @@ def step3_world(rng, r):
                          ("u_pair", rng.random(n)), ("u_merge", rng.random(n)), ("u_loc", rng.random(n))):
                 cols[k].append(v)
     w = {k: np.concatenate(v) for k, v in cols.items()}
+    # The day the cadastre posts on, on its own working days. "posted" above is the moment on the calendar clock and
+    # every count of this step is taken on it; the posting day agrees with it at every reading and cut (CADASTRE_READ),
+    # so the records the build writes from the day give the same counts.
+    w["posted_day"] = office_days(w["posted"], CADASTRE_READ, not_before=w["event"])
     # addresses with registered persons and no dwelling part that are no dwelling at all (collective and statutory
     # addresses, buildings not yet complete, holiday buildings), and accommodation units of a household that lets
     # rooms in its own dwelling or has deregistered: neither is a stock event
@@ -393,6 +610,10 @@ def step3_world(rng, r):
     w["rooms_units_occupied"] = int(rng.poisson((3350, 1420)[r]))
     return w
 
+
+# the days the cadastre is read or counted at: last year's reading and cut-off, this year's reading, the cuts of the
+# change-log grid, the cut-off (and the day before the calendar starts)
+CADASTRE_READ = (-1, D_READ_PREV, D_CUT - 365, D_READ, D_REF + 90, D_REF + 181, D_REF + 273, D_CUT)
 
 PAIR_MISS = {90: 0.035, 180: 0.012, 365: 0.003}     # two records of one event left unpaired at this date window
 PAIR_MERGE = {90: 0.001, 180: 0.003, 365: 0.006}    # two events at one place taken for one at this date window
@@ -718,10 +939,12 @@ def main():
     am = [amount(r, G1[r], G2[r], yo[r]) for r in (Z, V)]
     print("  step 3 with the year's account closed and last year's outstanding items forgotten: occupied dwellings the "
           "frame lacks %d / %d (%s), out of the stock %d / %d (%s); classes %d / %d against %d / %d (Zahodna %.0f "
-          "dwellings past its limit)" % (
+          "dwellings %s its lower limit; both of the step's figures are lost on it either way)" % (
               yo[Z][1], yo[V][1], "inside" if all(inside("F3b", r, G3[r][1], yo[r][1]) for r in (Z, V)) else "outside",
               yo[Z][2], yo[V][2], "inside" if all(inside("F3c", r, G3[r][2], yo[r][2]) for r in (Z, V)) else "outside",
-              klass(am[Z]), klass(am[V]), gcall[0], gcall[1], (klass(golden[Z]) * CLASS_STEP_EUR - am[Z]) / EUR_PER_DWELLING))
+              klass(am[Z]), klass(am[V]), gcall[0], gcall[1],
+              abs(klass(golden[Z]) * CLASS_STEP_EUR - am[Z]) / EUR_PER_DWELLING,
+              "past" if am[Z] < klass(golden[Z]) * CLASS_STEP_EUR else "inside"))
 
     # ---------------- condition (a): the ownership basis extended to every arrival with a consenting owner ----------------
     print("\nCONDITION (a): the Office's ownership basis extended to every arrival with a consenting owner, the rest "
@@ -768,6 +991,58 @@ def main():
                   w["units_compared"], 100 * w["unit_referral_share"][0], 100 * w["unit_referral_share"][2],
                   "holds" if ok else "FAILS"))
         own_ok &= ok
+    # ---- the records behind step 1's states (drawn in core, so that the build writes each record as what it is) ----
+    print("\nSTEP 1'S RECORDS (the build writes them from core's rows; none dates a person against the states above)")
+    for r in (Z, V):
+        w = w1[r]
+        sc, st, ml = w["second"], w["statements"], w["mail"]
+        print("  %s: second orders on an area proposal %d, on returned mail %d, on an owner's notice %d; of the %d "
+              "items, %d show only the day they were made, %d name a person the case's other records also show gone "
+              "before the reference date, %d are notices naming a day on or after it; items with no dwelling whose "
+              "records agree %d" % (REGIONS[r], sc[0], sc[1], sc[2], sc[1] + sc[2], sc[3], sc[4], sc[5], sc[6]))
+        print("      statements (each names the month in which, by the statement, the registered person moved away): "
+              "%d persons, %d of them beside a decision's stated date or the referral's item and on the same side of "
+              "the reference date; %d persons with a second statement on the other side; other occupants' moving-in "
+              "day in %d dwellings" % (st[0], st[1], st[2], st[3]))
+        print("      mail that came back not collected or refused, on a referral without an order: %d found dwellings "
+              "(rate %.4f a dwelling, the register's other referrals'), %d refused, %d made before the reference "
+              "date; read as showing the person gone, %d dwellings would come off (golden %d, %s the graded "
+              "interval; the classes then filed %d / %d); a refused item on or after the reference "
+              "date read as a later departure gives %d (golden %d)" % (
+                  ml[0], CAMPAIGN["other_mail"]["rate"][r], ml[1], ml[2], w["off_mail"], w["off"],
+                  "inside" if abs(w["off_mail"] - w["off"]) <= 0.03 * w["off"] else "OUTSIDE",
+                  *[klass(amount(q, (w1[q]["off_mail"], 0), G2[q], G3[q])) for q in (Z, V)],
+                  w["after_refused"], w["after"]))
+        print("      a referral item dated on or after the reference date read throughout as a later departure of the "
+              "person it names (the circular: it shows the day it was made): %d dwellings would come off (golden %d, "
+              "%s the graded interval), class %d against %d" % (
+                  w["off_item"], w["off"], "inside" if abs(w["off_item"] - w["off"]) <= 0.03 * w["off"] else "outside",
+                  klass(amount(r, (w["off_item"], 0), G2[r], G3[r])), gcall[r]))
+        if sc[6] or (klass(amount(r, (w["off_mail"], 0), G2[r], G3[r])) != gcall[r]):
+            print("OWN CHECK FAIL: a second order's item dates a person against the case, or uncollected mail moves a class")
+            own_ok = False
+
+    # ---- the offices' clocks: every date an office makes sits on its working days, none carries a neighbour's load ----
+    print("\nTHE OFFICES' CLOCKS (dates on a day off; the highest weekday's median daily count over the median of all "
+          "working days; the days next to a holiday over the ten working days about them)")
+    ref = [w1[r]["orders"]["basis"] > 0 for r in (Z, V)]
+    clocks = (("inspection calls that record a finding", np.concatenate([w1[r]["orders"]["day"] for r in (Z, V)]), None, None),
+              ("referrals lodged with the administrative units", np.concatenate([w1[r]["orders"]["lodged"][ref[r]] for r in (Z, V)]), None, None),
+              ("referral items (the post's return, the owner's notice)", np.concatenate([w1[r]["orders"]["item"][ref[r]] for r in (Z, V)]), None, None),
+              ("cadastre postings from 1 January 2025 to the cut-off", np.concatenate([w3[r]["posted_day"] for r in (Z, V)]), D_2025, D_CUT))
+    for label, days, lo, hi in clocks:
+        n_off, wk, hol = clock_profile(days, lo, hi)
+        print("  %-58s %d on a day off; weekday %.2f; beside a holiday %.2f: %s" % (
+            label, n_off, wk, hol, "holds" if n_off == 0 and max(wk, hol) <= 1.3 else "FAILS"))
+        own_ok &= n_off == 0 and max(wk, hol) <= 1.3
+    for r in (Z, V):
+        e = w3[r]
+        same = all((((e["posted"] <= a) == ((e["posted_day"] >= 0) & (e["posted_day"] <= a))).all()) for a in CADASTRE_READ[1:])
+        early = int(((e["posted_day"] >= 0) & (e["posted_day"] < e["event"])).sum())
+        print("  %s: the cadastre's posting day agrees with the posting moment at every reading and cut: %s; postings "
+              "dated before their event %d of %d" % (REGIONS[r], "yes" if same else "NO", early, int((e["posted_day"] >= 0).sum())))
+        own_ok &= same
+
     # the waiting time of a referral is assumed, and step 1's counts move with it: what the settings about the filed
     # one would file, on this draw (the other steps' figures do not depend on it)
     filed = CAMPAIGN["wait"]
