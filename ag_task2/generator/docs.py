@@ -223,7 +223,8 @@ def write_documents(W, T_, CF, FILES):
             ["result", "NO_ACCESS", "No access to the dwelling"],
             ["result", "REGISTERED_FOUND", "A person registered at the address found living there"],
             ["result", "NONE_REGISTERED", "No person registered at the address found living there"],
-            ["result", "STATEMENT", "Statement taken from a neighbour or building manager"]]
+            ["result", "STATEMENT", "Statement taken from a neighbour or building manager"],
+            ["statement_month", "", core.STATEMENT_MONTH_MEANS]]
     logc = [["VRSTA_SPREMEMBE", "Meaning"],
             ["NEW_PART", "Building part entered"], ["DELETION", "Building part deleted"],
             ["DIVISION", "Building part entered by division of a part"],
@@ -327,11 +328,12 @@ def write_documents(W, T_, CF, FILES):
             k += 1
             pb = who[int(rng.integers(len(who)))]
             start = min(v["first"] for v in grp)
-            prop = world.workday_on_or_before(start - dt.timedelta(days=int(rng.integers(30, 120))))
-            end = max(v["date"] for v in grp) + dt.timedelta(days=int(rng.integers(5, 40)))
-            end = world.workday_on_or_before(min(end, dt.date(2026, 11, 27)))
+            prop = world.wd_before(start, int(rng.integers(30, 120)))
+            end = world.wd_after(max(v["date"] for v in grp), int(rng.integers(5, 40)))
+            if end > dt.date(2026, 11, 27):
+                end = world.wd_draw(max(v["date"] for v in grp), dt.date(2026, 11, 27))
             arows.append(["OP-%s-%03d" % (c, k % 1000), c, mt[c]["name"], mt[c]["ue"], pb, why[pb], prop,
-                          world.workday_on_or_before(start - dt.timedelta(days=int(rng.integers(0, 6)))), end,
+                          world.wd_before(start, int(rng.integers(1, 7))), end,
                           len(grp) + int(rng.integers(0, max(2, len(grp) // 3)))])
     p = os.path.join(T_, FILES["areas"])
     xlsx(p, [("Programme", arows, 0)], "Damir Sever", "Damir Sever", T(2025, 12, 15, 9, 40), T(2026, 10, 30, 12, 18),
@@ -402,7 +404,9 @@ def campaign_report(W, path, orders):
         "call the inspector recorded whether a person registered at the address was found living there, and if not, "
         "whether other occupants were found and, where they said so, the date on which they moved in.",
         "Where nobody could be found, the inspector could take a statement from a neighbour or the building "
-        "manager. A statement is recorded with the month it names and the registered person it is about.",
+        "manager. A statement is recorded with the month it names and the registered person it is about. It is "
+        "logged as a further entry of the order, numbered on from the order's calls, and may be taken on the day of "
+        "the last call or on a later day.",
         "The visit log lists every call. The order reference ties the calls of one order together.")]
     story.append(PageBreak())
     # tables by region
@@ -446,7 +450,7 @@ def campaign_report(W, path, orders):
             tab.append([REGNAME[r], "On referral" if b == "REFERRAL" else "Area check", fmt(x[0]), fmt(x[1]),
                         "%.1f %%" % (100 * x[1] / max(1, x[0]))])
     story.append(table(tab, [40, 30, 26, 40, 30]))
-    story.append(Paragraph("By month of the last call", S["h3"]))
+    story.append(Paragraph("By month of the call that recorded the finding", S["h3"]))
     mm = collections.defaultdict(lambda: [0, 0])
     for o in orders.values():
         if o["last"] is None:
@@ -459,8 +463,8 @@ def campaign_report(W, path, orders):
         tab.append([dt.date(2026, mo, 1).strftime("%B"), fmt(mm[(0, mo)][0]), fmt(mm[(0, mo)][1]),
                     fmt(mm[(1, mo)][0]), fmt(mm[(1, mo)][1])])
     story.append(table(tab, [30, 30, 36, 30, 36]))
-    story.append(Paragraph("Each order is counted in the month of its last call, the call at which the finding was "
-                           "recorded.", S["small"]))
+    story.append(Paragraph("Each order is counted in the month of the call at which the finding was recorded. "
+                           "Statements are not calls and are not counted here.", S["small"]))
     story.append(Paragraph("On referral, by the item referred", S["h3"]))
     tab = [["Cohesion region", "Item referred", "Visits", "No registered person found", "Share of visits"]]
     rb = collections.defaultdict(lambda: [0, 0])
@@ -512,9 +516,8 @@ def campaign_report(W, path, orders):
         "Calls without an answer were most frequent in the morning hours and in buildings with many dwellings. "
         "Where access to a building was not possible the regional unit asked the building manager for access before "
         "the next call.",
-        "Statements were taken in a minority of visits. A statement names the month in which the neighbour or "
-        "manager last saw the registered person or in which, in their words, the person moved away; the inspector "
-        "does not check the statement against other records.")]
+        "Statements were taken in a minority of visits. A statement names the m" + core.STATEMENT_MONTH_MEANS[1:] +
+        "; the inspector does not check the statement against other records.")]
     story.append(PageBreak())
     story.append(Paragraph("7 What the findings describe", S["h2"]))
     story += [Paragraph(x, S["p"]) for x in (
@@ -535,7 +538,7 @@ def campaign_report(W, path, orders):
         "The Inspectorate will repeat the campaign in 2027 in the areas proposed by the municipalities and the "
         "administrative units. Proposals for the 2027 programme are accepted until 31 January 2027.")]
     story.append(PageBreak())
-    story.append(Paragraph("Annex 1: visits by administrative unit and month of the last call", S["h2"]))
+    story.append(Paragraph("Annex 1: visits by administrative unit and month of the call that recorded the finding", S["h2"]))
     um = collections.defaultdict(collections.Counter)
     for o in orders.values():
         if o["last"] is not None:
@@ -547,7 +550,7 @@ def campaign_report(W, path, orders):
     for j in range(1, len(tab), 30):
         story.append(table([tab[0]] + tab[j:j + 30], [40] + [13.5] * 10))
         story.append(Spacer(1, 4))
-        story.append(Paragraph("Visits counted in the month of the last call of the order.", S["small"]))
+        story.append(Paragraph("Visits counted in the month of the call at which the order's finding was recorded.", S["small"]))
         if j + 30 < len(tab):
             story.append(PageBreak())
     story.append(PageBreak())

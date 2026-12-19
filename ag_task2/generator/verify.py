@@ -161,6 +161,8 @@ def compute(D, O=None):
         if row.idate >= REF and ((row.item == "RETURNED_MAIL" and row.post_reason_code in ("MOVED", "UNKNOWN")) or
                                  (row.item == "OWNER_NOTICE" and pd.isna(row.left))):
             late_item.add(row.person_key)
+            if O.get("late_as_after"):      # the short reading: a late item dates the person on or after the date
+                facts[row.person_key].append(row.idate)
     later_by_item = {0: set(), 1: set()}
     off, after = {0: set(), 1: set()}, {0: set(), 1: set()}
     tally = {r: collections.Counter() for r in (0, 1)}
@@ -195,7 +197,8 @@ def compute(D, O=None):
                 ds.append(x.nlf)
             if not O.get("stated_only"):
                 ds += facts.get(x.person_key, [])
-                ds += stmt.get(x.person_key, [])
+                if not O.get("no_statements"):
+                    ds += stmt.get(x.person_key, [])
             if len({y.person_key for y in persons}) == 1 and p in moved_in and not O.get("no_movedin") and not O.get("stated_only"):
                 ds.append(moved_in[p])
             if not ds:
@@ -443,7 +446,8 @@ def evidence_checks(D):
         n_chk+=1
         if m[0]==c: n_same+=1
         elif c in {o for p,dd,o in lst}: n_other+=1
-    R[28] = ("consent key = owner of the dwelling-number part:", n_same, "of", n_chk, "; another part's owner:", n_other)
+    R[28] = ("consent key = owner of the dwelling-number part:", n_same, "of", n_chk, "; another part's owner:", n_other,
+             "; an owner key at the address:", n_same + n_other, "; no owner key there:", n_chk - n_same - n_other)
     fo=D["foreign"]; fo=fo[(pd.to_datetime(fo["from"])<REF)&(pd.to_datetime(fo["batch"])>READ)]
     allc = list(reg_.consent_key.dropna())+list(fo.consent)
     R[31] = ("late registrations with a consent key", len(allc), "matching a first-listed owner key", sum(c in owner_keys for c in allc))
@@ -524,7 +528,9 @@ ROUTES = [("golden", {}), ("posting read alone", {"alone": True}), ("elimination
           ("later departure ranked before disagreement", {"after_first": True}),
           ("returned mail UNKNOWN dropped", {"no_unknown": True}), ("moving-in dates dropped", {"no_movedin": True}),
           ("UNKNOWN and moving-in dates dropped", {"no_unknown": True, "no_movedin": True}),
-          ("decisions that state a date only", {"stated_only": True})]
+          ("decisions that state a date only", {"stated_only": True}),
+          ("late items read as later departures throughout", {"late_as_after": True}),
+          ("statements dropped", {"no_statements": True})]
 
 
 def pack_routes(T):
@@ -556,6 +562,16 @@ def pack_routes(T):
         q = g["settled"] + g["off"] - g["found"]
         out.setdefault("every finding struck", {})[name] = {"settled": q,
                                                             "class": int((450 * q - 423 * g["provisional"]) // 250000)}
+        u = g["found"] - g["second_order"]
+        q = g["settled"] + g["off"] - (u - g["struck_before"])
+        out.setdefault("every found dwelling struck", {})[name] = {
+            "dwellings": u, "registered_at_reading": u - g["struck_before"], "settled": q,
+            "class": int((450 * q - 423 * g["provisional"]) // 250000)}
+        a_ = out["late arrivals with no part not used"][name]
+        out.setdefault("limits", {})[name] = {
+            "golden_room": round((450 * g["settled"] - 423 * g["provisional"] - 250000 * g["class"]) / 450, 1),
+            "golden_room_up": round((250000 * (g["class"] + 1) - 450 * g["settled"] + 423 * g["provisional"]) / 450, 1),
+            "addresses_file_only_room": round((450 * a_["settled"] - 423 * g["provisional"] - 250000 * a_["class"]) / 450, 1)}
     return out
 
 

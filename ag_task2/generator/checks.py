@@ -248,6 +248,49 @@ def main():
     check("REAL", parts["DEJANSKA_RABA"].isin(["1100000", "1000000"]).mean() > 0.02, "a tail of legacy use codes")
     check("REAL", (D["post"]["event_type"] == "REVERSAL").sum() > 100, "reversed postings are present")
 
+    # ------------------------------------------------------------------ the offices' clocks (core.clock_profile)
+    base = pd.Timestamp("2023-01-01")
+
+    def days(s, fmt=None):
+        x = pd.to_datetime(s, format=fmt, errors="coerce").dropna()
+        d = ((x.dt.normalize() - base).dt.days).astype(int).values
+        return d[(d >= 0) & (d < core.WORK.size)]
+    P_ = D["post"]
+    vis_ = D["visits"]
+    cl_ = pd.read_csv(verify.find(T, r"^KN_change_log"), sep=";", dtype=str)
+    de_ = pd.read_csv(verify.find(T, r"^municipal_decisions"), dtype=str)
+    ac_ = pd.read_csv(verify.find(T, r"^accommodation_"), dtype=str)
+    cs_ = pd.read_csv(verify.find(T, r"^civil_status"), dtype=str)
+    fx_ = open(verify.find(T, r"^foreigners_.*\.xml$"), encoding="utf-8").read()
+    clocks = {"counter postings": days(P_.loc[P_["channel"] == "UE", "posted_at"]),
+              "procedures opened": days(D["proc"]["opened"]), "procedures decided": days(D["proc"]["decided"]),
+              "appeals decided": days(D["proc"]["appeal_decided"]),
+              "referrals lodged": days(D["ref"]["lodged"], "%d.%m.%Y"),
+              "referral items": days(D["ref"]["item_date"], "%d.%m.%Y"),
+              "inspection calls": days(vis_.loc[vis_["result"] != "STATEMENT", "called_at"].str.slice(0, 10), "%d.%m.%Y"),
+              "statements taken": days(vis_.loc[vis_["result"] == "STATEMENT", "called_at"].str.slice(0, 10), "%d.%m.%Y"),
+              "cadastre postings": days(cl_["DATUM_VPISA"], "%d.%m.%Y"),
+              "municipal decisions": days(de_["decided"]), "decisions effective": days(de_["effective_from"]),
+              "accommodation registered": days(ac_["registered"], "%d.%m.%Y"),
+              "accommodation deregistered": days(ac_["deregistered"], "%d.%m.%Y"),
+              "civil status batches": np.unique(days(cs_["batch_posted"], "%d.%m.%Y")),
+              "foreigners' batches": days(pd.Series(re.findall(r'datumPrenosa="([\d-]+)"', fx_)))}
+    for k, d in clocks.items():
+        off, wk, hol = core.clock_profile(d)
+        lo, hi = int(d.min()), int(d.max())
+        wd = core.WD[(core.WD >= lo) & (core.WD <= hi)]
+        cnt = np.bincount(d, minlength=hi + 1)[wd].astype(float)
+        if np.median(cnt) < 10:      # a sparse clock: the weekday means, since a median of a few counts is noise
+            wk = max(cnt[(wd + 6) % 7 == j].mean() for j in range(5)) / max(1e-9, cnt.mean())
+            hol = 1.0 if d.size < 500 else hol
+        check("CLOCK", off == 0 and (d.size < 60 or (wk <= 1.3 and hol <= 1.3 + 0.1 * (np.median(cnt) < 10))),
+              "%s: %d dates, %d on a day off, highest weekday %.2f, days next to a holiday %.2f" % (k, d.size, off, wk, hol))
+    ef = days(P_.loc[P_["channel"] == "EUPRAVA", "posted_at"])
+    off_share = float((~core.WORK[ef]).mean())
+    _, ef_wk, _ = core.clock_profile(ef[core.WORK[ef]])
+    check("CLOCK", 0 < off_share < 0.10 and ef_wk > 1.3, "e-filing alone: %.1f%% posted on a day off, Monday catch-up "
+          "%.2f" % (100 * off_share, ef_wk))
+
     # ------------------------------------------------------------------ the distractors
     tmp = tempfile.mkdtemp()
     try:

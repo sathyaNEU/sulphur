@@ -28,17 +28,17 @@
    "depends": [],
    "independent": "the campaign's visit log and the case files",
    "golden": {
-    "Zahodna Slovenija": 2096,
-    "Vzhodna Slovenija": 1778
+    "Zahodna Slovenija": 2065,
+    "Vzhodna Slovenija": 1755
    },
    "bands": {
     "Zahodna Slovenija": [
-     2008,
-     2159
+     2003,
+     2127
     ],
     "Vzhodna Slovenija": [
-     1724,
-     1831
+     1702,
+     1808
     ]
    },
    "passes": {
@@ -47,12 +47,12 @@
      "Vzhodna Slovenija": 4938
     },
     "thorough": {
-     "Zahodna Slovenija": 2096,
-     "Vzhodna Slovenija": 1778
+     "Zahodna Slovenija": 2065,
+     "Vzhodna Slovenija": 1755
     },
     "careful": {
-     "Zahodna Slovenija": 2096,
-     "Vzhodna Slovenija": 1778
+     "Zahodna Slovenija": 2065,
+     "Vzhodna Slovenija": 1755
     }
    }
   },
@@ -65,17 +65,17 @@
    "depends": [],
    "independent": "the campaign's visit log and the case files",
    "golden": {
-    "Zahodna Slovenija": 1627,
-    "Vzhodna Slovenija": 1194
+    "Zahodna Slovenija": 1646,
+    "Vzhodna Slovenija": 1207
    },
    "bands": {
     "Zahodna Slovenija": [
-     1578,
-     1738
+     1597,
+     1720
     ],
     "Vzhodna Slovenija": [
-     1158,
-     1293
+     1171,
+     1273
     ]
    },
    "passes": {
@@ -84,12 +84,12 @@
      "Vzhodna Slovenija": 0
     },
     "thorough": {
-     "Zahodna Slovenija": 1627,
-     "Vzhodna Slovenija": 1194
+     "Zahodna Slovenija": 1646,
+     "Vzhodna Slovenija": 1207
     },
     "careful": {
-     "Zahodna Slovenija": 1627,
-     "Vzhodna Slovenija": 1194
+     "Zahodna Slovenija": 1646,
+     "Vzhodna Slovenija": 1207
     }
    }
   },
@@ -358,7 +358,7 @@
   {
    "name": "step 3 short route alone",
    "answer": [
-    "Zahodna Slovenija class 34",
+    "Zahodna Slovenija class 35",
     "Vzhodna Slovenija class 38"
    ]
   },
@@ -502,7 +502,7 @@
     },
     "alone": {
      "answer": [
-      "Zahodna Slovenija class 34",
+      "Zahodna Slovenija class 35",
       "Vzhodna Slovenija class 38"
      ],
      "results_rescued": [
@@ -522,7 +522,7 @@
     ],
     "dropped": {
      "answer": [
-      "Zahodna Slovenija class 34",
+      "Zahodna Slovenija class 35",
       "Vzhodna Slovenija class 38"
      ],
      "results_moved": [

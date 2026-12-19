@@ -29,7 +29,7 @@
    "file": "KN_deli_stavb_stanovanjski_20260112.csv",
    "source": "Real estate cadastre, building parts with a residential actual use, export as read for the provisional count (layout of the Surveying and Mapping Authority's building parts export)",
    "pull_date": "2026-01-12",
-   "rows_or_pages": 899062,
+   "rows_or_pages": 897550,
    "license": "Generated for this task from a simulation of the offices' processes; no real records. Free to use for evaluation.",
    "how_made": "Generated locally by the task's simulation in the exporting system's layout; nothing downloaded."
   },
@@ -37,7 +37,7 @@
    "file": "household_placement_20260112.csv",
    "source": "Statistical Office, placement of population register households in building parts",
    "pull_date": "2026-01-14",
-   "rows_or_pages": 867863,
+   "rows_or_pages": 867504,
    "license": "Generated for this task from a simulation of the offices' processes; no real records. Free to use for evaluation.",
    "how_made": "Generated locally by the task's simulation in the exporting system's layout; nothing downloaded."
   },
@@ -53,7 +53,7 @@
    "file": "CRP_postings_ue_eup_20260113_20261130.csv",
    "source": "Central population register, postings by administrative unit counters and electronic filing",
    "pull_date": "2026-12-01",
-   "rows_or_pages": 181999,
+   "rows_or_pages": 177349,
    "license": "Generated for this task from a simulation of the offices' processes; no real records. Free to use for evaluation.",
    "how_made": "Generated locally by the task's simulation in the exporting system's layout; nothing downloaded."
   },
@@ -61,7 +61,7 @@
    "file": "civil_status_weekly_batches_202512_202611.csv",
    "source": "Civil status register, weekly batches of births and deaths posted to the population register",
    "pull_date": "2026-12-01",
-   "rows_or_pages": 37349,
+   "rows_or_pages": 37505,
    "license": "Generated for this task from a simulation of the offices' processes; no real records. Free to use for evaluation.",
    "how_made": "Generated locally by the task's simulation in the exporting system's layout; nothing downloaded."
   },
@@ -69,7 +69,7 @@
    "file": "foreigners_permanent_residence_batches_2026.xml",
    "source": "Foreigners' records, monthly batches of permanent residence registrations (exchange layout)",
    "pull_date": "2026-12-02",
-   "rows_or_pages": 41810,
+   "rows_or_pages": 42113,
    "license": "Generated for this task from a simulation of the offices' processes; no real records. Free to use for evaluation.",
    "how_made": "Generated locally by the task's simulation in the exporting system's layout; nothing downloaded."
   },
@@ -77,7 +77,7 @@
    "file": "residence_verification_referrals_items.csv",
    "source": "Administrative units, referrals to residence verification and their items",
    "pull_date": "2026-12-02",
-   "rows_or_pages": 42058,
+   "rows_or_pages": 42422,
    "license": "Generated for this task from a simulation of the offices' processes; no real records. Free to use for evaluation.",
    "how_made": "Generated locally by the task's simulation in the exporting system's layout; nothing downloaded."
   },
@@ -85,7 +85,7 @@
    "file": "residence_verification_procedures.csv",
    "source": "Administrative units, residence verification procedures",
    "pull_date": "2026-12-02",
-   "rows_or_pages": 32298,
+   "rows_or_pages": 32518,
    "license": "Generated for this task from a simulation of the offices' processes; no real records. Free to use for evaluation.",
    "how_made": "Generated locally by the task's simulation in the exporting system's layout; nothing downloaded."
   },
@@ -93,7 +93,7 @@
    "file": "inspection_campaign_2026_visit_log.csv",
    "source": "Inspectorate for Internal Affairs, visit log of the 2026 campaign",
    "pull_date": "2026-12-03",
-   "rows_or_pages": 90428,
+   "rows_or_pages": 93092,
    "license": "Generated for this task from a simulation of the offices' processes; no real records. Free to use for evaluation.",
    "how_made": "Generated locally by the task's simulation in the exporting system's layout; nothing downloaded."
   },
@@ -101,7 +101,7 @@
    "file": "area_checks_programme_2026.xlsx",
    "source": "Inspectorate for Internal Affairs, programme of area checks 2026",
    "pull_date": "2026-10-30",
-   "rows_or_pages": 556,
+   "rows_or_pages": 555,
    "license": "Generated for this task from a simulation of the offices' processes; no real records. Free to use for evaluation.",
    "how_made": "Generated locally by the task's simulation in the exporting system's layout; nothing downloaded."
   },
@@ -117,7 +117,7 @@
    "file": "KN_change_log_parts_20250101_20261130.csv",
    "source": "Real estate cadastre, change log of building parts",
    "pull_date": "2026-12-01",
-   "rows_or_pages": 66315,
+   "rows_or_pages": 66537,
    "license": "Generated for this task from a simulation of the offices' processes; no real records. Free to use for evaluation.",
    "how_made": "Generated locally by the task's simulation in the exporting system's layout; nothing downloaded."
   },
@@ -125,7 +125,7 @@
    "file": "completions_returns_2025.xlsx",
    "source": "Statistical Office, construction completions returns 2025",
    "pull_date": "2026-04-17",
-   "rows_or_pages": 2915,
+   "rows_or_pages": 2901,
    "license": "Generated for this task from a simulation of the offices' processes; no real records. Free to use for evaluation.",
    "how_made": "Generated locally by the task's simulation in the exporting system's layout; nothing downloaded."
   },
@@ -133,7 +133,7 @@
    "file": "municipal_decisions_use_change_demolition_2024_2026.csv",
    "source": "Municipalities, decisions on change of use and demolition notices",
    "pull_date": "2026-12-03",
-   "rows_or_pages": 3178,
+   "rows_or_pages": 3090,
    "license": "Generated for this task from a simulation of the offices' processes; no real records. Free to use for evaluation.",
    "how_made": "Generated locally by the task's simulation in the exporting system's layout; nothing downloaded."
   },
@@ -141,7 +141,7 @@
    "file": "accommodation_establishments_register_20261130.csv",
    "source": "Register of accommodation establishments",
    "pull_date": "2026-12-01",
-   "rows_or_pages": 19293,
+   "rows_or_pages": 19272,
    "license": "Generated for this task from a simulation of the offices' processes; no real records. Free to use for evaluation.",
    "how_made": "Generated locally by the task's simulation in the exporting system's layout; nothing downloaded."
   },
