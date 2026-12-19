@@ -1,17 +1,17 @@
 {
   "task": "task23",
-  "status": "DRAWING",
+  "status": "PAUSED",
   "domain": "physical-environmental-sciences",
   "subdomain": "pollution-source-attribution",
   "objective": "comparative-explanation",
   "stage": 1,
-  "stage_name": "draw",
+  "stage_name": "paused",
   "updated": "2026-12-19",
   "doctrine": "throughout",
   "call": "",
   "architecture": 3,
   "loops": 0,
-  "resume": "architect's finding 2026-12-19: no hard step 3 survives on paper, so architecture 3 as drawn is level 3 (one hard step); not coded and not sent for review; redraw task23 (/draw task23) on a new allocation, keeping the tender question and step 1's rating device if wanted",
+  "resume": "/draw task23 rebuild, from the author's ruling in paused.reopen_if; keep the tender question and step 1 (the rating step)",
   "runs": {
     "single_response": true,
     "files": [],
@@ -166,5 +166,13 @@
         "recorded": "2026-12-16"
       }
     }
-  ]
+  ],
+  "paused": {
+    "date": "2026-12-19",
+    "reason": "two redraws on paper found one hard step only (the rating across the 2022 control change); no second hard step of another kind survived the closed cards and the batch's lesson allocation",
+    "reopen_if": [
+      "the author rules that a second measurement step from the review's direction (c) (storms the samplers missed, flow gaps) may stand beside the rating step, despite the one-estimate rule and C4",
+      "or a different world for the tender question, where the tenders are operating regimes with a recorded schedule"
+    ]
+  }
 }
