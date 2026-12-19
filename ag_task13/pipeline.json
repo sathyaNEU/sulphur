@@ -1,168 +1,70 @@
 {
   "task": "ag_task13",
-  "architecture": "v6",
+  "portal_id": "2d026b3c-65e4-403c-9a40-4bccaac5c1f0",
   "domain": "energy-systems-utilities",
-  "subdomain": "distribution-losses-energy-balance",
+  "subdomain": "grid-reliability-outage-analysis",
   "objective": "etl",
-  "shape": "15",
-  "answer_shape": "bridge",
-  "depth_level": 5,
-  "status": "RUNS",
-  "stage": 6,
-  "drawn": "2026-12-18",
-  "ready_at": "2026-12-18",
-  "updated": "2026-12-18",
-  "core_pass": "CORE PASS level 5 (seed 136001; 5/5 seeds 136001..136005 PASS, 0/2197 Cartesian flips, min margins 0.497-0.897, V=[0.890,1.025] pu)",
-  "precut_exit": 0,
-  "template_check_exit": 0,
-  "resume": "RUNS triage complete on v6 Response 1 (30m, 167 resources): frontier model scored 100/100 (cracked AMI calendarization R297, DER tariff state machine + rider subtraction R298, and 7-bus Newton-Raphson AC power flow R299 to 6 decimal places). Route = REDESIGN (re-root to v7 with genuine unobserved analytical stumps beyond deterministic PDF rule application).",
-  "returned": [
-    {
-      "date": "2026-12-16",
-      "architecture": "v3",
-      "portal_task_id": "2d026b3c-65e4-403c-9a40-4bccaac5c1f0",
-      "version": 43,
-      "review_stage": "Review 2",
-      "reward": 36,
-      "reason": "Two open estimator choices (row-level Bank C pilot calibration giving 122.20 MW vs module-mean 121.19 MW, and direct log-link MWh fit giving 57,895/78,360 MWh at T100/T120 with zero observed hours >= 33.3 MW per bank) combined to put T120 (CAD 81.17M) ahead of T100 (CAD 81.08M); C_flip was 122.16 MW (+0.97 MW above golden). Resolved in v4 (0/896 flips, +CAD 15.32M on Review 2 combo), then superseded by v5 to eliminate v4 platform-flagged Strategy #36 (Step 1) and solved Step 3 (R257 / near Strategy #29)."
-    },
-    {
-      "date": "2026-12-18",
-      "architecture": "v5",
-      "portal_task_id": "2d026b3c-65e4-403c-9a40-4bccaac5c1f0",
-      "review_stage": "Review 1",
-      "reward": 35,
-      "duplicate": "failed",
-      "verdict": "Rebuild the task",
-      "reason": "Review 1 Send-Back (Duplicate: failed; Stumped/Determinism/Solution/Task-type all passed). Repeats Gen-2 recipe of f8e700dc: schedule_bv_ffr_2028.pdf defines discrete bid tiers + value formula; 3 disjoint generated gap-free hourly streams each hide 1 planted identification trick (SOBI unmixing repeating prior unmixing tasks, intertie 2SLS, Ljung closed-loop gain switching) substituted into tier schedule. Rebuild from real records with mixed step kinds (linkage/reconciliation + stated rule changing how a quantity is counted + at most 1 process-grounded estimation step), dropping tier-table substitution."
-    }
-  ],
-  "judge": {
-    "mode": "determinism",
-    "pass": 2,
-    "verdict": "DETERMINISTIC",
-    "disposition": "APPROVE",
-    "figures_checked": 21,
-    "mismatches": 0,
-    "unpinned_forks": 0,
-    "forks_tested": 24,
-    "valid_routes_verified": 6,
-    "giveaways": "none",
-    "report": "ag_task13/determinism_check_report_pass2.md"
+  "status": "DRAWN",
+  "stage": 2,
+  "architecture": "v7",
+  "updated": "2026-12-19T15:52:00Z",
+  "prompt_rewritten": false,
+  "returned": {
+    "date": "2026-12-18",
+    "reason": "Review 1 Duplicate: failed (Rebuild the task) on v5; v6 subsequently built cleanly (UNIQUE/APPROVE/CLEAR) but scored 100/100 in 30m on platform Response 1 (cracked deterministic AMI calendarization R297, DER tariff forfeiture R298, and 7-bus AC power flow R299); v7 Draft 1 blocked in cold duplicate-auditor design review (switched-capacitor P-Q overlap with task26 v4, N(0,1) Step 2 panel, 4-gate middle-band wrapper); rebuilt as v7 Rev 2 (RENC conserved 18-substation 30-circuit meshed Max-Flow/Min-Cut + unbalanced SARAR(1,1) + conserved calorimetry -> single-unit BCLP/yr 4-cause ranked_causes_bridge).",
+    "portal_id": "2d026b3c-65e4-403c-9a40-4bccaac5c1f0",
+    "prior_architecture": "v6",
+    "prior_reward": 100.0
   },
-  "leak": {
-    "mechanical": "REVIEW (0 LEAK, 6 REVIEW incl. non-shipped metadata.json)",
-    "reader_pass2": "CLEAR (0 leaks, all shipped REVIEW harmless, Q2/Q3/Q4/Q6=none, prompt gate clean)",
-    "report": "ag_task13/leak_check_report.md"
+  "checks": {
+    "core": "PASS level 5 (5/5 stability seeds 137001..137005, 0/1728 Cartesian rank flips, 100% conserved hourly curtailment C_total_curt_BCLP=13.354 BCLP/yr directly from c_actual_hr, pure SQL-join Step 1 rivals, iterated FGS2SLS Step 2, 0-parameter calorimetry Step 3, single-unit 18.348 BCLP/yr 4-cause ranked_causes_bridge with zero arbitrary thresholds, Reflex/Rigorous/Cutoff/Generous/Hedge=10/100, 2-lost=35/100, OFS=0%/0%/0%, 100% data-computed falsification)",
+    "prompt": "PASS (31/31 PASS, 0 FAIL, 0 WARN, 403 chars, 0/9 templating signals, md+py+sqlite)",
+    "precut": "PASS (119 checks, 0 FAIL, 2 Stage-3-deferred WARNs: checks.py & effort.json)",
+    "guard": "PASS (59 cards, 0 invalid; guard.py check & register 0 BLOCK, max driver sim 0.04, org_family=utility_or_infrastructure)",
+    "skeleton": "PASS (severity none against all cards & client library; 0 shared lessons/mechanisms/moves)",
+    "portfolio_audit": "PASS (0 BLOCK, 0 WARN; doc=contract_and_operational_memos, data=production_mirror_coupled, combine=reconciled_bridge_or_audit, max sim 0.21)",
+    "template_check": "PASS (0 BLOCK, 0 WARN; combo=root_cause_reconciled_bridge, form=ranked_causes_bridge, deliv=md+py+sqlite, recipe=process_mirror_other, max 3/7 match)",
+    "duplicate_audit_design": "UNIQUE (7/7 PASS, 0 FAIL, 0 WARN; Watch-Items #1 and #2 fully resolved in core.py before Stage 3)"
   },
-  "duplicate_check": {
-    "portfolio_audit": "PASS (exit 0, 0 BLOCK, 0 WARN, combine=gate_band_go_hold_stop, max sim 0.19 vs task26)",
-    "template_check": "PASS (exit 0, 0 BLOCK, 0 WARN, recipe=process_mirror_other, max 2/7 axes)",
-    "skeleton": "PASS (exit 0, severity none vs all builds, 0/55 closed strategies)",
-    "duplicate_auditor_design": "UNIQUE (7/7 tests PASS, 2026-12-18)",
-    "duplicate_auditor_pack": "UNIQUE (7/7 tests PASS, 2026-12-18, prompt.txt md5=5fe17efd39ec1a75db22e0bedf943cc6, target.zip md5=9bf64ad7e214fbb8bc772d050f18b9b7, submission.md md5=8a863c2d8925b781040c8db436b8b94f)",
-    "dup_audit_gate": "PASS (exit 0)"
-  },
-  "audits": {
-    "gates_full": "PASS (18/18 gates, 0 FAIL, 2 WARN)",
-    "corelib": "CORE PASS level 5 (5/5 seeds 136001..136005, 0/2,197 Cartesian flips, 7/7 distinct wrong lattice calls, 0%/0%/0% one-fact shortcuts, reflex=10, rigorous=18, 2-lost=35)",
-    "voice_check": "PASS (0 FAIL, 0 WARN, 435 chars, 0/9 templating signals)",
-    "precut": "PASS (exit 0)",
-    "effort": "PASS (exit 0, careful=10.0, thorough=100.0)",
-    "tells": "PASS (exit 0)",
-    "figures": "PASS (exit 0)",
-    "stump": "PASS (exit 0)",
-    "steps": "PASS (exit 0)",
-    "containers": "PASS (0 FAIL, 0 WARN)",
-    "surface": "PASS (exit 0)",
-    "heart": "WARN (0 BLOCK)",
-    "checks": "PASS (90 assertions)",
-    "verify": "PASS (independent Z-bus + standalone recomputation exact)",
-    "rebuild": "PASS (byte-identical double rebuild)",
-    "cut": "PASS (exit 0)"
-  },
-  "md5": {
-    "prompt.txt": "5fe17efd39ec1a75db22e0bedf943cc6",
-    "target.zip": "9bf64ad7e214fbb8bc772d050f18b9b7",
-    "submission.md": "8a863c2d8925b781040c8db436b8b94f",
-    "golden.zip": "3b3c053a0872b562e886e252dada0cc5"
-  },
-  "holistic": [
-    {
-      "date": "2026-12-17",
-      "architecture": "v5",
-      "report": "runs/v5_holistic_check_v6.md",
-      "verdict": "passed",
-      "score": 5,
-      "run1": 0.35,
-      "run1_strict_missing_files": 0.1,
-      "run2": null,
-      "mean": 0.35,
-      "failed_checks": [],
-      "must_fix": [
-        "(non-blocking) Add Run 1's two call-changing wrong approaches (OLS with intertie derate as control; unconstrained delta_G2=1 factor model) plus its valid 0-96h AR(1) covariance NLS route to Alternative Answers / Paths",
-        "(non-blocking) Widen written Supplementary Questions High_Wind band to 111.4-120.5 CAD/MWh and Bank_C band to 38.48-41.45 MW to cover listed Quadratic 2SLS and unweighted 0-96h NLS"
-      ],
-      "routes": "submission-writeup (non-blocking); no prompt, pack, ask, or core redesign needed"
-    }
-  ],
   "runs": {
-    "single_response": true,
-    "files": [],
-    "scores": null,
+    "current": [],
     "void": [
       {
+        "run": "v2_run1",
+        "file": "ag_task13/runs/v2_run1.md",
         "architecture": "v2",
-        "files": [
-          "runs/run1.md",
-          "runs/triage.md",
-          "runs/holistic_check_v6.md"
-        ],
-        "date": "2026-12-13",
-        "reason": "v2 Response 1 scored 0.57 holistic / 60.0 triage (REDESIGN): Step 1 (L143) held cleanly while Steps 2-3 (R194/R195) collapsed; superseded by v3 redesign"
+        "score": 0.57,
+        "notes": "Step 1 (HMI anchoring) held 0/25; Step 2 (450 MW gap R194) and Step 3 (bimodal 1.80 bar R195) solved; superseded by v3-v7."
       },
       {
+        "run": "v3_run1",
+        "file": "ag_task13/runs/v3_run1.md",
         "architecture": "v3",
-        "files": [
-          "runs/v3_run1.md",
-          "runs/v3_triage.md",
-          "runs/v3_holistic_check_v6.md"
-        ],
-        "date": "2026-12-17",
-        "reason": "v3 passed Review 1 (Reward 36) then failed Review 2 on T100 vs T120 determinism under row-level S1 + direct log-link MWh S3; superseded by v4 root-cause rebuild"
+        "score": 0.36,
+        "notes": "Passed Review 1 (Reward 36), returned at Review 2 for noisy pilot PMU determinism; superseded by v4."
       },
       {
+        "run": "v4_run1",
+        "file": "ag_task13/runs/v4_run1.md",
         "architecture": "v4",
-        "files": [
-          "runs/v4_run1.md",
-          "runs/v4_triage.md",
-          "runs/v4_holistic_check_v6.md"
-        ],
-        "date": "2026-12-17",
-        "reason": "v4 passed platform automated gate (0.08 strict / 0.47 credited, OFF_CALL T075 vs T100, fixed Review 2 determinism with 0/896 flips), but platform audit disqualified Step 1 (Bank C PMU calibration) as hard-banned Strategy #36 and flagged Step 3 (shared-bus 3-bank curtailment) as solved by Response 1 (R257, 24/24 pts) and near Strategy #29; targeted rebuild to v5 keeping unbanned Step 2 (2SLS) + ETL and replacing Steps 1 and 3"
+        "score": 0.08,
+        "notes": "Stumped (0.08 strict / 0.47 credited), but Step 1 flagged as Strategy #36; superseded by v5."
       },
       {
+        "run": "v5_run1",
+        "file": "ag_task13/runs/v5_run1.md",
         "architecture": "v5",
-        "files": [
-          "runs/v5_run1.md",
-          "runs/v5_triage.md",
-          "runs/v5_holistic_check_v6.md"
-        ],
-        "date": "2026-12-18",
-        "reason": "Review 1 Duplicate Send-Back (2d026b3c): repeated Gen-2 policy-PDF + 3 disjoint simulated estimator-trick streams (SOBI/2SLS/Ljung) + tier-table substitution recipe; permanently retired and superseded by Architecture v6 full rebuild."
+        "score": 0.35,
+        "notes": "Passed Stumped (Reward 35), returned at Review 1 (Duplicate: failed, Gen-2 policy-PDF + 3-stream recipe); superseded by v6."
+      },
+      {
+        "run": "v6_run1",
+        "file": "ag_task13/runs/v6_run1.md",
+        "architecture": "v6",
+        "score": 1.0,
+        "notes": "Passed all 18 gates and UNIQUE/APPROVE/CLEAR, but Response 1 solved all three deterministic steps (R297 AMI calendarization, R298 DER forfeiture, R299 7-bus Newton-Raphson AC power flow) to 6 decimals in 30m; superseded by v7."
       }
-    ],
-    "v6_run1": {
-      "date": "2026-12-18",
-      "file": "ag_task13/runs/v6_run1.md",
-      "duration_min": 30,
-      "resources": 167,
-      "score": 100,
-      "route": "REDESIGN",
-      "note": "Cracked all 3 steps + all 4 calls to 6 decimal places (PCA +0.063976, DER 2.768689%, Wheeling $2.968266, UFE 2.200544%). Logged reflexes R297-R299 in precedents.json."
-    }
+    ]
   },
-  "notes": "v5 RUNS triaged -> SUBMIT (2026-12-17): Holistic Audit v6 passed (score 5, Run 1 0.35 substantive / 0.10 strict, 0 failed checks, 0/55 closed strategies); run-triage SUBMIT (35.0 projected / 35.0 counterfactual, OFF_CALL T125 vs T100, 2 of 3 unbanned hard steps missed). Logged R262 reflex for Step 1, emitted quote-asserted '## How is each model stumped?' block in submission.md (stump_block_check PASS 1,294 words, figures_check PASS 228/228). Ready for platform submission confirmation.",
-  "portal_id": "2d026b3c-65e4-403c-9a40-4bccaac5c1f0",
-  "portfolio_audit_exit": 0
+  "notes": "Stage 2 DRAWN committed for Architecture v7 Rev 2 (Red Electrica del Norte Chico S.A., Northern Chile, CLP, 100%-conserved 18-substation 30-circuit meshed network, single-unit 18.348 BCLP/yr 4-cause ranked_causes_bridge, 5/5 seeds CORE PASS L5, 0/1728 flips, cold duplicate-auditor design UNIQUE). Ready for Stage 3 build."
 }

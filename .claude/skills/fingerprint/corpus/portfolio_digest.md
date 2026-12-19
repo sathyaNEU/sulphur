@@ -17,11 +17,10 @@ Quick index of all portfolio builds. For complete end-to-end solving skeletons, 
 
 | Task | Status | Domain | Doc Frame | Actual Step Work | Est# | Combine | Deliv | Concepts |
 |---|---|---|---|---|---:|---|---|---|
-| ag_task1 v7 | READY | quantitative-finance | `contract_and_operational_memos` | `other_analytical+reconciliation_linkage+rule_definition_judgment` | 0 | `budget_allocation_or_schedule` | `tabular_plus_xlsx` | - |
+| ag_task1 v7 | RUNS | quantitative-finance | `contract_and_operational_memos` | `other_analytical+reconciliation_linkage+rule_definition_judgment` | 0 | `budget_allocation_or_schedule` | `tabular_plus_xlsx` | - |
 | ag_task10 v4 | APPROVED | actuarial-science-insuranc | `policy_pdf_only` | `reconciliation_linkage+reconciliation_linkage+reconciliation_linkage` | 0 | `ranked_shortlist_score` | `xlsx` | - |
 | ag_task11 v3 | READY | marketing-consumer-researc | `policy_pdf_plus_param_file` | `estimator_recovery+reconciliation_linkage+reconciliation_linkage` | 1 | `additive_channel_threshold` | `deck_pack` | - |
 | ag_task12 v9 | READY | banking-credit-financial-r | `operational_records_only` | `other_analytical+other_analytical+other_analytical` | 0 | `set_over_threshold` | `xlsx` | - |
-| ag_task13 v6 | RUNS | energy-systems-utilities | `contract_and_operational_memos` | `other_analytical+reconciliation_linkage+rule_definition_judgment` | 0 | `gate_band_go_hold_stop` | `tabular_plus_xlsx` | - |
 | ag_task14 v15 | RUNS | energy-systems-utilities | `operational_records_only` | `other_analytical+other_analytical+other_analytical` | 0 | `uncertainty_interval_certification` | `deck_pack` | - |
 | ag_task15 v5 | READY | product-analytics | `contract_and_operational_memos` | `other_analytical+reconciliation_linkage+rule_definition_judgment` | 0 | `multi_period_forecast` | `py+xlsx` | - |
 | ag_task2 v8 | APPROVED | survey-research-official-s | `operational_records_only` | `estimator_recovery+estimator_recovery+reconciliation_linkage` | 2 | `tier_or_dial_substitution` | `tabular_plus_xlsx` | blind_source_unmixing_or_deconvolution, twoway_fe_limited_mobility_akm |

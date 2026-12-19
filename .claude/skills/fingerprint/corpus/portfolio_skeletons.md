@@ -191,16 +191,6 @@ Covers EVERY Approved, Submitted, Returned, RUNS, and active READY build so NO r
   - **Step 2** (`declared=None`, `actual=other_analytical`): rt validated against an administrative register on the years both cover, each reporter's error measured there and carried to the y
   - **Step 3** (`declared=None`, `actual=other_analytical`): 026, every submitted version) and submission history, the human resources roster, the register's covered-recipient profiles, the c
 
-### ag_task13 v6 [RUNS] — `energy-systems-utilities` / `etl`
-- **Decision & Combine:** form=`go_hold_stop_on_figure` | combo=`multigate_banded_rule_profile` | actual_combine=`gate_band_go_hold_stop` | deliv=`wbmpa_h2_2027_filing_conformance.csv, wbmpa_h2_2027_conformance_etl.py, wbmpa_h2_2027_rate_audit.xlsx`
-- **Question:** Which FY2028 power-cost, DER, wheeling, and grid-loss actions should Wabash Basin Municipal Power Agency take based on H2 2027 customer loads, solar and demand-response impacts, and 69 kV network losses? Grid ops reruns 
-- **Abstract driver:** One integrated municipal utility energy-balance and rate true-up filing clears non-additive statutory ratios only when staggered billing routes are calendarized by rate-class AMI daily shapes, behind-the-meter DER accounts are reclassified for tariff grandfath
-- **Pack & Hygiene:** doc=`contract_and_operational_memos` | data=`production_mirror_coupled` | roles=`primary_record, governing_standard, notes_file_or_email, second_grain_source, panel_or_survey_sample, reference_register, event_timeline, unused_distractor` | layer1=MISO S7/S55/S105 settlement restatement vintages reconciled ; EST/EDT daylight-saving alignment and organic 2.3-3.2% SCADA; utility engineering distractors (wbmpa_pole_attachment_joint
-- **Skeleton lessons / moves / detection:** lessons=`staggered_billing_cycle_class_load_calendarization, tariff_grandfathering_forfeiture_and_edg_rider_inversion, ac_loop_flow_superposition_wheeling_loss_replay` | moves=`class_profile_billing_cycle_calendarization, forfeiture_classification_and_unbundled_edg_inversion, hourly_ac_newton_raphson_outage_loop_replay` | det=`record_time_against_event_time, document_defines_estimand, measurement_at_another_network_point`
-  - **Step 1** (`declared=reconciliation_or_entity_linkage`, `actual=reconciliation_linkage`): Independent step 1: H2 2027 boundary-cycle standard retail energy accrual by rate class
-  - **Step 2** (`declared=definition_or_measurement_judgment`, `actual=rule_definition_judgment`): Independent step 2: H2 2027 DER gross EDG exports, Legacy NEM credit-bank redemptions, and settlement liability
-  - **Step 3** (`declared=model_or_estimator_choice`, `actual=other_analytical`): Independent step 3: H2 2027 69 kV subtransmission AC losses and FERC incremental co-op wheeling loss cost
-
 ### ag_task14 v15 [RUNS] — `energy-systems-utilities` / `etl`
 - **Decision & Combine:** form=`act_if_interval_clears_line` | combo=`single_figure_and_uncertainty_bound` | actual_combine=`uncertainty_interval_certification` | deliv=`ni_winter2028_reliability_etl.py, ni_winter2028_reliability_brief.pptx, ni_winter2028_reliability_model.xlsx`
 - **Question:** Does the budgeted 600 MW peaking program keep New Zealand's North Island grid within the 0.10 days per year Winter 2028/29 loss-of-load expectation bound across its 90 percent uncertainty interval? Specify the minimum fi
@@ -220,6 +210,16 @@ Covers EVERY Approved, Submitted, Returned, RUNS, and active READY build so NO r
   - **Step 1** (`declared=None`, `actual=other_analytical`): task16: whether One Chart may link patient records automatically at Port Calder's April 2027 conversion, and under which rule
   - **Step 2** (`declared=None`, `actual=other_analytical`): e patient identity policy caps automatic false merges at one per 2,000
   - **Step 3** (`declared=None`, `actual=other_analytical`): the reviewer's own account of what the runs did (they reproduced
+
+### ag_task1 v7 [RUNS] — `quantitative-finance` / `forecasting`
+- **Decision & Combine:** form=`timing_or_schedule_choice` | combo=`multi_period_trajectory_or_timing` | actual_combine=`budget_allocation_or_schedule` | deliv=`fy2027_quarterly_net_return_forecast.csv, bennelong_fy2027_backtest_forecast.py, bennelong_fy2027_strategy_forecast.xlsx`
+- **Question:** What quarterly volatility-targeted net excess returns should Bennelong Systematic Equities project across FY2027 for its flagship ASX market-neutral mandate, and which quarters will clear the contractual performance-fee 
+- **Abstract driver:** Forecasting Bennelong ASX Market-Neutral Fund's four quarterly FY2027 volatility-targeted net excess returns against its contractual +195.0 bps/qtr performance-fee hurdle requires three genuinely distinct, pair-test-independent analytical disciplines on one co
+- **Pack & Hygiene:** doc=`contract_and_operational_memos` | data=`production_mirror_coupled` | roles=`decision_minute, primary_record, second_grain_source, schedule_or_plan, reference_register, exogenous_long_record, unused_distractor` | layer1=asx_cdi_home_currency_valuation_basis; asx_corporate_action_splits_and_takeovers; asx_public_holiday_calendar
+- **Skeleton lessons / moves / detection:** lessons=`unmetered_component, turnover_not_stock_driver, forward_window_structure_change` | moves=`weighted_balance_reconciliation, replay_event_by_event, compute_on_joint_path, variant_sweep_holds_call` | det=`control_total_gap, document_defines_estimand, layout_or_physics`
+  - **Step 1** (`declared=reconciliation_or_entity_linkage`, `actual=reconciliation_linkage`): Independent step 1: Reconciled 5-year 1.0x AUD capital-trading alpha and average daily deployed 1.0x equity capital
+  - **Step 2** (`declared=definition_or_measurement_judgment`, `actual=rule_definition_judgment`): Independent step 2: Contractual quarterly seasonal net dividend and franking-credit carry in AUD
+  - **Step 3** (`declared=attribution_or_causal_analysis`, `actual=other_analytical`): Independent step 3: Approved FY2027 target-portfolio quarterly 1.0x active strategy volatility
 
 ### ag_task12 v9 [READY] — `banking-credit-financial-risk` / `opportunity-sizing-decision`
 - **Decision & Combine:** form=`set_over_threshold` | combo=`None` | actual_combine=`set_over_threshold` | deliv=`Coralhaven_Nordbrandt_SME_Bid_FY2028.xlsx`
@@ -310,16 +310,6 @@ Covers EVERY Approved, Submitted, Returned, RUNS, and active READY build so NO r
   - **Step 1** (`declared=reconciliation_or_entity_linkage`, `actual=reconciliation_linkage`): Independent step 1: Canonical Human Seat and Identity Closure
   - **Step 2** (`declared=definition_or_measurement_judgment`, `actual=rule_definition_judgment`): Independent step 2: FY2027 Operational Prerequisite DAG and Change-Freeze Replay
   - **Step 3** (`declared=model_or_estimator_choice`, `actual=other_analytical`): Independent step 3: Collaboration-Graph Critical-Mass Contagion Diffusion
-
-### ag_task1 v7 [READY] — `quantitative-finance` / `forecasting`
-- **Decision & Combine:** form=`timing_or_schedule_choice` | combo=`multi_period_trajectory_or_timing` | actual_combine=`budget_allocation_or_schedule` | deliv=`fy2027_quarterly_net_return_forecast.csv, bennelong_fy2027_backtest_forecast.py, bennelong_fy2027_strategy_forecast.xlsx`
-- **Question:** What quarterly volatility-targeted net excess returns should Bennelong Systematic Equities project across FY2027 for its flagship ASX market-neutral mandate, and which quarters will clear the contractual performance-fee 
-- **Abstract driver:** Forecasting Bennelong ASX Market-Neutral Fund's four quarterly FY2027 volatility-targeted net excess returns against its contractual +195.0 bps/qtr performance-fee hurdle requires three genuinely distinct, pair-test-independent analytical disciplines on one co
-- **Pack & Hygiene:** doc=`contract_and_operational_memos` | data=`production_mirror_coupled` | roles=`decision_minute, primary_record, second_grain_source, schedule_or_plan, reference_register, exogenous_long_record, unused_distractor` | layer1=asx_cdi_home_currency_valuation_basis; asx_corporate_action_splits_and_takeovers; asx_public_holiday_calendar
-- **Skeleton lessons / moves / detection:** lessons=`unmetered_component, turnover_not_stock_driver, forward_window_structure_change` | moves=`weighted_balance_reconciliation, replay_event_by_event, compute_on_joint_path, variant_sweep_holds_call` | det=`control_total_gap, document_defines_estimand, layout_or_physics`
-  - **Step 1** (`declared=reconciliation_or_entity_linkage`, `actual=reconciliation_linkage`): Independent step 1: Reconciled 5-year 1.0x AUD capital-trading alpha and average daily deployed 1.0x equity capital
-  - **Step 2** (`declared=definition_or_measurement_judgment`, `actual=rule_definition_judgment`): Independent step 2: Contractual quarterly seasonal net dividend and franking-credit carry in AUD
-  - **Step 3** (`declared=attribution_or_causal_analysis`, `actual=other_analytical`): Independent step 3: Approved FY2027 target-portfolio quarterly 1.0x active strategy volatility
 
 ### dr_task1 v1 [READY] — `quantitative-finance` / `opportunity-sizing-decision`
 - **Decision & Combine:** form=`max_tier_clearing_floor` | combo=`constrained_allocation_or_schedule` | actual_combine=`tier_or_dial_substitution` | deliv=`alpine_capacity_analysis.xlsx, fy2027_mandate_sizing_deck.pptx`

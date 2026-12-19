@@ -1,60 +1,60 @@
 {
   "task": "ag_task13",
-  "architecture": 6,
-  "drawn": "2026-12-18",
+  "architecture": 7,
+  "drawn": "2026-12-19",
   "domain": "energy-systems-utilities",
-  "subdomain": "distribution-losses-energy-balance",
+  "subdomain": "grid-reliability-outage-analysis",
   "objective": "etl",
   "analysis_type": "etl",
-  "shape": "15",
-  "answer_shape": "bridge",
-  "weight": "measurement",
+  "shape": "12",
+  "answer_shape": "ranked-causes",
+  "weight": "attribution",
   "chain_signature": [
     "assembly-reconciliation",
     "missingness-measurement",
-    "framing",
+    "modeling",
     "decomposition-attribution",
     "validation",
     "synthesis"
   ],
   "gap": [
-    "time",
-    "rule"
+    "rule",
+    "time"
   ],
   "pattern": [
     "none"
   ],
   "generators": [
-    "G2",
-    "G19",
-    "G7"
+    "G4",
+    "G10",
+    "G14"
   ],
   "gate_g": "etl_conformance",
   "decision_type": "conformed_dataset",
   "answer_unit": "dataset",
-  "calibration_form": "gold_standard_subsample",
-  "context_artifact": "filed_standard",
-  "role_family": "policy_adviser",
-  "stakeholder_role": "Director of Regulatory Energy Accounting, Wabash Basin Municipal Power Agency",
-  "forum": "auditor",
-  "forcing_event": "period_close",
+  "calibration_form": "none",
+  "context_artifact": "operations_log",
+  "role_family": "operations_director",
+  "stakeholder_role": "Director of Grid Operations and Asset Reliability, Red Electrica del Norte Chico S.A.",
+  "forum": "operations_desk",
+  "forcing_event": "cutover_or_migration",
   "org_family": "utility_or_infrastructure",
   "opening_move": "question-first",
-  "question_form": "which",
+  "question_form": "how-much",
   "scoring_unit": "per certified output",
   "stump_class": "analytical",
   "stump_strategy": "other",
   "layer2_family": "field_method",
-  "layer2_pattern": "own:energy-balance-conformance-triple",
+  "layer2_pattern": "own:corridor-maxflow-sarar-calorimetric-bridge",
   "deliverables": [
-    "wbmpa_h2_2027_filing_conformance.csv",
-    "wbmpa_h2_2027_conformance_etl.py",
-    "wbmpa_h2_2027_rate_audit.xlsx"
+    "renc_fy2027_corridor_etl.py",
+    "renc_fy2027_corridor.sqlite",
+    "renc_fy2028_remediation_ranking.md"
   ],
   "shell": {
-    "question form": "which",
-    "second-sentence opener": "grid",
-    "deliverable set": "csv+py+xlsx"
+    "question form": "how-much",
+    "second-sentence opener": "operations",
+    "deliverable set": "py"
   },
   "lineage_shells": [
     {
@@ -66,6 +66,11 @@
       "question form": "which",
       "second-sentence opener": "commercial",
       "deliverable set": "json+py+xlsx"
+    },
+    {
+      "question form": "which",
+      "second-sentence opener": "grid",
+      "deliverable set": "csv+py+xlsx"
     }
   ],
   "lineage": [
@@ -200,85 +205,129 @@
         "endogenous_supply_instrument",
         "closed_loop_controller_gain_switching"
       ]
+    },
+    {
+      "architecture": 6,
+      "fate": "tested 2026-12-18 on platform Response 1 (30m, 167 resources, ag_task13/runs/v6_run1.md): passed all 18 mechanical gates and UNIQUE/APPROVE/CLEAR, but frontier model scored 100/100 cracking deterministic AMI calendarization (R297), DER grandfathering forfeiture state machine + rider subtraction (R298), and 7-bus polar Newton-Raphson AC power flow on published impedances (R299) to 6 decimal places; retired and rebuilt from scratch as v7 with genuine unobserved empirical/physical stumps.",
+      "driver": "One integrated municipal utility energy-balance and rate true-up filing clears non-additive statutory ratios only when staggered billing routes are calendarized by rate-class AMI daily shapes, behind-the-meter DER accounts are reclassified for tariff grandfathering forfeiture with unbundled wholesale export inversion and credit-bank rollovers, and asymmetric 69 kV subtransmission losses are solved via hourly AC power flow across signed co-flow/counter-flow wheeling and autumn outages.",
+      "skeleton": {
+        "decision_form": "go_hold_stop_on_figure",
+        "combination_structure": "multigate_banded_rule_profile",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "step_kinds": [
+          "reconciliation_or_entity_linkage",
+          "definition_or_measurement_judgment",
+          "model_or_estimator_choice"
+        ],
+        "lessons": [
+          "staggered_billing_cycle_class_load_calendarization",
+          "tariff_grandfathering_forfeiture_and_edg_rider_inversion",
+          "ac_loop_flow_superposition_wheeling_loss_replay"
+        ],
+        "mechanisms": [
+          "rate_class_ami_daily_profile_calendarization_of_67_staggered_cis_routes",
+          "iurc_cause_46182_forfeiture_and_dr_unbundled_edg_credit_inversion_on_318_ders",
+          "seven_bus_asymmetric_69kv_ac_power_flow_incremental_wheeling_outage_model"
+        ],
+        "moves": [
+          "class_profile_billing_cycle_calendarization",
+          "forfeiture_classification_and_unbundled_edg_inversion",
+          "hourly_ac_newton_raphson_outage_loop_replay"
+        ],
+        "file_roles": [
+          "primary_record",
+          "governing_standard",
+          "notes_file_or_email",
+          "second_grain_source",
+          "panel_or_survey_sample",
+          "reference_register",
+          "event_timeline",
+          "unused_distractor"
+        ],
+        "detection": [
+          "record_time_against_event_time",
+          "document_defines_estimand",
+          "measurement_at_another_network_point"
+        ]
+      }
     }
   ],
-  "niche": "Single integrated Indiana municipal electric power agency semi-annual distribution energy-balance, power-cost tracker, DER tariff settlement, and FERC wheeling-loss conformance filing",
-  "driver": "One integrated municipal utility energy-balance and rate true-up filing clears non-additive statutory ratios only when staggered billing routes are calendarized by rate-class AMI daily shapes, behind-the-meter DER accounts are reclassified for tariff grandfathering forfeiture with unbundled wholesale export inversion and credit-bank rollovers, and asymmetric 69 kV subtransmission losses are solved via hourly AC power flow across signed co-flow/counter-flow wheeling and autumn outages.",
-  "driver_concrete": "WBMPA conforms H2 2027 wholesale supply, 67 staggered CIS retail routes, 318 DER tariff accounts, and one asymmetric 7-bus, 9-branch 69 kV regional loop (Lafayette North through Meadow Lake) to certify four heterogeneous statutory filing determinations: PCA_Tracker_Rate (+$0.06/MWh inside [-$1.00, +$1.00]), DER_Cost_Shift_Ratio (2.77% >= 2.25%), Coop_Wheeling_Loss_Surcharge ($2.97/MWh >= $2.35/MWh), and Agency_Native_UFE_Rate (2.19% inside [1.00%, 3.00%]).",
-  "analyst_test": "A careful analyst who resolves MISO S105 restatements and EST clocks, prorates 67 staggered CIS routes uniformly by calendar days, classifies 318 DER accounts by original pre-2022 interconnection date while dividing bundled rider credits by flat average LMP, and adds separate base-plus-wheeling 69 kV losses misclassifies DER Cost-Shift (0.73% vs 2.77%), Co-op Wheeling Surcharge ($0.81 vs $2.97), and Native UFE (8.06% vs 2.19%), earning 10/100 (and 18/100 under the rigorous standard route).",
-  "domain_test": "Every step turns on real North American electric utility engineering and state commission rate-case accounting: rate-class AMI load-shape calendarization of staggered CIS cycles across winter heating vs industrial retooling transitions, Indiana SEA 309 / IURC EDG instantaneous hourly export vs Legacy NEM grandfathering forfeiture, and 7-bus 69 kV AC Newton-Raphson co-flow/counter-flow wheeling power flow across autumn line outages; swapping utility nouns breaks every physical equation and tariff ratio.",
-  "answer": "Certify Routine Rollover / Hold on PCA_Tracker_Rate (+$0.06/MWh), Trigger IURC DER Re-Pricing on DER_Cost_Shift_Ratio (2.77%), Invoke FERC Incremental-Loss Addendum on Coop_Wheeling_Loss_Surcharge ($2.97/MWh), and report Conformed / No Audit on Agency_Native_UFE_Rate (2.19%).",
-  "answer_source": "ag_task13/submission.md",
+  "niche": "Northern Chile 18-substation 30-circuit meshed 220/110 kV regional transmission utility FY2027 undelivered-energy and transformer-loss root-cause reconciliation bridge and FY2028 remediation priority ranking",
+  "driver": "Closing a Northern Chile 220/110 kV regional transmission utility's FY2027 corridor undelivered-energy and transformer-loss reconciliation bridge (BCLP/yr) across four mutually exclusive physical causes and certifying their exact FY2028 remediation priority order require reconciling hourly outage-induced curtailment via intact-minus-outage s-t max-flow/min-cut evacuation capacity across the 18-substation 30-circuit meshed network with local load absorption, separating electrical-admittance cascade spillover from shared coastal-desert weather shocks on the unbalanced commissioning panel via joint SARAR(1,1) modeling, and attributing hidden high-order autotransformer harmonic eddy-current losses via 0-parameter first-law staged ONAN/ONAF1/ONAF2 oil calorimetry.",
+  "driver_concrete": "RENC reconciles its unified FY2027 18-substation 30-circuit Northern Chile archive (1,829 unbalanced substation-week rows, 8,526 valid hourly corridor rows, 51,056 clean collector-bank hours, CLP) into one single-unit 18.173 BCLP/yr root-cause bridge ranking all four MECE causes with zero arbitrary threshold bands: #1 Cascade_Admittance_BCLP (6.145 BCLP/yr) > #2 Harmonic_Eddy_BCLP (4.728 BCLP/yr) > #3 Local_Weather_BCLP (4.294 BCLP/yr) > #4 Outage_MinCut_BCLP (3.007 BCLP/yr).",
+  "analyst_test": "A rigorous analyst who cleans RTU blocks and attributes outage curtailment via deduplicated direct 220 kV collector-line flags (10.27 BCLP/yr vs 3.01 BCLP/yr), fits two-way FE spatial-error panel models with Conley SEs counting EMS 1-hop cascade flags (15.79% vs 58.87%), and regresses Class-0.2 HV-LV revenue meters on all individual harmonic currents (0.21 BCLP/yr vs 4.73 BCLP/yr) inverts the remediation ranking completely (Outage #1, Weather #2, Cascade #3, Harmonic #4) and earns 10/100.",
+  "domain_test": "Every independent step rests on high-voltage electric transmission engineering: meshed 220/110 kV N-1/N-2 s-t max-flow evacuation capacity with local substation load absorption, electrical-admittance topology cascade propagation vs coastal Camanchaca fog fronts, and IEC 60076-7 staged ONAN/ONAF1/ONAF2 top-oil calorimetry for IEEE C57.110 h^2 harmonic eddy heating; swapping power-grid nouns breaks every conservation law and network topology.",
+  "answer": "Exact FY2028 remediation priority ranking closing 18.173 BCLP/yr of FY2027 corridor losses: #1 Cascade_Admittance_BCLP (6.145 BCLP/yr) > #2 Harmonic_Eddy_BCLP (4.728 BCLP/yr) > #3 Local_Weather_BCLP (4.294 BCLP/yr) > #4 Outage_MinCut_BCLP (3.007 BCLP/yr).",
+  "answer_source": "ag_task13/DESIGN_NOTE.md",
   "spine": {
-    "entity": "billing_route_cycle_and_subtransmission_bus_hour",
-    "grain": "rate_class_route_cycle_and_7bus_hourly_scada",
-    "file": "cis_standard_billing_2026_2028.csv",
-    "rows": 22744,
-    "source": "process_mirror: unified single-agency Indiana municipal electric utility operational database calibrated to MISO Zone 6 LMP, IEEE 69 kV ACSR impedances, and Indiana SEA 309 EDG/NEM tariffs"
+    "entity": "substation_circuit_and_collector_bank",
+    "grain": "hourly_18bus_30circuit_corridor_flows_and_unbalanced_weekly_panel",
+    "file": "renc_corridor_hourly_dispatch_2027.csv",
+    "rows": 8526,
+    "source": "process_mirror: unified physically conserved 24-month 18-substation 30-circuit Northern Chile SEN Norte Chico 220/110 kV regional transmission archive with mid-2026 substation commissioning (DOMEYKO_110 wk 14, TONGOY_110 wk 23), contiguous multi-hour RTU dropout blocks, Chilean SEN nodal LMP (CLP/MWh), and IEC 60076-7 / IEEE C57.110 autotransformer thermal ratings"
   },
   "layer1": [
-    "MISO S7/S55/S105 settlement restatement vintages reconciled to canonical S105 wholesale statements",
-    "EST/EDT daylight-saving alignment and organic 2.3-3.2% SCADA/AMI telemetry dropout handling across 19-month extracts",
-    "utility engineering distractors (wbmpa_pole_attachment_joint_use_2027.tsv, miso_zone6_ancillary_regulation_clearing_2027.json, wbmpa_substation_oil_dga_lab_tests_2027.xlsx) excluded by scope"
+    "CLT (UTC-4) standard operational clock alignment and contiguous 4-to-22-hour RTU/fiber telemetry dropout reconciliation across hourly dispatch and collector-bank SCADA extracts",
+    "mid-2026 substation commissioning lifecycle (DOMEYKO_110 week 14, TONGOY_110 week 23) and 2026 SCADA gateway audit gap handling across legacy EMS bay/circuit aliases",
+    "transmission utility distractors (renc_tower_right_of_way_easements_2027.tsv, renc_substation_battery_dc_charger_checks_2027.json, renc_helicopter_patrol_bird_diverter_log_2027.xlsx) excluded by scope"
   ],
   "world": {
-    "organisation": "Wabash Basin Municipal Power Agency (WBMPA)",
-    "geography": "Central and Northern Indiana, USA (MISO Zone 6)",
-    "currency": "USD",
-    "period": "H2 2027 (2027-07-01 to 2027-12-31 EST) inside 19-month operational archive (2026-07-01 to 2028-01-31 EST)",
+    "organisation": "Red Electrica del Norte Chico S.A. (RENC)",
+    "geography": "Atacama and Coquimbo Regions, Northern Chile (SEN Norte Chico 220/110 kV Corridor)",
+    "currency": "CLP",
+    "period": "FY2027 (52 operational weeks inside 104-week 2026-2027 CLT archive)",
     "people": [
-      "Curtis Halvorsen",
-      "Diane Whitaker",
-      "Gerald Paddock",
-      "Valerie Ostrowski",
-      "Marilyn Novak",
-      "Wayne Taggart"
+      "Rodrigo Fuentes",
+      "Camila Araya",
+      "Patricio Sepulveda",
+      "Daniela Contreras",
+      "Gonzalo Valdivia",
+      "Veronica Espinoza"
     ]
   },
   "skeleton": {
-    "decision_form": "go_hold_stop_on_figure",
-    "combination_structure": "multigate_banded_rule_profile",
+    "decision_form": "ranked_causes_bridge",
+    "combination_structure": "root_cause_reconciled_bridge",
     "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
     "step_kinds": [
       "reconciliation_or_entity_linkage",
-      "definition_or_measurement_judgment",
-      "model_or_estimator_choice"
+      "model_or_estimator_choice",
+      "attribution_or_causal_analysis"
     ],
     "lessons": [
-      "staggered_billing_cycle_class_load_calendarization",
-      "tariff_grandfathering_forfeiture_and_edg_rider_inversion",
-      "ac_loop_flow_superposition_wheeling_loss_replay"
+      "dynamic_maxflow_mincut_outage_curtailment_linkage",
+      "spatial_lag_vs_spatial_error_confounding",
+      "calorimetric_harmonic_eddy_loss_attribution"
     ],
     "mechanisms": [
-      "rate_class_ami_daily_profile_calendarization_of_67_staggered_cis_routes",
-      "iurc_cause_46182_forfeiture_and_dr_unbundled_edg_credit_inversion_on_318_ders",
-      "seven_bus_asymmetric_69kv_ac_power_flow_incremental_wheeling_outage_model"
+      "hourly_18bus_30circuit_meshed_maxflow_mincut_outage_curtailment_reconciliation",
+      "electrical_admittance_cascade_vs_coastal_microclimate_weather_separation",
+      "autotransformer_onan_onaf_calorimetric_kfactor_eddy_loss_attribution"
     ],
     "moves": [
-      "class_profile_billing_cycle_calendarization",
-      "forfeiture_classification_and_unbundled_edg_inversion",
-      "hourly_ac_newton_raphson_outage_loop_replay"
+      "hourly_meshed_network_maxflow_mincut_outage_reconciliation",
+      "joint_sarar_sac_mle_or_gs2sls",
+      "transformer_oil_calorimetric_cooling_stage_harmonic_eddy_closure"
     ],
     "file_roles": [
       "primary_record",
       "governing_standard",
-      "notes_file_or_email",
       "second_grain_source",
-      "panel_or_survey_sample",
       "reference_register",
       "event_timeline",
+      "notes_file_or_email",
       "unused_distractor"
     ],
     "detection": [
-      "record_time_against_event_time",
-      "document_defines_estimand",
+      "conservation_residual_sign",
+      "units_move_together",
       "measurement_at_another_network_point"
     ]
   },
   "decisive_rule_filed": false,
   "official_decoy": false,
   "validated_decoy": false,
-  "notes": "Single integrated asymmetric 7-bus Indiana municipal power agency (zero coded-unit grid, zero additive MWh channel sums): Step 1 reconciliation_or_entity_linkage (MWh retail calendarization), Step 2 definition_or_measurement_judgment (USD/MWh Cause 46182 DER accounting), Step 3 model_or_estimator_choice (honestly declared ONLY modeling step: 7-bus 69 kV AC Newton-Raphson wheeling loss model) combined non-additively into four heterogeneous statutory filing determinations.",
-  "stump": "Reflex route files PCA +$0.88/MWh (Rollover), DER Cost-Shift 0.73% (Standard Recovery vs Re-Pricing), Co-op Wheeling Surcharge $0.81/MWh (Base Schedule vs FERC Reopener), and Agency Native UFE 8.06% (Mandatory Audit vs Conformed), misclassifying three of four statutory determinations and earning 10/100 on the v6 rubric.",
-  "registered": "2026-12-18T16:55:01Z"
+  "notes": "Unified conserved 18-substation 30-circuit Northern Chile 220/110 kV transmission utility (0-parameter s-t Max-Flow/Min-Cut Step 1, sole parametric SARAR(1,1) Step 2 on real conserved covariates & unbalanced 1,829-row commissioning panel, 0-parameter conserved-flow calorimetric Step 3, single-unit BCLP/yr 4-cause ranked_causes_bridge with zero arbitrary threshold bands).",
+  "stump": "Reflex and rigorous standard routes both earn 10/100 on the v6 rubric, inverting the 4-cause FY2028 remediation priority order (Outage 9.94-10.27 vs 3.01 BCLP, Cascade share 14.62-15.79% vs 58.87%, Harmonic 0.20-0.21 vs 4.73 BCLP), while all three coded one-fact shortcuts flip the ranking and keep 0% of their own step.",
+  "registered": "2026-12-19T14:59:44Z"
 }

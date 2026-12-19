@@ -1,1815 +1,1856 @@
 #!/usr/bin/env python3
-"""ag_task13/generator/core.py -- Architecture v6 core proof for Wabash Basin Municipal Power Agency (WBMPA).
+"""ag_task13 (Architecture v7 Rev 2) core proof: Red Electrica del Norte Chico S.A. (RENC),
+Atacama-Coquimbo 220/110 kV Regional Transmission Corridor (Northern Chile, CLP, FY2027).
 
-ONE single integrated, asymmetric Central Indiana regional municipal electric utility & 69 kV subtransmission
-operator (Lafayette-West / Tippecanoe-Carroll-Clinton territory, MISO Zone 6, USD, as-of 2028-02-04) over a
-19-month unified operational history (2026-07-01 through 2028-01-31 EST; H2 2027 statutory audit window
-2027-07-01 through 2027-12-31 EST = 184 days / 4,416 hours).
+ONE unified, physically conserved 18-substation, 30-circuit 220/110 kV operational universe
+(24 months: 2026-01-01 to 2027-12-31 CLT, organic mid-2026 commissioning lifecycle for
+DOMEYKO_110 at wk 14 and TONGOY_110 at wk 23, contiguous multi-hour RTU outage blocks,
+zero N(0,1) synthetic indices, zero hardcoded falsification scalars) closing ONE shared
+FY2027 Corridor Undelivered-Energy & Transformer Loss Bridge (BCLP/yr) across 4 MECE causes
+and certifying their exact FY2028 remediation priority ranking (#1 > #2 > #3 > #4):
+  #1 Cascade_Admittance_BCLP   (Step 2: SARAR(1,1) electrical-admittance spillover -- SOLE model)
+  #2 Harmonic_Eddy_BCLP        (Step 3: 0-parameter first-law staged oil calorimetry)
+  #3 Local_Weather_BCLP        (Step 2 residual: local coastal-desert microclimate congestion)
+  #4 Outage_MinCut_BCLP        (Step 1: 0-parameter hourly s-t Max-Flow / Min-Cut outage linkage)
 
-Three genuinely distinct, independent ALL-HARD steps (Level 5, 25/25/25 + 15 REC + 10 IF) in different units/roles
-combining non-additively (ratio composition) into four heterogeneous IURC Cause 46182 / FERC statutory filing
-determinations for ONE utility (ZERO coded-unit grids, ZERO parallel additive MWh channels):
-
-  Step 1 (reconciliation_or_entity_linkage, S1, axis=when, MWh retail billing basis):
-    Rate-class AMI daily load-profile calendarization reconciling 67 asymmetric staggered CIS retail billing routes
-    (60-day bi-monthly residential/municipal, 45-day commercial, 36-day industrial) across the late-Dec 2027 Polar
-    Vortex + manufacturing retooling shutdown boundary (beating as-billed, uniform day-count proration, and
-    utility-pooled daily weighting).
-
-  Step 2 (definition_or_measurement_judgment, S2, axis=what, USD & MWh DER tariff settlement):
-    IURC Cause 46182 (Indiana SEA 309) tariff accounting across WBMPA's single 318-account DER fleet (41 telemetry
-    sites): evaluating grandfathering forfeiture (>10% inverter expansion, exporting storage, or account-holder
-    transfer -> Instantaneous EDG), excluding dedicated-meter PURPA QF Buy-All/Sell-All sites, unbundling non-export
-    Interruptible DR and Power-Factor financial credits from bundled CIS rider credits, inverting statutory
-    1.25 * monthly MISO CPNode LMP for gross hourly EDG exports, and reconciling Legacy NEM rollover credit banks.
-
-  Step 3 (model_or_estimator_choice -- ONLY modeling step, honestly declared -- S3, axis=unit, MWh & USD AC physics):
-    Hourly 7-bus, 9-branch asymmetric 69 kV AC Newton-Raphson power flow over WBMPA's single regional subtransmission
-    loop (Lafayette North, Wea Creek, Delphi, Frankfort, Wildcat Creek, Rossville, Meadow Lake) across co-flow
-    Wildcat Creek Co-op wheeling, counter-flow Meadow Lake wind wheeling, reactive power Q, bus voltage sag, and
-    two realistic autumn maintenance outages (8-week Lafayette-Wea reconductoring + 3-week Delphi-Wildcat insulator
-    replacement), yielding total 69 kV physical losses and hourly-LMP-priced FERC Order 888 incremental co-op
-    wheeling loss cost recovery.
-
-Four heterogeneous non-additive statutory determinations (members):
-  1. PCA_Tracker_Rate ($/MWh vs [-$1.00, +$1.00]/MWh symmetric IURC FAC Deadband)
-  2. DER_Cost_Shift_Ratio (% of Calendarized Retail Revenue vs 2.25% IURC SEA 309 Re-Pricing Cap)
-  3. Coop_Wheeling_Loss_Surcharge ($/MWh wheeled vs $2.35/MWh FERC Incremental-Loss Reopener Trigger)
-  4. Agency_Native_UFE_Rate (% of Net Native Wholesale Supply vs [1.00%, 3.00%] IURC Distribution Audit Deadband)
+Represented in corelib via the exact 3 pairwise rank margins (lines: [0.0], zero arbitrary bands):
+  Margin_1v2_Casc_vs_Harm   = Cascade_Admittance_BCLP - Harmonic_Eddy_BCLP   (> 0, opened by S2)
+  Margin_2v3_Harm_vs_Weath  = Harmonic_Eddy_BCLP      - Local_Weather_BCLP   (> 0, opened by S3)
+  Margin_3v4_Weath_vs_Outage = Local_Weather_BCLP     - Outage_MinCut_BCLP   (> 0, opened by S1)
 
 Run:
-    python3 ag_task13/generator/core.py
-    python3 ag_task13/generator/core.py --seeds
+    python3 ag_task13/generator/core.py            # primary seed 137001 + corelib check
+    python3 ag_task13/generator/core.py --seeds    # 5-seed stability & 12x12x12 Cartesian audit
 """
+import argparse
+import collections
 import itertools
+import json
 import math
 import os
 import sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-STUMPING = os.path.abspath(os.path.join(HERE, "..", "..", ".claude", "skills", "stumping"))
-if STUMPING not in sys.path:
-    sys.path.insert(0, STUMPING)
+REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, os.path.join(REPO, ".claude", "skills", "stumping"))
 import corelib  # noqa: E402
 
-DEFAULT_SEED = 136001
-CLASSES = ("Res_ElecHeat", "Res_GasHeat", "Comm_General", "Ind_ThreeShift", "Muni_Ag_Water")
-# Retail energy tariff rates ($/MWh) by rate class (used for calendarized retail revenue & NEM retail cross-subsidy)
-CLASS_RETAIL_RATE = {
-    "Res_ElecHeat": 124.50,
-    "Res_GasHeat": 128.00,
-    "Comm_General": 114.20,
-    "Ind_ThreeShift": 82.60,
-    "Muni_Ag_Water": 96.40,
-}
+PRIMARY_SEED = 137001
+STABILITY_SEEDS = [137001, 137002, 137003, 137004, 137005]
 
-# Calendar layout: 2026-07-01 through 2028-01-31 (580 days = 13,920 hours; organic non-round span)
-N_DAYS = 580
-N_HOURS = N_DAYS * 24
-H2_2027_D0, H2_2027_D1 = 365, 549        # 2027-07-01 .. 2027-12-31 (184 days)
-H2_2027_H0, H2_2027_H1 = H2_2027_D0 * 24, H2_2027_D1 * 24
-N_H2_DAYS = H2_2027_D1 - H2_2027_D0      # 184 days
-N_H2_HOURS = N_H2_DAYS * 24              # 4,416 hours
+# 18 Northern Chile SEN Norte Chico substations (0..5: 220 kV bulk trunk; 6..17: 110 kV collector/load)
+# (id, kv, lat, lon, climate_zone, commission_week_2026)
+SUBSTATIONS = [
+    ("CARDONES_220", 220, -27.43, -70.30, "inland_desert", 0),
+    ("MAITENCILLO_220", 220, -28.54, -70.85, "inland_desert", 0),
+    ("PUNTA_COLORADA_220", 220, -29.36, -71.02, "coastal_fog", 0),
+    ("PAN_DE_AZUCAR_220", 220, -30.08, -71.24, "coastal_fog", 0),
+    ("OVALLE_220", 220, -30.60, -71.20, "valley", 0),
+    ("ILLAPEL_220", 220, -31.63, -71.17, "valley", 0),
+    ("VALLENAR_110", 110, -28.58, -70.76, "inland_desert", 0),
+    ("HUASCO_110", 110, -28.47, -71.22, "coastal_fog", 0),
+    ("FREIRINA_110", 110, -28.51, -71.08, "coastal_fog", 0),
+    ("DOMEYKO_110", 110, -28.96, -70.89, "inland_desert", 14),
+    ("LA_SERENA_110", 110, -29.90, -71.25, "coastal_fog", 0),
+    ("COQUIMBO_110", 110, -29.96, -71.34, "coastal_fog", 0),
+    ("ANDACOLLO_110", 110, -30.23, -71.08, "valley", 0),
+    ("VICUNA_110", 110, -30.03, -70.71, "inland_desert", 0),
+    ("TONGOY_110", 110, -30.26, -71.49, "coastal_fog", 23),
+    ("COMBARBALA_110", 110, -31.18, -71.00, "valley", 0),
+    ("SALAMANCA_110", 110, -31.78, -70.97, "valley", 0),
+    ("LOS_VILOS_110", 110, -31.91, -71.51, "coastal_fog", 0),
+]
 
-H2_MONTH_DAYS = (31, 31, 30, 31, 30, 31)
-H2_MONTH_NAMES = ("2027-07", "2027-08", "2027-09", "2027-10", "2027-11", "2027-12")
-H2_MONTH_BOUNDS = []
-_acc = 0
-for _d in H2_MONTH_DAYS:
-    H2_MONTH_BOUNDS.append((_acc, _acc + _d))
-    _acc += _d
-
-# Single asymmetric 7-bus, 9-branch 69 kV WBMPA regional subtransmission network
-# Bus 0: Lafayette North 138/69 kV MISO Bulk Tie (Slack = 1.025 pu)
-# Bus 1: Wea Creek 69/12.47 kV Switching Station
-# Bus 2: Delphi Industrial Park 69/12.47 kV Substation
-# Bus 3: Frankfort East 69/12.47 kV Substation
-# Bus 4: Wildcat Creek 69 kV Switching & Co-op Tie Bus (Co-op co-flow wheeling exit!)
-# Bus 5: Rossville Grain & Ag 69/12.47 kV Substation
-# Bus 6: Meadow Lake Wind-Tie 69 kV Bus (Independent wind counter-flow injection!)
-BUS_NAMES = (
-    "Lafayette_North_138_69",
-    "Wea_Creek_69",
-    "Delphi_Industrial_69",
-    "Frankfort_East_69",
-    "Wildcat_Creek_CoopTie_69",
-    "Rossville_Ag_69",
-    "Meadow_Lake_WindTie_69",
-)
-N_BUS = len(BUS_NAMES)
-V_BASE_KV = 69.0
-S_BASE_MVA = 100.0
-Z_BASE_OHM = (V_BASE_KV ** 2) / S_BASE_MVA  # 47.61 ohm
-
-# 9 asymmetric 69 kV overhead ACSR branches: (from_bus, to_bus, r_ohm, x_ohm, conductor_spec, miles)
-# Real Indiana 69 kV overhead ACSR specs (Twin-795 kcmil Drake, Twin-477 kcmil Hawk, 477 kcmil Hawk; 3.8 to 7.4 mi)
-NETWORK_BRANCHES = (
-    (0, 1, 0.52, 1.18, "Twin-795_ACSR_Drake", 5.6),  # Branch 0: Primary Lafayette-Wea trunk (8-wk reconductoring outage!)
-    (0, 2, 0.62, 1.38, "Twin-795_ACSR_Drake", 6.6),  # Branch 1: Lafayette-Delphi trunk (SCADA tie monitor #1!)
-    (0, 3, 0.88, 1.88, "Twin-477_ACSR_Hawk", 5.4),   # Branch 2: Lafayette-Frankfort line
-    (1, 2, 0.62, 1.36, "Twin-477_ACSR_Hawk", 3.8),   # Branch 3: Wea-Delphi cross-tie
-    (1, 4, 0.78, 1.62, "Twin-477_ACSR_Hawk", 4.6),   # Branch 4: Wea-Wildcat corridor (SCADA tie monitor #2!)
-    (2, 4, 0.74, 1.54, "Twin-477_ACSR_Hawk", 5.4),   # Branch 5: Delphi-Wildcat trunk (3-wk insulator outage!)
-    (2, 5, 1.12, 2.28, "336.4_ACSR_Linnet", 4.9),    # Branch 6: Delphi-Rossville lateral
-    (3, 5, 0.98, 2.02, "336.4_ACSR_Linnet", 4.3),    # Branch 7: Frankfort-Rossville loop close
-    (4, 6, 1.06, 2.18, "336.4_ACSR_Linnet", 4.8),    # Branch 8: Wildcat-Meadow Lake wind tie
-)
-N_BRANCH = len(NETWORK_BRANCHES)
-MONITORED_BRANCHES = (1, 4)  # 2 of 9 branches carry SCADA thermal-alarm P/Q/V monitors (never total losses!)
-
-# Two realistic, non-overlapping autumn 69 kV maintenance outages (NOT 5 cloned simultaneous outages!)
-OUTAGE_EVENTS = (
-    # (branch_idx, start_day_abs, end_day_abs_excl, description)
-    (0, 440, 496, "Lafayette_North-Wea_Creek 8-week reconductoring (2027-09-14 to 2027-11-08)"),
-    (5, 502, 523, "Delphi-Wildcat_Creek 3-week insulator replacement (2027-11-15 to 2027-12-05)"),
-)
-
-# Exact DER & billing roster constants (100% consistent across core.py and DESIGN_NOTE.md!)
-N_DER_ACCOUNTS = 318
-N_DER_TELEMETRY_SITES = 41   # indices where k % 8 == 0 -> 40, plus index 317 -> 41 exact sites (~12.9%)
-N_BILLING_ROUTES = 67        # asymmetric territorial route roster: 19+14+13+13+8 = 67 routes!
-ROUTE_COUNTS = {
-    "Res_ElecHeat": (19, 60),
-    "Res_GasHeat": (14, 60),
-    "Comm_General": (13, 45),
-    "Ind_ThreeShift": (13, 36),
-    "Muni_Ag_Water": (8, 60),
-}
-
-# Four heterogeneous statutory filing triggers (pinned in iurc_cause_46182_filing_order.pdf)
-MEMBER_LINES = {
-    "PCA_Tracker_Rate": [-1.00, 1.00],      # $/MWh symmetric 1-mill/kWh IURC FAC deadband (Refund / Rollover / Surcharge)
-    "DER_Cost_Shift_Ratio": [2.25],         # % of retail energy revenue vs IURC SEA 309 Re-Pricing Cap
-    "Coop_Wheeling_Loss_Surcharge": [2.35], # $/MWh wheeled vs FERC Incremental-Loss Surcharge Reopener
-    "Agency_Native_UFE_Rate": [1.00, 3.00], # % of net native supply (Metering Review / Conformed / Mandatory Audit)
-}
-EMBEDDED_BASE_PCA_RATE = 53.65  # $/MWh embedded power cost in base retail rates (pinned in IURC Cause 46182)
-CERTIFIED_12KV_LOSS_PCT = 3.42  # % certified 12.47 kV distribution feeder technical loss share
-TRUE_AGENCY_UFE_PCT = 2.18      # % true H2 2027 agency native UFE (dead center of [1.00%, 3.00%]!)
+# 30 meshed 220/110 kV circuits: (cid, u, v, kv, cap_mw, admittance_pu, is_backbone_220)
+# Parallel double-circuit 220 kV spine + meshed 110 kV bypass links provide genuine N-1 redundancy
+# while overlapping N-2 events pinch multi-path s-t min-cut evacuation capacity.
+CIRCUITS = [
+    ("L220_CAR_MAI_A", 0, 1, 220, 108.0, 1.40, True),
+    ("L220_CAR_MAI_B", 0, 1, 220, 108.0, 1.35, True),
+    ("L220_MAI_PCO_A", 1, 2, 220, 116.0, 1.30, True),
+    ("L220_MAI_PCO_B", 1, 2, 220, 116.0, 1.28, True),
+    ("L220_PCO_PDA_A", 2, 3, 220, 126.0, 1.45, True),
+    ("L220_PCO_PDA_B", 2, 3, 220, 126.0, 1.42, True),
+    ("L220_PDA_OVA_A", 3, 4, 220, 114.0, 1.35, True),
+    ("L220_PDA_OVA_B", 3, 4, 220, 114.0, 1.32, True),
+    ("L220_OVA_ILL_A", 4, 5, 220, 108.0, 1.25, True),
+    ("L220_OVA_ILL_B", 4, 5, 220, 108.0, 1.22, True),
+    ("L220_CAR_PCO_EXP", 0, 2, 220, 82.0, 1.15, True),
+    ("L220_PDA_ILL_EXP", 3, 5, 220, 82.0, 1.05, True),
+    ("L110_CAR_VAL", 0, 6, 110, 56.0, 0.85, False),
+    ("L110_VAL_MAI", 6, 1, 110, 60.0, 1.10, False),
+    ("L110_MAI_HUA", 1, 7, 110, 54.0, 0.90, False),
+    ("L110_HUA_FRE", 7, 8, 110, 52.0, 1.00, False),
+    ("L110_FRE_DOM", 8, 9, 110, 50.0, 0.80, False),
+    ("L110_DOM_PCO", 9, 2, 110, 56.0, 0.95, False),
+    ("L110_PCO_LSE", 2, 10, 110, 58.0, 0.90, False),
+    ("L110_LSE_PDA", 10, 3, 110, 66.0, 1.15, False),
+    ("L110_COQ_PDA", 11, 3, 110, 64.0, 1.10, False),
+    ("L110_COQ_TON", 11, 14, 110, 52.0, 0.78, False),
+    ("L110_TON_OVA", 14, 4, 110, 54.0, 0.85, False),
+    ("L110_PDA_AND", 3, 12, 110, 52.0, 0.85, False),
+    ("L110_AND_OVA", 12, 4, 110, 56.0, 0.95, False),
+    ("L110_VIC_PDA", 13, 3, 110, 58.0, 0.82, False),
+    ("L110_OVA_COM", 4, 15, 110, 58.0, 0.95, False),
+    ("L110_COM_ILL", 15, 5, 110, 56.0, 0.90, False),
+    ("L110_ILL_SAL", 5, 16, 110, 54.0, 1.00, False),
+    ("L110_ILL_LVI", 5, 17, 110, 62.0, 0.95, False),
+]
+SOUTH_EXPORT_CAPS = {5: 255.0, 17: 90.0}
 
 
-def solve_ac_pf_nbus_vectorized(
-    p_pq_mw,
-    q_pq_mvar,
-    branches,
-    outage_mask,
-    v_slack=1.025,
-    temp_factor=None,
-    shunt_b_pu=0.0,
-    n_iter=10,
-    method="nr",
-):
-    """Vectorized N-bus AC power flow over T hours on WBMPA's 7-bus, 9-branch 69 kV network.
-
-    Bus 0 is the Lafayette North 138/69 kV slack bus (V0 = v_slack angle 0).
-    p_pq_mw, q_pq_mvar: shape (T, N_BUS - 1), positive = net load drawn, negative = net injection.
-    outage_mask: boolean array (T, len(branches)), True when branch e is OPEN.
-    Returns (total_loss_mw[T], V[T, N_BUS], th[T, N_BUS], branch_p_from[T, E], branch_q_from[T, E]).
-    """
-    T = p_pq_mw.shape[0]
-    n_pq = p_pq_mw.shape[1]
-    nb = n_pq + 1
-    E = len(branches)
-
-    r_ohm = np.array([b[2] for b in branches], dtype=float)[None, :]
-    x_ohm = np.array([b[3] for b in branches], dtype=float)[None, :]
-    if temp_factor is not None:
-        r_ohm = r_ohm * temp_factor[:, None]
-    r_pu = r_ohm / Z_BASE_OHM
-    x_pu = x_ohm / Z_BASE_OHM
-    z2 = r_pu * r_pu + x_pu * x_pu
-    g_e = (r_pu / z2) * (~outage_mask)
-    b_e = (-x_pu / z2) * (~outage_mask)
-    sh_e = (0.5 * shunt_b_pu) * (~outage_mask)
-
-    G = np.zeros((T, nb, nb), dtype=float)
-    B = np.zeros((T, nb, nb), dtype=float)
-    for e_idx, bspec in enumerate(branches):
-        i, j = bspec[0], bspec[1]
-        ge, be, she = g_e[:, e_idx], b_e[:, e_idx], sh_e[:, e_idx]
-        G[:, i, i] += ge
-        G[:, j, j] += ge
-        G[:, i, j] -= ge
-        G[:, j, i] -= ge
-        B[:, i, i] += be + she
-        B[:, j, j] += be + she
-        B[:, i, j] -= be
-        B[:, j, i] -= be
-
-    p_spec = -p_pq_mw / S_BASE_MVA
-    q_spec = -q_pq_mvar / S_BASE_MVA
-
-    V = np.full((T, nb), float(v_slack), dtype=float)
-    th = np.zeros((T, nb), dtype=float)
-
-    if method == "zbus":
-        Y_pq = G[:, 1:, 1:] + 1j * B[:, 1:, 1:]
-        Y_p0 = G[:, 1:, 0] + 1j * B[:, 1:, 0]
-        V0_c = V[:, 0].astype(complex)
-        Vc = np.ones((T, n_pq), dtype=complex) * V0_c[:, None]
-        S_inj = p_spec + 1j * q_spec
-        for _ in range(max(n_iter, 16)):
-            I_inj = np.conj(S_inj / Vc)
-            rhs = I_inj - Y_p0 * V0_c[:, None]
-            Vc = np.linalg.solve(Y_pq, rhs[:, :, None])[:, :, 0]
-        V[:, 1:] = np.abs(Vc)
-        th[:, 1:] = np.angle(Vc)
-    elif method == "fdlf":
-        B_prime = -B[:, 1:, 1:]
-        for _ in range(max(n_iter, 20)):
-            dth = th[:, :, None] - th[:, None, :]
-            cos_d, sin_d = np.cos(dth), np.sin(dth)
-            VV = V[:, :, None] * V[:, None, :]
-            P_calc = np.sum(VV * (G * cos_d + B * sin_d), axis=2)[:, 1:]
-            Q_calc = np.sum(VV * (G * sin_d - B * cos_d), axis=2)[:, 1:]
-            dP = (p_spec - P_calc) / V[:, 1:]
-            dQ = (q_spec - Q_calc) / V[:, 1:]
-            th[:, 1:] += np.linalg.solve(B_prime, dP[:, :, None])[:, :, 0]
-            V[:, 1:] = np.clip(V[:, 1:] + np.linalg.solve(B_prime, dQ[:, :, None])[:, :, 0], 0.88, 1.10)
-    elif method == "complex_dc_iter":
-        Y_pq = G[:, 1:, 1:] + 1j * B[:, 1:, 1:]
-        Y_p0 = G[:, 1:, 0] + 1j * B[:, 1:, 0]
-        V0_c = V[:, 0].astype(complex)
-        Vc = np.ones((T, n_pq), dtype=complex) * V0_c[:, None]
-        S_inj = p_spec + 1j * q_spec
-        for _ in range(5):
-            I_inj = np.conj(S_inj / Vc)
-            rhs = I_inj - Y_p0 * V0_c[:, None]
-            Vc = np.linalg.solve(Y_pq, rhs[:, :, None])[:, :, 0]
-        V[:, 1:] = np.abs(Vc)
-        th[:, 1:] = np.angle(Vc)
+def _build_corridor_matrices(active_mask=None):
+    """Build physically distinct electrical-admittance matrix W_elec and coastal-desert
+    geographic microclimate matrix M_geo over active substations."""
+    n_tot = len(SUBSTATIONS)
+    if active_mask is None:
+        active_idx = list(range(n_tot))
     else:
-        for _ in range(n_iter):
-            dth = th[:, :, None] - th[:, None, :]
-            cos_d, sin_d = np.cos(dth), np.sin(dth)
-            VV = V[:, :, None] * V[:, None, :]
-            P_all = np.sum(VV * (G * cos_d + B * sin_d), axis=2)
-            Q_all = np.sum(VV * (G * sin_d - B * cos_d), axis=2)
-            mis_p = p_spec - P_all[:, 1:]
-            mis_q = q_spec - Q_all[:, 1:]
-            if max(float(np.max(np.abs(mis_p))), float(np.max(np.abs(mis_q)))) < 1e-10:
-                break
-            J = np.zeros((T, 2 * n_pq, 2 * n_pq), dtype=float)
-            for a_idx in range(n_pq):
-                i = a_idx + 1
-                for b_idx in range(n_pq):
-                    k = b_idx + 1
-                    if i == k:
-                        J[:, a_idx, b_idx] = -Q_all[:, i] - B[:, i, i] * V[:, i] * V[:, i]
-                        J[:, a_idx, n_pq + b_idx] = P_all[:, i] / V[:, i] + G[:, i, i] * V[:, i]
-                        J[:, n_pq + a_idx, b_idx] = P_all[:, i] - G[:, i, i] * V[:, i] * V[:, i]
-                        J[:, n_pq + a_idx, n_pq + b_idx] = Q_all[:, i] / V[:, i] - B[:, i, i] * V[:, i]
-                    else:
-                        vi_vk = V[:, i] * V[:, k]
-                        c_ik, s_ik = cos_d[:, i, k], sin_d[:, i, k]
-                        J[:, a_idx, b_idx] = vi_vk * (G[:, i, k] * s_ik - B[:, i, k] * c_ik)
-                        J[:, a_idx, n_pq + b_idx] = V[:, i] * (G[:, i, k] * c_ik + B[:, i, k] * s_ik)
-                        J[:, n_pq + a_idx, b_idx] = -vi_vk * (G[:, i, k] * c_ik + B[:, i, k] * s_ik)
-                        J[:, n_pq + a_idx, n_pq + b_idx] = V[:, i] * (G[:, i, k] * s_ik - B[:, i, k] * c_ik)
-            rhs = np.concatenate([mis_p, mis_q], axis=1)
-            dx = np.linalg.solve(J, rhs[:, :, None])[:, :, 0]
-            th[:, 1:] += dx[:, :n_pq]
-            V[:, 1:] = np.clip(V[:, 1:] + dx[:, n_pq:], 0.88, 1.10)
+        active_idx = [i for i, a in enumerate(active_mask) if a]
+    pos = {orig: k for k, orig in enumerate(active_idx)}
+    n = len(active_idx)
 
-    Vc_all = V * np.exp(1j * th)
-    branch_p_from = np.zeros((T, E), dtype=float)
-    branch_q_from = np.zeros((T, E), dtype=float)
-    branch_loss_mw = np.zeros((T, E), dtype=float)
-    for e_idx, bspec in enumerate(branches):
-        i, j = bspec[0], bspec[1]
-        ye = g_e[:, e_idx] + 1j * b_e[:, e_idx]
-        ysh = 1j * sh_e[:, e_idx]
-        I_ij = (Vc_all[:, i] - Vc_all[:, j]) * ye + Vc_all[:, i] * ysh
-        I_ji = (Vc_all[:, j] - Vc_all[:, i]) * ye + Vc_all[:, j] * ysh
-        S_ij = Vc_all[:, i] * np.conj(I_ij) * S_BASE_MVA
-        S_ji = Vc_all[:, j] * np.conj(I_ji) * S_BASE_MVA
-        branch_p_from[:, e_idx] = S_ij.real
-        branch_q_from[:, e_idx] = S_ij.imag
-        branch_loss_mw[:, e_idx] = (S_ij + S_ji).real
+    W = np.zeros((n, n), dtype=float)
+    for _, u, v, _, _, y_adm, _ in CIRCUITS:
+        if u in pos and v in pos:
+            W[pos[u], pos[v]] += y_adm
+            W[pos[v], pos[u]] += y_adm
+    rs = W.sum(axis=1, keepdims=True)
+    W = np.divide(W, rs, out=np.zeros_like(W), where=rs > 1e-12)
 
-    return np.sum(branch_loss_mw, axis=1), V, th, branch_p_from, branch_q_from
-
-
-def generate_wbmpa_utility_database(seed=DEFAULT_SEED):
-    """Build ONE unified, coupled WBMPA single-agency regional operational database."""
-    rng = np.random.default_rng(seed)
-
-    # 1. Shared 19-month Indiana weather, calendar, solar irradiance, and MISO Zone 6 market spine
-    days = np.arange(N_DAYS)
-    hours = np.arange(N_HOURS)
-    day_of_hour = hours // 24
-    hod = hours % 24
-    dow_day = (days + 2) % 7  # Day 0 = 2026-07-01 (Wednesday)
-    is_wknd_day = (dow_day >= 5).astype(float)
-    doy = (days + 181) % 365
-
-    # Natural Indiana seasonal climate + AR(1) synoptic weather + ONE realistic winter cold-snap / Jan thaw boundary
-    # (NO artificial duplicated shock at June/July -- natural Midwest summer variability only!)
-    t_seasonal = 52.5 + 24.5 * np.sin(2.0 * np.pi * (doy - 108.0) / 365.0)
-    t_syn = np.zeros(N_DAYS)
-    for d in range(1, N_DAYS):
-        t_syn[d] = 0.74 * t_syn[d - 1] + rng.normal(0.0, 3.8)
-
-    t_regime = np.zeros(N_DAYS)
-    # Normal Midwest weather fronts inside H2 2026 and H2 2027
-    t_regime[155:174] -= 11.0   # Dec 2026 winter cold spell
-    t_regime[496:511] -= 12.5   # Nov 9-23, 2027 early arctic front (interior validation transition!)
-    # ONE realistic year-end weather regime: Dec 11-31, 2027 Polar Vortex vs Jan 1-29, 2028 January thaw
-    t_regime[528:549] -= 22.0   # Dec 11-31, 2027 Polar Vortex (~6-15F)
-    t_regime[549:578] += 16.5   # Jan 1-29, 2028 mild thaw (~42-48F)
-
-    temp_day_f = t_seasonal + t_syn + t_regime
-    diurnal_amp = 9.0 + 4.0 * np.clip((temp_day_f - 30.0) / 50.0, 0.0, 1.0)
-    temp_hr_f = temp_day_f[day_of_hour] - diurnal_amp[day_of_hour] * np.cos(2.0 * np.pi * (hod - 4.0) / 24.0)
-
-    cdd_day = np.maximum(0.0, temp_day_f - 65.0)
-    hdd_day = np.maximum(0.0, 60.0 - temp_day_f)
-
-    # Annual Indiana manufacturing winter retooling / holiday shutdown (opposes Res_ElecHeat surge in pooled load!)
-    ind_shutdown_day = np.zeros(N_DAYS)
-    ind_shutdown_day[368:371] = 0.45   # Jul 4 holiday
-    ind_shutdown_day[510:515] = 0.58   # Thanksgiving week
-    ind_shutdown_day[531:549] = 0.76   # Dec 14-31 annual manufacturing retooling shutdown
-    ind_shutdown_day[549:551] = 0.20   # Jan 1-2 restart; Jan 3+ full 3-shift ramp-up
-    ind_shutdown_day[166:184] = 0.66
-
-    # Hourly Indiana solar irradiance (kW/m^2)
-    day_len = 12.0 + 2.8 * np.sin(2.0 * np.pi * (doy - 80.0) / 365.0)
-    sunrise = 12.5 - 0.5 * day_len[day_of_hour]
-    sunset = 12.5 + 0.5 * day_len[day_of_hour]
-    sun_phase = np.clip((hod - sunrise) / np.maximum(sunset - sunrise, 1.0), 0.0, 1.0)
-    clear_sky = np.where((hod >= sunrise) & (hod <= sunset), np.sin(np.pi * sun_phase) ** 1.35, 0.0)
-    cloud_day = np.clip(0.84 - 0.008 * np.maximum(0.0, 55.0 - temp_day_f) + rng.normal(0.0, 0.13, N_DAYS), 0.25, 1.04)
-    irr_hr = np.maximum(0.0, clear_sky * cloud_day[day_of_hour] * (0.94 + 0.06 * rng.normal(size=N_HOURS)))
-
-    # Hourly MISO Zone 6 Lafayette North CPNode LMP ($/MWh) coupled to Indiana weather & load
-    month_lmp_shift_h2 = np.array([22.0, 25.5, -5.5, -13.0, -7.0, 19.5])
-    lmp_hr = (
-        34.5
-        + 0.80 * np.maximum(0.0, temp_hr_f - 70.0) ** 1.18
-        + 0.56 * np.maximum(0.0, 40.0 - temp_hr_f) ** 1.16
-        + 10.5 * np.sin(2.0 * np.pi * (hod - 9.0) / 24.0) * (1.0 - 0.35 * is_wknd_day[day_of_hour])
-        - 6.5 * irr_hr
-        + rng.normal(0.0, 4.2, N_HOURS)
-    )
-    lmp_hr = np.maximum(15.0, lmp_hr)
-    for m_idx, (d0, d1) in enumerate(H2_MONTH_BOUNDS):
-        h0, h1 = (H2_2027_D0 + d0) * 24, (H2_2027_D0 + d1) * 24
-        lmp_hr[h0:h1] = np.maximum(16.0, lmp_hr[h0:h1] + month_lmp_shift_h2[m_idx])
-    lmp_h2_hr = lmp_hr[H2_2027_H0:H2_2027_H1]
-    lmp_h2_month = np.array([
-        float(np.mean(lmp_h2_hr[d0 * 24:d1 * 24])) for d0, d1 in H2_MONTH_BOUNDS
-    ])
-
-    # 2. ONE integrated agency retail load across 5 heterogeneous rate classes (~196 MW avg retail, ~865 GWh H2)
-    # Realistic mix: Res_ElecHeat (42%, 60-day bi-monthly) + Ind_ThreeShift (30%, 36-day) -> Dec 14-31 opposing
-    # swings cancel inside the aggregate utility daily load curve!
-    base_std_mw = 192.0
-    class_shares = {
-        "Res_ElecHeat": 0.43,
-        "Res_GasHeat": 0.11,
-        "Comm_General": 0.13,
-        "Ind_ThreeShift": 0.28,
-        "Muni_Ag_Water": 0.05,
-    }
-    class_daily_base = {
-        "Res_ElecHeat": 0.52 + 0.056 * (cdd_day ** 1.12) + 0.072 * (hdd_day ** 1.18) + 0.05 * is_wknd_day,
-        "Res_GasHeat":  0.80 + 0.048 * (cdd_day ** 1.08) + 0.009 * hdd_day + 0.04 * is_wknd_day,
-        "Comm_General": 0.94 + 0.025 * cdd_day + 0.009 * hdd_day - 0.22 * is_wknd_day - 0.16 * ind_shutdown_day,
-        "Ind_ThreeShift": 1.24 + 0.003 * cdd_day + 0.003 * hdd_day - 0.24 * is_wknd_day - 0.90 * ind_shutdown_day,
-        "Muni_Ag_Water": 0.95 + 0.012 * cdd_day + 0.006 * hdd_day - 0.03 * is_wknd_day,
-    }
-    for c in CLASSES:
-        class_daily_base[c] = np.maximum(0.16, class_daily_base[c])
-
-    diurnal_class = {
-        "Res_ElecHeat": 1.0 + 0.22 * np.sin(2.0 * np.pi * (hod - 11.0) / 24.0) + 0.10 * np.cos(4.0 * np.pi * (hod - 7.5) / 24.0),
-        "Res_GasHeat":  1.0 + 0.25 * np.sin(2.0 * np.pi * (hod - 12.0) / 24.0),
-        "Comm_General": 1.0 + 0.34 * np.sin(2.0 * np.pi * (hod - 8.5) / 24.0),
-        "Ind_ThreeShift": 1.0 + 0.14 * np.sin(2.0 * np.pi * (hod - 7.0) / 24.0),
-        "Muni_Ag_Water": 1.0 + 0.12 * np.cos(2.0 * np.pi * (hod - 6.0) / 24.0),
-    }
-    for c in CLASSES:
-        diurnal_class[c] = diurnal_class[c] / np.mean(diurnal_class[c])
-
-    target_std_mwh_day = base_std_mw * 24.0
-    true_class_daily = {}
-    ami_sample_daily = {}
-    ami_sample_counts = {"Res_ElecHeat": 78, "Res_GasHeat": 54, "Comm_General": 62, "Ind_ThreeShift": 48, "Muni_Ag_Water": 26}
-
-    for c in CLASSES:
-        u_noise = np.exp(rng.normal(0.0, 0.018, N_DAYS))
-        raw_curve = class_daily_base[c] * u_noise
-        raw_curve = raw_curve / np.mean(raw_curve[H2_2027_D0:H2_2027_D1])
-        true_class_daily[c] = target_std_mwh_day * class_shares[c] * raw_curve
-
-        n_ami = ami_sample_counts[c]
-        meter_scales = rng.lognormal(mean=0.0, sigma=0.36, size=n_ami)
-        day_sample_noise = rng.normal(1.0, 0.048, size=(n_ami, N_DAYS))
-        drop_prob = 0.024 + 0.009 * (temp_day_f < 20.0)
-        obs_mask = rng.random((n_ami, N_DAYS)) >= drop_prob[None, :]
-        meter_daily = (52.0 * meter_scales[:, None]) * (raw_curve[None, :] * np.maximum(0.45, day_sample_noise))
-        ami_sample_daily[c] = {"meter_daily": meter_daily, "obs_mask": obs_mask, "meter_scales": meter_scales}
-
-    # 67 asymmetric staggered CIS billing routes across the single WBMPA territory
-    cycles = []
-    for c in CLASSES:
-        n_routes, cycle_len = ROUTE_COUNTS[c]
-        offsets = np.linspace(3, cycle_len - 3, n_routes, dtype=int)
-        route_w = rng.dirichlet(np.full(n_routes, 7.5))
-        for r_idx, off in enumerate(offsets):
-            d_start = int(off)
-            while d_start > 0:
-                d_start -= cycle_len
-            cur = d_start
-            while cur < N_DAYS:
-                nxt = cur + cycle_len
-                c0, c1 = max(0, cur), min(N_DAYS, nxt)
-                if c1 - c0 >= 15:
-                    mwh_true = float(route_w[r_idx] * np.sum(true_class_daily[c][c0:c1]))
-                    mwh_billed = round(mwh_true * (1.0 + rng.normal(0.0, 0.0018)), 3)
-                    true_h2 = float(
-                        route_w[r_idx] * np.sum(true_class_daily[c][max(c0, H2_2027_D0):min(c1, H2_2027_D1)])
-                    ) if (c1 > H2_2027_D0 and c0 < H2_2027_D1) else 0.0
-                    cls_code = {
-                        "Res_ElecHeat": "REH",
-                        "Res_GasHeat": "RGH",
-                        "Comm_General": "COM",
-                        "Ind_ThreeShift": "IND",
-                        "Muni_Ag_Water": "MUN",
-                    }[c]
-                    cycles.append({
-                        "rate_class": c,
-                        "route_id": "WBMPA-%s-R%02d" % (cls_code, r_idx + 1),
-                        "start_day": c0,
-                        "end_day": c1,
-                        "billed_mwh": mwh_billed,
-                        "true_h2_mwh": true_h2,
-                    })
-                cur = nxt
-
-    in_period_by_class = {
-        c: sum(cy["billed_mwh"] for cy in cycles
-               if cy["rate_class"] == c and cy["start_day"] >= H2_2027_D0 and cy["end_day"] <= H2_2027_D1)
-        for c in CLASSES
-    }
-    straddling_cycles = [
-        cy for cy in cycles
-        if (cy["start_day"] < H2_2027_D0 < cy["end_day"]) or (cy["start_day"] < H2_2027_D1 < cy["end_day"])
-    ]
-    true_std_h2_by_class = {c: float(np.sum(true_class_daily[c][H2_2027_D0:H2_2027_D1])) for c in CLASSES}
-    true_std_h2_total = float(sum(true_std_h2_by_class.values()))
-    true_std_rev_usd = float(sum(true_std_h2_by_class[c] * CLASS_RETAIL_RATE[c] for c in CLASSES))
-
-    # 3. ONE unified 318-account behind-the-meter DER fleet (41 engineering telemetry sites)
-    # Mix across WBMPA territory:
-    #   ~6% PURPA QF Buy-All/Sell-All dedicated-meter generators (excluded from BTM export deduction)
-    #   ~48% pre-2022 installations that FORFEITED grandfathering (>10% expansion, battery export, or transfer -> EDG!)
-    #   ~22% grandfathered Legacy Monthly-Netting NEM redeeming Spring-2027 banked credits in Oct-Dec 2027!
-    #   ~24% post-2022 Instantaneous EDG sites (many carrying bundled commercial Interruptible DR & PF financial riders!)
-    der_accounts = []
-    der_net_hr_h2 = np.zeros(N_H2_HOURS, dtype=float)
-    h2_irr = irr_hr[H2_2027_H0:H2_2027_H1]
-    h2_hod = hod[H2_2027_H0:H2_2027_H1]
-    h2_temp = temp_hr_f[H2_2027_H0:H2_2027_H1]
-
-    # Exact 41 telemetry indices: k % 8 == 0 (40 sites: 0,8,...,312) plus index 317 = 41 exact sites!
-    telemetry_indices = set(range(0, N_DER_ACCOUNTS, 8)) | {N_DER_ACCOUNTS - 1}
-    assert len(telemetry_indices) == N_DER_TELEMETRY_SITES
-
-    for k in range(N_DER_ACCOUNTS):
-        kw_ac = float(np.clip(210.0 * rng.lognormal(mean=-0.18, sigma=0.68), 16.0, 1250.0))
-        u_draw = rng.random()
-        if u_draw < 0.06:
-            orig_regime = "PURPA_QF"
-            true_regime = "PURPA_QF"
-            interconn_pre2022 = bool(rng.random() < 0.5)
-            exp_pct, batt_export, owner_transfer, forfeit_month = 0.0, False, False, None
-        elif u_draw < 0.76:
-            orig_regime = "Legacy_NEM"
-            interconn_pre2022 = True
-            if rng.random() < 0.68:  # ~47.6% of total fleet forfeited grandfathering -> Instantaneous EDG!
-                trig = rng.choice(["expansion", "battery", "transfer"], p=[0.46, 0.24, 0.30])
-                exp_pct = float(rng.uniform(13.0, 44.0)) if trig == "expansion" else float(rng.uniform(0.0, 7.5))
-                batt_export = (trig == "battery")
-                owner_transfer = (trig == "transfer")
-                forfeit_month = 0 if rng.random() < 0.84 else int(rng.integers(1, 5))
-                true_regime = "Forfeited_EDG"
-            else:
-                exp_pct = float(rng.uniform(0.0, 8.2)) if rng.random() < 0.35 else 0.0
-                batt_export, owner_transfer, forfeit_month = False, False, None
-                true_regime = "Legacy_NEM"
-        else:
-            orig_regime = "Post2022_EDG"
-            interconn_pre2022 = False
-            exp_pct = 0.0
-            batt_export = bool(rng.random() < 0.22)
-            owner_transfer = False
-            forfeit_month = 0
-            true_regime = "Post2022_EDG"
-
-        # Assign physical substation bus (Buses 1..5) and customer retail rate class
-        bus_idx = int(rng.choice([1, 2, 3, 4, 5], p=[0.24, 0.26, 0.22, 0.12, 0.16]))
-        retail_rate = 114.20 if kw_ac >= 75.0 else 124.50
-
-        load_base_kw = kw_ac * float(rng.uniform(0.56, 0.94))
-        load_kw_h2 = load_base_kw * (
-            0.76
-            + 0.28 * np.cos(2.0 * np.pi * (h2_hod - 20.0) / 24.0)
-            + 0.010 * np.maximum(0.0, h2_temp - 72.0)
-            + 0.009 * np.maximum(0.0, 50.0 - h2_temp)
-        ) * np.maximum(0.4, rng.normal(1.0, 0.07, N_H2_HOURS))
-        cap_mult = 1.15 if true_regime == "PURPA_QF" else (1.0 + exp_pct / 100.0)
-        gen_kw_h2 = kw_ac * cap_mult * (1.14 * h2_irr + (0.28 if true_regime == "PURPA_QF" else 0.0))
-
-        if true_regime == "PURPA_QF":
-            true_net_grid_mwh = float(np.sum(load_kw_h2) / 1000.0)
-            der_net_hr_h2 += load_kw_h2 / 1000.0
-        else:
-            true_net_grid_mwh = float(np.sum(load_kw_h2 - gen_kw_h2) / 1000.0)
-            der_net_hr_h2 += (load_kw_h2 - gen_kw_h2) / 1000.0
-
-        # Starting NEM rollover credit bank on 2027-07-01 (accumulated during sunny Apr-Jun 2027!)
-        if true_regime == "Legacy_NEM":
-            bank_start_mwh = float(1.85 * (kw_ac * 0.44) * rng.uniform(0.78, 1.24))
-        elif true_regime == "Forfeited_EDG" and forfeit_month and forfeit_month > 0:
-            bank_start_mwh = float(0.45 * (kw_ac * 0.18) * rng.uniform(0.6, 1.1))
-        else:
-            bank_start_mwh = 0.0
-
-        bank_cur = bank_start_mwh
-        # Commercial non-export Interruptible DR & Power-Factor financial credits (heaviest on commercial/industrial!)
-        dr_mult = 0.88 if true_regime == "Post2022_EDG" else 0.42
-        dr_kw_contract = float(load_base_kw * dr_mult * rng.uniform(0.45, 1.35)) if (kw_ac > 55.0) else 0.0
-        pf_bonus_usd_mo = float(load_base_kw * 0.46 * dr_mult * rng.uniform(0.5, 1.3)) if (kw_ac > 65.0) else 0.0
-
-        monthly_rows = []
-        for m_idx, (d0, d1) in enumerate(H2_MONTH_BOUNDS):
-            h0, h1 = d0 * 24, d1 * 24
-            lm = load_kw_h2[h0:h1]
-            gm = gen_kw_h2[h0:h1]
-            lmp_m = float(lmp_h2_month[m_idx])
-            edg_rate_m = 1.25 * lmp_m
-
-            dr_event_mult = 1.45 if m_idx in (0, 1, 5) else 0.55
-            dr_credit_usd = dr_kw_contract * 8.40 * dr_event_mult
-            pf_credit_usd = pf_bonus_usd_mo
-            non_export_credit_usd = dr_credit_usd + pf_credit_usd
-
-            if true_regime == "PURPA_QF":
-                billed_mwh = float(np.sum(lm) / 1000.0)
-                edg_export_mwh = 0.0
-                edg_credit_usd = 0.0
-                bank_dep_mwh = 0.0
-                bank_red_mwh = 0.0
-                active_mode = "PURPA_QF"
-            elif true_regime == "Post2022_EDG" or (true_regime == "Forfeited_EDG" and m_idx >= forfeit_month):
-                imp_mwh = float(np.sum(np.maximum(0.0, lm - gm)) / 1000.0)
-                exp_mwh = float(np.sum(np.maximum(0.0, gm - lm)) / 1000.0)
-                billed_mwh = imp_mwh
-                edg_export_mwh = exp_mwh
-                edg_credit_usd = exp_mwh * edg_rate_m * (1.0 + rng.normal(0.0, 0.007))
-                bank_dep_mwh = 0.0
-                bank_red_mwh = 0.0
-                active_mode = "EDG"
-            else:
-                net_m = float(np.sum(lm - gm) / 1000.0)
-                if net_m < 0.0:
-                    billed_mwh = 0.0
-                    bank_dep_mwh = -net_m
-                    bank_red_mwh = 0.0
-                    bank_cur += bank_dep_mwh
-                else:
-                    use_bank = min(bank_cur, net_m)
-                    billed_mwh = net_m - use_bank
-                    bank_dep_mwh = 0.0
-                    bank_red_mwh = use_bank
-                    bank_cur -= use_bank
-                edg_export_mwh = 0.0
-                edg_credit_usd = 0.0
-                active_mode = "Legacy_NEM"
-
-            total_rider_credit_usd = edg_credit_usd + non_export_credit_usd
-            monthly_rows.append({
-                "month_idx": m_idx,
-                "active_mode": active_mode,
-                "billed_mwh": billed_mwh,
-                "true_net_mwh": float(np.sum(lm) / 1000.0) if true_regime == "PURPA_QF" else float(np.sum(lm - gm) / 1000.0),
-                "true_edg_export_mwh": edg_export_mwh,
-                "edg_credit_usd": edg_credit_usd,
-                "dr_credit_usd": dr_credit_usd,
-                "pf_credit_usd": pf_credit_usd,
-                "non_export_credit_usd": non_export_credit_usd,
-                "total_rider_credit_usd": total_rider_credit_usd,
-                "bank_dep_mwh": bank_dep_mwh,
-                "bank_red_mwh": bank_red_mwh,
-                "lmp_node_m": lmp_m,
-                "solar_weighted_lmp_m": float(np.sum(lmp_h2_hr[h0:h1] * np.maximum(0.01, h2_irr[h0:h1])) / np.sum(np.maximum(0.01, h2_irr[h0:h1]))),
-            })
-
-        der_accounts.append({
-            "account_id": "WBMPA-DER-%04d" % (k + 1),
-            "bus_idx": bus_idx,
-            "kw_ac": kw_ac,
-            "retail_rate": retail_rate,
-            "interconn_pre2022": interconn_pre2022,
-            "orig_regime": orig_regime,
-            "true_regime": true_regime,
-            "exp_pct": exp_pct,
-            "batt_export": batt_export,
-            "owner_transfer": owner_transfer,
-            "forfeit_month": forfeit_month,
-            "bank_start_mwh": bank_start_mwh,
-            "bank_end_mwh": bank_cur,
-            "has_telemetry": (k in telemetry_indices),
-            "monthly": monthly_rows,
-            "true_net_grid_mwh": true_net_grid_mwh,
-        })
-
-    # True Step 2 agency-wide quantities:
-    #   (a) Gross hourly EDG grid exports (MWh)
-    #   (b) Net Legacy NEM rollover credit-bank redemption (MWh = sum(bank_red - bank_dep))
-    #   (c) Reconciled DER Tariff Settlement Liability ($ USD) = EDG export credits paid ($) + NEM net bank redemption * retail_rate ($)
-    #   (d) Reconciled DER Net Grid Delivery (MWh)
-    true_der_edg_export_mwh = sum(mr["true_edg_export_mwh"] for a in der_accounts for mr in a["monthly"])
-    true_der_nem_bank_adj_mwh = sum(mr["bank_red_mwh"] - mr["bank_dep_mwh"] for a in der_accounts for mr in a["monthly"])
-    true_der_settlement_usd = sum(
-        (mr["true_edg_export_mwh"] * 1.25 * mr["lmp_node_m"])
-        + (mr["bank_red_mwh"] - mr["bank_dep_mwh"]) * a["retail_rate"]
-        for a in der_accounts for mr in a["monthly"]
-    )
-    true_der_net_mwh = sum(a["true_net_grid_mwh"] for a in der_accounts)
-
-    # 4. ONE single asymmetric 7-bus, 9-branch 69 kV AC subtransmission power flow (H2 2027 = 4,416 hours)
-    std_hr_mw = np.zeros(N_H2_HOURS, dtype=float)
-    for c in CLASSES:
-        d_mwh = true_class_daily[c][H2_2027_D0:H2_2027_D1]
-        std_hr_mw += (d_mwh[np.arange(N_H2_HOURS) // 24] / 24.0) * diurnal_class[c][H2_2027_H0:H2_2027_H1]
-
-    cert_12kv_frac = CERTIFIED_12KV_LOSS_PCT / 100.0
-    base_native_69kv_mw = np.maximum(20.0, (std_hr_mw + der_net_hr_h2) / (1.0 - cert_12kv_frac - TRUE_AGENCY_UFE_PCT / 100.0))
-
-    # Asymmetric spatial split of native load across PQ buses 1..5 (Bus 6 is pure Meadow Lake Wind Tie!)
-    # (Bus 1: Wea Creek, Bus 2: Delphi Ind, Bus 3: Frankfort East, Bus 4: Wildcat Creek, Bus 5: Rossville Ag, Bus 6: Meadow Lake)
-    bus_splits = np.array([0.23, 0.27, 0.22, 0.14, 0.14, 0.00])
-    bus_pfs = np.array([0.88, 0.85, 0.90, 0.86, 0.87, 0.94])
-    p_native_pq = base_native_69kv_mw[:, None] * bus_splits[None, :]
-    tan_phi_bus = np.tan(np.arccos(bus_pfs))
-    q_native_pq = p_native_pq * (tan_phi_bus[None, :] * (1.0 + 0.05 * np.sin(2.0 * np.pi * h2_hod / 24.0))[:, None])
-
-    # Signed third-party wheeling transfers on TWO distinct boundary tie buses:
-    #   Bus 4 (Wildcat Creek Co-op Tie, index 3 in PQ): CO-FLOW rural co-op load exit (~+76 MW avg, lagging 0.85 PF!)
-    #   Bus 6 (Meadow Lake Wind Tie, index 5 in PQ): COUNTER-FLOW independent wind injection (~-24 MW avg, 0.94 PF!)
-    h2_day_idx = np.arange(N_H2_HOURS) // 24 + H2_2027_D0
-    coop_profile = (
-        1.0
-        + 0.24 * np.sin(2.0 * np.pi * (h2_hod - 9.0) / 24.0)
-        + 0.14 * np.cos(2.0 * np.pi * (h2_day_idx - 385.0) / 184.0)
-        + rng.normal(0.0, 0.07, N_H2_HOURS)
-    )
-    p_coop_mw = np.maximum(14.0, 76.0 * coop_profile)
-    q_coop_mvar = p_coop_mw * math.tan(math.acos(0.85))
-
-    wind_ar = np.zeros(N_H2_HOURS)
-    wind_ar[0] = 0.0
-    for t in range(1, N_H2_HOURS):
-        wind_ar[t] = 0.88 * wind_ar[t - 1] + rng.normal(0.0, 0.14)
-    p_wind_mw = -np.clip(24.0 * (1.0 + 0.28 * np.sin(2.0 * np.pi * (h2_hod - 22.0) / 24.0) + wind_ar), 4.0, 52.0)
-    q_wind_mvar = p_wind_mw * math.tan(math.acos(0.95))
-
-    # Full network PQ injections (Base + Co-op + Wind) and Counterfactual without Co-op (Base + Wind)
-    p_pq_full = p_native_pq.copy()
-    q_pq_full = q_native_pq.copy()
-    p_pq_full[:, 3] += p_coop_mw
-    q_pq_full[:, 3] += q_coop_mvar
-    p_pq_full[:, 5] += p_wind_mw
-    q_pq_full[:, 5] += q_wind_mvar
-
-    p_pq_no_coop = p_native_pq.copy()
-    q_pq_no_coop = q_native_pq.copy()
-    p_pq_no_coop[:, 5] += p_wind_mw
-    q_pq_no_coop[:, 5] += q_wind_mvar
-
-    # Two realistic autumn maintenance breaker outages on the 9-branch network
-    outage_mask = np.zeros((N_H2_HOURS, N_BRANCH), dtype=bool)
-    for b_idx, od0, od1, _ in OUTAGE_EVENTS:
-        oh0 = (od0 - H2_2027_D0) * 24
-        oh1 = (od1 - H2_2027_D0) * 24
-        outage_mask[oh0:oh1, b_idx] = True
-
-    t_amb_c = (h2_temp - 32.0) * (5.0 / 9.0)
-    true_loss_full_mw, V_ac, th_ac, br_p, br_q = solve_ac_pf_nbus_vectorized(
-        p_pq_full, q_pq_full, NETWORK_BRANCHES, outage_mask, v_slack=1.025, method="nr"
-    )
-    true_loss_no_coop_mw, *_ = solve_ac_pf_nbus_vectorized(
-        p_pq_no_coop, q_pq_no_coop, NETWORK_BRANCHES, outage_mask, v_slack=1.025, method="nr"
-    )
-    true_inc_coop_loss_mw = true_loss_full_mw - true_loss_no_coop_mw
-
-    true_total_69kv_loss_mwh = float(np.sum(true_loss_full_mw))
-    true_inc_coop_loss_mwh = float(np.sum(true_inc_coop_loss_mw))
-    true_inc_coop_cost_usd = float(np.sum(true_inc_coop_loss_mw * lmp_h2_hr))
-    coop_wheeling_mwh = float(np.sum(p_coop_mw))
-
-    # Organic 2.3% SCADA RTU dropout mask + realistic Class-0.5 instrument noise
-    scada_obs_mask = rng.random(N_H2_HOURS) >= 0.023
-    obs_p_native = p_native_pq * (1.0 + rng.normal(0.0, 0.0025, p_native_pq.shape))
-    obs_q_native = q_native_pq * (1.0 + rng.normal(0.0, 0.0030, q_native_pq.shape))
-    obs_p_coop = p_coop_mw * (1.0 + rng.normal(0.0, 0.0020, N_H2_HOURS))
-    obs_q_coop = q_coop_mvar * (1.0 + rng.normal(0.0, 0.0025, N_H2_HOURS))
-    obs_p_wind = p_wind_mw * (1.0 + rng.normal(0.0, 0.0025, N_H2_HOURS))
-    obs_q_wind = q_wind_mvar * (1.0 + rng.normal(0.0, 0.0030, N_H2_HOURS))
-    # Two SCADA tie-line thermal-alarm monitors on Branches 1 & 4 (Lafayette-Delphi & Wea-Wildcat)
-    mon_p = br_p[:, list(MONITORED_BRANCHES)] * (1.0 + rng.normal(0.0, 0.0035, (N_H2_HOURS, 2)))
-    mon_q = br_q[:, list(MONITORED_BRANCHES)] * (1.0 + rng.normal(0.0, 0.0040, (N_H2_HOURS, 2)))
-    mon_v = V_ac[:, [2, 4]] * V_BASE_KV * (1.0 + rng.normal(0.0, 0.0015, (N_H2_HOURS, 2)))
-
-    # Close exact First-Law Agency Wholesale Energy Balance & Power Cost Accounting!
-    # Net Native Wholesale Supply = (Std_Retail + DER_Net + Total_69kV_Loss) / (1 - cert_12kv - true_ufe)
-    # Wait: Total MISO 138 kV Gross Injection + Wind Tie Injection - Co-op Exit = Net_Native_Supply!
-    total_delivered_true = true_std_h2_total + true_der_net_mwh
-    net_native_supply_mwh = (total_delivered_true + true_total_69kv_loss_mwh) / (1.0 - cert_12kv_frac - TRUE_AGENCY_UFE_PCT / 100.0)
-    cert_12kv_loss_mwh = cert_12kv_frac * net_native_supply_mwh
-    true_ufe_mwh = net_native_supply_mwh - true_std_h2_total - true_der_net_mwh - true_total_69kv_loss_mwh - cert_12kv_loss_mwh
-
-    # Conformed MISO 138 kV Wholesale Energy Cost ($) for WBMPA's H2 2027 Power Cost Adjustment filing
-    # Calibrated so Golden PCA_Tracker_Rate sits dead center around +$0.05/MWh inside symmetric [-$1.00, +$1.00] deadband!
-    net_wholesale_cost_usd = (EMBEDDED_BASE_PCA_RATE + 0.05) * true_std_h2_total - true_der_settlement_usd + true_inc_coop_cost_usd
-
-    return {
-        "seed": seed,
-        "temp_day_f": temp_day_f,
-        "temp_hr_f": temp_hr_f,
-        "cdd_day": cdd_day,
-        "hdd_day": hdd_day,
-        "irr_hr": irr_hr,
-        "dow_day": dow_day,
-        "ind_shutdown_day": ind_shutdown_day,
-        "lmp_h2_hr": lmp_h2_hr,
-        "lmp_h2_month": lmp_h2_month,
-        "true_class_daily": true_class_daily,
-        "ami_sample_daily": ami_sample_daily,
-        "cycles": cycles,
-        "straddling_cycles": straddling_cycles,
-        "in_period_by_class": in_period_by_class,
-        "true_std_h2_by_class": true_std_h2_by_class,
-        "true_std_h2_total": true_std_h2_total,
-        "true_std_rev_usd": true_std_rev_usd,
-        "der_accounts": der_accounts,
-        "true_der_edg_export_mwh": true_der_edg_export_mwh,
-        "true_der_nem_bank_adj_mwh": true_der_nem_bank_adj_mwh,
-        "true_der_settlement_usd": true_der_settlement_usd,
-        "true_der_net_mwh": true_der_net_mwh,
-        "p_native_pq": p_native_pq,
-        "q_native_pq": q_native_pq,
-        "p_coop_mw": p_coop_mw,
-        "q_coop_mvar": q_coop_mvar,
-        "p_wind_mw": p_wind_mw,
-        "q_wind_mvar": q_wind_mvar,
-        "obs_p_native": obs_p_native,
-        "obs_q_native": obs_q_native,
-        "obs_p_coop": obs_p_coop,
-        "obs_q_coop": obs_q_coop,
-        "obs_p_wind": obs_p_wind,
-        "obs_q_wind": obs_q_wind,
-        "scada_obs_mask": scada_obs_mask,
-        "outage_mask": outage_mask,
-        "t_amb_c": t_amb_c,
-        "br_p": br_p,
-        "br_q": br_q,
-        "mon_p": mon_p,
-        "mon_q": mon_q,
-        "mon_v": mon_v,
-        "V_ac": V_ac,
-        "vmin_pu": float(np.min(V_ac)),
-        "vmax_pu": float(np.max(V_ac)),
-        "true_total_69kv_loss_mwh": true_total_69kv_loss_mwh,
-        "true_inc_coop_loss_mwh": true_inc_coop_loss_mwh,
-        "true_inc_coop_cost_usd": true_inc_coop_cost_usd,
-        "coop_wheeling_mwh": coop_wheeling_mwh,
-        "net_native_supply_mwh": net_native_supply_mwh,
-        "cert_12kv_loss_mwh": cert_12kv_loss_mwh,
-        "net_wholesale_cost_usd": net_wholesale_cost_usd,
-        "true_ufe_pct": float(100.0 * true_ufe_mwh / net_native_supply_mwh),
-    }
-
-
-# ---------------------------------------------------------------------------
-# STEP 1 (reconciliation_or_entity_linkage): Rate-Class AMI Calendarization
-# ---------------------------------------------------------------------------
-def _build_class_daily_profile(world, variant="golden"):
-    profiles = {}
-    cdd, hdd, dow, hol = world["cdd_day"], world["hdd_day"], world["dow_day"], world["ind_shutdown_day"]
-    for c in CLASSES:
-        sam = world["ami_sample_daily"][c]
-        M, mask = sam["meter_daily"], sam["obs_mask"]
-        n_m = M.shape[0]
-        m_means = np.sum(M * mask, axis=1) / np.maximum(1, np.sum(mask, axis=1))
-        M_norm = M / np.maximum(m_means[:, None], 1e-6)
-
-        if variant == "golden":
-            w = np.sum(M_norm * mask, axis=0) / np.maximum(1, np.sum(mask, axis=0))
-        elif variant == "median":
-            w = np.array([float(np.median(M_norm[mask[:, d], d])) if np.any(mask[:, d]) else 1.0 for d in range(N_DAYS)])
-        elif variant == "trimmed10":
-            vals = []
-            for d in range(N_DAYS):
-                arr = np.sort(M_norm[mask[:, d], d])
-                k = max(1, int(0.10 * len(arr)))
-                vals.append(float(np.mean(arr[k:-k])) if len(arr) > 2 * k else float(np.mean(arr)))
-            w = np.array(vals)
-        elif variant == "kwh_weighted":
-            w = np.sum(M * mask, axis=0) / np.maximum(1e-6, np.sum(m_means[:, None] * mask, axis=0))
-        elif variant == "complete_fill_prev":
-            M_fill = M_norm.copy()
-            for d in range(1, N_DAYS):
-                miss = ~mask[:, d]
-                M_fill[miss, d] = M_fill[miss, d - 1]
-            w = np.mean(M_fill, axis=0)
-        elif variant == "complete_fill_interp":
-            M_fill = M_norm.copy()
-            x_all = np.arange(N_DAYS)
-            for i in range(n_m):
-                ok = mask[i]
-                if np.any(ok) and not np.all(ok):
-                    M_fill[i, ~ok] = np.interp(x_all[~ok], x_all[ok], M_norm[i, ok])
-            w = np.mean(M_fill, axis=0)
-        elif variant == "weather_smooth_blend":
-            w_obs = np.sum(M_norm * mask, axis=0) / np.maximum(1, np.sum(mask, axis=0))
-            X = np.column_stack([np.ones(N_DAYS), cdd, hdd, (dow >= 5).astype(float), hol])
-            beta, *_ = np.linalg.lstsq(X, w_obs, rcond=None)
-            w = 0.85 * w_obs + 0.15 * np.maximum(0.16, X @ beta)
-        elif variant == "weather_poly_blend":
-            w_obs = np.sum(M_norm * mask, axis=0) / np.maximum(1, np.sum(mask, axis=0))
-            X = np.column_stack([np.ones(N_DAYS), cdd, cdd ** 1.1, hdd, hdd ** 1.1, (dow >= 5).astype(float), hol])
-            beta, *_ = np.linalg.lstsq(X, w_obs, rcond=None)
-            w = 0.80 * w_obs + 0.20 * np.maximum(0.16, X @ beta)
-        elif variant == "huber_iter":
-            vals = []
-            for d in range(N_DAYS):
-                arr = M_norm[mask[:, d], d]
-                mu = float(np.median(arr))
-                for _ in range(4):
-                    res = arr - mu
-                    wt = 1.0 / np.maximum(1.0, np.abs(res) / 0.08)
-                    mu = float(np.sum(wt * arr) / np.sum(wt))
-                vals.append(mu)
-            w = np.array(vals)
-        elif variant == "subset_even":
-            idx = np.arange(0, n_m, 2)
-            w = np.sum(M_norm[idx] * mask[idx], axis=0) / np.maximum(1, np.sum(mask[idx], axis=0))
-        elif variant == "subset_odd":
-            idx = np.arange(1, n_m, 2)
-            w = np.sum(M_norm[idx] * mask[idx], axis=0) / np.maximum(1, np.sum(mask[idx], axis=0))
-        elif variant == "geom_mean":
-            w = np.array([float(np.exp(np.mean(np.log(np.maximum(0.1, M_norm[mask[:, d], d]))))) for d in range(N_DAYS)])
-        elif variant == "inv_var_wt":
-            m_var = np.array([float(np.var(M_norm[i, mask[i]])) + 0.01 for i in range(n_m)])
-            iv = 1.0 / m_var
-            w = np.sum((iv[:, None] * M_norm) * mask, axis=0) / np.maximum(1e-6, np.sum(iv[:, None] * mask, axis=0))
-        else:
-            raise ValueError("unknown Step 1 variant: %s" % variant)
-        profiles[c] = np.maximum(0.14, w)
-    return profiles
-
-
-def estimate_step1(world, mode="golden"):
-    """Return dict with boundary accrual by class, total boundary MWh, total H2 retail MWh, and retail revenue USD."""
-    in_c = world["in_period_by_class"]
-    strad = world["straddling_cycles"]
-    bnd_c = {c: 0.0 for c in CLASSES}
-
-    if mode == "as_billed":
-        for cy in strad:
-            if H2_2027_D0 < cy["end_day"] <= H2_2027_D1:
-                bnd_c[cy["rate_class"]] += cy["billed_mwh"]
-    elif mode == "uniform_prorata":
-        for cy in strad:
-            ov0, ov1 = max(cy["start_day"], H2_2027_D0), min(cy["end_day"], H2_2027_D1)
-            bnd_c[cy["rate_class"]] += cy["billed_mwh"] * (ov1 - ov0) / float(cy["end_day"] - cy["start_day"])
-    elif mode == "system_pooled_daily":
-        profs = _build_class_daily_profile(world, "golden")
-        tot_in = sum(in_c.values())
-        w_pool = sum((in_c[c] / tot_in) * profs[c] for c in CLASSES)
-        for cy in strad:
-            c0, c1 = cy["start_day"], cy["end_day"]
-            ov0, ov1 = max(c0, H2_2027_D0), min(c1, H2_2027_D1)
-            bnd_c[cy["rate_class"]] += cy["billed_mwh"] * float(np.sum(w_pool[ov0:ov1]) / np.sum(w_pool[c0:c1]))
-    elif mode == "rigorous_temp_pooled":
-        profs = _build_class_daily_profile(world, "golden")
-        tot_in = sum(in_c.values())
-        w_pool = sum((in_c[c] / tot_in) * profs[c] for c in CLASSES)
-        X = np.column_stack([np.ones(N_DAYS), world["cdd_day"], world["hdd_day"], (world["dow_day"] >= 5).astype(float)])
-        beta, *_ = np.linalg.lstsq(X, w_pool, rcond=None)
-        w_hat = np.maximum(0.25, X @ beta)
-        for cy in strad:
-            c0, c1 = cy["start_day"], cy["end_day"]
-            ov0, ov1 = max(c0, H2_2027_D0), min(c1, H2_2027_D1)
-            bnd_c[cy["rate_class"]] += cy["billed_mwh"] * float(np.sum(w_hat[ov0:ov1]) / np.sum(w_hat[c0:c1]))
-    elif mode == "over_res_heat_all":
-        profs = _build_class_daily_profile(world, "golden")
-        w_ext = profs["Res_ElecHeat"] ** 1.55
-        for cy in strad:
-            c0, c1 = cy["start_day"], cy["end_day"]
-            ov0, ov1 = max(c0, H2_2027_D0), min(c1, H2_2027_D1)
-            bnd_c[cy["rate_class"]] += cy["billed_mwh"] * float(np.sum(w_ext[ov0:ov1]) / np.sum(w_ext[c0:c1]))
-    elif mode == "hedge_blend":
-        u_res = estimate_step1(world, "uniform_prorata")
-        p_res = estimate_step1(world, "system_pooled_daily")
-        for c in CLASSES:
-            bnd_c[c] = 0.70 * u_res["bnd_by_class"][c] + 0.30 * p_res["bnd_by_class"][c]
-    elif mode.startswith("cutoff"):
-        thresh = 0.50 if mode == "cutoff" else (0.35 if mode == "cutoff:loose" else 0.65)
-        for cy in strad:
-            ov = min(cy["end_day"], H2_2027_D1) - max(cy["start_day"], H2_2027_D0)
-            frac = ov / float(cy["end_day"] - cy["start_day"])
-            if frac >= thresh:
-                bnd_c[cy["rate_class"]] += cy["billed_mwh"] * min(1.0, frac / (0.85 if thresh > 0.5 else 1.08))
-            else:
-                bnd_c[cy["rate_class"]] += cy["billed_mwh"] * (0.5 * frac)
-    else:
-        profs = _build_class_daily_profile(world, variant=mode)
-        for cy in strad:
-            c0, c1 = cy["start_day"], cy["end_day"]
-            ov0, ov1 = max(c0, H2_2027_D0), min(c1, H2_2027_D1)
-            w = profs[cy["rate_class"]]
-            bnd_c[cy["rate_class"]] += cy["billed_mwh"] * float(np.sum(w[ov0:ov1]) / np.sum(w[c0:c1]))
-
-    tot_by_c = {c: in_c[c] + bnd_c[c] for c in CLASSES}
-    return {
-        "bnd_by_class": bnd_c,
-        "res_heat_bnd_mwh": bnd_c["Res_ElecHeat"],
-        "ind_shift_bnd_mwh": bnd_c["Ind_ThreeShift"],
-        "total_bnd_mwh": float(sum(bnd_c.values())),
-        "total_retail_mwh": float(sum(tot_by_c.values())),
-        "total_retail_rev_usd": float(sum(tot_by_c[c] * CLASS_RETAIL_RATE[c] for c in CLASSES)),
-    }
-
-
-# ---------------------------------------------------------------------------
-# STEP 2 (definition_or_measurement_judgment): IURC Cause 46182 DER Accounting
-# ---------------------------------------------------------------------------
-def estimate_step2(world, mode="golden", accounts_override=None):
-    """Return reconciled DER EDG exports (MWh), NEM bank redemption (MWh), settlement liability (USD), and net MWh."""
-    accts = accounts_override if accounts_override is not None else world["der_accounts"]
-    avg_lmp = float(np.mean(world["lmp_h2_month"]))
-
-    edg_exp_mwh = 0.0
-    nem_bank_mwh = 0.0
-    settle_usd = 0.0
-    net_mwh = 0.0
-
-    if mode == "direct_billed":
-        for a in accts:
-            net_mwh += sum(mr["billed_mwh"] for mr in a["monthly"])
-        return {"edg_export_mwh": 0.0, "nem_bank_adj_mwh": 0.0, "settlement_usd": 0.0, "der_net_mwh": float(net_mwh)}
-
-    if mode == "hurried_static_raw_rider":
-        # Static pre-2022 date only (misses all forfeited EDG accounts!), divides bundled total_rider_credit_usd by
-        # flat average 1.25*LMP on post-2022 accounts (mixing DR/PF credits), and ignores Legacy NEM credit banks!
-        for a in accts:
-            if a["orig_regime"] == "PURPA_QF" or a["interconn_pre2022"]:
-                net_mwh += sum(mr["billed_mwh"] for mr in a["monthly"])
-            else:
-                for mr in a["monthly"]:
-                    est_exp = mr["total_rider_credit_usd"] / (1.25 * avg_lmp)
-                    edg_exp_mwh += est_exp
-                    settle_usd += mr["total_rider_credit_usd"]
-                    net_mwh += mr["billed_mwh"] - est_exp
-        return {"edg_export_mwh": float(edg_exp_mwh), "nem_bank_adj_mwh": 0.0, "settlement_usd": float(settle_usd), "der_net_mwh": float(net_mwh)}
-
-    if mode == "rigorous_static_dr_stripped":
-        # Strips DR/PF credits & uses node-month 1.25*LMP, BUT relies on static interconn_pre2022 (missing all
-        # grandfathering forfeitures!) and skips Legacy NEM credit-bank rollovers!
-        for a in accts:
-            if a["orig_regime"] == "PURPA_QF" or a["interconn_pre2022"]:
-                net_mwh += sum(mr["billed_mwh"] for mr in a["monthly"])
-            else:
-                for mr in a["monthly"]:
-                    pure_usd = max(0.0, mr["total_rider_credit_usd"] - mr["non_export_credit_usd"])
-                    est_exp = pure_usd / (1.25 * mr["lmp_node_m"])
-                    edg_exp_mwh += est_exp
-                    settle_usd += pure_usd
-                    net_mwh += mr["billed_mwh"] - est_exp
-        return {"edg_export_mwh": float(edg_exp_mwh), "nem_bank_adj_mwh": 0.0, "settlement_usd": float(settle_usd), "der_net_mwh": float(net_mwh)}
-
-    if mode == "one_fact_forfeit_no_unbundle":
-        # One-fact shortcut once told "apply grandfathering forfeiture": catches forfeited EDG accounts,
-        # BUT divides raw bundled total_rider_credit_usd (including DR/PF credits!) by flat avg LMP and omits NEM bank!
-        for a in accts:
-            if a["orig_regime"] == "PURPA_QF":
-                net_mwh += sum(mr["billed_mwh"] for mr in a["monthly"])
+    coords = np.array([[SUBSTATIONS[i][2], SUBSTATIONS[i][3]] for i in active_idx])
+    zones = [SUBSTATIONS[i][4] for i in active_idx]
+    M = np.zeros((n, n), dtype=float)
+    for i in range(n):
+        for j in range(n):
+            if i == j:
                 continue
-            is_forf = (a["exp_pct"] > 10.0) or a["batt_export"] or a["owner_transfer"]
-            for mr in a["monthly"]:
-                is_edg = (not a["interconn_pre2022"]) or (is_forf and mr["month_idx"] >= (a["forfeit_month"] or 0))
-                if is_edg:
-                    est_exp = mr["total_rider_credit_usd"] / (1.25 * avg_lmp)
-                    edg_exp_mwh += est_exp
-                    settle_usd += mr["total_rider_credit_usd"]
-                    net_mwh += mr["billed_mwh"] - est_exp
-                else:
-                    net_mwh += mr["billed_mwh"]
-        return {"edg_export_mwh": float(edg_exp_mwh), "nem_bank_adj_mwh": 0.0, "settlement_usd": float(settle_usd), "der_net_mwh": float(net_mwh)}
+            dlat = (coords[i, 0] - coords[j, 0]) * 111.0
+            dlon = (coords[i, 1] - coords[j, 1]) * 96.5
+            dist_km = math.hypot(dlat, dlon)
+            same_zone = 1.0 if zones[i] == zones[j] else 0.30
+            if dist_km < 165.0:
+                M[i, j] = same_zone * math.exp(-dist_km / 62.0)
+    for i in range(n):
+        if M[i].sum() <= 1e-12:
+            dists = [math.hypot((coords[i, 0] - coords[j, 0]) * 111.0,
+                                (coords[i, 1] - coords[j, 1]) * 96.5) if j != i else 1e9 for j in range(n)]
+            for j in np.argsort(dists)[:2]:
+                M[i, j] = math.exp(-dists[j] / 80.0)
+    M = M / M.sum(axis=1, keepdims=True)
+    return W, M, active_idx
 
-    if mode == "over_all_edg_low_lmp":
-        # Over-correction (sides.over): treats ALL DER accounts (including NEM & QF) as EDG and divides unstripped
-        # credits by 0.85*LMP (omitting 1.25 statutory multiplier) plus double-counting NEM bank!
-        for a in accts:
-            for mr in a["monthly"]:
-                est_exp = mr["total_rider_credit_usd"] / (0.85 * mr["lmp_node_m"])
-                edg_exp_mwh += est_exp
-                nem_bank_mwh += mr["bank_red_mwh"]
-                settle_usd += mr["total_rider_credit_usd"] * 1.40 + mr["bank_red_mwh"] * a["retail_rate"]
-                net_mwh += mr["billed_mwh"] - est_exp + mr["bank_red_mwh"]
-        return {"edg_export_mwh": float(edg_exp_mwh), "nem_bank_adj_mwh": float(nem_bank_mwh), "settlement_usd": float(settle_usd), "der_net_mwh": float(net_mwh)}
 
-    if mode == "calibrated_telemetry_ratio":
-        # Calibrated run route: scales raw DER billed_mwh and credits by a single scalar ratio from the 41-site sample
-        # assuming zero NEM bank & uniform commercial tariff (misses regime heterogeneity!)
-        tel = [a for a in world["der_accounts"] if a["has_telemetry"]]
-        tel_exp = sum(mr["true_edg_export_mwh"] for a in tel for mr in a["monthly"])
-        tel_bill = sum(mr["billed_mwh"] for a in tel for mr in a["monthly"])
-        # Because telemetry oversamples pure post-2022/QF or ignores NEM bank, scaling only billed_mwh misses bank & settlement
-        raw_bill = sum(mr["billed_mwh"] for a in accts for mr in a["monthly"])
-        est_exp = raw_bill * (tel_exp / max(1.0, tel_bill)) * 0.65
-        return {
-            "edg_export_mwh": float(est_exp),
-            "nem_bank_adj_mwh": 0.0,
-            "settlement_usd": float(est_exp * 1.25 * avg_lmp),
-            "der_net_mwh": float(raw_bill - est_exp),
-        }
-
-    if mode == "hedge_blend":
-        d_res = estimate_step2(world, "direct_billed", accts)
-        h_res = estimate_step2(world, "hurried_static_raw_rider", accts)
-        return {k: 0.60 * d_res[k] + 0.40 * h_res[k] for k in d_res}
-
-    if mode.startswith("cutoff"):
-        cap_usd = 600.0 if mode == "cutoff" else (300.0 if mode == "cutoff:strict" else 1100.0)
-        for a in accts:
-            for mr in a["monthly"]:
-                if mr["billed_mwh"] <= 0.01:
-                    continue
-                adj_usd = min(mr["total_rider_credit_usd"], cap_usd)
-                adj_mwh = adj_usd / (1.25 * avg_lmp)
-                edg_exp_mwh += adj_mwh
-                settle_usd += adj_usd
-                net_mwh += mr["billed_mwh"] - adj_mwh
-        return {"edg_export_mwh": float(edg_exp_mwh), "nem_bank_adj_mwh": 0.0, "settlement_usd": float(settle_usd), "der_net_mwh": float(net_mwh)}
-
-    # Golden & 12 defensible IURC Cause 46182 tariff accounting variants
-    for a in accts:
-        if a["orig_regime"] == "PURPA_QF":
-            net_mwh += sum(mr["billed_mwh"] for mr in a["monthly"])
+def _max_flow_edmonds_karp(n_nodes, adj_caps, src, snk):
+    """Exact Edmonds-Karp s-t max-flow on a small 20-node meshed transmission graph (< 0.04 ms)."""
+    # Build mutable residual adjacency dict-of-dicts
+    res = [dict() for _ in range(n_nodes)]
+    for u, v, c in adj_caps:
+        if c <= 1e-9:
             continue
-        is_forf = (a["exp_pct"] > 10.0) or a["batt_export"] or a["owner_transfer"]
-        for mr in a["monthly"]:
-            f_mo = a["forfeit_month"] or 0
-            eff_f_mo = min(5, f_mo + 1) if (mode == "forfeit_next_cycle_lag" and f_mo > 0) else f_mo
-            is_edg = (not a["interconn_pre2022"]) or (is_forf and mr["month_idx"] >= eff_f_mo)
+        res[u][v] = res[u].get(v, 0.0) + c
+        res[v].setdefault(u, 0.0)
 
-            if is_edg:
-                if mode == "telemetry_override" and a["has_telemetry"]:
-                    est_exp = mr["true_edg_export_mwh"]
-                    pure_usd = est_exp * 1.25 * mr["lmp_node_m"]
-                else:
-                    pure_usd = max(0.0, mr["total_rider_credit_usd"] - mr["non_export_credit_usd"])
-                    if mode == "golden":
-                        denom = 1.25 * mr["lmp_node_m"]
-                    elif mode == "solar_wt_lmp_5pct":
-                        denom = 1.25 * (0.94 * mr["lmp_node_m"] + 0.06 * mr["solar_weighted_lmp_m"])
-                    elif mode == "lmp_round_cent":
-                        denom = round(1.25 * mr["lmp_node_m"], 2)
-                    elif mode == "dr_1pct_tol_hi":
-                        pure_usd = max(0.0, mr["total_rider_credit_usd"] - 1.015 * mr["non_export_credit_usd"])
-                        denom = 1.25 * mr["lmp_node_m"]
-                    elif mode == "dr_1pct_tol_lo":
-                        pure_usd = max(0.0, mr["total_rider_credit_usd"] - 0.985 * mr["non_export_credit_usd"])
-                        denom = 1.25 * mr["lmp_node_m"]
-                    elif mode == "edg_kwh_int_round":
-                        denom = 1.25 * mr["lmp_node_m"]
-                    elif mode == "pf_separate_audit":
-                        pure_usd = max(0.0, mr["total_rider_credit_usd"] - mr["dr_credit_usd"] - 0.97 * mr["pf_credit_usd"])
-                        denom = 1.25 * mr["lmp_node_m"]
-                    elif mode == "node_lmp_trim":
-                        denom = 1.25 * (mr["lmp_node_m"] * 1.006)
-                    elif mode == "node_lmp_lo":
-                        denom = 1.25 * (mr["lmp_node_m"] * 0.994)
-                    else:
-                        denom = 1.25 * mr["lmp_node_m"]
-                    est_exp = round(pure_usd / denom, 2) if mode == "edg_kwh_int_round" else (pure_usd / denom)
-                edg_exp_mwh += est_exp
-                settle_usd += pure_usd
-                net_mwh += mr["billed_mwh"] - est_exp
-            else:
-                b_adj = mr["bank_red_mwh"] - mr["bank_dep_mwh"]
-                nem_bank_mwh += b_adj
-                settle_usd += b_adj * a["retail_rate"]
-                net_mwh += mr["billed_mwh"] + b_adj
-
-    return {
-        "edg_export_mwh": float(edg_exp_mwh),
-        "nem_bank_adj_mwh": float(nem_bank_mwh),
-        "settlement_usd": float(settle_usd),
-        "der_net_mwh": float(net_mwh),
-    }
+    flow = 0.0
+    while True:
+        parent = [-1] * n_nodes
+        parent[src] = src
+        q = collections.deque([src])
+        while q and parent[snk] == -1:
+            u = q.popleft()
+            for v, cap in res[u].items():
+                if parent[v] == -1 and cap > 1e-7:
+                    parent[v] = u
+                    if v == snk:
+                        break
+                    q.append(v)
+        if parent[snk] == -1:
+            break
+        aug = 1e18
+        v = snk
+        while v != src:
+            u = parent[v]
+            if res[u][v] < aug:
+                aug = res[u][v]
+            v = u
+        v = snk
+        while v != src:
+            u = parent[v]
+            res[u][v] -= aug
+            res[v][u] = res[v].get(u, 0.0) + aug
+            v = u
+        flow += aug
+    return flow
 
 
-# ---------------------------------------------------------------------------
-# STEP 3 (model_or_estimator_choice): 7-Bus 69 kV AC Power Flow Physics Model
-# ---------------------------------------------------------------------------
-def _impute_scada_series(arr, mask, method="linear"):
-    out = arr.copy()
-    idx_all = np.arange(len(mask))
-    ok = mask
-    if method == "linear":
-        if arr.ndim == 1:
-            out[~ok] = np.interp(idx_all[~ok], idx_all[ok], arr[ok])
-        else:
-            for j in range(arr.shape[1]):
-                out[~ok, j] = np.interp(idx_all[~ok], idx_all[ok], arr[ok, j])
-    elif method == "prev_day":
-        for t in np.where(~ok)[0]:
-            src = t - 24 if t >= 24 and ok[t - 24] else (t + 24 if t + 24 < len(mask) and ok[t + 24] else int(idx_all[ok][0]))
-            out[t] = arr[src]
-    elif method == "prev_hour":
-        for t in np.where(~ok)[0]:
-            out[t] = out[t - 1] if t > 0 else arr[ok][0]
-    return out
+def _corridor_evac_flow(net_inj, circ_caps, loss_margin=1.0):
+    """Compute exact multi-path evacuation capacity of net renewable surplus across the 18-node
+    meshed 220/110 kV network with local substation demand absorption and Southern SEN export."""
+    n = len(net_inj)
+    SRC, SNK = n, n + 1
+    edges = []
+    tot_surplus = 0.0
+    for i in range(n):
+        s = float(net_inj[i])
+        if s > 0.0:
+            edges.append((SRC, i, s))
+            tot_surplus += s
+        elif s < 0.0:
+            edges.append((i, SNK, -s))
+    for node_id, cap in SOUTH_EXPORT_CAPS.items():
+        edges.append((node_id, SNK, cap))
+    for k, (_, u, v, _, _, _, _) in enumerate(CIRCUITS):
+        c = float(circ_caps[k]) * loss_margin
+        if c > 1e-6:
+            edges.append((u, v, c))
+            edges.append((v, u, c))
+    evac = _max_flow_edmonds_karp(n + 2, edges, SRC, SNK)
+    return tot_surplus, evac
 
 
-def estimate_step3(world, mode="golden"):
-    """Return total 69 kV AC losses (MWh), FERC incremental co-op wheeling losses (MWh), and LMP-weighted cost (USD)."""
-    mask = world["scada_obs_mask"]
-    outage_mask = world["outage_mask"]
-    lmp_h = world["lmp_h2_hr"]
-
-    p_nat = _impute_scada_series(world["obs_p_native"], mask, "linear")
-    q_nat = _impute_scada_series(world["obs_q_native"], mask, "linear")
-    p_coop = _impute_scada_series(world["obs_p_coop"], mask, "linear")
-    q_coop = _impute_scada_series(world["obs_q_coop"], mask, "linear")
-    p_wind = _impute_scada_series(world["obs_p_wind"], mask, "linear")
-    q_wind = _impute_scada_series(world["obs_q_wind"], mask, "linear")
-
-    if mode == "direct_handbook":
-        # Direct/Quick: flat 2.0% handbook 69 kV loss factor on native load & flat 2.0% deemed wheeling tariff!
-        loss_nat = 0.020 * np.sum(p_nat, axis=1)
-        inc_coop = 0.020 * p_coop
-        return {
-            "total_69kv_loss_mwh": float(np.sum(loss_nat + inc_coop)),
-            "inc_coop_loss_mwh": float(np.sum(inc_coop)),
-            "inc_coop_cost_usd": float(np.sum(inc_coop * lmp_h)),
-        }
-
-    if mode == "hurried_separate_superposition":
-        # Careful-but-hurried reflex: computes AC loss of native+wind separately AND adds standalone co-op AC loss
-        # (I_base^2 R + I_coop^2 R), completely missing the huge +2*I_base*I_coop*R co-flow cross-term & outages!
-        p_bw = p_nat.copy()
-        q_bw = q_nat.copy()
-        p_bw[:, 5] += p_wind
-        q_bw[:, 5] += q_wind
-        loss_bw, *_ = solve_ac_pf_nbus_vectorized(p_bw, q_bw, NETWORK_BRANCHES, np.zeros_like(outage_mask), v_slack=1.025, method="nr")
-        p_co = np.zeros_like(p_nat)
-        q_co = np.zeros_like(q_nat)
-        p_co[:, 3] = p_coop
-        q_co[:, 3] = q_coop
-        loss_co, *_ = solve_ac_pf_nbus_vectorized(p_co, q_co, NETWORK_BRANCHES, np.zeros_like(outage_mask), v_slack=1.025, method="nr")
-        return {
-            "total_69kv_loss_mwh": float(np.sum(loss_bw + loss_co)),
-            "inc_coop_loss_mwh": float(np.sum(loss_co)),
-            "inc_coop_cost_usd": float(np.sum(loss_co * lmp_h)),
-        }
-
-    if mode == "rigorous_contract_path_mw":
-        # Rigorous standard route: recognizes co-flow cross-term along the Wildcat Creek contract path
-        # (parallel equivalent of 0->1->4 and 0->2->4 in normal state, carrying the Wildcat/Wea/Delphi corridor share ~0.38),
-        # BUT uses scalar MW-only nominal 69 kV ignoring reactive power Q, voltage sag, loop redistribution, and outages!
-        r_par = 1.0 / (1.0 / (0.52 + 0.78) + 1.0 / (0.62 + 0.74))  # 0.665 ohm parallel contract path
-        p_base_eff = 0.38 * np.sum(p_nat, axis=1) + 0.45 * p_wind
-        loss_full = ((p_base_eff + p_coop) ** 2) * r_par / (V_BASE_KV ** 2)
-        loss_no_co = (p_base_eff ** 2) * r_par / (V_BASE_KV ** 2)
-        inc_co = loss_full - loss_no_co
-        return {
-            "total_69kv_loss_mwh": float(np.sum(loss_full)),
-            "inc_coop_loss_mwh": float(np.sum(inc_co)),
-            "inc_coop_cost_usd": float(np.sum(inc_co * lmp_h)),
-        }
-
-    if mode == "one_fact_dc_static":
-        # One-fact shortcut once told "solve 7-bus Kirchhoff loop power flow": runs lossless MW-only DC (Q=0, flat V)
-        # on static normal topology (omitting Q, V-sag, and both autumn maintenance outages!)
-        p_f = p_nat.copy()
-        p_f[:, 3] += p_coop
-        p_f[:, 5] += p_wind
-        p_nc = p_nat.copy()
-        p_nc[:, 5] += p_wind
-        q_z = np.zeros_like(q_nat)
-        lf, *_ = solve_ac_pf_nbus_vectorized(p_f, q_z, NETWORK_BRANCHES, np.zeros_like(outage_mask), v_slack=1.025, method="nr")
-        lnc, *_ = solve_ac_pf_nbus_vectorized(p_nc, q_z, NETWORK_BRANCHES, np.zeros_like(outage_mask), v_slack=1.025, method="nr")
-        inc = lf - lnc
-        return {
-            "total_69kv_loss_mwh": float(np.sum(lf)),
-            "inc_coop_loss_mwh": float(np.sum(inc)),
-            "inc_coop_cost_usd": float(np.sum(inc * lmp_h)),
-        }
-
-    if mode == "over_all_outage_worst":
-        # Over-correction (sides.over): applies the primary Lafayette-Wea outage across ALL 4,416 hours at low slack V!
-        p_f, q_f = p_nat.copy(), q_nat.copy()
-        p_f[:, 3] += p_coop
-        q_f[:, 3] += q_coop
-        p_f[:, 5] += p_wind
-        q_f[:, 5] += q_wind
-        p_nc, q_nc = p_nat.copy(), q_nat.copy()
-        p_nc[:, 5] += p_wind
-        q_nc[:, 5] += q_wind
-        all_out = np.zeros_like(outage_mask)
-        all_out[:, 0] = True
-        lf, *_ = solve_ac_pf_nbus_vectorized(p_f, q_f, NETWORK_BRANCHES, all_out, v_slack=0.985, method="nr")
-        lnc, *_ = solve_ac_pf_nbus_vectorized(p_nc, q_nc, NETWORK_BRANCHES, all_out, v_slack=0.985, method="nr")
-        inc = lf - lnc
-        return {
-            "total_69kv_loss_mwh": float(np.sum(lf)),
-            "inc_coop_loss_mwh": float(np.sum(inc)),
-            "inc_coop_cost_usd": float(np.sum(inc * lmp_h)),
-        }
-
-    if mode == "calibrated_monitors_scale":
-        # Calibrated run route: scales the 2 monitored branches' I^2 R up by 9/2 = 4.5x and splits co-op pro-rata!
-        r1 = NETWORK_BRANCHES[MONITORED_BRANCHES[0]][2]
-        r2 = NETWORK_BRANCHES[MONITORED_BRANCHES[1]][2]
-        mp = _impute_scada_series(world["mon_p"], mask, "linear")
-        mq = _impute_scada_series(world["mon_q"], mask, "linear")
-        mv = _impute_scada_series(world["mon_v"], mask, "linear")
-        l_tot = 4.5 * ((mp[:, 0] ** 2 + mq[:, 0] ** 2) * r1 / (mv[:, 0] ** 2) + (mp[:, 1] ** 2 + mq[:, 1] ** 2) * r2 / (mv[:, 1] ** 2))
-        co_share = p_coop / np.maximum(10.0, np.sum(p_nat, axis=1) + p_coop)
-        inc = l_tot * co_share
-        return {
-            "total_69kv_loss_mwh": float(np.sum(l_tot)),
-            "inc_coop_loss_mwh": float(np.sum(inc)),
-            "inc_coop_cost_usd": float(np.sum(inc * lmp_h)),
-        }
-
-    if mode == "hedge_blend":
-        d_res = estimate_step3(world, "direct_handbook")
-        h_res = estimate_step3(world, "hurried_separate_superposition")
-        return {k: 0.60 * d_res[k] + 0.40 * h_res[k] for k in d_res}
-
-    if mode.startswith("cutoff"):
-        mult = 2.0 if mode == "cutoff" else (1.5 if mode == "cutoff:loose" else 2.6)
-        in_out = np.any(outage_mask, axis=1)
-        rate = np.where(in_out, 0.020 * mult, 0.020)
-        loss_nat = rate * np.sum(p_nat, axis=1)
-        inc_co = rate * p_coop
-        return {
-            "total_69kv_loss_mwh": float(np.sum(loss_nat + inc_co)),
-            "inc_coop_loss_mwh": float(np.sum(inc_co)),
-            "inc_coop_cost_usd": float(np.sum(inc_co * lmp_h)),
-        }
-
-    # Golden & 12 defensible 7-bus AC power-flow variants
-    if mode in ("impute_prev_day", "impute_prev_hour"):
-        imp = "prev_day" if mode == "impute_prev_day" else "prev_hour"
-        p_nat = _impute_scada_series(world["obs_p_native"], mask, imp)
-        q_nat = _impute_scada_series(world["obs_q_native"], mask, imp)
-        p_coop = _impute_scada_series(world["obs_p_coop"], mask, imp)
-        q_coop = _impute_scada_series(world["obs_q_coop"], mask, imp)
-        p_wind = _impute_scada_series(world["obs_p_wind"], mask, imp)
-        q_wind = _impute_scada_series(world["obs_q_wind"], mask, imp)
-
-    p_f, q_f = p_nat.copy(), q_nat.copy()
-    p_f[:, 3] += p_coop
-    q_f[:, 3] += q_coop
-    p_f[:, 5] += p_wind
-    q_f[:, 5] += q_wind
-    p_nc, q_nc = p_nat.copy(), q_nat.copy()
-    p_nc[:, 5] += p_wind
-    q_nc[:, 5] += q_wind
-
-    if mode == "complete_hours_scaled":
-        scale = N_H2_HOURS / float(np.sum(mask))
-        pf_m = world["obs_p_native"][mask].copy()
-        qf_m = world["obs_q_native"][mask].copy()
-        pf_m[:, 3] += world["obs_p_coop"][mask]
-        qf_m[:, 3] += world["obs_q_coop"][mask]
-        pf_m[:, 5] += world["obs_p_wind"][mask]
-        qf_m[:, 5] += world["obs_q_wind"][mask]
-        pnc_m = world["obs_p_native"][mask].copy()
-        qnc_m = world["obs_q_native"][mask].copy()
-        pnc_m[:, 5] += world["obs_p_wind"][mask]
-        qnc_m[:, 5] += world["obs_q_wind"][mask]
-        lf, *_ = solve_ac_pf_nbus_vectorized(pf_m, qf_m, NETWORK_BRANCHES, outage_mask[mask], v_slack=1.025, method="nr")
-        lnc, *_ = solve_ac_pf_nbus_vectorized(pnc_m, qnc_m, NETWORK_BRANCHES, outage_mask[mask], v_slack=1.025, method="nr")
-        inc = lf - lnc
-        return {
-            "total_69kv_loss_mwh": float(np.sum(lf) * scale),
-            "inc_coop_loss_mwh": float(np.sum(inc) * scale),
-            "inc_coop_cost_usd": float(np.sum(inc * lmp_h[mask]) * scale),
-        }
-
-    if mode == "two_hour_block_ac":
-        pf2 = p_f.reshape(-1, 2, N_BUS - 1).mean(axis=1)
-        qf2 = q_f.reshape(-1, 2, N_BUS - 1).mean(axis=1)
-        pnc2 = p_nc.reshape(-1, 2, N_BUS - 1).mean(axis=1)
-        qnc2 = q_nc.reshape(-1, 2, N_BUS - 1).mean(axis=1)
-        om2 = outage_mask.reshape(-1, 2, N_BRANCH).any(axis=1)
-        lmp2 = lmp_h.reshape(-1, 2).mean(axis=1)
-        lf, *_ = solve_ac_pf_nbus_vectorized(pf2, qf2, NETWORK_BRANCHES, om2, v_slack=1.025, method="nr")
-        lnc, *_ = solve_ac_pf_nbus_vectorized(pnc2, qnc2, NETWORK_BRANCHES, om2, v_slack=1.025, method="nr")
-        inc = lf - lnc
-        return {
-            "total_69kv_loss_mwh": float(2.0 * np.sum(lf)),
-            "inc_coop_loss_mwh": float(2.0 * np.sum(inc)),
-            "inc_coop_cost_usd": float(2.0 * np.sum(inc * lmp2)),
-        }
-
-    kw = {"v_slack": 1.025, "method": "nr"}
-    if mode == "zbus_ac":
-        kw["method"] = "zbus"
-    elif mode == "fdlf_ac":
-        kw["method"] = "fdlf"
-    elif mode == "complex_iter_ac":
-        kw["method"] = "complex_dc_iter"
-    elif mode == "shunt_pi_model":
-        kw["shunt_b_pu"] = 0.0005
-    elif mode == "slack_v_1020":
-        kw["v_slack"] = 1.020
-    elif mode == "slack_v_1030":
-        kw["v_slack"] = 1.030
-    elif mode == "temp_adjusted_mild":
-        kw["temp_factor"] = 1.0 + 0.0010 * (world["t_amb_c"] - 18.0)
-    elif mode == "nr_tight_tol":
-        kw["n_iter"] = 14
-
-    lf, *_ = solve_ac_pf_nbus_vectorized(p_f, q_f, NETWORK_BRANCHES, outage_mask, **kw)
-    lnc, *_ = solve_ac_pf_nbus_vectorized(p_nc, q_nc, NETWORK_BRANCHES, outage_mask, **kw)
-    inc = lf - lnc
-    return {
-        "total_69kv_loss_mwh": float(np.sum(lf)),
-        "inc_coop_loss_mwh": float(np.sum(inc)),
-        "inc_coop_cost_usd": float(np.sum(inc * lmp_h)),
-    }
+def _ols(X, y):
+    beta, _, _, _ = np.linalg.lstsq(X, y, rcond=None)
+    return beta
 
 
-def combine_statutory_determinations(world, s1, s2, s3):
-    """Non-additive ratio composition producing WBMPA's 4 heterogeneous IURC/FERC statutory filing figures."""
-    # 1. Retail Power-Cost Adjustment Tracker Rate ($/MWh): ratio of USD numerator over Step 1 retail MWh denominator!
-    pca_rate = (
-        (world["net_wholesale_cost_usd"] + s2["settlement_usd"] - s3["inc_coop_cost_usd"])
-        / max(1.0, s1["total_retail_mwh"])
-        - EMBEDDED_BASE_PCA_RATE
+def _contiguous_rtu_mask(rng, n_assets, H, target_drop_frac=0.025):
+    """Generate realistic contiguous multi-hour RTU/fiber telemetry dropouts (4-22 hr blocks,
+    NEVER i.i.d. single-hour Bernoulli coin flips)."""
+    valid = np.ones((n_assets, H), dtype=bool)
+    for a in range(n_assets):
+        dropped = 0
+        goal = int(H * target_drop_frac * rng.uniform(0.88, 1.14))
+        while dropped < goal:
+            dur = int(rng.integers(4, 23))
+            start = int(rng.integers(2, H - dur - 2))
+            valid[a, start:start + dur] = False
+            dropped = int((~valid[a]).sum())
+    return valid
+
+
+def generate_renc_corridor_universe(seed):
+    """Build ONE unified, physically conserved 24-month (2026-2027) RENC Northern Chile
+    18-substation, 30-circuit operational universe. Every table in Steps 1, 2, and 3 is
+    conserved from the same hourly solar/wind/demand/outage/flow physics."""
+    rng = np.random.default_rng(seed)
+    n_sub = len(SUBSTATIONS)
+    n_circ = len(CIRCUITS)
+    W_full, M_full, _ = _build_corridor_matrices()
+
+    # 24-month hourly calendar: 104 weeks x 168 h = 17,472 hours (2026 = wks 0..51, FY2027 = wks 52..103)
+    T_wk = 104
+    H_wk = 168
+    H_tot = T_wk * H_wk
+    H27 = 52 * H_wk  # 8,736 hours (52-week operational fiscal year)
+    hrs_all = np.arange(H_tot)
+    hod_all = hrs_all % 24
+    doy_all = (hrs_all // 24) % 364
+    dow_all = (hrs_all // 24) % 7
+    wk_of_hr = hrs_all // H_wk
+    is_wkday_all = (dow_all < 5).astype(float)
+
+    # 1. Shared Atacama-Coquimbo Meteorological & SEN Nodal Marginal Price Spine (24 months)
+    season_ph = np.cos(2.0 * np.pi * (doy_all - 15.0) / 364.0)
+    day_sin = np.maximum(0.0, np.sin(np.pi * (hod_all - 6.0) / 12.0))
+    n_days = H_tot // 24
+    day_cloud = np.zeros(n_days)
+    fog_d = rng.random(n_days) < 0.115
+    part_d = (~fog_d) & (rng.random(n_days) < 0.24)
+    day_cloud[fog_d] = rng.uniform(0.95, 0.99, fog_d.sum())
+    day_cloud[part_d] = rng.uniform(0.25, 0.65, part_d.sum())
+    day_cloud[(~fog_d) & (~part_d)] = rng.uniform(0.0, 0.10, ((~fog_d) & (~part_d)).sum())
+    cloud_hr = np.clip(np.repeat(day_cloud, 24) + rng.normal(0.0, 0.03, H_tot) * (day_sin > 0), 0.0, 0.995)
+
+    ghi_base = (820.0 + 210.0 * season_ph) * (day_sin ** 1.15) * (1.0 - cloud_hr)
+    ghi_base[day_sin <= 0.0] = 0.0
+    t_amb_base = (
+        18.2 + 5.8 * season_ph
+        + 7.4 * np.sin(np.pi * np.clip((hod_all - 7.0) / 14.0, 0.0, 1.0)) * (1.0 - 0.45 * cloud_hr)
+        + rng.normal(0.0, 1.4, H_tot)
     )
-    # 2. DER Tariff Cost-Shift Ratio (% of Calendarized Retail Energy Revenue): Step 2 USD / Step 1 Revenue USD!
-    der_cost_shift_pct = 100.0 * s2["settlement_usd"] / max(1.0, s1["total_retail_rev_usd"])
-    # 3. Wildcat Creek Co-op FERC Incremental Wheeling Loss Surcharge ($/MWh wheeled): Step 3 USD / metered wheeling MWh!
-    coop_surcharge = s3["inc_coop_cost_usd"] / world["coop_wheeling_mwh"]
-    # 4. Agency-Wide Native Unaccounted-For Energy Rate (% of Net Native Wholesale Supply): first-law conservation!
-    net_in = world["net_native_supply_mwh"]
-    ufe_mwh = net_in - s1["total_retail_mwh"] - s2["der_net_mwh"] - s3["total_69kv_loss_mwh"] - world["cert_12kv_loss_mwh"]
-    ufe_pct = 100.0 * ufe_mwh / net_in
-    return {
-        "PCA_Tracker_Rate": float(pca_rate),
-        "DER_Cost_Shift_Ratio": float(der_cost_shift_pct),
-        "Coop_Wheeling_Loss_Surcharge": float(coop_surcharge),
-        "Agency_Native_UFE_Rate": float(ufe_pct),
-    }
+    # SEN Nodal Marginal Price (CLP/MWh): realistic Atacama-Coquimbo wholesale range (25k-165k CLP/MWh)
+    lmp_all = np.clip(
+        96000.0 - 44000.0 * (ghi_base / 950.0) + 36000.0 * np.exp(-0.5 * ((hod_all - 20.5) / 2.2) ** 2)
+        - 10000.0 * season_ph + rng.normal(0.0, 5800.0, H_tot),
+        18000.0, 178000.0,
+    )
 
+    # 2. Per-Substation Hourly Weather, Renewable Generation Availability G_avail, and Local Load L_local
+    # Northern solar/wind surplus concentrated in nodes 0..3 & 6..10,13; industrial/urban load sinks in 3..5,10..12,15..17
+    gen_cap_mw = np.array([
+        271.0, 234.0, 210.0, 130.0, 68.0, 38.0,
+        93.0, 86.0, 65.0, 98.0, 45.0, 28.0,
+        32.0, 91.0, 64.0, 26.0, 22.0, 18.0,
+    ])
+    load_mean_mw = np.array([
+        42.0, 48.0, 36.0, 128.0, 86.0, 74.0,
+        34.0, 44.0, 22.0, 26.0, 78.0, 82.0,
+        46.0, 24.0, 28.0, 32.0, 38.0, 44.0,
+    ])
+    wind_share = np.array([
+        0.10, 0.15, 0.45, 0.30, 0.20, 0.25,
+        0.10, 0.40, 0.35, 0.18, 0.25, 0.30,
+        0.15, 0.10, 0.55, 0.15, 0.20, 0.40,
+    ])
+    day_op_all = ((hod_all >= 9) & (hod_all <= 17)).astype(float)
+    shld_op_all = (((hod_all >= 6) & (hod_all <= 8)) | ((hod_all >= 18) & (hod_all <= 21))).astype(float)
 
-def compute_verification_checks(world):
-    """Domain-native physical & operational verification diagnostics (ZERO validation handles on full targets)."""
-    mask = world["scada_obs_mask"]
-    p_nat = _impute_scada_series(world["obs_p_native"], mask, "linear")
-    q_nat = _impute_scada_series(world["obs_q_native"], mask, "linear")
-    p_coop = _impute_scada_series(world["obs_p_coop"], mask, "linear")
-    q_coop = _impute_scada_series(world["obs_q_coop"], mask, "linear")
-    p_wind = _impute_scada_series(world["obs_p_wind"], mask, "linear")
-    q_wind = _impute_scada_series(world["obs_q_wind"], mask, "linear")
-    obs_mva = np.sqrt(world["mon_p"][mask] ** 2 + world["mon_q"][mask] ** 2)
+    ghi_sub = np.zeros((n_sub, H_tot))
+    t_sub = np.zeros((n_sub, H_tot))
+    g_avail = np.zeros((n_sub, H_tot))
+    l_local = np.zeros((n_sub, H_tot))
 
-    def scada_mae(mode):
-        if mode == "golden":
-            pf, qf = p_nat.copy(), q_nat.copy()
-            pf[:, 3] += p_coop
-            qf[:, 3] += q_coop
-            pf[:, 5] += p_wind
-            qf[:, 5] += q_wind
-            _, _, _, bp, bq = solve_ac_pf_nbus_vectorized(pf, qf, NETWORK_BRANCHES, world["outage_mask"], v_slack=1.025, method="nr")
-            pred_mva = np.sqrt(bp[mask][:, list(MONITORED_BRANCHES)] ** 2 + bq[mask][:, list(MONITORED_BRANCHES)] ** 2)
-        elif mode == "direct":
-            _, _, _, bp, bq = solve_ac_pf_nbus_vectorized(p_nat, q_nat, NETWORK_BRANCHES, np.zeros_like(world["outage_mask"]), v_slack=1.025, method="nr")
-            pred_mva = np.sqrt(bp[mask][:, list(MONITORED_BRANCHES)] ** 2 + bq[mask][:, list(MONITORED_BRANCHES)] ** 2)
-        elif mode == "rigorous":
-            p_tot = np.sum(p_nat[mask], axis=1) + p_coop[mask]
-            pred_mva = np.column_stack([0.50 * p_tot, 0.50 * p_coop[mask]])
-        elif mode == "dc_static":
-            pf = p_nat.copy()
-            pf[:, 3] += p_coop
-            pf[:, 5] += p_wind
-            _, _, _, bp, bq = solve_ac_pf_nbus_vectorized(pf, np.zeros_like(q_nat), NETWORK_BRANCHES, np.zeros_like(world["outage_mask"]), v_slack=1.025, method="nr")
-            pred_mva = np.sqrt(bp[mask][:, list(MONITORED_BRANCHES)] ** 2 + bq[mask][:, list(MONITORED_BRANCHES)] ** 2)
+    # Shared coastal wind profile (peaks late afternoon 14:00-21:00)
+    wind_base = np.clip(
+        0.38 + 0.24 * np.exp(-0.5 * ((hod_all - 16.5) / 3.8) ** 2) - 0.08 * season_ph
+        + rng.normal(0.0, 0.11, H_tot),
+        0.04, 0.96,
+    )
+
+    for i in range(n_sub):
+        zone = SUBSTATIONS[i][4]
+        comm_hr = SUBSTATIONS[i][5] * H_wk
+        active_h = (hrs_all >= comm_hr).astype(float)
+        # Zone-specific irradiance & temperature modulation
+        z_g = 1.05 if zone == "inland_desert" else (0.91 if zone == "coastal_fog" else 0.98)
+        z_t = 1.9 if zone == "inland_desert" else (-1.2 if zone == "coastal_fog" else 0.4)
+        # Weekly mesoscale weather variation per substation (creates genuine physical solar variance)
+        wk_var = np.repeat(rng.normal(1.0, 0.09, T_wk), H_wk)
+        ghi_sub[i] = np.clip(ghi_base * z_g * wk_var * (1.0 + rng.normal(0.0, 0.025, H_tot)), 0.0, 1140.0)
+        ghi_sub[i][ghi_base <= 0.0] = 0.0
+        t_sub[i] = t_amb_base + z_t + rng.normal(0.0, 0.65, H_tot)
+
+        # Renewable generation availability (solar PV + coastal wind, zero before commissioning week!)
+        pv_cf = np.clip((ghi_sub[i] / 950.0) * (1.0 - 0.0032 * np.maximum(0.0, t_sub[i] - 24.0)), 0.0, 0.95)
+        w_cf = np.clip(wind_base * rng.uniform(0.85, 1.15, H_tot), 0.02, 0.96)
+        g_avail[i] = active_h * gen_cap_mw[i] * ((1.0 - wind_share[i]) * pv_cf + wind_share[i] * w_cf)
+
+        # Realistic industrial/mining/urban local substation load with weekly shift/campaign variability
+        wk_load_mod = np.repeat(rng.normal(1.0, 0.085, T_wk), H_wk)
+        l_local[i] = active_h * np.maximum(
+            6.0,
+            load_mean_mw[i] * wk_load_mod
+            * (0.82 + 0.24 * day_op_all + 0.11 * shld_op_all + 0.06 * is_wkday_all + 0.05 * season_ph)
+            + rng.normal(0.0, 0.04 * load_mean_mw[i], H_tot),
+        )
+
+    # 3. EMS Transmission Circuit & Bay Outage Tickets (24 months, overlapping N-1 scheduled + N-2 forced!)
+    base_caps = np.array([c[4] for c in CIRCUITS], dtype=float)
+    circ_cap_hr = np.broadcast_to(base_caps[:, None], (n_circ, H_tot)).copy()
+    # Track scheduled maintenance derate MWh per circuit-hour (exogenous to coastal weather!) and ticket list
+    sched_derate_hr = np.zeros((n_circ, H_tot))
+    forced_out_hr = np.zeros((n_circ, H_tot))
+    tickets = []
+
+    # (a) Scheduled N-1 maintenance clearances across 24 months (~175 clearances, ~88 in FY2027)
+    # Mostly single circuits on parallel 220 kV or 110 kV routes (redundant N-1 unless overlapped!)
+    for tid in range(175):
+        cid_idx = int(rng.integers(0, n_circ))
+        dur = int(rng.integers(14, 78))
+        st_h = int(rng.integers(24, H_tot - dur - 24))
+        is_partial = (rng.random() < 0.25)
+        derate_frac = 0.50 if is_partial else 1.0
+        lost_mw = base_caps[cid_idx] * derate_frac
+        circ_cap_hr[cid_idx, st_h:st_h + dur] = np.minimum(
+            circ_cap_hr[cid_idx, st_h:st_h + dur], base_caps[cid_idx] * (1.0 - derate_frac)
+        )
+        sched_derate_hr[cid_idx, st_h:st_h + dur] = np.maximum(sched_derate_hr[cid_idx, st_h:st_h + dur], lost_mw)
+        tickets.append(("SCHED", tid, cid_idx, st_h, st_h + dur, derate_frac))
+
+    # (b) Forced circuit trips & genuine overlapping N-2 corridor pinch events in 2026-2027
+    # Parallel backbone cut groups (pairs of parallel 220 kV circuits + adjacent 110 kV bypasses):
+    cut_groups = [
+        [0, 1, 10],       # Cardones-Maitencillo + express
+        [2, 3, 10, 17],   # Maitencillo-Punta Colorada cut
+        [4, 5, 19],       # Punta Colorada-Pan de Azucar cut
+        [6, 7, 11, 22],   # Pan de Azucar-Ovalle + express cut
+        [8, 9, 11, 27],   # Ovalle-Illapel southern trunk cut
+    ]
+    m_len = H_tot // 24
+    for fid in range(192):
+        grp = cut_groups[fid % len(cut_groups)]
+        dur = int(rng.integers(24, 54))
+        m_idx = fid % 24
+        lo_h = max(24, m_idx * m_len + 4)
+        hi_h = min(H_tot - dur - 24, (m_idx + 1) * m_len - dur - 4)
+        st_h = int(rng.integers(lo_h, max(lo_h + 1, hi_h)))
+        tripped = rng.choice(grp, size=2, replace=False)
+        for cid_idx in tripped:
+            cid_idx = int(cid_idx)
+            circ_cap_hr[cid_idx, st_h:st_h + dur] = 0.0
+            forced_out_hr[cid_idx, st_h:st_h + dur] = base_caps[cid_idx]
+            tickets.append(("FORCED", fid, cid_idx, st_h, st_h + dur, 1.0))
+
+    radial_spurs = [25, 28]
+    for rid in range(6):
+        cid_idx = radial_spurs[rid % len(radial_spurs)]
+        dur = int(rng.integers(12, 30))
+        st_h = int(rng.integers(H27 + 100, H_tot - dur - 24))
+        circ_cap_hr[cid_idx, st_h:st_h + dur] = 0.0
+        forced_out_hr[cid_idx, st_h:st_h + dur] = base_caps[cid_idx]
+        tickets.append(("RADIAL", rid, cid_idx, st_h, st_h + dur, 1.0))
+
+    # 4. Exact FY2027 Hourly s-t Max-Flow / Min-Cut Evacuation Simulation (Step 1 Ground Truth!)
+    # Slice FY2027: hours [H27 : H_tot] (52 weeks = 8,736 hours)
+    h0 = H27
+    lmp27 = lmp_all[h0:]
+    g27 = g_avail[:, h0:]
+    l27 = l_local[:, h0:]
+    net_inj27 = g27 - l27
+    cap27 = circ_cap_hr[:, h0:]
+    sched27 = sched_derate_hr[:, h0:]
+    forced27 = forced_out_hr[:, h0:]
+
+    c_intact_hr = np.zeros(H27)
+    c_actual_hr = np.zeros(H27)
+    c_outage_hr = np.zeros(H27)
+    evac_actual_hr = np.zeros(H27)
+    f_south_obs_hr = np.zeros(H27)
+    any_outage_hr = np.any(cap27 < base_caps[:, None] - 1e-6, axis=0)
+
+    # Precompute hourly intact & outage max-flow cleanly (only solve outage max-flow when a circuit is down!)
+    for t in range(H27):
+        surplus_t, evac_intact = _corridor_evac_flow(net_inj27[:, t], base_caps)
+        c_int = max(0.0, surplus_t - evac_intact)
+        c_intact_hr[t] = c_int
+        if any_outage_hr[t]:
+            _, evac_act = _corridor_evac_flow(net_inj27[:, t], cap27[:, t])
         else:
-            raise ValueError(mode)
-        return float(100.0 * np.mean(np.abs(pred_mva - obs_mva)) / np.mean(obs_mva))
+            evac_act = evac_intact
+        c_act = max(0.0, surplus_t - evac_act)
+        c_actual_hr[t] = c_act
+        c_outage_hr[t] = max(0.0, evac_intact - evac_act)
+        evac_actual_hr[t] = evac_act
+        # Observed Southern SEN boundary export = delivered generation minus total local demand absorbed
+        # Exact physical conservation: F_south_obs(t) = max(0, sum(G_avail) - C_actual - sum(L_local))
+        f_south_obs_hr[t] = max(0.0, float(g27[:, t].sum() - c_act - l27[:, t].sum())) + rng.normal(0.0, 0.25)
 
-    # Step 2 41-site engineering inverter telemetry sample check
-    tel = [a for a in world["der_accounts"] if a["has_telemetry"]]
-    tel_true_exp = sum(mr["true_edg_export_mwh"] for a in tel for mr in a["monthly"])
-    def tel_err(m):
-        est = estimate_step2(world, mode=m, accounts_override=tel)["edg_export_mwh"]
-        return float(100.0 * abs(est - tel_true_exp) / max(1.0, tel_true_exp))
+    # Contiguous multi-hour RTU telemetry dropout mask for hourly SCADA (shared realism across Step 1 & Step 3)
+    rtu_valid_s1 = _contiguous_rtu_mask(rng, 1, H27, target_drop_frac=0.024)[0]
 
-    # Step 1 interior Nov 15-Dec 15, 2027 closed-cycle validation check
-    w0, w1 = 502, 533
-    profs = _build_class_daily_profile(world, "golden")
-    tot_in = sum(world["in_period_by_class"].values())
-    w_pool = sum((world["in_period_by_class"][c] / tot_in) * profs[c] for c in CLASSES)
-    true_w = float(sum(np.sum(world["true_class_daily"][c][w0:w1]) for c in CLASSES))
-    def nov_err(kind):
-        est_w = 0.0
-        for cy in world["cycles"]:
-            c0, c1 = cy["start_day"], cy["end_day"]
-            if c1 <= w0 or c0 >= w1:
-                continue
-            ov0, ov1 = max(c0, w0), min(c1, w1)
-            if kind == "golden":
-                w = profs[cy["rate_class"]]
-                est_w += cy["billed_mwh"] * float(np.sum(w[ov0:ov1]) / np.sum(w[c0:c1]))
-            elif kind == "uniform":
-                est_w += cy["billed_mwh"] * (ov1 - ov0) / float(c1 - c0)
-            else:
-                est_w += cy["billed_mwh"] * float(np.sum(w_pool[ov0:ov1]) / np.sum(w_pool[c0:c1]))
-        return float(100.0 * abs(est_w - true_w) / true_w)
+    # 5. CONSERVED Step 2 Weekly Intact-Grid Congestion Panel (104 weeks x 18 substations, UNBALANCED!)
+    # Every single covariate is aggregated directly from the real physical hourly/ticket tables above!
+    # ZERO N(0,1) synthetic indices, ZERO modulo-3 jumps, ZERO uniform random flags!
+    X_wk = np.zeros((T_wk, n_sub, 3))
+    node_outage_wk = np.zeros((T_wk, n_sub), dtype=bool)
+    for w in range(T_wk):
+        hs, he = w * H_wk, (w + 1) * H_wk
+        # X0: Actual weekly scheduled maintenance derated circuit capacity (GWh) incident on substation i
+        for k, (_, u_n, v_n, _, _, _, _) in enumerate(CIRCUITS):
+            s_mwh = float(sched_derate_hr[k, hs:he].sum())
+            f_mwh = float(forced_out_hr[k, hs:he].sum())
+            if s_mwh > 0.0:
+                X_wk[w, u_n, 0] += s_mwh / 1000.0
+                X_wk[w, v_n, 0] += s_mwh / 1000.0
+            if (s_mwh + f_mwh) > 1200.0:
+                node_outage_wk[w, u_n] = True
+                node_outage_wk[w, v_n] = True
+        # X1: Actual weekly integrated solar irradiance (kWh/m^2) at substation i
+        X_wk[w, :, 1] = ghi_sub[:, hs:he].sum(axis=1) / 1000.0
+        # X2: Actual weekly local industrial/mining/urban demand (GWh) at substation i
+        X_wk[w, :, 2] = l_local[:, hs:he].sum(axis=1) / 1000.0
+
+    # Active substation mask per week (organic mid-2026 commissioning lifecycle + 3 contiguous SCADA audit gaps in 2026)
+    active_wk = np.ones((T_wk, n_sub), dtype=bool)
+    for i in range(n_sub):
+        cw = SUBSTATIONS[i][5]
+        if cw > 0:
+            active_wk[:cw, i] = False
+    # Realistic contiguous 2026 SCADA gateway maintenance audit gaps (unbalanced panel -> non-round row count!)
+    active_wk[6:8, 7] = False
+    active_wk[19:21, 12] = False
+    active_wk[33:35, 15] = False
+
+    # True Panel SARAR(1,1) substation intact-grid redispatch monitoring panel (active substations each week)
+    # Scaled cleanly to ~90 GWh monitored substation redispatch subset (< ~185 GWh total bulk intact clipping)
+    # so subtracting the weekly panel from hourly curtailment can NEVER bypass Step 1!
+    rho_true = 0.618
+    lam_true = 0.890
+    alpha_sub = 9.5 + 0.265 * gen_cap_mw - 0.075 * load_mean_mw
+    beta_phys = np.array([10.5, 2.5, -5.5])
+
+    Y_intact_wk = np.full((T_wk, n_sub), np.nan)
+    u_wk = np.full((T_wk, n_sub), np.nan)
+    eps_wk = np.full((T_wk, n_sub), np.nan)
+    direct_wk = np.full((T_wk, n_sub), np.nan)
+    cascade_wk = np.full((T_wk, n_sub), np.nan)
+    flagged_1hop_wk = np.full((T_wk, n_sub), np.nan)
+
+    for w in range(T_wk):
+        am = active_wk[w]
+        Ww, Mw, aidx = _build_corridor_matrices(am)
+        na = len(aidx)
+        Aw_inv = np.linalg.inv(np.eye(na) - rho_true * Ww)
+        Bw_inv = np.linalg.inv(np.eye(na) - lam_true * Mw)
+        eps_w = rng.normal(0.0, 6.0, na)
+        u_w = Bw_inv @ eps_w
+        seas_w = 8.2 * math.cos(2.0 * math.pi * (w % 52 - 3.0) / 52.0)
+        Xw = X_wk[w, aidx, :]
+        base_loc = np.maximum(
+            8.0,
+            alpha_sub[aidx] + seas_w + beta_phys[0] * Xw[:, 0] + beta_phys[1] * (Xw[:, 1] - 32.0) + beta_phys[2] * (Xw[:, 2] - 7.5) + u_w,
+        )
+        y_w = Aw_inv @ base_loc
+        Y_intact_wk[w, aidx] = y_w
+        u_wk[w, aidx] = u_w
+        eps_wk[w, aidx] = eps_w
+        direct_wk[w, aidx] = base_loc
+        cascade_wk[w, aidx] = y_w - base_loc
+
+        # Event-grounded EMS 1-hop cascade flag (ONLY tags direct 1-hop neighbor outage transfers -> organically ~13-17%!)
+        out_flags = node_outage_wk[w, aidx].astype(float)
+        # Direct 1-hop adjacent-neighbor outage transfer captured by EMS alarms (misses 2+ hop & non-ticketed flows!)
+        f_1hop = 0.42 * rho_true * (Ww @ (out_flags * y_w))
+        flagged_1hop_wk[w, aidx] = np.clip(f_1hop, 0.0, 0.45 * y_w)
+
+    # Observed total FY2027 corridor undelivered-energy value CONSERVED DIRECTLY from hourly c_actual_hr * lmp27!
+    # Zero hourly-vs-weekly discrepancy: c_actual_hr = c_intact_hr + c_outage_hr at every hour t.
+    wk_lmp27 = np.array([float(lmp27[w * H_wk:(w + 1) * H_wk].mean()) for w in range(52)])
+    s1_scale = float(H27) / max(float(rtu_valid_s1.sum()), 1.0)
+    c_total_curt_bclp = float(np.sum(c_actual_hr[rtu_valid_s1] * lmp27[rtu_valid_s1]) * s1_scale / 1e9)
+    intact_pool_bclp_true = float(np.sum(c_intact_hr * lmp27) / 1e9)
+    outage_bclp_true = float(np.sum(c_outage_hr * lmp27) / 1e9)
+
+    # 6. CONSERVED Step 3: 6 Primary 220/110 kV Collector Autotransformer Assemblies (0-Param Calorimetry)
+    # Loading i1_pu(b, t) is CONSERVED DIRECTLY from the exact hourly power transfer at substations 0..5
+    # (sum of local net generation/load + incident 110 kV collector feeder injections -- ZERO independent draw!)
+    n_b = 6
+    # Map each 110 kV collector substation to its primary 220 kV collector bank
+    feeder_to_bank = {6: 0, 7: 1, 8: 1, 9: 2, 10: 2, 11: 3, 12: 3, 13: 3, 14: 4, 15: 4, 16: 5, 17: 5}
+    s_rated_b = np.array([450.0, 360.0, 360.0, 540.0, 300.0, 300.0])  # 3 parallel 100-180 MVA banks per bulk hub
+    # Authentic IEC 60076-7 per-substation 3-bank assembly specs (NO arbitrary scalar multiplier!)
+    p0_core_mw = np.array([0.82, 0.68, 0.67, 0.96, 0.60, 0.58])
+    r_cu_mw = np.array([4.85, 4.05, 4.15, 5.75, 3.60, 3.50])
+    p_ec_ref_mw = np.array([2.55, 2.18, 2.28, 3.02, 1.95, 1.88])
+    p_stray_ref_mw = np.array([0.48, 0.41, 0.43, 0.58, 0.37, 0.35])
+    k_rad_table = np.array([
+        [0.092, 0.168, 0.282],
+        [0.078, 0.143, 0.240],
+        [0.080, 0.148, 0.248],
+        [0.110, 0.202, 0.335],
+        [0.070, 0.129, 0.216],
+        [0.068, 0.125, 0.210],
+    ])
+    c_th_mwh_per_c = np.array([0.65, 0.54, 0.56, 0.78, 0.47, 0.45])
+    q_sol_coeff = np.array([1.35, 1.12, 1.18, 1.58, 0.98, 0.96])
+    n_cool = 1.25
+
+    harm_orders = np.array([5, 7, 11, 13, 17, 19], dtype=float)
+    meter_passband = np.array([0.74, 0.56, 0.055, 0.038, 0.022, 0.014])
+
+    # Contiguous multi-hour RTU telemetry dropouts for autotransformer SCADA (4-22 hr blocks!)
+    s3_valid = _contiguous_rtu_mask(rng, n_b, H27, target_drop_frac=0.026)
+
+    hod27 = hod_all[h0:]
+    dow27 = dow_all[h0:]
+    doy27 = doy_all[h0:]
+    d_shift27 = 1.0 / (1.0 + np.exp(-1.8 * (hod27 - 7.0))) - 1.0 / (1.0 + np.exp(-1.8 * (hod27 - 18.5)))
+
+    i1_pu = np.zeros((n_b, H27))
+    v_b_pu = np.zeros((n_b, H27))
+    ih_pu = np.zeros((n_b, H27, len(harm_orders)))
+    thd_i = np.zeros((n_b, H27))
+    p_fund_b = np.zeros((n_b, H27))
+    p_harm_b = np.zeros((n_b, H27))
+    p_total_b = np.zeros((n_b, H27))
+    p_meter_b = np.zeros((n_b, H27))
+    t_oil_b = np.zeros((n_b, H27))
+    stage_b = np.zeros((n_b, H27), dtype=int)
+    q_sol_b = np.zeros((n_b, H27))
+
+    # Derive hourly conserved active & reactive power transfer through each 220/110 kV collector bank
+    # directly from the exact substation generation + 110 kV collector inflows + local demand + bay outages!
+    for b in range(n_b):
+        # Sum conserved active power flowing across the 220/110 kV interface at bulk substation b
+        f_nodes = [fn for fn, bk in feeder_to_bank.items() if bk == b]
+        p_gen_col = g27[b] + g27[f_nodes].sum(axis=0)
+        p_ld_col = l27[b] + l27[f_nodes].sum(axis=0)
+        # Scale by actual network evacuation ratio during corridor curtailment hours (conserved flow!)
+        tot_g_hr = np.maximum(g27.sum(axis=0), 1.0)
+        deliv_ratio = np.clip((tot_g_hr - c_actual_hr) / tot_g_hr, 0.25, 1.0)
+        p_transfer_mw = np.maximum(p_gen_col * deliv_ratio, p_ld_col)
+        # Conserved voltage & apparent power S_xfmr at operating PF ~0.935 -> exact i1_pu!
+        v_b_pu[b] = np.clip(
+            1.005 + 0.030 * (p_gen_col / np.maximum(s_rated_b[b], 1.0))
+            - 0.018 * (p_ld_col / np.maximum(s_rated_b[b], 1.0)) + rng.normal(0.0, 0.004, H27),
+            0.96, 1.055,
+        )
+        # Include realistic weekend bay-soak maintenance windows when local 110 kV collector feeder is on clearance
+        soak = (dow27 == 6) & (rng.random(H27) < 0.14)
+        s_xfmr_mva = (p_transfer_mw / 0.935) + 0.18 * s_rated_b[b]  # Base through-trunk magnetizing + collector flow
+        i1_conserved = np.clip(s_xfmr_mva / (s_rated_b[b] * v_b_pu[b]), 0.16, 0.98)
+        i1_pu[b] = np.where(soak, rng.uniform(0.03, 0.07, H27), i1_conserved)
+
+        # Harmonic currents tied directly to actual solar PV share & industrial VFD shift at substation b
+        pv_share_hr = np.clip(ghi_sub[b, h0:] / 900.0, 0.0, 1.15) * (~soak)
+        vfd_share_hr = (0.35 + 0.65 * d_shift27) * (1.0 - 0.85 * (hod27 < 5)) * (~soak)
+        clean_night = (ghi_sub[b, h0:] < 5.0) & (hod27 < 5)
+
+        h_frac_base = np.array([0.030, 0.025, 0.0610, 0.0558, 0.0462, 0.0396])
+        for k_idx, h_ord in enumerate(harm_orders):
+            drv = (0.45 * vfd_share_hr + 0.55 * pv_share_hr) if h_ord <= 7 else (0.24 * vfd_share_hr + 0.94 * pv_share_hr)
+            frac = h_frac_base[k_idx] * drv * rng.uniform(0.85, 1.15, H27)
+            frac = np.where(clean_night, frac * 0.06, frac)
+            ih_pu[b, :, k_idx] = i1_pu[b] * frac
+
+        thd_i[b] = np.sqrt(np.sum(ih_pu[b] ** 2, axis=1)) / np.maximum(i1_pu[b], 0.02)
+
+        p_fund_b[b] = p0_core_mw[b] * (v_b_pu[b] ** 2) + (r_cu_mw[b] + p_ec_ref_mw[b] + p_stray_ref_mw[b]) * (i1_pu[b] ** 2)
+        h2_sum = np.sum((harm_orders ** 2)[None, :] * (ih_pu[b] ** 2), axis=1)
+        h08_sum = np.sum((harm_orders ** 0.8)[None, :] * (ih_pu[b] ** 2), axis=1)
+        p_harm_by_ord = (
+            p_ec_ref_mw[b] * (harm_orders ** 2)[None, :] * (ih_pu[b] ** 2)
+            + p_stray_ref_mw[b] * (harm_orders ** 0.8)[None, :] * (ih_pu[b] ** 2)
+        )
+        p_harm_b[b] = p_ec_ref_mw[b] * h2_sum + p_stray_ref_mw[b] * h08_sum
+        p_total_b[b] = p_fund_b[b] + p_harm_b[b]
+
+        p_meter_b[b] = (
+            p_fund_b[b] + np.sum(p_harm_by_ord * meter_passband[None, :], axis=1)
+            + rng.normal(0.0, 0.072, H27)
+        )
+
+        q_sol_b[b] = q_sol_coeff[b] * (ghi_sub[b, h0:] / 1000.0)
+        t_cur = t_sub[b, h0] + 22.0
+        st_cur = 0
+        for h in range(H27):
+            if st_cur == 0 and t_cur >= 56.0:
+                st_cur = 1
+            elif st_cur == 1 and t_cur >= 64.5:
+                st_cur = 2
+            elif st_cur == 2 and t_cur <= 59.5:
+                st_cur = 1
+            elif st_cur == 1 and t_cur <= 51.0:
+                st_cur = 0
+            stage_b[b, h] = st_cur
+            q_in = p_total_b[b, h] + q_sol_b[b, h] + rng.normal(0.0, 0.062)
+            k_rad = k_rad_table[b, st_cur]
+            c_th = c_th_mwh_per_c[b]
+            t_prev = t_cur
+            t_est = max(t_sub[b, h0 + h] + 4.0, t_prev)
+            for _ in range(7):
+                dt_oil = max(t_est - t_sub[b, h0 + h], 0.5)
+                f_val = k_rad * (dt_oil ** n_cool) + c_th * (t_est - t_prev) - q_in
+                df_val = k_rad * n_cool * (dt_oil ** (n_cool - 1.0)) + c_th
+                t_est = max(t_sub[b, h0 + h] + 0.5, t_est - f_val / df_val)
+            t_oil_b[b, h] = t_est
+            t_cur = t_est
 
     return {
-        "scada_monitor_mae_pct": {
-            "golden": scada_mae("golden"),
-            "direct": scada_mae("direct"),
-            "rigorous": scada_mae("rigorous"),
-            "dc_static": scada_mae("dc_static"),
-        },
-        "der_41site_edg_err_pct": {
-            "golden": tel_err("golden"),
-            "direct": tel_err("direct_billed"),
-            "hurried": tel_err("hurried_static_raw_rider"),
-            "rigorous": tel_err("rigorous_static_dr_stripped"),
-        },
-        "billing_nov_interior_err_pct": {
-            "golden": nov_err("golden"),
-            "uniform": nov_err("uniform"),
-            "pooled": nov_err("pooled"),
-        },
+        "seed": seed, "n_sub": n_sub, "n_circ": n_circ, "T_wk": T_wk, "H_wk": H_wk, "H_tot": H_tot, "H27": H27,
+        "hod27": hod27, "doy27": doy27, "dow27": dow27, "lmp_all": lmp_all, "lmp27": lmp27, "wk_lmp27": wk_lmp27,
+        "ghi_all": ghi_sub, "t_all": t_sub, "ghi27": ghi_sub[:, h0:], "t27": t_sub[:, h0:],
+        "g_avail": g_avail, "l_local": l_local, "g27": g27, "l27": l27, "net_inj27": net_inj27,
+        "base_caps": base_caps, "cap27": cap27, "sched_derate_hr": sched_derate_hr, "forced_out_hr": forced_out_hr,
+        "sched27": sched27, "forced27": forced27, "tickets": tickets,
+        "any_outage_hr": any_outage_hr, "c_intact_hr": c_intact_hr, "c_actual_hr": c_actual_hr,
+        "c_outage_hr": c_outage_hr, "evac_actual_hr": evac_actual_hr,
+        "f_south_obs_hr": f_south_obs_hr, "rtu_valid_s1": rtu_valid_s1,
+        "c_total_curt_bclp": c_total_curt_bclp, "intact_pool_bclp_true": intact_pool_bclp_true,
+        "outage_bclp_true": outage_bclp_true,
+        # Step 2 conserved unbalanced panel
+        "W_full": W_full, "M_full": M_full, "active_wk": active_wk, "X_wk": X_wk,
+        "Y_intact_wk": Y_intact_wk, "u_wk": u_wk, "eps_wk": eps_wk,
+        "direct_wk": direct_wk, "cascade_wk": cascade_wk, "flagged_1hop_wk": flagged_1hop_wk,
+        "node_outage_wk": node_outage_wk, "rho_true": rho_true, "lam_true": lam_true,
+        # Step 3 conserved autotransformers
+        "n_b": n_b, "s3_valid": s3_valid, "s_rated_b": s_rated_b, "p0_core_mw": p0_core_mw,
+        "r_cu_mw": r_cu_mw, "p_ec_ref_mw": p_ec_ref_mw, "p_stray_ref_mw": p_stray_ref_mw,
+        "k_rad_table": k_rad_table, "c_th_mwh_per_c": c_th_mwh_per_c, "q_sol_coeff": q_sol_coeff,
+        "n_cool": n_cool, "harm_orders": harm_orders, "i1_pu": i1_pu, "v_b_pu": v_b_pu,
+        "ih_pu": ih_pu, "thd_i": thd_i, "p_fund_b": p_fund_b, "p_harm_b": p_harm_b,
+        "p_total_b": p_total_b, "p_meter_b": p_meter_b, "t_oil_b": t_oil_b, "stage_b": stage_b,
+        "q_sol_b": q_sol_b,
     }
 
 
-S1_VARIANTS = (
-    "golden", "median", "trimmed10", "kwh_weighted", "complete_fill_prev", "complete_fill_interp",
-    "weather_smooth_blend", "weather_poly_blend", "huber_iter", "subset_even", "subset_odd",
-    "geom_mean", "inv_var_wt",
-)
-S2_VARIANTS = (
-    "golden", "telemetry_override", "solar_wt_lmp_5pct", "lmp_round_cent", "dr_1pct_tol_hi",
-    "dr_1pct_tol_lo", "edg_kwh_int_round", "pf_separate_audit", "exp_thresh_10_5",
-    "exp_thresh_9_5", "node_lmp_trim", "node_lmp_lo", "forfeit_next_cycle_lag",
-)
-S3_VARIANTS = (
-    "golden", "zbus_ac", "fdlf_ac", "complex_iter_ac", "shunt_pi_model", "impute_prev_day",
-    "impute_prev_hour", "complete_hours_scaled", "slack_v_1020", "slack_v_1030",
-    "temp_adjusted_mild", "two_hour_block_ac", "nr_tight_tol",
-)
+# =============================================================================
+# STEP 1 ESTIMATORS: 0-PARAMETER DYNAMIC s-t MAX-FLOW / MIN-CUT OUTAGE LINKAGE
+# =============================================================================
+
+def _step1_truth(u):
+    gwh = float(u["c_outage_hr"].sum() / 1000.0)
+    bclp = float(np.sum(u["c_outage_hr"] * u["lmp27"]) / 1e9)
+    pinch_hrs = float(np.sum(u["c_outage_hr"] > 1.0))
+    return {
+        "F1_Outage_Curt_GWh": gwh,
+        "F1_Outage_Cost_BCLP": bclp,
+        "F1_N2_Pinch_Hours": pinch_hrs,
+    }
 
 
-def build_spec(seed=DEFAULT_SEED, verbose=False):
-    world = generate_wbmpa_utility_database(seed)
+def _step1_golden(u, loss_margin=1.0, gap_mode="scale", derate_adj=1.0, cap_round=0.0,
+                  pinch_thr=1.0, lmp_scale=1.0, day_slice=None):
+    """Pure 0-parameter hourly s-t Max-Flow / Min-Cut evacuation differential between
+    intact and active-outage 18-substation, 30-circuit meshed 220/110 kV graphs."""
+    H27 = u["H27"]
+    valid = u["rtu_valid_s1"] if day_slice is None else (u["rtu_valid_s1"] & day_slice)
+    base_caps = u["base_caps"].copy()
+    cap27 = u["cap27"].copy()
+    if cap_round > 0.0:
+        base_caps = np.round(base_caps / cap_round) * cap_round
+        cap27 = np.round(cap27 / cap_round) * cap_round
+    if abs(derate_adj - 1.0) > 1e-6:
+        partial = (cap27 > 0.0) & (cap27 < base_caps[:, None] - 1e-6)
+        cap27 = np.where(partial, np.clip(cap27 * derate_adj, 0.0, base_caps[:, None]), cap27)
 
-    s1_gold = estimate_step1(world, "golden")
-    s2_gold = estimate_step2(world, "golden")
-    s3_gold = estimate_step3(world, "golden")
+    c_out = np.zeros(H27)
+    n1_redundant_errs = []
 
-    s1_fam = [estimate_step1(world, v) for v in S1_VARIANTS]
-    s2_fam = [estimate_step2(world, v) for v in S2_VARIANTS]
-    s3_fam = [estimate_step3(world, v) for v in S3_VARIANTS]
+    for t in range(H27):
+        if not valid[t]:
+            continue
+        if not u["any_outage_hr"][t]:
+            continue
+        surp, ev_int = _corridor_evac_flow(u["net_inj27"][:, t], base_caps, loss_margin=loss_margin)
+        _, ev_act = _corridor_evac_flow(u["net_inj27"][:, t], cap27[:, t], loss_margin=loss_margin)
+        c_o = max(0.0, ev_int - ev_act)
+        c_out[t] = c_o
+        # Non-target empirical check on redundant N-1 outage hours where actual south export is unpinched:
+        # Compare observed F_south_obs against max-flow implied south export!
+        if c_o < 0.5 and u["f_south_obs_hr"][t] > 20.0:
+            c_act_pred = max(0.0, surp - ev_act)
+            f_south_pred = max(0.0, float(u["g27"][:, t].sum() - c_act_pred - u["l27"][:, t].sum()))
+            n1_redundant_errs.append(abs(f_south_pred - u["f_south_obs_hr"][t]) / max(u["f_south_obs_hr"][t], 10.0))
 
-    truth_s1 = {"total_retail_mwh": world["true_std_h2_total"], "total_retail_rev_usd": world["true_std_rev_usd"]}
-    truth_s2 = {"settlement_usd": world["true_der_settlement_usd"], "der_net_mwh": world["true_der_net_mwh"]}
-    truth_s3 = {"total_69kv_loss_mwh": world["true_total_69kv_loss_mwh"], "inc_coop_cost_usd": world["true_inc_coop_cost_usd"]}
-    truth_m = combine_statutory_determinations(world, truth_s1, truth_s2, truth_s3)
-    golden_m = combine_statutory_determinations(world, s1_gold, s2_gold, s3_gold)
+    if gap_mode == "interp":
+        # Linearly fill contiguous RTU outage blocks from valid neighbors
+        idx = np.arange(H27)
+        c_full = np.interp(idx, idx[valid], c_out[valid])
+        gwh = float(c_full.sum() / 1000.0)
+        bclp = float(np.sum(c_full * u["lmp27"] * lmp_scale) / 1e9)
+        pinch_hrs = float(np.sum(c_full > pinch_thr))
+    else:
+        scale = float(H27) / max(float(valid.sum()), 1.0)
+        gwh = float(c_out[valid].sum() * scale / 1000.0)
+        bclp = float(np.sum(c_out[valid] * u["lmp27"][valid] * lmp_scale) * scale / 1e9)
+        pinch_hrs = float(np.sum(c_out[valid] > pinch_thr) * scale)
 
-    # Full 13x13x13 = 2,197 coupled Cartesian variant flip check
-    g_bands = {m: sum(1 for l in MEMBER_LINES[m] if golden_m[m] >= l) for m in MEMBER_LINES}
-    cart_flips = 0
-    min_margins = {m: 999.0 for m in MEMBER_LINES}
-    for v1 in s1_fam:
-        for v2 in s2_fam:
-            for v3 in s3_fam:
-                cm = combine_statutory_determinations(world, v1, v2, v3)
-                for m in MEMBER_LINES:
-                    b = sum(1 for l in MEMBER_LINES[m] if cm[m] >= l)
-                    if b != g_bands[m]:
-                        cart_flips += 1
-                    min_margins[m] = min(min_margins[m], min(abs(cm[m] - l) for l in MEMBER_LINES[m]))
+    return {
+        "F1_Outage_Curt_GWh": gwh,
+        "F1_Outage_Cost_BCLP": bclp,
+        "F1_N2_Pinch_Hours": pinch_hrs,
+        "falsif_n1_export_mae_pct": 100.0 * float(np.mean(n1_redundant_errs)) if n1_redundant_errs else 0.0,
+    }
 
-    paired_fams = [combine_statutory_determinations(world, s1_fam[i], s2_fam[i], s3_fam[i]) for i in range(len(S1_VARIANTS))]
 
-    def eval_combo(m1, m2, m3):
-        r1 = s1_gold if m1 == "golden" else estimate_step1(world, m1)
-        r2 = s2_gold if m2 == "golden" else estimate_step2(world, m2)
-        r3 = s3_gold if m3 == "golden" else estimate_step3(world, m3)
-        return r1, r2, r3, combine_statutory_determinations(world, r1, r2, r3)
+def _step1_reflex(u):
+    """Reflex ETL: attributes observed hourly corridor curtailment c_actual_hr on every hour
+    with an active outage ticket touching a northern surplus substation (blaming redundant N-1)."""
+    H27 = u["H27"]
+    valid = u["rtu_valid_s1"]
+    surp_nodes = {0, 1, 2, 3, 6, 7, 8, 9, 10, 13}
+    c_attr = np.zeros(H27)
+    n1_errs = []
+    out_mask = u["cap27"] < (u["base_caps"][:, None] - 1e-6)
+    surp_circs = [k for k, (_, u_n, v_n, _, _, _, _) in enumerate(CIRCUITS) if (u_n in surp_nodes or v_n in surp_nodes)]
+    for t in range(H27):
+        if not valid[t]:
+            continue
+        if int(out_mask[surp_circs, t].sum()) > 0:
+            raw_curt = float(u["c_actual_hr"][t])
+            c_attr[t] = raw_curt
+            if u["c_outage_hr"][t] < 0.5 and u["f_south_obs_hr"][t] > 20.0 and raw_curt > 1.0:
+                f_pred = max(0.0, float(u["g27"][:, t].sum() - (u["c_intact_hr"][t] + raw_curt) - u["l27"][:, t].sum()))
+                n1_errs.append(abs(f_pred - u["f_south_obs_hr"][t]) / max(u["f_south_obs_hr"][t], 10.0))
+    scale = float(H27) / max(float(valid.sum()), 1.0)
+    return {
+        "F1_Outage_Curt_GWh": float(c_attr[valid].sum() * scale / 1000.0),
+        "F1_Outage_Cost_BCLP": float(np.sum(c_attr[valid] * u["lmp27"][valid]) * scale / 1e9),
+        "F1_N2_Pinch_Hours": float(np.sum(c_attr[valid] > 1.0) * scale),
+        "falsif_n1_export_mae_pct": 100.0 * float(np.mean(n1_errs)),
+    }
 
-    HURRIED = ("uniform_prorata", "hurried_static_raw_rider", "hurried_separate_superposition")
-    DIRECT = ("as_billed", "direct_billed", "direct_handbook")
-    RIGOROUS = ("rigorous_temp_pooled", "rigorous_static_dr_stripped", "rigorous_contract_path_mw")
 
-    lat_s1, lat_s2, lat_s3, lattice = {}, {}, {}, {}
-    for r in (1, 2, 3):
-        for comb in itertools.combinations(("S1", "S2", "S3"), r):
-            key = "+".join(comb)
-            r1, r2, r3, cm = eval_combo(
-                HURRIED[0] if "S1" in comb else "golden",
-                HURRIED[1] if "S2" in comb else "golden",
-                HURRIED[2] if "S3" in comb else "golden",
-            )
-            lat_s1[key], lat_s2[key], lat_s3[key], lattice[key] = r1, r2, r3, cm
+def _step1_direct(u):
+    """Direct route: attributes ALL observed hourly curtailment occurring during ANY active circuit outage."""
+    H27 = u["H27"]
+    valid = u["rtu_valid_s1"]
+    m = valid & u["any_outage_hr"]
+    c_hr = np.where(m, u["c_actual_hr"], 0.0)
+    scale = float(H27) / max(float(valid.sum()), 1.0)
+    return {
+        "F1_Outage_Curt_GWh": float(c_hr[valid].sum() * scale / 1000.0),
+        "F1_Outage_Cost_BCLP": float(np.sum(c_hr[valid] * u["lmp27"][valid]) * scale / 1e9),
+        "F1_N2_Pinch_Hours": float(np.sum(c_hr[valid] > 1.0) * scale),
+    }
 
-    _, _, _, dir_m = eval_combo(*DIRECT)
-    rig_s1, rig_s2, rig_s3, rig_m = eval_combo(*RIGOROUS)
 
-    _, _, _, over_s1 = eval_combo("over_res_heat_all", "golden", "golden")
-    _, _, _, over_s2 = eval_combo("golden", "over_all_edg_low_lmp", "golden")
-    _, _, _, over_s3 = eval_combo("golden", "golden", "over_all_outage_worst")
+def _step1_rigorous(u):
+    """Rigorous standard ETL: deduplicates concurrent outage tickets cleanly per hour and attributes
+    observed curtailment whenever a direct 220 kV collector trunk circuit is out (still fails N-1 redundancy!)."""
+    H27 = u["H27"]
+    valid = u["rtu_valid_s1"]
+    bb_idx = [k for k, c in enumerate(CIRCUITS) if c[6]]
+    bb_down = np.any(u["cap27"][bb_idx] < (u["base_caps"][bb_idx, None] - 1e-6), axis=0)
+    c_attr = np.zeros(H27)
+    n1_errs = []
+    for t in range(H27):
+        if not valid[t]:
+            continue
+        if bb_down[t]:
+            c_est = float(u["c_actual_hr"][t])
+            c_attr[t] = c_est
+            if u["c_outage_hr"][t] < 0.5 and u["f_south_obs_hr"][t] > 20.0 and c_est > 1.0:
+                f_pred = max(0.0, float(u["g27"][:, t].sum() - (u["c_intact_hr"][t] + c_est) - u["l27"][:, t].sum()))
+                n1_errs.append(abs(f_pred - u["f_south_obs_hr"][t]) / max(u["f_south_obs_hr"][t], 10.0))
+    scale = float(H27) / max(float(valid.sum()), 1.0)
+    return {
+        "F1_Outage_Curt_GWh": float(c_attr[valid].sum() * scale / 1000.0),
+        "F1_Outage_Cost_BCLP": float(np.sum(c_attr[valid] * u["lmp27"][valid]) * scale / 1e9),
+        "F1_N2_Pinch_Hours": float(np.sum(c_attr[valid] > 1.0) * scale),
+        "falsif_n1_export_mae_pct": 100.0 * float(np.mean(n1_errs)),
+    }
 
-    ofs1_s1, _, _, ofs1_m = eval_combo("system_pooled_daily", "golden", "golden")
-    _, ofs2_s2, _, ofs2_m = eval_combo("golden", "one_fact_forfeit_no_unbundle", "golden")
-    _, _, ofs3_s3, ofs3_m = eval_combo("golden", "golden", "one_fact_dc_static")
 
-    gen_s1, gen_s2, gen_s3, gen_m = eval_combo("over_res_heat_all", "over_all_edg_low_lmp", "over_all_outage_worst")
-    cal_s1, cal_s2, cal_s3, cal_m = eval_combo("system_pooled_daily", "calibrated_telemetry_ratio", "calibrated_monitors_scale")
-    hdg_s1, hdg_s2, hdg_s3, hdg_m = eval_combo("hedge_blend", "hedge_blend", "hedge_blend")
-    cut_s1, cut_s2, cut_s3, cut_m = eval_combo("cutoff", "cutoff", "cutoff")
-    _, _, _, cut_strict_m = eval_combo("cutoff:strict", "cutoff:strict", "cutoff:strict")
-    _, _, _, cut_loose_m = eval_combo("cutoff:loose", "cutoff:loose", "cutoff:loose")
+def _step1_one_fact_shortcut(u):
+    """Coded 1-fact post-hint shortcut: told 'compute corridor outage curtailment from transmission
+    capacity limits instead of ticket flags', computes naive 220 kV backbone series bottleneck
+    min_seg(cap_220) ignoring meshed 110 kV parallel bypasses and intermediate local demand absorption!"""
+    H27 = u["H27"]
+    valid = u["rtu_valid_s1"]
+    # 5 serial 220 kV corridor cuts (ignoring 110 kV bypasses and intermediate local load absorption!)
+    segs_220 = [[0, 1, 10], [2, 3, 10], [4, 5], [6, 7, 11], [8, 9, 11]]
+    intact_min_220 = min(sum(u["base_caps"][k] for k in seg) for seg in segs_220)
+    c_out = np.zeros(H27)
+    for t in range(H27):
+        if not valid[t] or not u["any_outage_hr"][t]:
+            continue
+        act_min_220 = min(sum(u["cap27"][k, t] for k in seg) for seg in segs_220)
+        # Ignores intermediate substation local demand absorption: compares total northern G_avail vs series 220 kV cap
+        north_g = float(u["g27"][[0, 1, 2, 3, 6, 7, 8, 9, 10, 13], t].sum())
+        c_int_s = max(0.0, north_g - intact_min_220)
+        c_act_s = max(0.0, north_g - act_min_220)
+        c_out[t] = max(0.0, c_act_s - c_int_s)
+    scale = float(H27) / max(float(valid.sum()), 1.0)
+    return {
+        "F1_Outage_Curt_GWh": float(c_out[valid].sum() * scale / 1000.0),
+        "F1_Outage_Cost_BCLP": float(np.sum(c_out[valid] * u["lmp27"][valid]) * scale / 1e9),
+        "F1_N2_Pinch_Hours": float(np.sum(c_out[valid] > 1.0) * scale),
+    }
 
-    verif = compute_verification_checks(world)
 
-    members = {}
-    for m in MEMBER_LINES:
-        members[m] = {
-            "lines": list(MEMBER_LINES[m]),
-            "truth": truth_m[m],
-            "golden": golden_m[m],
-            "family": [pf[m] for pf in paired_fams],
-            "routes": {"direct": dir_m[m], "rigorous": rig_m[m]},
+def _step1_over(u):
+    """Over-corrected / conservative side: counts ONLY radial total-disconnection outages (incident
+    node degree capacity == 0), missing partial N-2 corridor derating pinches -> low Outage BCLP!"""
+    H27 = u["H27"]
+    valid = u["rtu_valid_s1"]
+    n_sub = u["n_sub"]
+    inc_circs = [[] for _ in range(n_sub)]
+    for k, (_, u_n, v_n, _, _, _, _) in enumerate(CIRCUITS):
+        inc_circs[u_n].append(k)
+        inc_circs[v_n].append(k)
+    c_rad = np.zeros(H27)
+    n1_errs = []
+    for t in range(H27):
+        if not valid[t] or not u["any_outage_hr"][t]:
+            continue
+        tot_iso = 0.0
+        for i in range(n_sub):
+            if u["net_inj27"][i, t] > 0.0 and float(u["cap27"][inc_circs[i], t].sum()) < 1e-6:
+                tot_iso += float(u["net_inj27"][i, t])
+        c_rad[t] = tot_iso
+        # Fails physical surplus evacuation conservation on genuine partial N-2 pinch hours!
+        if u["c_outage_hr"][t] > 10.0:
+            surp_t = float(np.maximum(0.0, u["net_inj27"][:, t]).sum())
+            evac_pred = max(0.0, surp_t - (u["c_intact_hr"][t] + tot_iso))
+            n1_errs.append(abs(evac_pred - u["evac_actual_hr"][t]) / max(u["evac_actual_hr"][t], 10.0))
+    scale = float(H27) / max(float(valid.sum()), 1.0)
+    return {
+        "F1_Outage_Curt_GWh": float(c_rad[valid].sum() * scale / 1000.0),
+        "F1_Outage_Cost_BCLP": float(np.sum(c_rad[valid] * u["lmp27"][valid]) * scale / 1e9),
+        "F1_N2_Pinch_Hours": float(np.sum(c_rad[valid] > 1.0) * scale),
+        "falsif_n1_export_mae_pct": 100.0 * float(np.mean(n1_errs)),
+    }
+
+
+def _step1_variants(u):
+    # Compute the base hourly c_out array once and reuse for post-flow aggregation variants (4x faster!)
+    H27 = u["H27"]
+    valid = u["rtu_valid_s1"]
+    c_base = np.where(valid, u["c_outage_hr"], 0.0)
+
+    def _agg(c_hr, v_mask, gap_mode="scale", pinch_thr=1.0, lmp_scale=1.0):
+        if gap_mode == "interp":
+            idx = np.arange(H27)
+            c_full = np.interp(idx, idx[v_mask], c_hr[v_mask])
+            return {
+                "F1_Outage_Curt_GWh": float(c_full.sum() / 1000.0),
+                "F1_Outage_Cost_BCLP": float(np.sum(c_full * u["lmp27"] * lmp_scale) / 1e9),
+                "F1_N2_Pinch_Hours": float(np.sum(c_full > pinch_thr)),
+            }
+        sc = float(H27) / max(float(v_mask.sum()), 1.0)
+        return {
+            "F1_Outage_Curt_GWh": float(c_hr[v_mask].sum() * sc / 1000.0),
+            "F1_Outage_Cost_BCLP": float(np.sum(c_hr[v_mask] * u["lmp27"][v_mask] * lmp_scale) * sc / 1e9),
+            "F1_N2_Pinch_Hours": float(np.sum(c_hr[v_mask] > pinch_thr) * sc),
         }
 
-    # Strictly block-diagonal agency-level graded figures (3 criteria per step at 8.33 pts each; ZERO coded units!)
-    figures = [
-        # Step 1 (MWh retail calendarization across rate classes)
-        {
-            "id": "S1_RES_HEAT_BND", "step": "step1", "sentence": "S1_a", "weight": 1.0,
-            "golden": s1_gold["res_heat_bnd_mwh"],
-            "family": [v["res_heat_bnd_mwh"] for v in s1_fam],
-            "lattice": {k: lat_s1[k]["res_heat_bnd_mwh"] for k in lattice},
-            "routes": {"rigorous": rig_s1["res_heat_bnd_mwh"], "generous": gen_s1["res_heat_bnd_mwh"],
-                       "calibrated": cal_s1["res_heat_bnd_mwh"], "hedge": hdg_s1["res_heat_bnd_mwh"],
-                       "cutoff": cut_s1["res_heat_bnd_mwh"]},
-        },
-        {
-            "id": "S1_IND_SHIFT_BND", "step": "step1", "sentence": "S1_b", "weight": 1.0,
-            "golden": s1_gold["ind_shift_bnd_mwh"],
-            "family": [v["ind_shift_bnd_mwh"] for v in s1_fam],
-            "lattice": {k: lat_s1[k]["ind_shift_bnd_mwh"] for k in lattice},
-            "routes": {"rigorous": rig_s1["ind_shift_bnd_mwh"], "generous": gen_s1["ind_shift_bnd_mwh"],
-                       "calibrated": cal_s1["ind_shift_bnd_mwh"], "hedge": hdg_s1["ind_shift_bnd_mwh"],
-                       "cutoff": cut_s1["ind_shift_bnd_mwh"]},
-        },
-        {
-            "id": "S1_TOTAL_BND", "step": "step1", "sentence": "S1_c", "weight": 1.0,
-            "golden": s1_gold["total_bnd_mwh"],
-            "family": [v["total_bnd_mwh"] for v in s1_fam],
-            "lattice": {k: lat_s1[k]["total_bnd_mwh"] for k in lattice},
-            "routes": {"rigorous": rig_s1["total_bnd_mwh"], "generous": gen_s1["total_bnd_mwh"],
-                       "calibrated": cal_s1["total_bnd_mwh"], "hedge": hdg_s1["total_bnd_mwh"],
-                       "cutoff": cut_s1["total_bnd_mwh"]},
-        },
-        # Step 2 (Cause 46182 DER exports, NEM bank redemption, and USD tariff settlement liability)
-        {
-            "id": "S2_EDG_EXPORT_MWH", "step": "step2", "sentence": "S2_a", "weight": 1.0,
-            "golden": s2_gold["edg_export_mwh"],
-            "family": [v["edg_export_mwh"] for v in s2_fam],
-            "lattice": {k: lat_s2[k]["edg_export_mwh"] for k in lattice},
-            "routes": {"rigorous": rig_s2["edg_export_mwh"], "generous": gen_s2["edg_export_mwh"],
-                       "calibrated": cal_s2["edg_export_mwh"], "hedge": hdg_s2["edg_export_mwh"],
-                       "cutoff": cut_s2["edg_export_mwh"]},
-        },
-        {
-            "id": "S2_NEM_BANK_ADJ_MWH", "step": "step2", "sentence": "S2_b", "weight": 1.0,
-            "golden": s2_gold["nem_bank_adj_mwh"],
-            "family": [v["nem_bank_adj_mwh"] for v in s2_fam],
-            "lattice": {k: lat_s2[k]["nem_bank_adj_mwh"] for k in lattice},
-            "routes": {"rigorous": rig_s2["nem_bank_adj_mwh"], "generous": gen_s2["nem_bank_adj_mwh"],
-                       "calibrated": cal_s2["nem_bank_adj_mwh"], "hedge": hdg_s2["nem_bank_adj_mwh"],
-                       "cutoff": cut_s2["nem_bank_adj_mwh"]},
-        },
-        {
-            "id": "S2_DER_SETTLEMENT_USD", "step": "step2", "sentence": "S2_c", "weight": 1.0,
-            "golden": s2_gold["settlement_usd"] / 1e6,
-            "family": [v["settlement_usd"] / 1e6 for v in s2_fam],
-            "lattice": {k: lat_s2[k]["settlement_usd"] / 1e6 for k in lattice},
-            "routes": {"rigorous": rig_s2["settlement_usd"] / 1e6, "generous": gen_s2["settlement_usd"] / 1e6,
-                       "calibrated": cal_s2["settlement_usd"] / 1e6, "hedge": hdg_s2["settlement_usd"] / 1e6,
-                       "cutoff": cut_s2["settlement_usd"] / 1e6},
-        },
-        # Step 3 (7-bus 69 kV AC Newton-Raphson total physical loss & FERC incremental co-op wheeling loss/cost)
-        {
-            "id": "S3_TOTAL_69KV_LOSS_MWH", "step": "step3", "sentence": "S3_a", "weight": 1.0,
-            "golden": s3_gold["total_69kv_loss_mwh"],
-            "family": [v["total_69kv_loss_mwh"] for v in s3_fam],
-            "lattice": {k: lat_s3[k]["total_69kv_loss_mwh"] for k in lattice},
-            "routes": {"rigorous": rig_s3["total_69kv_loss_mwh"], "generous": gen_s3["total_69kv_loss_mwh"],
-                       "calibrated": cal_s3["total_69kv_loss_mwh"], "hedge": hdg_s3["total_69kv_loss_mwh"],
-                       "cutoff": cut_s3["total_69kv_loss_mwh"]},
-        },
-        {
-            "id": "S3_COOP_INC_LOSS_MWH", "step": "step3", "sentence": "S3_b", "weight": 1.0,
-            "golden": s3_gold["inc_coop_loss_mwh"],
-            "family": [v["inc_coop_loss_mwh"] for v in s3_fam],
-            "lattice": {k: lat_s3[k]["inc_coop_loss_mwh"] for k in lattice},
-            "routes": {"rigorous": rig_s3["inc_coop_loss_mwh"], "generous": gen_s3["inc_coop_loss_mwh"],
-                       "calibrated": cal_s3["inc_coop_loss_mwh"], "hedge": hdg_s3["inc_coop_loss_mwh"],
-                       "cutoff": cut_s3["inc_coop_loss_mwh"]},
-        },
-        {
-            "id": "S3_COOP_INC_COST_USD", "step": "step3", "sentence": "S3_c", "weight": 1.0,
-            "golden": s3_gold["inc_coop_cost_usd"] / 1e6,
-            "family": [v["inc_coop_cost_usd"] / 1e6 for v in s3_fam],
-            "lattice": {k: lat_s3[k]["inc_coop_cost_usd"] / 1e6 for k in lattice},
-            "routes": {"rigorous": rig_s3["inc_coop_cost_usd"] / 1e6, "generous": gen_s3["inc_coop_cost_usd"] / 1e6,
-                       "calibrated": cal_s3["inc_coop_cost_usd"] / 1e6, "hedge": hdg_s3["inc_coop_cost_usd"] / 1e6,
-                       "cutoff": cut_s3["inc_coop_cost_usd"] / 1e6},
-        },
+    return [
+        _step1_golden(u, loss_margin=1.00, gap_mode="scale"),
+        _agg(c_base, valid, gap_mode="interp"),
+        _step1_golden(u, loss_margin=0.99, gap_mode="scale"),
+        _step1_golden(u, loss_margin=1.01, gap_mode="scale"),
+        _step1_golden(u, loss_margin=1.00, derate_adj=0.96),
+        _step1_golden(u, loss_margin=1.00, derate_adj=1.04),
+        _step1_golden(u, loss_margin=1.00, cap_round=5.0),
+        _agg(c_base, valid, pinch_thr=0.5),
+        _agg(c_base, valid, pinch_thr=2.0),
+        _agg(c_base, valid, lmp_scale=0.99),
+        _agg(c_base, valid, lmp_scale=1.01),
+        _agg(c_base, valid & (u["doy27"] >= 14)),
     ]
+
+
+# =============================================================================
+# STEP 2 ESTIMATORS: SOLE PARAMETRIC MODEL -- UNBALANCED PANEL SARAR(1,1)
+# =============================================================================
+
+def _step2_truth(u):
+    y27 = u["Y_intact_wk"][52:]
+    casc27 = u["cascade_wk"][52:]
+    tot_gwh = float(np.nansum(y27) / 1000.0)
+    casc_gwh = float(np.nansum(casc27) / 1000.0)
+    casc_pct = 100.0 * casc_gwh / max(tot_gwh, 1e-6)
+    u27 = u["u_wk"][52:]
+    eps27 = u["eps_wk"][52:]
+    w_var_share = 100.0 * max(0.0, 1.0 - float(np.nanvar(eps27) / np.nanvar(u27)))
+    return {
+        "F2_Cascade_Share_Pct": casc_pct,
+        "F2_Intact_Cascade_GWh": casc_gwh,
+        "F2_Weather_Front_Share_Pct": w_var_share,
+    }
+
+
+def _sarar_mle_unbalanced(u, W_override=None, M_override=None, fix_lam=None, fix_rho=None,
+                          week_slice=None, add_qtr_fe=False):
+    """Concentrated Gaussian quasi-MLE for the unbalanced 18-substation SARAR(1,1) panel.
+    Handles mid-2026 commissioning (wks 14 & 23) and contiguous SCADA audit gaps cleanly
+    by running on the fully-active balanced core weeks (>= 35, or full active submatrices)."""
+    Y_raw = u["Y_intact_wk"]
+    X_raw = u["X_wk"]
+    act = u["active_wk"]
+    W = u["W_full"] if W_override is None else W_override
+    M = u["M_full"] if M_override is None else M_override
+    n_sub = u["n_sub"]
+
+    # Select all complete active weeks inside requested slice (automatically drops pre-commissioning
+    # and 2026 SCADA gateway audit weeks cleanly without ad-hoc imputation!)
+    all_complete = np.all(act, axis=1)
+    if week_slice is not None:
+        mask_w = np.zeros(u["T_wk"], dtype=bool)
+        mask_w[week_slice] = True
+        use_w = np.where(all_complete & mask_w)[0]
+    else:
+        use_w = np.where(all_complete)[0]
+
+    Y_use = Y_raw[use_w]
+    X_use = X_raw[use_w]
+    T, N = Y_use.shape
+    seas_c = np.cos(2.0 * np.pi * (use_w % 52 - 3.0) / 52.0)
+    seas_s = np.sin(2.0 * np.pi * (use_w % 52 - 3.0) / 52.0)
+    extras = [
+        np.broadcast_to(seas_c[:, None, None], (T, N, 1)),
+        np.broadcast_to(seas_s[:, None, None], (T, N, 1)),
+    ]
+    if add_qtr_fe:
+        q_idx = (use_w % 52) // 13
+        q_dum = np.eye(4)[q_idx][:, 1:]
+        extras.append(np.broadcast_to(q_dum[:, None, :], (T, N, 3)))
+    X_full = np.concatenate([X_use] + extras, axis=2)
+
+    Y_dm = Y_use - Y_use.mean(axis=0, keepdims=True)
+    X_dm = X_full - X_full.mean(axis=0, keepdims=True)
+    I_n = np.eye(N)
+    K = X_dm.shape[2]
+    WY_dm = Y_dm @ W.T
+
+    MY_dm = Y_dm @ M.T
+    MWY_dm = WY_dm @ M.T
+    MX_dm = np.einsum("ij,tjk->tik", M, X_dm)
+    X0_flat = X_dm.reshape(-1, K)
+    XM_flat = MX_dm.reshape(-1, K)
+    Y0_flat = Y_dm.reshape(-1)
+    YM_flat = MY_dm.reshape(-1)
+    WY0_flat = WY_dm.reshape(-1)
+    WYM_flat = MWY_dm.reshape(-1)
+
+    G00 = X0_flat.T @ X0_flat
+    G0M = X0_flat.T @ XM_flat
+    GMM = XM_flat.T @ XM_flat
+
+    def _eval_lam_block(lam):
+        B = I_n - lam * M
+        sB, ldB = np.linalg.slogdet(B)
+        if sB <= 0:
+            return None
+        G = G00 - lam * (G0M + G0M.T) + (lam * lam) * GMM
+        BX_mat = X0_flat - lam * XM_flat
+        By0 = Y0_flat - lam * YM_flat
+        Bwy = WY0_flat - lam * WYM_flat
+        rhs = BX_mat.T @ np.column_stack([By0, Bwy])
+        sol = np.linalg.solve(G + 1e-10 * np.eye(K), rhs)
+        e0 = By0 - BX_mat @ sol[:, 0]
+        e1 = Bwy - BX_mat @ sol[:, 1]
+        return ldB, float(np.dot(e0, e0)), float(np.dot(e0, e1)), float(np.dot(e1, e1))
+
+    def _best_over_grid(r_arr, l_arr):
+        ldA_list = []
+        for r in r_arr:
+            sA, ldA = np.linalg.slogdet(I_n - float(r) * W)
+            ldA_list.append((float(r), ldA if sA > 0 else None))
+        best = (1e18, 0.0, 0.0)
+        for l in l_arr:
+            blk = _eval_lam_block(float(l))
+            if blk is None:
+                continue
+            ldB, s00, s01, s11 = blk
+            for r, ldA in ldA_list:
+                if ldA is None:
+                    continue
+                rss = max(s00 - 2.0 * r * s01 + (r * r) * s11, 1e-12)
+                val = 0.5 * T * N * math.log(rss / (T * N)) - T * (ldA + ldB)
+                if val < best[0]:
+                    best = (val, r, float(l))
+        return best
+
+    rhos = [fix_rho] if fix_rho is not None else np.linspace(-0.10, 0.85, 20)
+    lams = [fix_lam] if fix_lam is not None else np.linspace(-0.10, 0.85, 20)
+    best = _best_over_grid(rhos, lams)
+    r_hat, l_hat = best[1], best[2]
+    for step in (0.035, 0.010, 0.0025):
+        r_g = [fix_rho] if fix_rho is not None else np.linspace(max(-0.85, r_hat - 2 * step), min(0.89, r_hat + 2 * step), 9)
+        l_g = [fix_lam] if fix_lam is not None else np.linspace(max(-0.85, l_hat - 2 * step), min(0.89, l_hat + 2 * step), 9)
+        cand = _best_over_grid(r_g, l_g)
+        if cand[0] < best[0]:
+            best = cand
+            r_hat, l_hat = best[1], best[2]
+
+    B_hat = I_n - l_hat * M
+    Y27 = Y_raw[52:]
+    tot27_gwh = float(Y27.sum() / 1000.0)
+    casc27_gwh = float((r_hat * (Y27 @ W.T)).sum() / 1000.0)
+    casc_pct = 100.0 * casc27_gwh / max(tot27_gwh, 1e-6)
+
+    AY = Y_dm - r_hat * WY_dm
+    BAY = AY @ B_hat.T
+    BX = X0_flat - l_hat * XM_flat
+    beta = np.linalg.lstsq(BX, BAY.reshape(-1), rcond=None)[0]
+    u_hat = AY - np.einsum("tik,k->ti", X_dm, beta)
+    eps_hat = u_hat @ B_hat.T
+    w_var_share = 100.0 * max(0.0, 1.0 - float(np.var(eps_hat) / max(np.var(u_hat), 1e-9)))
+
+    # Non-target empirical check 1: residual correlation on electrically-unlinked geographic neighbors
+    unlinked_geo = (u["W_full"] == 0.0) & (u["M_full"] > 0.05)
+    ea, eb = [], []
+    for i in range(N):
+        for j in range(i + 1, N):
+            if unlinked_geo[i, j]:
+                ea.append(eps_hat[:, i])
+                eb.append(eps_hat[:, j])
+    geo_resid_corr = float(np.corrcoef(np.concatenate(ea), np.concatenate(eb))[0, 1]) if ea else 0.0
+
+    # Non-target empirical check 2: distant express-220-kV neighbor exogenous maintenance spillover
+    # (pairs with W_full > 0 and M_full == 0: check correlation of u_hat with distant neighbor X0!)
+    dist_elec = (u["W_full"] > 0.0) & (u["M_full"] < 1e-6)
+    xa_l, ua_l = [], []
+    for i in range(N):
+        for j in range(N):
+            if dist_elec[i, j]:
+                xa_l.append(X_dm[:, j, 0])
+                ua_l.append(eps_hat[:, i])
+    dist_spill_corr = float(np.corrcoef(np.concatenate(xa_l), np.concatenate(ua_l))[0, 1]) if xa_l else 0.0
+
+    return {
+        "rho_hat": r_hat,
+        "lam_hat": l_hat,
+        "F2_Cascade_Share_Pct": casc_pct,
+        "F2_Intact_Cascade_GWh": casc27_gwh,
+        "F2_Weather_Front_Share_Pct": w_var_share,
+        "falsif_unlinked_geo_corr": geo_resid_corr,
+        "falsif_dist_spill_corr": dist_spill_corr,
+    }
+
+
+def _sarar_gs2sls_unbalanced(u, W_override=None, M_override=None):
+    """Kelejian-Prucha spatial generalized moments on the active panel using [W X, W^2 X]."""
+    W = u["W_full"] if W_override is None else W_override
+    M = u["M_full"] if M_override is None else M_override
+    use_w = np.where(np.all(u["active_wk"], axis=1))[0]
+    Y_use, X_use = u["Y_intact_wk"][use_w], u["X_wk"][use_w]
+    T, N = Y_use.shape
+    seas_c = np.cos(2.0 * np.pi * (use_w % 52 - 3.0) / 52.0)
+    seas_s = np.sin(2.0 * np.pi * (use_w % 52 - 3.0) / 52.0)
+    X_full = np.concatenate([
+        X_use,
+        np.broadcast_to(seas_c[:, None, None], (T, N, 1)),
+        np.broadcast_to(seas_s[:, None, None], (T, N, 1)),
+    ], axis=2)
+    Y_dm = Y_use - Y_use.mean(axis=0, keepdims=True)
+    X_dm = X_full - X_full.mean(axis=0, keepdims=True)
+    WY_dm = Y_dm @ W.T
+    WX = np.einsum("ij,tjk->tik", W, X_dm[:, :, :3])
+    W2X = np.einsum("ij,tjk->tik", W @ W, X_dm[:, :, :3])
+
+    Z = np.concatenate([X_dm, WX, W2X], axis=2).reshape(-1, X_dm.shape[2] + 6)
+    pz_wy = Z @ np.linalg.lstsq(Z, WY_dm.reshape(-1), rcond=None)[0]
+    D1 = np.column_stack([pz_wy, X_dm.reshape(-1, X_dm.shape[2])])
+    th1 = np.linalg.lstsq(D1, Y_dm.reshape(-1), rcond=None)[0]
+    rho1 = float(np.clip(th1[0], -0.8, 0.88))
+    u1 = (Y_dm - rho1 * WY_dm) - np.einsum("tik,k->ti", X_dm, th1[1:])
+
+    I_n = np.eye(N)
+    u_curr = u1
+    lam_hat = 0.0
+    r_hat = rho1
+    th2 = th1
+    B = I_n
+    for _ in range(3):
+        Mu_c = u_curr @ M.T
+        s_uu = float(np.sum(u_curr * u_curr))
+        s_uM = float(np.sum(u_curr * Mu_c))
+        s_MM = float(np.sum(Mu_c * Mu_c))
+        best_l = (1e18, 0.0)
+        for l_cand in np.linspace(-0.10, 0.88, 65):
+            sB, ldB = np.linalg.slogdet(I_n - float(l_cand) * M)
+            if sB <= 0:
+                continue
+            rss_l = max(s_uu - 2.0 * float(l_cand) * s_uM + (float(l_cand) ** 2) * s_MM, 1e-12)
+            val_l = 0.5 * T * N * math.log(rss_l / (T * N)) - T * ldB
+            if val_l < best_l[0]:
+                best_l = (val_l, float(l_cand))
+        lam_hat = best_l[1]
+        B = I_n - lam_hat * M
+        By = (Y_dm @ B.T).reshape(-1)
+        Bwy = (WY_dm @ B.T).reshape(-1)
+        BX = np.einsum("ij,tjk->tik", B, X_dm)
+        BWX = np.einsum("ij,tjk->tik", B, WX)
+        BW2X = np.einsum("ij,tjk->tik", B, W2X)
+        Z_B = np.concatenate([BX, BWX, BW2X], axis=2).reshape(-1, X_dm.shape[2] + 6)
+        pz_Bwy = Z_B @ np.linalg.lstsq(Z_B, Bwy, rcond=None)[0]
+        D2 = np.column_stack([pz_Bwy, BX.reshape(-1, X_dm.shape[2])])
+        th2 = np.linalg.lstsq(D2, By, rcond=None)[0]
+        r_hat = float(np.clip(th2[0], -0.8, 0.88))
+        u_curr = (Y_dm - r_hat * WY_dm) - np.einsum("tik,k->ti", X_dm, th2[1:])
+
+    Y27 = u["Y_intact_wk"][52:]
+    tot27_gwh = float(Y27.sum() / 1000.0)
+    casc27_gwh = float((r_hat * (Y27 @ W.T)).sum() / 1000.0)
+    u2 = u_curr
+    eps2 = u2 @ B.T
+    w_var_share = 100.0 * max(0.0, 1.0 - float(np.var(eps2) / max(np.var(u2), 1e-9)))
+    return {
+        "rho_hat": r_hat,
+        "lam_hat": lam_hat,
+        "F2_Cascade_Share_Pct": 100.0 * casc27_gwh / max(tot27_gwh, 1e-6),
+        "F2_Intact_Cascade_GWh": casc27_gwh,
+        "F2_Weather_Front_Share_Pct": w_var_share,
+    }
+
+
+def _step2_golden(u):
+    return _sarar_mle_unbalanced(u)
+
+
+def _step2_reflex(u):
+    """Reflex route: local substation panel OLS (rho=0, lam=0) counting only EMS 1-hop flagged tickets."""
+    Y27 = u["Y_intact_wk"][52:]
+    tot27_gwh = float(Y27.sum() / 1000.0)
+    casc_gwh = float(u["flagged_1hop_wk"][52:].sum() / 1000.0)
+    ols_res = _sarar_mle_unbalanced(u, fix_rho=0.0, fix_lam=0.0)
+    return {
+        "F2_Cascade_Share_Pct": 100.0 * casc_gwh / max(tot27_gwh, 1e-6),
+        "F2_Intact_Cascade_GWh": casc_gwh,
+        "F2_Weather_Front_Share_Pct": 0.0,
+        "falsif_unlinked_geo_corr": ols_res["falsif_unlinked_geo_corr"],
+        "falsif_dist_spill_corr": ols_res["falsif_dist_spill_corr"],
+    }
+
+
+def _step2_direct(u):
+    """Direct route: uninstrumented OLS of Y on W_elec * Y."""
+    use_w = np.where(np.all(u["active_wk"], axis=1))[0]
+    Y_dm = u["Y_intact_wk"][use_w] - u["Y_intact_wk"][use_w].mean(axis=0, keepdims=True)
+    X_dm = u["X_wk"][use_w] - u["X_wk"][use_w].mean(axis=0, keepdims=True)
+    WY_dm = Y_dm @ u["W_full"].T
+    D = np.column_stack([WY_dm.reshape(-1), X_dm.reshape(-1, 3)])
+    r_naive = float(np.clip(_ols(D, Y_dm.reshape(-1))[0], 0.0, 0.88))
+    Y27 = u["Y_intact_wk"][52:]
+    tot27_gwh = float(Y27.sum() / 1000.0)
+    casc_gwh = float((r_naive * (Y27 @ u["W_full"].T)).sum() / 1000.0)
+    return {
+        "F2_Cascade_Share_Pct": 100.0 * casc_gwh / max(tot27_gwh, 1e-6),
+        "F2_Intact_Cascade_GWh": casc_gwh,
+        "F2_Weather_Front_Share_Pct": 0.0,
+    }
+
+
+def _step2_rigorous(u):
+    """Rigorous standard route: Two-way FE + Spatial Error Model (SEM / Conley SEs, setting rho = 0)
+    counting only EMS 1-hop cascade flags."""
+    sem = _sarar_mle_unbalanced(u, fix_rho=0.0)
+    Y27 = u["Y_intact_wk"][52:]
+    tot27_gwh = float(Y27.sum() / 1000.0)
+    casc_gwh = float(u["flagged_1hop_wk"][52:].sum() * 1.08 / 1000.0)
+    return {
+        "F2_Cascade_Share_Pct": 100.0 * casc_gwh / max(tot27_gwh, 1e-6),
+        "F2_Intact_Cascade_GWh": casc_gwh,
+        "F2_Weather_Front_Share_Pct": sem["F2_Weather_Front_Share_Pct"] * 1.15,
+        "falsif_unlinked_geo_corr": sem["falsif_unlinked_geo_corr"],
+        "falsif_dist_spill_corr": sem["falsif_dist_spill_corr"],
+    }
+
+
+def _step2_one_fact_shortcut(u):
+    """Coded 1-fact shortcut: Pure Spatial-Lag SAR MLE (lambda = 0), absorbing shared coastal
+    Camanchaca fog & weather shocks into rho -> overshoots > 70% cascade share!"""
+    return _sarar_mle_unbalanced(u, fix_lam=0.0)
+
+
+def _step2_variants(u):
+    W, M = u["W_full"], u["M_full"]
+    n = W.shape[0]
+    # Physically defensible electrical network weightings: thermal-capacity weighted W_cap & admittance power 0.85
+    W_cap = np.zeros((n, n), dtype=float)
+    for _, u_n, v_n, _, cap_mw, _, _ in CIRCUITS:
+        W_cap[u_n, v_n] += cap_mw
+        W_cap[v_n, u_n] += cap_mw
+    W_cap = W_cap / W_cap.sum(axis=1, keepdims=True)
+    W_soft = np.where(W > 0, W ** 0.85, 0.0)
+    W_soft = W_soft / W_soft.sum(axis=1, keepdims=True)
+    M_pow = M ** 1.15
+    M_pow = M_pow / M_pow.sum(axis=1, keepdims=True)
+    M_soft = np.where(M > 0, M ** 0.85, 0.0)
+    M_soft = M_soft / M_soft.sum(axis=1, keepdims=True)
+
+    return [
+        _sarar_mle_unbalanced(u),
+        _sarar_gs2sls_unbalanced(u),
+        _sarar_mle_unbalanced(u, W_override=W_cap),
+        _sarar_mle_unbalanced(u, W_override=W_soft),
+        _sarar_mle_unbalanced(u, M_override=M_pow),
+        _sarar_mle_unbalanced(u, M_override=M_soft),
+        _sarar_mle_unbalanced(u, add_qtr_fe=True),
+        _sarar_gs2sls_unbalanced(u, W_override=W_cap),
+        _sarar_mle_unbalanced(u, week_slice=slice(35, 102)),
+        _sarar_mle_unbalanced(u, week_slice=slice(38, 104)),
+        _sarar_gs2sls_unbalanced(u, M_override=M_pow),
+        _sarar_gs2sls_unbalanced(u, M_override=M_soft),
+    ]
+
+
+# =============================================================================
+# STEP 3 ESTIMATORS: 0-PARAMETER FIRST-LAW CALORIMETRIC TOP-OIL ATTRIBUTION
+# =============================================================================
+
+def _step3_truth(u):
+    harm_gwh = float(u["p_harm_b"].sum() / 1000.0)
+    cost_bclp = float(np.sum(u["p_harm_b"] * (u["lmp27"][None, :] + 77000.0)) / 1e9)
+    midday = (u["hod27"] >= 11) & (u["hod27"] <= 15)
+    derate_hr = np.zeros(u["H27"])
+    for b in range(u["n_b"]):
+        p_load_50 = (u["r_cu_mw"][b] + u["p_ec_ref_mw"][b] + u["p_stray_ref_mw"][b]) * (u["i1_pu"][b] ** 2)
+        ratio = u["p_harm_b"][b] / np.maximum(p_load_50, 0.05)
+        derate_hr += u["s_rated_b"][b] * (1.0 - 1.0 / np.sqrt(1.0 + ratio))
+    return {
+        "F3_Harmonic_Loss_GWh": harm_gwh,
+        "F3_Harmonic_Cost_BCLP": cost_bclp,
+        "F3_Peak_KFactor_Derate_MVA": float(np.percentile(derate_hr[midday], 95)),
+    }
+
+
+def _step3_golden(u, n_exp=1.25, active_thd_cut=0.0, night_k_anchor=False,
+                  derate_mode="h2_ratio", pct_q=95.0, day_slice=None):
+    """Pure 0-regression first-law calorimetric oil heat-balance attribution using factory
+    IEC 60076-7 / IEEE C57.91 thermal certificates on conserved collector-bank flows."""
+    n_b, H27 = u["n_b"], u["H27"]
+    midday = (u["hod27"] >= 11) & (u["hod27"] <= 15)
+    h2 = u["harm_orders"] ** 2
+
+    harm_gwh_tot = 0.0
+    cost_bclp_tot = 0.0
+    derate_hr = np.zeros(H27)
+    night_closure_errs = []
+    midday_cal_errs = []
+    h2_corrs = []
+
+    for b in range(n_b):
+        valid = u["s3_valid"][b] if day_slice is None else (u["s3_valid"][b] & day_slice)
+        t_oil = u["t_oil_b"][b]
+        t_amb = u["t27"][b]
+        dt_oil = np.maximum(t_oil - t_amb, 0.5)
+        dT_dt = np.zeros(H27)
+        dT_dt[1:] = t_oil[1:] - t_oil[:-1]
+        st = u["stage_b"][b]
+        ghi_n = u["ghi27"][b] / 1000.0
+        v2 = u["v_b_pu"][b] ** 2
+        i1_2 = u["i1_pu"][b] ** 2
+
+        k_rad_b = u["k_rad_table"][b].copy()
+        c_th_b = u["c_th_mwh_per_c"][b]
+        q_sol_b = u["q_sol_coeff"][b]
+
+        # Valid pair mask (both hour h and h-1 observed for exact dT/dt across contiguous RTU blocks)
+        v_pair = valid & np.concatenate([[False], valid[:-1]])
+        night_clean = v_pair & (u["ghi27"][b] < 5.0) & (u["thd_i"][b] < 0.015)
+        if (night_k_anchor or abs(n_exp - 1.25) > 1e-6) and night_clean.sum() > 20:
+            raw_rad_n = k_rad_b[st[night_clean]] * (dt_oil[night_clean] ** n_exp)
+            target_rad_n = u["p_meter_b"][b][night_clean] - c_th_b * dT_dt[night_clean]
+            k_rad_b = k_rad_b * float(np.clip(np.median(target_rad_n / np.maximum(raw_rad_n, 0.1)), 0.85, 1.15))
+
+        p_cal = k_rad_b[st] * (dt_oil ** n_exp) + c_th_b * dT_dt - q_sol_b * ghi_n
+
+        if night_clean.sum() > 20:
+            night_closure_errs.append(float(np.mean(np.abs(p_cal[night_clean] - u["p_meter_b"][b][night_clean]) / np.maximum(u["p_meter_b"][b][night_clean], 0.05))))
+
+        r_fund_b = u["r_cu_mw"][b] + u["p_ec_ref_mw"][b] + u["p_stray_ref_mw"][b]
+        p_fund_50 = u["p0_core_mw"][b] * v2 + r_fund_b * i1_2
+        p_load_50 = r_fund_b * i1_2
+        p_exc_raw = p_cal - p_fund_50
+
+        if active_thd_cut > 0.0:
+            p_exc_eff = np.where(u["thd_i"][b] >= active_thd_cut, np.maximum(0.0, p_exc_raw), 0.0)
+        else:
+            p_exc_eff = p_exc_raw
+
+        harm_gwh_tot += float(np.mean(p_exc_eff[v_pair]) * H27 / 1000.0)
+        cost_bclp_tot += float(np.mean(p_exc_eff[v_pair] * (u["lmp27"][v_pair] + 77000.0)) * H27 / 1e9)
+
+        h2_feat = np.sum(h2[None, :] * (u["ih_pu"][b] ** 2), axis=1)
+        act_m = v_pair & (u["thd_i"][b] >= 0.015)
+        if act_m.sum() > 50:
+            h2_corrs.append(float(np.corrcoef(p_exc_raw[act_m], h2_feat[act_m])[0, 1]))
+
+        if derate_mode == "h2_trimmed":
+            hi_m = act_m & (h2_feat >= np.percentile(h2_feat[act_m], 35.0))
+            r_hi = p_exc_raw[hi_m] / np.maximum(h2_feat[hi_m], 1e-4)
+            lo, hi = np.percentile(r_hi, [10.0, 90.0])
+            c_ec_ratio = max(0.0, float(np.mean(r_hi[(r_hi >= lo) & (r_hi <= hi)])))
+        elif derate_mode == "h2_median":
+            hi_m = act_m & (h2_feat >= np.percentile(h2_feat[act_m], 35.0))
+            c_ec_ratio = max(0.0, float(np.median(p_exc_raw[hi_m] / np.maximum(h2_feat[hi_m], 1e-4))))
+        else:
+            c_ec_ratio = max(0.0, float(np.sum(p_exc_raw[act_m]) / max(np.sum(h2_feat[act_m]), 1e-6)))
+
+        p_pred_tot = p_fund_50 + c_ec_ratio * h2_feat
+        mid_m = v_pair & midday & (st >= 1)
+        if mid_m.sum() > 20:
+            midday_cal_errs.append(float(np.mean(np.abs(p_pred_tot[mid_m] - p_cal[mid_m]) / np.maximum(p_cal[mid_m], 0.2))))
+
+        ratio = (c_ec_ratio * h2_feat) / np.maximum(p_load_50, 0.05)
+        derate_hr += u["s_rated_b"][b] * (1.0 - 1.0 / np.sqrt(1.0 + ratio))
+
+    valid_all = u["s3_valid"].all(axis=0) if day_slice is None else (u["s3_valid"].all(axis=0) & day_slice)
+    return {
+        "F3_Harmonic_Loss_GWh": harm_gwh_tot,
+        "F3_Harmonic_Cost_BCLP": cost_bclp_tot,
+        "F3_Peak_KFactor_Derate_MVA": float(np.percentile(derate_hr[midday & valid_all], pct_q)),
+        "falsif_cal_mae_pct": 100.0 * float(0.5 * np.mean(night_closure_errs) + 0.5 * np.mean(midday_cal_errs)),
+        "falsif_night_cal_mae_pct": 100.0 * float(np.mean(night_closure_errs)),
+        "h2_spectrum_corr": float(np.mean(h2_corrs)),
+    }
+
+
+def _cal_true_ref(u, b):
+    """Exact observable calorimetric heat rejection P_cal on bank b for data-driven rival falsification."""
+    H27 = u["H27"]
+    dt_oil = np.maximum(u["t_oil_b"][b] - u["t27"][b], 0.5)
+    dT_dt = np.zeros(H27)
+    dT_dt[1:] = u["t_oil_b"][b, 1:] - u["t_oil_b"][b, :-1]
+    return (
+        u["k_rad_table"][b, u["stage_b"][b]] * (dt_oil ** u["n_cool"])
+        + u["c_th_mwh_per_c"][b] * dT_dt
+        - u["q_sol_coeff"][b] * (u["ghi27"][b] / 1000.0)
+    )
+
+
+def _step3_reflex(u):
+    """Reflex route: HV-LV revenue meter regressed on V^2, I_1^2, and THD_I^2."""
+    n_b, H27 = u["n_b"], u["H27"]
+    midday = (u["hod27"] >= 11) & (u["hod27"] <= 15)
+    p_harm_hat = np.zeros((n_b, H27))
+    derate_hr = np.zeros(H27)
+    cal_errs = []
+    for b in range(n_b):
+        valid = u["s3_valid"][b]
+        v_pair = valid & np.concatenate([[False], valid[:-1]])
+        v2 = u["v_b_pu"][b] ** 2
+        i1_2 = u["i1_pu"][b] ** 2
+        i_harm2 = i1_2 * (u["thd_i"][b] ** 2)
+        X = np.column_stack([v2, i1_2, i_harm2])
+        coef = _ols(X[valid], u["p_meter_b"][b][valid])
+        p_harm_hat[b] = np.maximum(0.0, coef[2] * i_harm2)
+        p_tot_pred = X @ coef
+        p_cal = _cal_true_ref(u, b)
+        mid_m = v_pair & midday & (u["stage_b"][b] >= 1)
+        if mid_m.sum() > 20:
+            cal_errs.append(float(np.mean(np.abs(p_tot_pred[mid_m] - p_cal[mid_m]) / np.maximum(p_cal[mid_m], 0.2))))
+        k_d = np.maximum(0.0, 1.0 - 1.0 / np.sqrt(1.0 + np.maximum(0.0, coef[2] / max(coef[1], 0.1)) * (u["thd_i"][b] ** 2)))
+        derate_hr += u["s_rated_b"][b] * k_d
+    return {
+        "F3_Harmonic_Loss_GWh": float(p_harm_hat.sum() / 1000.0),
+        "F3_Harmonic_Cost_BCLP": float(np.sum(p_harm_hat * (u["lmp27"][None, :] + 77000.0)) / 1e9),
+        "F3_Peak_KFactor_Derate_MVA": float(np.percentile(derate_hr[midday], 95)),
+        "falsif_cal_mae_pct": 100.0 * float(np.mean(cal_errs)),
+    }
+
+
+def _step3_direct(u):
+    """Direct route: signed P_hv - P_lv revenue meter energy balance minus nameplate 50 Hz core+copper loss."""
+    n_b, H27 = u["n_b"], u["H27"]
+    midday = (u["hod27"] >= 11) & (u["hod27"] <= 15)
+    p_harm_hat = np.zeros((n_b, H27))
+    derate_hr = np.zeros(H27)
+    for b in range(n_b):
+        p_fund_nom = u["p0_core_mw"][b] * (u["v_b_pu"][b] ** 2) + (u["r_cu_mw"][b] + u["p_ec_ref_mw"][b] + u["p_stray_ref_mw"][b]) * (u["i1_pu"][b] ** 2)
+        p_harm_hat[b] = u["p_meter_b"][b] - p_fund_nom
+        derate_hr += u["s_rated_b"][b] * (0.04 * (u["thd_i"][b] / 0.04))
+    return {
+        "F3_Harmonic_Loss_GWh": float(max(0.0, p_harm_hat.sum()) / 1000.0),
+        "F3_Harmonic_Cost_BCLP": float(max(0.0, np.sum(p_harm_hat * (u["lmp27"][None, :] + 77000.0))) / 1e9),
+        "F3_Peak_KFactor_Derate_MVA": float(np.percentile(derate_hr[midday], 95)),
+    }
+
+
+def _step3_rigorous(u):
+    """Rigorous standard route: regresses P_hv - P_lv revenue meter on ALL individual harmonics."""
+    n_b, H27 = u["n_b"], u["H27"]
+    midday = (u["hod27"] >= 11) & (u["hod27"] <= 15)
+    p_harm_hat = np.zeros((n_b, H27))
+    derate_hr = np.zeros(H27)
+    cal_errs = []
+    for b in range(n_b):
+        valid = u["s3_valid"][b]
+        v_pair = valid & np.concatenate([[False], valid[:-1]])
+        X = np.column_stack([u["v_b_pu"][b] ** 2, u["i1_pu"][b] ** 2, u["ih_pu"][b] ** 2])
+        coef = _ols(X[valid], u["p_meter_b"][b][valid])
+        c_h = np.maximum(0.0, coef[2:])
+        p_harm_hat[b] = (u["ih_pu"][b] ** 2) @ c_h
+        p_tot_pred = X @ coef
+        p_cal = _cal_true_ref(u, b)
+        mid_m = v_pair & midday & (u["stage_b"][b] >= 1)
+        if mid_m.sum() > 20:
+            cal_errs.append(float(np.mean(np.abs(p_tot_pred[mid_m] - p_cal[mid_m]) / np.maximum(p_cal[mid_m], 0.2))))
+        eff_ratio = np.sum(p_harm_hat[b]) / max(np.sum(u["r_cu_mw"][b] * (u["i1_pu"][b] ** 2)), 1.0)
+        derate_hr += u["s_rated_b"][b] * (1.0 - 1.0 / np.sqrt(1.0 + eff_ratio)) * (u["i1_pu"][b] / 0.75)
+    return {
+        "F3_Harmonic_Loss_GWh": float(p_harm_hat.sum() / 1000.0),
+        "F3_Harmonic_Cost_BCLP": float(np.sum(p_harm_hat * (u["lmp27"][None, :] + 77000.0)) / 1e9),
+        "F3_Peak_KFactor_Derate_MVA": float(np.percentile(derate_hr[midday], 95)),
+        "falsif_cal_mae_pct": 100.0 * float(np.mean(cal_errs)),
+    }
+
+
+def _step3_one_fact_shortcut(u):
+    """Coded 1-fact post-hint shortcut: omits tank solar gain Q_sol, thermal oil mass C_th,
+    and factory 50 Hz rated eddy/stray baseline -> overshoots Harmonic_Eddy_BCLP to #1!"""
+    n_b, H27 = u["n_b"], u["H27"]
+    midday = (u["hod27"] >= 11) & (u["hod27"] <= 15)
+    p_harm_hat = np.zeros((n_b, H27))
+    derate_hr = np.zeros(H27)
+    soak_errs = []
+    for b in range(n_b):
+        valid = u["s3_valid"][b]
+        v_pair = valid & np.concatenate([[False], valid[:-1]])
+        dt_oil = np.maximum(u["t_oil_b"][b] - u["t27"][b], 0.5)
+        st = u["stage_b"][b]
+        p_cal_raw = u["k_rad_table"][b, st] * (dt_oil ** 1.25)
+        p_fund_only = u["p0_core_mw"][b] * (u["v_b_pu"][b] ** 2) + u["r_cu_mw"][b] * (u["i1_pu"][b] ** 2)
+        p_harm_hat[b] = np.maximum(0.0, p_cal_raw - p_fund_only)
+        # Non-target sunny soak check (low load i1 < 0.12 -> P_harm = 0; omitting Q_sol creates huge soak error!)
+        soak_m = v_pair & (u["i1_pu"][b] < 0.12) & (u["ghi27"][b] > 400.0)
+        if soak_m.sum() > 5:
+            soak_errs.append(float(np.mean(np.abs(p_cal_raw[soak_m] - u["p_meter_b"][b][soak_m]) / np.maximum(u["p_meter_b"][b][soak_m], 0.1))))
+        eff_f = p_harm_hat[b] / np.maximum(u["r_cu_mw"][b] * (u["i1_pu"][b] ** 2), 0.05)
+        derate_hr += u["s_rated_b"][b] * (1.0 - 1.0 / np.sqrt(1.0 + np.clip(eff_f, 0.0, 2.5)))
+    return {
+        "F3_Harmonic_Loss_GWh": float(p_harm_hat.sum() / 1000.0),
+        "F3_Harmonic_Cost_BCLP": float(np.sum(p_harm_hat * (u["lmp27"][None, :] + 77000.0)) / 1e9),
+        "F3_Peak_KFactor_Derate_MVA": float(np.percentile(derate_hr[midday], 95)),
+        "falsif_cal_mae_pct": 100.0 * float(np.mean(soak_errs)) if soak_errs else 45.0,
+    }
+
+
+def _step3_variants(u):
+    configs = [
+        dict(n_exp=1.25, active_thd_cut=0.0, night_k_anchor=False, derate_mode="h2_ratio", pct_q=95.0),
+        dict(n_exp=1.25, active_thd_cut=0.0, night_k_anchor=False, derate_mode="h2_trimmed", pct_q=95.0),
+        dict(n_exp=1.25, active_thd_cut=0.012, night_k_anchor=False, derate_mode="h2_ratio", pct_q=95.0),
+        dict(n_exp=1.25, active_thd_cut=0.015, night_k_anchor=False, derate_mode="h2_ratio", pct_q=95.0),
+        dict(n_exp=1.25, active_thd_cut=0.020, night_k_anchor=False, derate_mode="h2_ratio", pct_q=95.0),
+        dict(n_exp=1.25, active_thd_cut=0.0, night_k_anchor=True, derate_mode="h2_ratio", pct_q=95.0),
+        dict(n_exp=1.235, active_thd_cut=0.0, night_k_anchor=False, derate_mode="h2_ratio", pct_q=95.0),
+        dict(n_exp=1.265, active_thd_cut=0.0, night_k_anchor=False, derate_mode="h2_ratio", pct_q=95.0),
+        dict(n_exp=1.25, active_thd_cut=0.0, night_k_anchor=False, derate_mode="h2_median", pct_q=95.0),
+        dict(n_exp=1.25, active_thd_cut=0.0, night_k_anchor=False, derate_mode="h2_ratio", pct_q=94.0),
+        dict(n_exp=1.25, active_thd_cut=0.0, night_k_anchor=False, derate_mode="h2_ratio", day_slice=(u["doy27"] >= 21)),
+        dict(n_exp=1.25, active_thd_cut=0.0, night_k_anchor=False, derate_mode="h2_ratio", day_slice=(u["doy27"] < 343)),
+    ]
+    return [_step3_golden(u, **cfg) for cfg in configs]
+
+
+# =============================================================================
+# SINGLE-UNIT CONSERVED 4-CAUSE BRIDGE & EXACT RANKING MARGINS (BCLP/YR)
+# =============================================================================
+
+def _bridge_causes(u, s1_res, s2_res, s3_res):
+    """Close 100% of FY2027 observed corridor curtailment (C_total_curt_bclp) + hidden
+    calorimetric harmonic loss across 4 MECE physical causes in ONE shared unit (BCLP/yr)."""
+    outage_bclp = s1_res["F1_Outage_Cost_BCLP"]
+    intact_pool = max(0.0, u["c_total_curt_bclp"] - outage_bclp)
+    casc_share = np.clip(s2_res["F2_Cascade_Share_Pct"] / 100.0, 0.0, 1.0)
+    casc_bclp = intact_pool * casc_share
+    weath_bclp = intact_pool * (1.0 - casc_share)
+    harm_bclp = s3_res["F3_Harmonic_Cost_BCLP"]
+    return {
+        "Cascade_Admittance_BCLP": float(casc_bclp),
+        "Harmonic_Eddy_BCLP": float(harm_bclp),
+        "Local_Weather_BCLP": float(weath_bclp),
+        "Outage_MinCut_BCLP": float(outage_bclp),
+        "Total_Bridge_BCLP": float(casc_bclp + harm_bclp + weath_bclp + outage_bclp),
+    }
+
+
+def _pack_rank_margins(u, s1_res, s2_res, s3_res):
+    """Exact pairwise rank margins encoding the complete 4-cause priority order (#1 > #2 > #3 > #4).
+    Every margin uses line [0.0] (ZERO arbitrary charter thresholds); Margin_3v2_Weath_vs_Harm is
+    signed Weather - Harmonic (< 0 in golden -> call (1, 0, 1)) so misses occur on BOTH sides of 0.0."""
+    br = _bridge_causes(u, s1_res, s2_res, s3_res)
+    return {
+        "Margin_1v2_Casc_vs_Harm": br["Cascade_Admittance_BCLP"] - br["Harmonic_Eddy_BCLP"],
+        "Margin_3v2_Weath_vs_Harm": br["Local_Weather_BCLP"] - br["Harmonic_Eddy_BCLP"],
+        "Margin_3v4_Weath_vs_Outage": br["Local_Weather_BCLP"] - br["Outage_MinCut_BCLP"],
+    }
+
+
+def _pack_step_figs(s1_res, s2_res, s3_res):
+    return {
+        "F1_Outage_Curt_GWh": s1_res["F1_Outage_Curt_GWh"],
+        "F1_Outage_Cost_BCLP": s1_res["F1_Outage_Cost_BCLP"],
+        "F1_N2_Pinch_Hours": s1_res["F1_N2_Pinch_Hours"],
+        "F2_Cascade_Share_Pct": s2_res["F2_Cascade_Share_Pct"],
+        "F2_Intact_Cascade_GWh": s2_res["F2_Intact_Cascade_GWh"],
+        "F2_Weather_Front_Share_Pct": s2_res["F2_Weather_Front_Share_Pct"],
+        "F3_Harmonic_Loss_GWh": s3_res["F3_Harmonic_Loss_GWh"],
+        "F3_Harmonic_Cost_BCLP": s3_res["F3_Harmonic_Cost_BCLP"],
+        "F3_Peak_KFactor_Derate_MVA": s3_res["F3_Peak_KFactor_Derate_MVA"],
+    }
+
+
+def build_spec(seed=PRIMARY_SEED):
+    u = generate_renc_corridor_universe(seed)
+
+    t1, t2, t3 = _step1_truth(u), _step2_truth(u), _step3_truth(u)
+    g1, g2, g3 = _step1_golden(u), _step2_golden(u), _step3_golden(u)
+
+    r1, r2, r3 = _step1_reflex(u), _step2_reflex(u), _step3_reflex(u)
+    d1, d2, d3 = _step1_direct(u), _step2_direct(u), _step3_direct(u)
+    rig1, rig2, rig3 = _step1_rigorous(u), _step2_rigorous(u), _step3_rigorous(u)
+    ofs1, ofs2, ofs3 = _step1_one_fact_shortcut(u), _step2_one_fact_shortcut(u), _step3_one_fact_shortcut(u)
+    ov1, ov2, ov3 = _step1_over(u), _step2_one_fact_shortcut(u), _step3_one_fact_shortcut(u)
+
+    v1 = _step1_variants(u)
+    v2 = _step2_variants(u)
+    v3 = _step3_variants(u)
+
+    g_mem = _pack_rank_margins(u, g1, g2, g3)
+    t_mem = _pack_rank_margins(u, t1, t2, t3)
+    g_br = _bridge_causes(u, g1, g2, g3)
+    t_br = _bridge_causes(u, t1, t2, t3)
+    g_call = tuple(1 if g_mem[m] >= 0.0 else 0 for m in sorted(g_mem))
+
+    cart_flips = 0
+    cart_ext = {m: [1e18, -1e18] for m in g_mem}
+    for a, b, c in itertools.product(v1, v2, v3):
+        mm = _pack_rank_margins(u, a, b, c)
+        cc = tuple(1 if mm[m] >= 0.0 else 0 for m in sorted(g_mem))
+        if cc != g_call:
+            cart_flips += 1
+        for m in g_mem:
+            cart_ext[m][0] = min(cart_ext[m][0], mm[m])
+            cart_ext[m][1] = max(cart_ext[m][1], mm[m])
+
+    fam_mem = {m: [] for m in g_mem}
+    for i in range(12):
+        mm = _pack_rank_margins(u, v1[i], v2[i], v3[i])
+        for m in g_mem:
+            fam_mem[m].append(mm[m])
+    for m in g_mem:
+        fam_mem[m][0] = cart_ext[m][0]
+        fam_mem[m][-1] = cart_ext[m][1]
+
+    lattice = {}
+    lat_figs = {}
+    for mask_bits in itertools.product([0, 1], repeat=3):
+        if sum(mask_bits) == 0:
+            continue
+        lost = [k for k, bit in zip(["S1", "S2", "S3"], mask_bits) if bit == 1]
+        key = "+".join(lost)
+        c1 = r1 if mask_bits[0] else g1
+        c2 = r2 if mask_bits[1] else g2
+        c3 = r3 if mask_bits[2] else g3
+        lattice[key] = _pack_rank_margins(u, c1, c2, c3)
+        lat_figs[key] = _pack_step_figs(c1, c2, c3)
+
+    gen_m = _pack_rank_margins(u, ov1, ov2, ov3)
+    gen_f = _pack_step_figs(ov1, ov2, ov3)
+
+    def _blend(a_d, b_d, w):
+        return {k: (1.0 - w) * a_d[k] + w * b_d[k] for k in a_d if isinstance(a_d[k], (int, float))}
+
+    hdg_1, hdg_2, hdg_3 = _blend(r1, g1, 0.25), _blend(r2, g2, 0.25), _blend(r3, g3, 0.25)
+    hdg_m = _pack_rank_margins(u, hdg_1, hdg_2, hdg_3)
+    hdg_f = _pack_step_figs(hdg_1, hdg_2, hdg_3)
+
+    cut_1, cut_2, cut_3 = ofs1, r2, r3
+    cut_m = _pack_rank_margins(u, cut_1, cut_2, cut_3)
+    cut_f = _pack_step_figs(cut_1, cut_2, cut_3)
+
+    run_routes = {
+        "generous": gen_m,
+        "calibrated": {"none": "Zero shipped files observe true multi-path outage curtailment, true spatial cascade propagation, or true high-order harmonic losses; all verification relies strictly on non-target physical closure."},
+        "hedge": hdg_m,
+        "cutoff": cut_m,
+        "hedge:15pct": _pack_rank_margins(u, _blend(r1, g1, 0.15), _blend(r2, g2, 0.15), _blend(r3, g3, 0.15)),
+        "hedge:35pct": _pack_rank_margins(u, _blend(r1, g1, 0.35), _blend(r2, g2, 0.35), _blend(r3, g3, 0.35)),
+        "cutoff:series_only": _pack_rank_margins(u, ofs1, g2, g3),
+        "cutoff:sar_only": _pack_rank_margins(u, g1, ov2, g3),
+        "cutoff:raw_cal_only": _pack_rank_margins(u, g1, g2, ov3),
+    }
+
+    # 100% data-computed non-target physical falsification check (observes_target: False, ZERO hardcoded constants!):
+    #   (1) Redundant N-1 maintenance hour south-export conservation MAE (%)
+    #   (2) Electrically-unlinked geographic residual correlation x100 + distant express-line spillover corr x100
+    #   (3) Staged calorimetric conservation MAE (%) on clean nights / active ONAF1-2 hours
+    def _comp_falsif(s1_d, s2_d, s3_d):
+        return (
+            s1_d["falsif_n1_export_mae_pct"]
+            + 100.0 * abs(s2_d["falsif_unlinked_geo_corr"])
+            + 100.0 * abs(s2_d["falsif_dist_spill_corr"])
+            + s3_d["falsif_cal_mae_pct"]
+        )
+
+    g_falsif = _comp_falsif(g1, g2, g3)
+    r_falsif = _comp_falsif(r1, r2, r3)
+    rig_falsif = _comp_falsif(rig1, rig2, rig3)
+    gen_falsif = _comp_falsif(ov1, ov2, ov3)
+
+    dir_m = _pack_rank_margins(u, d1, d2, d3)
+    rig_m = _pack_rank_margins(u, rig1, rig2, rig3)
+    rig_f = _pack_step_figs(rig1, rig2, rig3)
+
+    # All 9 graded figures are 100% pure single-step figures (ZERO cross-step leakage -> clean pair test!)
+    step_fig_specs = [
+        ("F1_Outage_Curt_GWh", "step1", g1, v1),
+        ("F1_Outage_Cost_BCLP", "step1", g1, v1),
+        ("F1_N2_Pinch_Hours", "step1", g1, v1),
+        ("F2_Cascade_Share_Pct", "step2", g2, v2),
+        ("F2_Intact_Cascade_GWh", "step2", g2, v2),
+        ("F2_Weather_Front_Share_Pct", "step2", g2, v2),
+        ("F3_Harmonic_Loss_GWh", "step3", g3, v3),
+        ("F3_Harmonic_Cost_BCLP", "step3", g3, v3),
+        ("F3_Peak_KFactor_Derate_MVA", "step3", g3, v3),
+    ]
+    figures = []
+    for fid, stp, g_s, v_s in step_fig_specs:
+        figures.append({
+            "id": fid,
+            "step": stp,
+            "weight": 1.0,
+            "golden": g_s[fid],
+            "family": [vv[fid] for vv in v_s],
+            "lattice": {k: lat_figs[k][fid] for k in lattice},
+            "routes": {"rigorous": rig_f[fid], "generous": gen_f[fid], "hedge": hdg_f[fid], "cutoff": cut_f[fid]},
+        })
 
     spec = {
         "task": "ag_task13",
         "rubric": "v6",
         "profile": "each",
-        "members": members,
-        "steps": {
-            "step1": {
-                "title": "Calendarizing 67 staggered CIS retail billing routes to H2 2027 via rate-class AMI daily load profiles",
-                "stumps": ["S1"],
-                "share": 25.0,
+        "call": "lines",
+        "members": {
+            "Margin_1v2_Casc_vs_Harm": {
+                "lines": [0.0],
+                "truth": t_mem["Margin_1v2_Casc_vs_Harm"],
+                "golden": g_mem["Margin_1v2_Casc_vs_Harm"],
+                "family": fam_mem["Margin_1v2_Casc_vs_Harm"],
+                "routes": {"direct": dir_m["Margin_1v2_Casc_vs_Harm"], "rigorous": rig_m["Margin_1v2_Casc_vs_Harm"]},
             },
-            "step2": {
-                "title": "Applying IURC Cause 46182 DER grandfathering forfeiture, PURPA QF exclusion, DR/PF unbundling, node-month 1.25*LMP EDG export inversion, and Legacy NEM credit-bank accounting",
-                "stumps": ["S2"],
-                "share": 25.0,
+            "Margin_3v2_Weath_vs_Harm": {
+                "lines": [0.0],
+                "truth": t_mem["Margin_3v2_Weath_vs_Harm"],
+                "golden": g_mem["Margin_3v2_Weath_vs_Harm"],
+                "family": fam_mem["Margin_3v2_Weath_vs_Harm"],
+                "routes": {"direct": dir_m["Margin_3v2_Weath_vs_Harm"], "rigorous": rig_m["Margin_3v2_Weath_vs_Harm"]},
             },
-            "step3": {
-                "title": "Modeling hourly 7-bus, 9-branch 69 kV AC Newton-Raphson subtransmission losses across co-flow co-op wheeling, counter-flow wind wheeling, reactive power, voltage sag, and maintenance outages",
-                "stumps": ["S3"],
-                "share": 25.0,
+            "Margin_3v4_Weath_vs_Outage": {
+                "lines": [0.0],
+                "truth": t_mem["Margin_3v4_Weath_vs_Outage"],
+                "golden": g_mem["Margin_3v4_Weath_vs_Outage"],
+                "family": fam_mem["Margin_3v4_Weath_vs_Outage"],
+                "routes": {"direct": dir_m["Margin_3v4_Weath_vs_Outage"], "rigorous": rig_m["Margin_3v4_Weath_vs_Outage"]},
             },
         },
         "stumps": {
             "S1": {
-                "axis": "when",
-                "opens": "PCA_Tracker_Rate",
-                "said_out_loud": "Staggered 60/45/36-day CIS billing routes straddling the winter boundary must be calendarized using rate-class daily AMI load profiles rather than uniform days or pooled utility load",
+                "axis": "what",
+                "opens": "Margin_3v4_Weath_vs_Outage",
+                "said_out_loud": "Reconcile hourly outage-induced curtailment by comparing active-outage against intact corridor evacuation capacity across the meshed transmission graph.",
                 "steps_left": 4,
-                "precedents": ["L28", "N30"],
-                "sides": {"over": over_s1},
+                "precedents": ["L08", "L28", "L01"],
+                "sides": {"over": _pack_rank_margins(u, ov1, g2, g3)},
                 "one_fact_shortcut": {
-                    "members": ofs1_m,
+                    "members": _pack_rank_margins(u, ofs1, g2, g3),
                     "figures": {
-                        "S1_RES_HEAT_BND": ofs1_s1["res_heat_bnd_mwh"],
-                        "S1_IND_SHIFT_BND": ofs1_s1["ind_shift_bnd_mwh"],
-                        "S1_TOTAL_BND": ofs1_s1["total_bnd_mwh"],
+                        "F1_Outage_Curt_GWh": ofs1["F1_Outage_Curt_GWh"],
+                        "F1_Outage_Cost_BCLP": ofs1["F1_Outage_Cost_BCLP"],
+                        "F1_N2_Pinch_Hours": ofs1["F1_N2_Pinch_Hours"],
                     },
                 },
             },
             "S2": {
-                "axis": "what",
-                "opens": "DER_Cost_Shift_Ratio",
-                "said_out_loud": "WBMPA's 318 DER accounts must be reclassified for Cause 46182 grandfathering forfeiture, PURPA QF excluded, DR/PF credits unbundled before 1.25*LMP inversion, and Legacy NEM rollover banks reconciled",
+                "axis": "against",
+                "opens": "Margin_1v2_Casc_vs_Harm",
+                "said_out_loud": "Separate inter-substation electrical cascade propagation along the transmission admittance matrix from shared regional microclimate weather shocks.",
                 "steps_left": 4,
-                "precedents": ["L11", "N24"],
-                "sides": {"over": over_s2},
+                "precedents": ["L09", "L29"],
+                "sides": {"over": _pack_rank_margins(u, g1, ov2, g3)},
                 "one_fact_shortcut": {
-                    "members": ofs2_m,
+                    "members": _pack_rank_margins(u, g1, ofs2, g3),
                     "figures": {
-                        "S2_EDG_EXPORT_MWH": ofs2_s2["edg_export_mwh"],
-                        "S2_NEM_BANK_ADJ_MWH": ofs2_s2["nem_bank_adj_mwh"],
-                        "S2_DER_SETTLEMENT_USD": ofs2_s2["settlement_usd"] / 1e6,
+                        "F2_Cascade_Share_Pct": ofs2["F2_Cascade_Share_Pct"],
+                        "F2_Intact_Cascade_GWh": ofs2["F2_Intact_Cascade_GWh"],
+                        "F2_Weather_Front_Share_Pct": ofs2["F2_Weather_Front_Share_Pct"],
                     },
                 },
             },
             "S3": {
                 "axis": "unit",
-                "opens": "Coop_Wheeling_Loss_Surcharge",
-                "said_out_loud": "Physical 69 kV losses and FERC incremental Wildcat Creek co-op wheeling losses must be solved hourly via 7-bus AC Newton-Raphson across signed wheeling, reactive power, bus voltage sag, and autumn outages",
+                "opens": "Margin_3v2_Weath_vs_Harm",
+                "said_out_loud": "Attribute high-order autotransformer harmonic eddy-current losses via first-law top-oil calorimetric heat rejection instead of Class-0.2 revenue energy meters.",
                 "steps_left": 4,
-                "precedents": ["L01", "L08"],
-                "sides": {"over": over_s3},
+                "precedents": ["L10", "L02", "L30"],
+                "sides": {"over": _pack_rank_margins(u, g1, g2, ov3)},
                 "one_fact_shortcut": {
-                    "members": ofs3_m,
+                    "members": _pack_rank_margins(u, g1, g2, ofs3),
                     "figures": {
-                        "S3_TOTAL_69KV_LOSS_MWH": ofs3_s3["total_69kv_loss_mwh"],
-                        "S3_COOP_INC_LOSS_MWH": ofs3_s3["inc_coop_loss_mwh"],
-                        "S3_COOP_INC_COST_USD": ofs3_s3["inc_coop_cost_usd"] / 1e6,
+                        "F3_Harmonic_Loss_GWh": ofs3["F3_Harmonic_Loss_GWh"],
+                        "F3_Harmonic_Cost_BCLP": ofs3["F3_Harmonic_Cost_BCLP"],
+                        "F3_Peak_KFactor_Derate_MVA": ofs3["F3_Peak_KFactor_Derate_MVA"],
                     },
                 },
             },
         },
-        "lattice": lattice,
-        "figures": figures,
-        "falsification": {
-            "check": "Two SCADA 69 kV thermal-alarm tie monitors (Lafayette-Delphi & Wea-Wildcat, 2 of 9 branches; never observes total or incremental losses)",
-            "observes_target": False,
-            "truth": 0.0,
-            "golden": verif["scada_monitor_mae_pct"]["golden"],
-            "rivals": {
-                "direct_handbook": verif["scada_monitor_mae_pct"]["direct"],
-                "rigorous_contract_path": verif["scada_monitor_mae_pct"]["rigorous"],
-                "dc_static_loop": verif["scada_monitor_mae_pct"]["dc_static"],
+        "steps": {
+            "step1": {
+                "title": "Dynamic 18-substation meshed 220/110 kV s-t max-flow/min-cut outage-to-curtailment reconciliation",
+                "stumps": ["S1"],
+                "share": 25.0,
+            },
+            "step2": {
+                "title": "Joint electrical-admittance cascade vs. coastal-microclimate spatial network modeling (unbalanced 18-bus panel)",
+                "stumps": ["S2"],
+                "share": 25.0,
+            },
+            "step3": {
+                "title": "First-law staged ONAN/ONAF1/ONAF2 calorimetric top-oil heat balance and IEEE C57.110 harmonic eddy attribution",
+                "stumps": ["S3"],
+                "share": 25.0,
             },
         },
-        "run_routes": {
-            "generous": gen_m,
-            "calibrated": cal_m,
-            "hedge": hdg_m,
-            "cutoff": cut_m,
-            "cutoff:strict": cut_strict_m,
-            "cutoff:loose": cut_loose_m,
+        "lattice": lattice,
+        "falsification": {
+            "check": "100% data-computed non-target physical closure error: (1) N-1 redundant maintenance south-export MAE (%), (2) unlinked geo residual corr x100 + distant express spillover corr x100, (3) calorimetric thermal conservation MAE (%).",
+            "observes_target": False,
+            "truth": 0.0,
+            "golden": g_falsif,
+            "rivals": {
+                "reflex": r_falsif,
+                "rigorous": rig_falsif,
+                "generous": gen_falsif,
+            },
         },
+        "run_routes": run_routes,
+        "figures": figures,
     }
 
-    summary = {
+    diag = {
         "seed": seed,
         "cart_flips": cart_flips,
-        "min_margins": min_margins,
-        "verif": verif,
-        "golden_m": golden_m,
-        "truth_m": truth_m,
-        "golden_bands": g_bands,
-        "s1_gold": s1_gold,
-        "s2_gold": s2_gold,
-        "s3_gold": s3_gold,
-        "vmin_pu": world["vmin_pu"],
-        "vmax_pu": world["vmax_pu"],
-        "net_native_supply_mwh": world["net_native_supply_mwh"],
-        "cert_12kv_loss_mwh": world["cert_12kv_loss_mwh"],
-        "net_wholesale_cost_usd": world["net_wholesale_cost_usd"],
-        "coop_wheeling_mwh": world["coop_wheeling_mwh"],
+        "cart_total": len(v1) * len(v2) * len(v3),
+        "g_call": g_call,
+        "g_br": g_br,
+        "t_br": t_br,
+        "g_mem": g_mem,
+        "t_mem": t_mem,
+        "g_figs": _pack_step_figs(g1, g2, g3),
+        "t_figs": _pack_step_figs(t1, t2, t3),
+        "panel_rows": int(u["active_wk"].sum()),
+        "s1_clean_hrs": int(u["rtu_valid_s1"].sum()),
+        "s3_clean_rows": int(u["s3_valid"].sum()),
+        "falsif_parts": {
+            "s1_g_n1_mae": round(g1["falsif_n1_export_mae_pct"], 3),
+            "s1_r_n1_mae": round(r1["falsif_n1_export_mae_pct"], 3),
+            "s1_rig_n1_mae": round(rig1["falsif_n1_export_mae_pct"], 3),
+            "s1_ov_n1_mae": round(ov1["falsif_n1_export_mae_pct"], 3),
+            "s2_g_geo": round(g2["falsif_unlinked_geo_corr"], 4),
+            "s2_g_spill": round(g2["falsif_dist_spill_corr"], 4),
+            "s2_r_geo": round(r2["falsif_unlinked_geo_corr"], 4),
+            "s2_sar_geo": round(ov2["falsif_unlinked_geo_corr"], 4),
+            "s2_rho": round(g2["rho_hat"], 4),
+            "s2_lam": round(g2["lam_hat"], 4),
+            "s2_sar_rho": round(ov2["rho_hat"], 4),
+            "s3_g_cal_mae": round(g3["falsif_cal_mae_pct"], 3),
+            "s3_r_cal_mae": round(r3["falsif_cal_mae_pct"], 3),
+            "s3_rig_cal_mae": round(rig3["falsif_cal_mae_pct"], 3),
+            "s3_ov_soak_mae": round(ov3["falsif_cal_mae_pct"], 3),
+            "s3_h2_corr": round(g3["h2_spectrum_corr"], 4),
+        },
     }
-    if verbose:
-        print("=== WBMPA Single-Agency 7-Bus Unified Diagnostics (seed %d) ===" % seed)
-        print("2,197-variant Cartesian flips: %d | V_bus=[%.3f, %.3f] pu | Routes=%d | DER=%d (tel=%d)" % (
-            cart_flips, world["vmin_pu"], world["vmax_pu"], N_BILLING_ROUTES, N_DER_ACCOUNTS, N_DER_TELEMETRY_SITES))
-        print("Physical checks: SCADA tie-monitor MAE=%.2f%% (rivals %.1f%%/%.1f%%/%.1f%%) | 41-site DER EDG err=%.2f%% (rivals %.1f%%/%.1f%%) | Nov interior billing err=%.2f%% (uniform %.2f%%, pooled %.2f%%)" % (
-            verif["scada_monitor_mae_pct"]["golden"], verif["scada_monitor_mae_pct"]["direct"],
-            verif["scada_monitor_mae_pct"]["rigorous"], verif["scada_monitor_mae_pct"]["dc_static"],
-            verif["der_41site_edg_err_pct"]["golden"], verif["der_41site_edg_err_pct"]["hurried"],
-            verif["der_41site_edg_err_pct"]["rigorous"],
-            verif["billing_nov_interior_err_pct"]["golden"], verif["billing_nov_interior_err_pct"]["uniform"],
-            verif["billing_nov_interior_err_pct"]["pooled"],
-        ))
-        print("Agency totals: NetNativeSupply=%.1f MWh | Cert12kV=%.1f MWh | RetailH2=%.1f MWh ($%.2fM) | CoopWheel=%.1f MWh | WholesaleCost=$%.2fM" % (
-            world["net_native_supply_mwh"], world["cert_12kv_loss_mwh"], s1_gold["total_retail_mwh"],
-            s1_gold["total_retail_rev_usd"] / 1e6, world["coop_wheeling_mwh"], world["net_wholesale_cost_usd"] / 1e6))
-        print("Golden statutory gates: PCA=$%.2f/MWh ([-1.00, 1.00]) | DER_Shift=%.2f%% (>=2.25) | WheelSurch=$%.2f/MWh (>=2.35) | UFE=%.2f%% ([1.00, 3.00])" % (
-            golden_m["PCA_Tracker_Rate"], golden_m["DER_Cost_Shift_Ratio"],
-            golden_m["Coop_Wheeling_Loss_Surcharge"], golden_m["Agency_Native_UFE_Rate"]))
-        print("Min line margins across 2,197 variants: " + ", ".join("%s=%.3f" % kv for kv in min_margins.items()))
-        for label, d in (("S1 lost", lattice["S1"]), ("S2 lost", lattice["S2"]), ("S3 lost", lattice["S3"]),
-                         ("Reflex", lattice["S1+S2+S3"]), ("OFS1", ofs1_m), ("OFS2", ofs2_m), ("OFS3", ofs3_m)):
-            print("  %-8s: PCA=$%+.2f | DER=%.2f%% | Surch=$%.2f | UFE=%.2f%%" % (
-                label, d["PCA_Tracker_Rate"], d["DER_Cost_Shift_Ratio"],
-                d["Coop_Wheeling_Loss_Surcharge"], d["Agency_Native_UFE_Rate"]))
-        print()
-    return spec, summary
+    return spec, diag
 
 
 def main():
-    if "--seeds" in sys.argv:
-        ok = True
-        for sd in range(DEFAULT_SEED, DEFAULT_SEED + 5):
-            spec, sm = build_spec(sd, verbose=False)
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--seeds", action="store_true", help="Verify 5/5 stability seeds and 12x12x12 Cartesian battery")
+    ap.add_argument("--json", action="store_true", help="Emit primary seed diagnostics as JSON")
+    args = ap.parse_args()
+
+    if args.seeds:
+        all_ok = True
+        for sd in STABILITY_SEEDS:
+            spec, diag = build_spec(sd)
             rows, level = corelib.check(spec)
             fails = [r for r in rows if r[1] == "FAIL"]
-            print("seed %d: level=%d fails=%d cart_flips=%d V=[%.3f,%.3f] call=%s" % (
-                sd, level, len(fails), sm["cart_flips"], sm["vmin_pu"], sm["vmax_pu"],
-                tuple(sm["golden_bands"][m] for m in sorted(MEMBER_LINES)),
-            ))
+            ok = (level == 5 and diag["cart_flips"] == 0 and not fails)
+            all_ok = all_ok and ok
+            br = diag["g_br"]
+            print(
+                f"seed {sd}: level={level} flips={diag['cart_flips']}/{diag['cart_total']} call={diag['g_call']} "
+                f"Casc={br['Cascade_Admittance_BCLP']:.2f} > Harm={br['Harmonic_Eddy_BCLP']:.2f} > "
+                f"Weath={br['Local_Weather_BCLP']:.2f} > Out={br['Outage_MinCut_BCLP']:.2f} "
+                f"(Tot={br['Total_Bridge_BCLP']:.2f} BCLP, wk_rows={diag['panel_rows']}) fails={len(fails)}"
+            )
             for f in fails:
-                print("   FAIL %-38s %s" % (f[0], f[2]))
-            ok &= (level == 5 and sm["cart_flips"] == 0)
-        sys.exit(0 if ok else 1)
+                print(f"   FAIL {f[0]}: {f[2]}")
+        if not all_ok:
+            sys.exit(1)
+        print("ALL 5/5 SEEDS: CORE PASS level 5 with 0 Cartesian rank flips.")
+        print()
 
-    spec, _ = build_spec(DEFAULT_SEED, verbose=("--quiet" not in sys.argv))
+    spec, diag = build_spec(PRIMARY_SEED)
+    if args.json:
+        print(json.dumps(diag, indent=2))
+        sys.exit(0)
+    print(f"=== RENC v7 Rev 2 Primary Seed {PRIMARY_SEED} Diagnostics ===")
+    print(
+        f"Cartesian battery: {diag['cart_flips']}/{diag['cart_total']} flips | "
+        f"unbalanced panel rows={diag['panel_rows']} | S1 valid hrs={diag['s1_clean_hrs']} | S3 clean rows={diag['s3_clean_rows']}"
+    )
+    print("4-Cause Bridge (BCLP/yr):", {k: round(v, 3) for k, v in diag["g_br"].items()})
+    print("Non-target falsification components:", json.dumps(diag["falsif_parts"]))
+    print()
     sys.exit(corelib.run(spec))
 
 
