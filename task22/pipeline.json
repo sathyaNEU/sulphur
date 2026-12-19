@@ -446,7 +446,7 @@
     "verdict": "Rebuild",
     "reason": "a sixth distribution reliability capital budget task (the setting is in the dataset five times); keep the Waitaki-Canterbury data and the dynamic RE logit and two-stage g-computation steps; change the core to a bay maintenance policy (recondition or replace) or a 66 kV switching sequence decision"
   },
-  "resume": "send-back-reviewer (design mode) on task22: prompt.txt and DESIGN_NOTE.md ## Solving path, ## Independent steps and the World and Files lines of ## Build brief. CLEAR: resume the stump-architect to code generator/core.py (the generator, golden, target.zip and submission.md on disk are architecture 19 and are replaced by the build). REVISE: the architect fixes each item and waits for one re-review. RETURN: redraw.",
+  "resume": "send-back-reviewer re-review (design mode) on task22 after its REVISE of 2026-12-19: prompt.txt and DESIGN_NOTE.md ## Solving path, ## Independent steps and the World and Files lines of ## Build brief. CLEAR: resume the stump-architect to code generator/core.py (the generator, golden, target.zip and submission.md on disk are architecture 19 and are replaced by the build). RETURN: redraw.",
   "submitted": null,
   "portal": {
     "task_id": "18327116-b08b-4cd9-a922-49bee882e26a",
@@ -642,11 +642,18 @@
       "status": "DRAWING",
       "architecture": 20,
       "note": "Rebuild on the client review of 2026-12-19 (Duplicate failed: saturated reliability budget setting, closed recipe C1). New question: keep reconditioning every tripped 33/11 kV bay or install the seven replacement units, and at which bays. Three steps of three kinds (estimate, link, count), lessons as allocated across the rebuilds in flight. Solving path, independent steps and the World and Files lines written; draft prompt passes the prompt gate; no core.py for this draw yet; send-back review (design mode) due before any code."
+    },
+    {
+      "date": "2026-12-19",
+      "stage": 1,
+      "status": "DRAWING",
+      "architecture": 20,
+      "note": "Send-back review (design mode, siblings) returned REVISE. Revised on paper: the question is the yearly review of the post-trip clause and the placing of the seven units, test pinned in the standard, the options brief and crew plan removed; step 2 misses on names reissued and renumbered at dated rebuilds, cutover crosswalk translation only, load feed unit off the cutover date; step 3 rebuilt trip by trip from breaker events, site type settles nothing, the counted-several-times defeat dropped. precut solving-path rows pass bar the verdict; prompt gate passes. No core.py for this draw yet."
     }
   ],
   "route": "REBUILD",
-  "call": "to be filled by generator/core.py: either keep reconditioning every tripped 33/11 kV bay through 2027/28, or stop and install the seven replacement units at seven named bays",
-  "chain": "draw of 2026-12-19 on the client review: step 1 estimate (repeat trips owed to the wait for the rig against the bay itself), step 2 link (load history to the right unit across reissued and renumbered SCADA point names, for settled peak against nameplate), step 3 count (supply lost per trip and per reconditioning shutdown under the filed interruption definition); no figure fixed before core.py",
+  "call": "to be filled by generator/core.py: whether the post-trip reconditioning clause of MS-TX-07 stands for 2027/28, and the seven bays that get the replacement units",
+  "chain": "draw of 2026-12-19, revised once on the send-back review: step 1 estimate (repeat trips owed to the wait for the rig against the bay itself), step 2 link (load history to the right unit across point names reissued after a gap and renumbered at dated rebuilds, for settled peak against nameplate), step 3 count (supply each trip and each reconditioning shutdown cost under the filed interruption definition, rebuilt from breaker events); no figure fixed before core.py",
   "architecture_19": {
     "note": "gate records, call and chain of architecture 19 as returned on 2026-12-19; nothing here describes the draw in progress",
     "precut": {
@@ -1185,8 +1192,15 @@
     ]
   },
   "send_back_review": {
-    "mode": "design",
-    "requested": "2026-12-19",
-    "verdict": null
-  }
+    "mode": "design, siblings",
+    "file": "send_back_review.md",
+    "date": "2026-12-19",
+    "verdict": "REVISE",
+    "revised": "2026-12-19: items 1 to 4 answered in the note and prompt.txt; one re-review due",
+    "item_5": "for the author at submission: not in one batch with task13, not on one day with task23 or ag_task2"
+  },
+  "submit_constraints": [
+    "not in the same batch as task13",
+    "not on the same day as task23 or ag_task2"
+  ]
 }

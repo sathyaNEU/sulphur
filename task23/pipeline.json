@@ -11,7 +11,7 @@
   "call": "",
   "architecture": 3,
   "loops": 0,
-  "resume": "send-back-reviewer (design mode) on task23/DESIGN_NOTE.md (## Solving path, ## Independent steps, the World and Files lines); then resume the stump-architect with the verdict: CLEAR codes generator/core.py, the card, the note to precut exit 0 and prompt.txt; REVISE fixes and waits for one re-review; RETURN redraws",
+  "resume": "send-back review of 2026-12-19 was REVISE; the note, prompt and step table are revised on all five items; one re-review (design mode) is due, then resume the stump-architect: CLEAR codes generator/core.py, the card, the note to precut exit 0 and the final prompt.txt; RETURN redraws",
   "runs": {
     "single_response": true,
     "files": [],

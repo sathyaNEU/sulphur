@@ -323,15 +323,16 @@
   },
   "updated": "2026-12-19",
   "stage_name": "draw",
-  "resume": "send-back-reviewer ag_task2 design, then resume the architect: CLEAR codes generator/core.py; REVISE fixes and waits for one re-review; RETURN redraws",
+  "resume": "send-back-reviewer ag_task2 design (re-review), then resume the architect: CLEAR codes generator/core.py; RETURN redraws",
   "draw": {
     "date": "2026-12-19",
-    "state": "solving path written (DESIGN_NOTE.md: Solving path, Independent steps, Build brief World and Files); generator/core.py not coded; card lineage holds v8 with its fate",
+    "state": "solving path revised on the send-back review (REVISE, five items) in DESIGN_NOTE.md (Solving path, Independent steps, Build brief World and Files) and prompt.txt; generator/core.py not coded; card lineage holds v8 with its fate",
     "lessons": [
-      "compare: an inspection campaign whose dwellings were chosen for a reason, read as a sample of the register",
-      "link: the occupied total read from a register vintage that could not see postings made after it was taken",
-      "count: the dwelling stock taken from one source without closing the account from the opening stock"
+      "compare: the inspection campaign's findings read as register error on the reference date, without weighing why each visit was made and what it could see",
+      "link: occupancy counted at the address when the unit is the dwelling, for households posted to an apartment building with no dwelling number",
+      "count: the dwelling stock taken from one source without closing the account from the opening stock, every physical event once"
     ],
-    "send_back_review": "due (design mode); precut.py needs send_back_review.md with Verdict: CLEAR before the core is coded"
+    "send_back_review": "REVISE on 2026-12-19 answered on paper; one re-review due; precut.py needs send_back_review.md with Verdict: CLEAR before the core is coded",
+    "batch_note": "not to be submitted on the same day or in one batch with task23, task19 or task5"
   }
 }
