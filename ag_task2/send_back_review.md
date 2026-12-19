@@ -1,73 +1,53 @@
-Verdict: REVISE
+Verdict: CLEAR
 
-Mode: design, siblings (task22, task23, ag_task2), 2026-12-19, re-review
-Re-review: four items from the first review (2026-12-19) are closed.
-- Item 1: step 2 is now a linkage with no shared key (arrivals with no dwelling number placed from evidence), and task457's vintage lesson is gone.
-- Item 3: the collisions are settled. ag_task2 keeps "count each unit once" on step 3, and step 1 uses no drawn or clean subset.
-- Item 4: no public table ids or release dates; the campaign report states what its shares are.
-- Item 5: the deliverable is the Directorate's settlement statement in Word, framed as its own reconciliation.
-
-Item 2 is answered in a form that opens a new problem: step 1's hardness now rests on an unpinned reading. Step 2 adds a second unpinned fork.
-Siblings: no deciding lesson is shared with task23 or task22 any longer. Step 2's placement settled from third records (the consenting owner, later counter records) is linkage with no key, like task22's step 2, but the device differs: task22's key is a point name reissued and renumbered over time, this one is a dwelling number that was never posted. Not a collision.
+Mode: design, narrow re-check (ag_task2 only), 2026-12-19
+Re-review: both items left open by the re-review of 2026-12-19 are closed. Item 1: step 1 is now the light step (20, no stump claimed), and the circular pins what "established as at the reference date" means. Item 2: the circular pins where a household the registers do not place is counted, and core.py is committed to recounting the leftover placements against the band, which the band may not widen to pass. The four items closed earlier stay closed. Three conditions below go to core.py; none sinks the task as written.
+Siblings: task22 (CLEAR) and task23 (being redrawn). No deciding lesson or data device is shared with task22: its step 2 is a point name reissued and renumbered over time, while this step 2 is a dwelling number never posted. The renumberings in this candidate's cadastre change log are a non-event inside the stock account ("a renumbering none"), not a join that attaches the wrong unit. The count-once lesson stays here alone.
 
 ## 1. The path in my words
 
-The Directorate reconciles each cohesion region's provisional count of occupied dwellings to the settled count and reads the reserve class of the amount due.
-- **Step 1** goes through every dwelling the inspection campaign reports as found without a registered resident. The solver weighs why each visit was made and what the visitor could see months after 1 January, and keeps a dwelling only when not-living-there reaches back to the reference date for every person registered there. Striking everything the campaign found is wrong (about 5,900 and 4,800). So is striking only where a decision states a date on or before 1 January (about 1,150 and 980). The golden is about 2,050 and 1,760.
-- **Step 2** places each household that arrived at an apartment building with no dwelling number. The solver uses the moves around it, the household codes, the consenting owner and later counter records, and counts a dwelling only when it goes from no registered households to some, or the reverse.
-- **Step 3** closes the 2025 stock account with every physical event once.
-
-The three items are booked in the Directorate's reconciliation order, then the amount per dwelling is applied and the class read off.
+The Directorate reconciles each cohesion region's provisional count of occupied dwellings to the settled count and reads off the reserve class of the amount due. Step 1 is the light step. For each dwelling the campaign found without a registered resident, the solver applies the circular's meaning: the case's records together show every registered person gone on or before 1 January 2026. A later departure, the state on the day of the visit alone, or records that disagree leave the register standing. The short route is to strike every finding: about 5,900 and 4,800 against 2,050 and 1,760. The call rests on the other two steps. Step 2 places each household posted to an apartment building with no dwelling number. It uses later counter records, the consenting owner's parts, the moves around the arrival and the household codes. A dwelling counts only when it goes from no registered households to some, or the reverse. Counting at the address instead gives about plus 250 and plus 170 against plus 1,400 and plus 500. Step 3 closes the 2025 stock account with every physical event booked once, and decides whether a dwelling stood at each address with residents but no dwelling part. Taking the cadastre frame as the stock misses the step's whole net, about plus 630 and plus 490.
 
 ## 2. The recipe test
 
-- **C1.** No estimator and no recovered parameter; the results are counts reached by judging case files, placing households and pairing events. **Clear.**
-- **C2.** Two regions, written as the Directorate's own annual reconciliation with each dwelling booked once. The client kept the reserve classes. **Clear.**
-- **C3.** **Clear.**
-- **C4.** No sample, no subset, no mix re-estimated, no visit intensity modelled. **Clear.**
+C1: there is no estimator and no parameter to recover. C2: this is the Directorate's own reconciliation for two regions, with each dwelling booked once, and the client kept the classes. C3: no contest. C4: no sample, no subset and no mix is re-estimated. All four are **clear**.
 
 ## 3. The client's two questions
 
-1. *Did I generate the data the answer depends on, using a formula I chose?* **No.** The policy values are round numbers fixed apart from the records, and core.py reports where each region lands.
-2. *Does the winning model come from a contest I set up?* **No**; no model is selected.
+The data are generated as one simulation of the offices' processes. The answer is a count of simulated units, and the policy values are fixed apart from the records. No formula is written in to be found again: **no**. No contest is set up and no model is selected: **no**.
 
 ## 4. Steps of different kinds
 
-| Step | The work it really is | Named method |
-|---|---|---|
-| 1 | compare or attribute: each campaign finding attributed to register error on the reference date or to something else the visit turned up | none |
-| 2 | link: households placed in dwellings with no shared key | none |
-| 3 | count through an account: physical events paired across four registers and the account closed | none |
+Step 1 is a count under a filed definition on case files. It is light, its own short route fails with a figure, and the reading that counts only decisions with a stated date is ruled out by the circular's sentence. Step 2 is a link: persons placed in dwellings with no shared key. Step 3 is a count through an account: physical events paired across four registers, the account closed, and changes of use booked on their dates. Steps 2 and 3 both join records across registers, but the work differs in kind. Step 2 places people with no key. Step 3 closes an account over physical events against the stock definition. Each has its own evidence, so the kinds do not collapse. No named method is needed.
 
-Three kinds of work, no estimate. Steps 2 and 3 are genuine.
-
-Step 1's hardness depends on one reading. The circular says "the register stands unless verification has established otherwise as at the reference date". The cautious route (strike only where a decision dates the finding on or before 1 January) is a defensible reading of "verification has established as at the reference date". If it stays defensible, it is a second answer across the line. If the circular pins that the case file's dated facts establish the date whether or not the decision states it, the cautious route goes and the card's own fix ("date each finding to the reference date", see section 6) becomes the golden. What is left is reading codes ("not collected" is not "moved", "nobody at home" is not "empty"), which the code list settles: data semantics, which fails the clean-data test. As written, step 1 is either an unpinned definition or a closed card, and that is the unpinned-definition trap the guide warns about. **This sinks the task as written.**
+Whether step 2 is hard depends on a run's natural route. The Office's own household placement file carries placement bases (a dwelling number, ownership, the Office's own placement). A careful run that reads it and the Office's note will extend the ownership basis to the arrivals, not read the posting alone. That route's figure is not on paper yet (condition 2).
 
 ## 5. The setting
 
-This is the client's kept question. The note records that it is not to be submitted on the same day or in a batch with task23, task19 or task5. **Clear on that condition.**
+This is the client's kept question. The batch condition stands: not on the same day or in one batch with task23, task19 or task5. **Clear.**
 
 ## 6. The lesson
 
-- **Step 1** sits beside the overused "today's register used for the past" card. The visit shows the dwelling in 2026, and the golden dates each finding back to 1 January. The note's only defence is the cautious route, and that defence lasts only while the reading stays open (section 4).
-- **Step 2's** lesson (occupancy counted at the address when the unit is the dwelling) is not spent on file.
-- **Step 3's** lesson (an event in two registers counted twice; a change of use booked as a new meaning) is the batch's one count-once step, and it stays here.
+Step 1, beside the card "today's register used for the past", now claims no stump, so the card decides no stump. Step 2's lesson (occupancy counted at the address when the unit is the dwelling) is a grain mismatch of the linkage kind and is not spent on file. Step 3's lesson (an event in two registers counted twice; a change of use booked as a new meaning) is held by this build alone in the batch.
 
 ## 7. Real data and our own resemblance (C5)
 
-The earlier tells are closed: no public table ids or release dates, no pack total presented as a published figure, the campaign report says what its shares are, and the deliverable is a settlement statement in Word with a dwelling list. The remaining check is for pack mode: the "about" row counts must come out unround.
+No public table ids or release dates appear. The campaign report states what its shares are. Each file keeps its own date format, identifiers follow the real schemes, and the deliverable is a settlement statement in Word with a dwelling list. **Clear by brief.** Pack mode checks that row counts come out unround.
 
 ## 8. Siblings
 
-- **Work kinds:** compare, link, count. task22 is estimate, link, count; task23 is estimate, compare, link.
-- **Data devices:** case files dated after the reference date, numbers never posted, and events in several registers. None is shared on a deciding step.
-- **Answer shape:** a class per region, from a reconciliation. The others are a finding with a bay list and a top tender.
+Work kinds here are count, link and count through an account. task22's are estimate, link and count. None of the data devices (case files dated after the reference date, a dwelling number never posted, events in several registers) is task22's renumbering. The answer shape is a class per region from a reconciliation. task23 will be compared when its redraw arrives.
+
+## Are the pins business meaning, not method?
+
+Yes. One sentence contradicts itself. The step 1 pin's parenthesis ("that is the decision, the items of the referral and the inspector's record of the visit") lists which records make up the case. The same Files entry then says the circular "never says which records bear on a case". Saying what the case file is counts as business scope. Saying which records bear on it is process. Keep one (condition 1). The step 2 pin is business meaning: it says where an unplaced household is counted, not how to place one. Its fallback is the same as the short route applied to everyone, but "the registers taken together" rules out reading the posting alone. Whether placing by elimination counts as "the registers show" is the leftover fork, and the committed recount covers it.
 
 ## What the author must change
 
-1. Settle step 1. In the circular's business words, pin what "established as at the reference date" means, so the cautious route is no longer defensible. Then either give step 1 a way to go wrong that survives the pin and the card's fix, with its figure: for example, case files whose dated facts conflict, where the golden has to hold across every defensible weighing, with the spread inside the class margin. Or make step 1 the light step (about 20) and carry the call on steps 2 and 3 in a pairs profile, where any two hard steps lost earn 45 or under.
-2. Close step 2's fork. Remove "or carry the range". In the circular's business words, pin what the settlement does with a household whose dwelling the records do not establish (for example, that no dwelling is counted as newly occupied on it), and have core.py show that the residual candidates cannot move a graded figure outside its band.
+1. In the circular, keep the meaning ("the case's records taken together show every person registered there gone on or before 1 January 2026; the decision need not state the date; a later departure, the day-of-visit state alone, or records that disagree leave the register standing"). Drop the parenthesis that lists which records make up the case, or drop the claim that the circular never says which records bear on one.
+2. In core.py, add step 2's most likely careful route: the Office's ownership placement extended to every arrival with a consenting owner, with the rest left at the address. Print its figure and the class it files in each region. If it lands inside step 2's band, step 2 is not hard and the draw goes back to the architect.
+3. In core.py, report whether step 1's short route alone moves a class. If it does, no Valid Stump answer may credit the missed call to step 1, which is rule application. The call must be shown missed through step 2 or step 3.
 
 ## What is working
 
-Steps 2 and 3 are real linkage and reconciliation on the offices' own records, with no estimator and no subset. The collision with task23 and task457's vintage lesson are both gone. The pack no longer imitates a published release. The bridge is the Directorate's own reconciliation, written as a settlement statement.
+The two pins close the forks in the settlement's own words. The call rests on two real reconciliation steps on the offices' own records, each with a short route that moves a class alone. There is no sample, no estimator and no contest. The batch collisions and the earlier realism tells are gone.
