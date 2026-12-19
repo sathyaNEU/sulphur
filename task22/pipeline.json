@@ -1,517 +1,16 @@
 {
   "task": "task22",
-  "status": "RETURNED",
+  "status": "DRAWING",
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
   "objective": "etl",
-  "stage": 6,
-  "stage_name": "returned",
+  "stage": 1,
+  "stage_name": "draw",
   "updated": "2026-12-19",
   "prompt_rewritten": false,
   "doctrine": "throughout",
-  "call": "Commit NZD 24.0M across three NZD 8.0M Base Tranches (W1_Feeder NZD 8.0M at BCR 1.818, W2_Substation NZD 8.0M at BCR 1.627, W3_Automation NZD 8.0M at BCR 1.757) and retain NZD 8.0M in Contingency Reserve under Waitaki-Canterbury Grid Lines Ltd's binding FY2028/29 NZD 32.0M reliability capital budget cap (zero Full Expansions, zero Deferrals).",
-  "chain": "R1 conformed FY2019/20-FY2025/26 Waitaki-Canterbury Grid Lines Ltd multi-format archives (1 April 2024 CanterGrid v2 to GridCore-NZ SCADA kWh/kW/seconds->MWh/MW/minutes cutover, SQLite legacy feeder & 6,000-bay crosswalk, append-only NDJSON max-revision_no peak bay loads, XML 160-circuit register, 28,000 unplanned chronological restoration tickets after 2,800 planned-maintenance exclusions; 10 pts IF); R2 Step 1 (hard, S1, 25.0): 11 kV feeder avoided unplanned outage energy via simultaneous non-Gaussian Student-t PML / 4th-order cumulant GMM / FastICA correcting contemporaneous bidirectional load-shedding simultaneity (Plains Rural 49.37, Coastal Mixed 41.52 MWh/yr, W1 BCR 1.818); R3 Step 2 (hard, S2, 25.0): 33/11 kV transformer-bay post-trip reconditioning avoided thermal outage energy via Heckman joint initial-conditions dynamic RE MLE / Wooldridge CMLE / Rabe-Hesketh-Skrondal / 2-component mixture / Heckman-Singer K=5 correcting initial-conditions inflation, switcher-weighted AB-GMM bias, and dynamic FE collapse (Industrial Baseload 41.71, Suburban Mixed 39.65 MWh/yr, W2 BCR 1.627); R4 Step 3 (hard, S3, 25.0): 66 kV/11 kV two-stage regional automation expected restoration-time savings via Robins longitudinal G-methods (Sequential ICE, Parametric G-Comp, SNMM G-Estimation, MSM-IPTW, Sequential DR-AIPW, Sequential TMLE) correcting Stage-1 collider bias and Stage-2 time-varying confounding (Canterbury Plains 36.72, Foothills and Coastal 35.70 min saved, W3 BCR 1.757); R5 FY2028/29 NZD 32.0M reliability capital budget allocation (8.0M / 8.0M / 8.0M / 8.0M Reserve; 15.0 pts REC)",
-  "architecture": 19,
-  "loops": 1,
-  "level": 5,
-  "md5": {
-    "prompt.txt": "70a222419c29df36faa97f881e8ffe70",
-    "target.zip": "279ad77d1d8c35df77ee3a6a3121fefa",
-    "golden.zip": "8ab2e20514675d206b2111c4a7afbaab",
-    "submission.md": "4d4e125d9b21bc12070a2b83d1f4f708"
-  },
-  "precut": {
-    "date": "2026-12-14",
-    "exit": 0,
-    "note": "PASS task22: 119 checks, 0 FAIL, 0 WARN; core.py CORE PASS level 5 across 5/5 consecutive seeds 22191..22195 (40.9-43.6s each) with 0/4,864 Cartesian flips (16x16x19 valid combinations) and strict positivity min>=6.34; voice-check.py 31/31 PASS (0 WARN, 548 chars); skeleton.py PASS (0 BLOCK, 0 WARN, severity none); template_check.py PASS (0 BLOCK, 0 WARN)"
-  },
-  "core": {
-    "file": "generator/core.py",
-    "architecture": 19,
-    "seed": 22191,
-    "exit": 0,
-    "corelib": "CORE PASS level 5  task22 architecture 19: Waitaki-Canterbury Grid Lines Ltd FY2028/29 Reliability Capital Allocation (seed 22191)",
-    "last_line": "CORE PASS level 5  task22 architecture 19: Waitaki-Canterbury Grid Lines Ltd FY2028/29 Reliability Capital Allocation (seed 22191)",
-    "profile": "each",
-    "steps": "3 all-hard independent zero-warning open steps at 25.0 / 25.0 / 25.0 + 15.0 REC + 10.0 IF = 100.0 exact",
-    "earns": "1 hard step lost 60/60/60; any 2 hard steps lost 35/35/35; reflex/rigorous/cutoff/generous/hedge 10; 0/4,864 Cartesian flips across 16x16x19 valid combinations; composite falsification 0.206 vs 6.17-7.36 (30.0x-35.7x); 5/5 consecutive seeds 22191..22195 CORE PASS level 5 in 40.9-43.6s with strict positivity min(all Y,X) >= 6.34"
-  },
-  "duplicate_check": {
-    "skeleton": "PASS (0 BLOCK, 0 WARN, severity none against every build on file, own lineage including v18, and client library; 0 shared lessons, mechanisms, or moves with any external build)",
-    "template_check": "PASS (0 BLOCK, 0 WARN; combo=constrained_allocation_or_schedule, form=allocation_under_budget, grain=allocation_under_budget, formats=csv+json+jsonl+pdf+sqlite+tsv+txt+xlsx+xml, deliv=json+pptx+xlsx, cleaning=custom_domain_hygiene; nearest task13 v7 2/6, approved task457 v1 0/6)",
-    "guard": "0 WARN; 0 controllable BLOCK; nearest non-self driver similarity 0.05; only client-assigned ban.pairing on energy-systems-utilities / etl"
-  },
-  "paper_pair": 10.0,
-  "effort": {
-    "rubric": "v6",
-    "quick": 10.0,
-    "careful": 10.0,
-    "thorough": 100.0,
-    "one_hard_step_lost": 60.0,
-    "two_hard_steps_lost": 35.0
-  },
-  "holistic": [
-    {
-      "date": "2026-12-15",
-      "architecture": 19,
-      "pack_version": "post-SF11 (13 files)",
-      "mode": "holistic",
-      "single_response": true,
-      "verdict": "passed",
-      "score": 5,
-      "failed_checks": [],
-      "rubric": {
-        "run1": 0.1,
-        "run2": null,
-        "mean": 0.1,
-        "stumped": true
-      },
-      "run1_score": 0.1,
-      "run2_score": null,
-      "correctness": "passed",
-      "determinism": "pinned",
-      "steps": {
-        "independent": 3,
-        "hard": 3,
-        "labels": "present",
-        "heaviest_share": 25,
-        "largest_item": 15
-      },
-      "independent_steps": "3 independent steps, 3 hard (Step 1 25%, Step 2 25%, Step 3 25%, REC 15%, IF 10%)",
-      "first_break": {
-        "run1": "method_shortcut (Step 1 R2: dismissed operational feeder_control_switching_log_2021_2026.csv [11,765 rows, 10,376 unplanned curtailments at -3.38/-3.39 MW, 100.0% negative, t = -182.7/-181.8] and fitted textbook TWFE OLS filing 11.77/9.68 MWh/yr and W1 BCR 0.429 DEFER vs golden 49.37/41.52 and BCR 1.818 BASE; Step 2 R3: fitted Pooled Dynamic Logit forced_thermal_trip ~ prior_trip + MW with zero bay random effects and zero Y_0 initial-conditions modeling [LR +1,734.8/+1,676.7, distant-lag 0.162 vs 0.395/0.367], filing 162.09/153.34 MWh/yr and W2 BCR 6.309 FULL EXPANSION vs golden 41.71/39.65 and BCR 1.627 BASE; Step 3 R4: unfinished_or_dismissed / first_story, saw OLS+L2 collapse to 7.47/7.21 min, discarded post_isolation_backlog_idx L2 purely as a post-treatment mediator without testing L2 -> A2 Stage-2 confounding [t = -51.3/-51.4], filing 50.11/47.82 min and W3 BCR 2.376 FULL EXPANSION vs golden 36.72/35.70 min and BCR 1.757 BASE)",
-        "run2": null
-      },
-      "must_fix": [],
-      "routes": [],
-      "md5": {
-        "prompt.txt": "70a222419c29df36faa97f881e8ffe70",
-        "target.zip": "279ad77d1d8c35df77ee3a6a3121fefa",
-        "submission.md": "4d4e125d9b21bc12070a2b83d1f4f708"
-      },
-      "report": "task22/runs/arch19_sf11_holistic_check_v6.md",
-      "disagreements_with_triage": "None: both run-triage (SUBMIT, Run 1 10.0/100, counterfactual 10.0/100, 3/3 hard steps missed, 0 catches, 0 construction tells) and Holistic Audit v6 (passed, score 5/5, Run 1 0.10 < 0.50, correctness passed, determinism pinned, 3 independent hard steps, 0 failed checks, must_fix none) agree unanimously across every step, metric, precedent (L158 3-for-3, L160, L159 2-for-2), and route."
-    },
-    {
-      "date": "2026-12-15",
-      "architecture": 19,
-      "mode": "holistic",
-      "single_response": true,
-      "verdict": "passed",
-      "score": 5,
-      "failed_checks": [],
-      "rubric": {
-        "run1": 0.35,
-        "run2": null,
-        "mean": 0.35,
-        "stumped": true
-      },
-      "run1_score": 0.35,
-      "run2_score": null,
-      "correctness": "passed",
-      "determinism": "pinned",
-      "steps": {
-        "independent": 3,
-        "hard": 3,
-        "labels": "present",
-        "heaviest_share": 25,
-        "largest_item": 15
-      },
-      "independent_steps": "3 independent steps, 3 hard (Step 1 25%, Step 2 25%, Step 3 25%, REC 15%, IF 10%)",
-      "first_break": {
-        "run1": "method_shortcut (Step 1 R2: textbook TWFE OLS ignoring contemporaneous bidirectional sectionalizer load-shedding simultaneity [4th-order cross-cumulant 2.466/1.775 vs 0.118/0.210, LR +544.5/+503.7 vs homosk exog and +220.5/+242.7 vs het exog], filing 11.77/9.68 MWh/yr and W1 BCR 0.429 DEFER vs golden 49.37/41.52 and BCR 1.818 BASE); plus unfinished_or_dismissed (Step 3 R4: mislabeled chronological post_isolation_backlog_idx L2 purely as a post-treatment mediator without testing L2 -> A2 Stage-2 confounding [t = -51.3/-51.4], omitted L2 in single-stage OLS/IPW, inflating savings to 50.17/48.00 min and W3 BCR 2.382 FULL EXPANSION vs golden 36.72/35.70 min and BCR 1.757 BASE)",
-        "run2": null
-      },
-      "must_fix": [
-        "(required, not blocking; APPLIED) Add Stationary-Initial Dynamic Random-Intercept Logistic Regression (32-node Gauss-Hermite: 39.19/39.22 MWh/yr, W2 BCR 1.568 BASE TRANCHE) under Step 2 Valid routes in submission.md and widen W2 Industrial lower band from 39.54 to 39.10 MWh/yr.",
-        "(required, not blocking; APPLIED) Widen three sub-3% lower band bounds to meet the 3.0% modelled-figure floor: W2 Suburban 38.50 -> 38.46 MWh/yr, W3 Plains 36.07 -> 35.61 min, W3 Foothills 34.82 -> 34.62 min."
-      ],
-      "routes": [
-        "submission-writeup"
-      ],
-      "md5": {
-        "prompt.txt": "70a222419c29df36faa97f881e8ffe70",
-        "target.zip": "406c442efb15a25a0e49d3f0e9896aac",
-        "submission.md": "c5aab708aff6bd7715bd70cf29665a91"
-      },
-      "report": "task22/runs/arch19_holistic_check_v6.md",
-      "disagreements_with_triage": "None: both run-triage (SUBMIT, 35.0 fair counterfactual / 22.5 pre-widening strict band) and Holistic Audit v6 (passed, score 5/5, Run 1 0.35 < 0.50, correctness passed, determinism pinned, 3 independent hard steps, 0 failed checks) agree on Step 1 missed (L158 2-for-2 live win), Step 2 validly cracked via stationary-initial dynamic RE logit (R232), Step 3 missed (virgin Robins live win L159), Recommendation missed (OFF_CALL), and both non-blocking band/valid-route updates (now applied in submission.md and golden.zip without touching prompt.txt or target.zip)."
-    },
-    {
-      "date": "2026-12-14",
-      "architecture": 17,
-      "mode": "holistic",
-      "single_response": true,
-      "verdict": "failed",
-      "score": 2,
-      "failed_checks": [
-        "too easy: Run 1 scored 1.00 on the fair rubric (mean 1.00 against the strictly below 0.50 bar; gate rests on one usable run, thin evidence), solving all three independent steps and reaching HOLD_BASELINE."
-      ],
-      "rubric": {
-        "run1": 1.0,
-        "run2": null,
-        "mean": 1.0,
-        "stumped": false
-      },
-      "run1_score": 1.0,
-      "run2_score": null,
-      "correctness": "passed",
-      "determinism": "pinned",
-      "steps": {
-        "independent": 3,
-        "hard": 2,
-        "labels": "present",
-        "heaviest_share": 26,
-        "largest_item": 15
-      },
-      "independent_steps": "3 independent steps, 2 hard (R1 26%, R2 26%, R3 23% [downgraded hard=no due to Directive beta_i equation], REC 15%, Other 3% + IF 7%)",
-      "first_break": {
-        "run1": "none (0 lost points across all three independent steps and HOLD_BASELINE recommendation)",
-        "run2": null
-      },
-      "must_fix": [
-        "(blocking) Redesign or harden Step 3 (110 kV transmission corridors) so Directive BTO-REL-2028-09 Section 2 does not telegraph the exact corridor-indexed beta_i and sum_i (beta_i x Delta_P_i) formula, or replace Step 3 with a genuinely hard analytical mechanism whose remedy is not written in the governing formula.",
-        "(blocking) Close the 1-stage SVD-of-X bypass in Step 2 (primary-substation DER multipliers) or replace Step 2 with a stronger analytical stump where simple PCA/SVD purging of the regressor matrix alone does not recover the local slope inside the valid band.",
-        "(blocking) Harden or replace Step 1 (distribution backup-transfer burden) so the Q4 prior-outage feedback direction/timing is not explicitly telegraphed in Directive Section 2, ensuring at least two independent hard steps genuinely stump a frontier run and verifying via re-run a mean score strictly below 0.50."
-      ],
-      "routes": [
-        "stump-architect"
-      ],
-      "md5": {
-        "prompt.txt": "b471648bc94a8587e011cc7b40ad193e",
-        "target.zip": "3790cf636e03e8d132de4b3313ac076e",
-        "submission.md": "3d28354778ab3e5d97f9d8b03825c626"
-      },
-      "report": "task22/runs/arch17_holistic_check_v6.md",
-      "disagreements_with_triage": "None on score (1.00 / 100.0), correctness (passed), determinism (pinned), 0/3 steps stumped, or REDESIGN route; minor Step 3 rubric classification detail only (Holistic Audit v6 downgraded Step 3 to hard=no at 23% due to Directive beta_i formula while run-triage kept effort.json 25/25/25 pricing; both yield 100.0)."
-    },
-    {
-      "date": "2026-12-14",
-      "architecture": 16,
-      "mode": "holistic",
-      "single_response": true,
-      "verdict": "passed",
-      "score": 5,
-      "failed_checks": [],
-      "rubric": {
-        "run1": 0.47,
-        "run2": null,
-        "mean": 0.47,
-        "stumped": true
-      },
-      "run1_score": 0.47,
-      "run2_score": null,
-      "correctness": "passed",
-      "determinism": "pinned",
-      "steps": {
-        "independent": 3,
-        "hard": 3,
-        "labels": "present",
-        "heaviest_share": 25,
-        "largest_item": 15
-      },
-      "independent_steps": "3 independent steps, 3 hard (R1 25%, R2 25%, R3 25%, REC 15%, IF 10%)",
-      "first_break": {
-        "run1": "method_shortcut (Step 2 R2: additive PanelOLS TWFE ignoring rank-3 interactive factors SV1=229.2 vs 15.8 / Pesaran LM=1,410.6 / IC_p2(3)=-0.116, filing m_ring=2.6330 / m_hub=2.3586 and flipping HOLD_BASELINE to MANDATE_EXPANSION at 3,459.42; Step 1 R1 Coastal only: zero-padded DL(0..3) FE omitting lag-4 W_{i,2021} [b4=0.3926, t=4.57, p=4.76e-6], -7.0% plim bias -> Coastal 3,294.94 below 3,390, while Forest 2,395.52 passed)",
-        "run2": null
-      },
-      "must_fix": [
-        "(required, not blocking) Widen the Baltic Coastal carryover band lower bound in submission.md from 3,536.4 to 3,390.0 MWh/yr so consistent unbiased nonparametric weather-lag IRFs (Jorda long-difference LP 3,396.2, full-lag DL(0..4) 3,493.7, FD-ALL 3,516.8) sit inside band while still excluding truncated lag-3 DL-OLS (3,294.9).",
-        "(required, not blocking) Update Alternative Answers / Paths in submission.md to list unbiased nonparametric weather-lag IRFs under valid routes and add lag-3 truncated zero-padded DL(0..3) (3,294.9 / 2,395.5, plus complete-case T=2 2,877.5 / 2,110.5) with lag-4 refutation (b4=0.3926, t=4.57) under tempting wrong approaches."
-      ],
-      "routes": [
-        "submission-writeup",
-        "stump-architect"
-      ],
-      "md5": {
-        "prompt.txt": "b471648bc94a8587e011cc7b40ad193e",
-        "target.zip": "04ee898583e0b968d17738c387feb204",
-        "submission.md": "7483002ab4ea00cf6229e6a58d800817"
-      },
-      "report": "task22/runs/arch16_holistic_check_v6.md",
-      "disagreements_with_triage": "Holistic Audit v6 passed Run 1 narrowly at 0.47 (score 5, warning of high 0.47 near-bar and single-step-miss risk) by ruling lag-3 truncated ZP-TWFE(L=3) (3,294.94) empirically refuted (b4 t=4.57) below a widened 3,390.0 Coastal floor; run-triage routed REDESIGN (counterfactual 60.0, strict v6 47.0) after 100-seed MC showed 0.00%-bias ZP-TWFE(L=4) (3,493.72) beats AB2 on RMSE, 63.3% of seed 22161 Coastal's gap came from a +2.02 sigma AB2 draw above DGP truth (3,341.0), and Response 1's Step 1 never flips HOLD_BASELINE (100/100 seeds)."
-    },
-    {
-      "date": "2026-12-14",
-      "architecture": 15,
-      "mode": "holistic",
-      "single_response": true,
-      "verdict": "passed",
-      "score": 5,
-      "failed_checks": [],
-      "rubric": {
-        "run1": 0.35,
-        "run2": null,
-        "mean": 0.35,
-        "stumped": true
-      },
-      "run1_score": 0.35,
-      "run2_score": null,
-      "correctness": "passed",
-      "determinism": "pinned",
-      "steps": {
-        "independent": 3,
-        "hard": 3,
-        "labels": "present",
-        "heaviest_share": 25,
-        "largest_item": 15
-      },
-      "independent_steps": "3 independent steps, 3 hard (R1 25%, R2 25%, R3 25%, REC 15%, Other 2% + IF 8%)",
-      "first_break": {
-        "run1": "method_shortcut (Step 1 R2: static entity-FE + uncentered AR(1)+s25 covariance MLE omitting Y_{i,t-1} and year FE, violating Sargan-Hendry COMFAC z=19.58/18.16, filing 4,120.38/2,607.76 vs 3,105.4/2,285.1; Step 2 R3: separate-class TWFE OLS despite reading local-interconnection pin, missing rank-3 interactive factors SV1=228.0 vs 15.6 / Bai-Ng IC_p2(3)=-0.146 vs +2.099, filing 2.6353/2.3630 vs 1.393/1.250 and flipping HOLD_BASELINE to MANDATE_EXPANSION)",
-        "run2": null
-      },
-      "must_fix": [],
-      "routes": [],
-      "md5": {
-        "prompt.txt": "b471648bc94a8587e011cc7b40ad193e",
-        "target.zip": "ddd38f045cbd4c229882723d63f1a3d3",
-        "submission.md": "c1a609bcbbcd14e184af7d821cfa85ef"
-      },
-      "report": "task22/runs/arch15_holistic_check_v6.md",
-      "note": "Holistic Audit v6 passed 5/5 (0.35 < 0.50, correctness passed, determinism pinned across 2,340 valid-route combinations, must_fix none). Author reset platform results and requested upgrading Step 3 (which Run 1 cracked via SARAR/SAC MLE, R216) to a stronger, non-repeating virgin analytical stump in Architecture 16 while preserving undefeated Steps 1 and 2."
-    },
-    {
-      "date": "2026-12-13",
-      "architecture": 14,
-      "mode": "holistic",
-      "single_response": true,
-      "verdict": "passed",
-      "score": 5,
-      "failed_checks": [],
-      "rubric": {
-        "run1": 0.35,
-        "run2": null,
-        "mean": 0.35,
-        "stumped": true
-      },
-      "run1_score": 0.35,
-      "run2_score": null,
-      "correctness": "passed",
-      "determinism": "pinned",
-      "steps": {
-        "independent": 3,
-        "hard": 3,
-        "labels": "present",
-        "heaviest_share": 25,
-        "largest_item": 15
-      },
-      "independent_steps": "3 independent steps, 3 hard (R1 25%, R2 25%, R3 25%, REC 15%, Other 1% + IF 9%)",
-      "first_break": {
-        "run1": "method_shortcut (Step 1 R2: fitted asymmetric 2024-2025 TWFE distributed-lag OLS on noisy freezing_rain_hours omitting lagged winter_wind_icing_idx [F(3,1191)=33.23/29.31, p<1e-17], collapsing freezing_rain_hours to zero when wi lags are added [F(4,1191)=0.95/0.44], stranding 75% of the 2025 storm jump in year25_FE, and inverting 2026 vs 2025 decay 2.75x/2.41x [3,100.72/1,974.26 vs 3,431.3/2,457.5]; Step 2 R3: fitted additive TWFE OLS ignoring rank-2 county-demeaned interactive factors [SV1=232.3 vs 17.05, Pesaran LM=1,518], filing 2.3957/2.1633 vs 1.348/1.231 and flipping HOLD_BASELINE to MANDATE_EXPANSION)",
-        "run2": null
-      },
-      "must_fix": [
-        "(required, not blocking) Expand Alternative Answers / Paths in submission.md to document why Run 1's asymmetric 2024-2025 TWFE distributed-lag OLS on freezing_rain_hours (3,100.7 / 1,974.3) is empirically refuted on the shipped archives (F(3,1191)=33.23/29.31 omitted wi lags; F(4,1191)=0.95/0.44 zero partial freezing-rain effect; 2.75x/2.41x inverted decay; unconstrained wi_2021..2025 IRF convergence to 3,496.3/2,355.5) and add 2-way Bus+Snapshot FE SAR-MLE (2.984/702.95) and unconstrained wi IRF (3,496.3/2,355.5) under Valid routes.",
-        "(required, not blocking) Nudge upper band edges in submission.md to 738.9 MWh/yr for T_2028 (+3.01% strictly >= 3.00%) and 3,700.0 MWh/yr for C_coast (covering exact Kiviet LSDVC at 3,699.4 MWh/yr).",
-        "(required, not blocking) Confirm prompt.txt (md5 54e07729bc090ac165e56fccdbcc1f4b) matches the uploaded author-voice prompt and save run1_files/ on future pulls."
-      ],
-      "routes": [
-        "submission-writeup"
-      ],
-      "md5": {
-        "prompt.txt": "54e07729bc090ac165e56fccdbcc1f4b",
-        "target.zip": "e2fe046b00465ddb8c215c9236f27725",
-        "submission.md": "3ba6284eb8798d980559aded27fc599a"
-      },
-      "report": "task22/runs/arch14_holistic_check_v6.md",
-      "disagreements_with_triage": "None: both run-triage (SUBMIT, 35.0, counterfactual 35.0) and Holistic Audit v6 (passed, score 5, 0.35) agree on correctness passed, determinism pinned, Step 1 freezing-rain DL-OLS empirically refuted on target.zip, Step 2 additive TWFE missing rank-2 IFE, Step 3 cracked validly via 2-way FE SAR-MLE, and recommendation MANDATE_EXPANSION missed."
-    },
-    {
-      "date": "2026-12-13",
-      "architecture": 13,
-      "mode": "holistic",
-      "single_response": true,
-      "verdict": "failed",
-      "score": 2,
-      "failed_checks": [
-        "too easy: Run 1 scored 0.59 on the frozen rubric (at or above the 0.50 bar; single-response mode, Run 2 omitted)"
-      ],
-      "rubric": {
-        "run1": 0.59,
-        "run2": null,
-        "mean": 0.59,
-        "stumped": false
-      },
-      "run1_score": 0.59,
-      "run2_score": null,
-      "correctness": "passed",
-      "determinism": "pinned",
-      "steps": {
-        "independent": 3,
-        "hard": 2,
-        "labels": "present",
-        "heaviest_share": 26,
-        "largest_item": 15
-      },
-      "independent_steps": "3 independent steps, 2 hard (R1 26%, R2 26%, R3 23% [catch], REC 15%, IF 10%)",
-      "first_break": {
-        "run1": "method_shortcut (Step 2 R2: merged maintenance and XML permits, saw ~0.5 permit-to-hours correlation, and inserted permit_clearance_index directly into lag-0 TWFE OLS as a control variable instead of 3-quarter distributed-lag 2SLS/IV, misreading the +2.15 / +2.08 collider-bias partial slope as confounding and omitting lags t-1 and t-2; filed 339.5 Coastal and 307.1 Inland MWh/yr vs 160.6 / 114.4, flipping P2 from Hold +12.00 to Approve +56.585 DKK M/yr)",
-        "run2": null
-      },
-      "must_fix": [
-        "(blocking) Harden the task so strong solver runs miss at least two independent steps and average below 0.50 on the rubric: rebuild Step 3 into a genuine hard analytical estimation step without the noiseless 0.800000 delivered/gross flat-ratio construction tell or the 1 January 2026 closeout hint in JFEN-REL-2028-04 Section 1, and/or deepen Step 1 so a single-parameter 0.80 quadratic utilization hinge from one binned residual plot does not effortlessly land in band.",
-        "(required, not blocking) In submission.md Step-by-Step Independent step 1 item 2, correct the pooled sib_u high-load residual bias on L_joint >= 1.00 from 0.1733 (own-feeder baseline bias) to 0.1704, or attribute 0.1733 explicitly to the own-feeder baseline.",
-        "(required, not blocking) In submission.md Step-by-Step Independent step 2 items 2 and 3, state that F = 1142.3 / 1210.9, Wu-Hausman t = -42.81 / -44.12, and underground exclusion placebo t = 1.17 omit fixed-effect DoF adjustment, or update them to exact FE-adjusted values (F = 1066.3 / 1130.4 on 18 quarters [1181.6 / 1257.9 on 20 quarters], Wu-Hausman t = -41.30 / -42.56, 3-lag cumulative underground placebo t = 1.12 classical / 0.96 municipality-clustered).",
-        "(required, not blocking) In submission.md Alternatives box, clarify that 3-lag LIML and two-step GMM equal 2SLS algebraically when just-identified on permit_clearance_index (or cite over-identified 9-instrument figures: LIML 161.1 / 114.8, two-step municipality-clustered GMM 174.0 / 103.5), and add Run 1's lag-0 TWFE OLS with permit_clearance_index entered as a linear control (339.5 / 307.1 -> 646.5, P2 Approve +56.59) to tempting wrong approaches.",
-        "(required, not blocking) Confirm prompt.txt has completed the author's voice rewrite (pipeline.json flags prompt_rewritten: false)."
-      ],
-      "routes": [
-        "stump-architect",
-        "submission-writeup"
-      ],
-      "md5": {
-        "prompt.txt": "5cb5ce3882a49d8c8389e4410061ea4c",
-        "target.zip": "7c99177c868789d0b7a7a2ae5023f356",
-        "submission.md": "685f2126c1f56757e84aaecc6a10ac9b"
-      },
-      "report": "task22/runs/arch13_holistic_check_v6.md",
-      "disagreements_with_triage": "Minor rubric weighting and Step 3 classification only: holistic used 26/26/23 (downgrading Step 3 to catch due to the noiseless 0.800000 reach ratio and 1 January 2026 PDF note) + 15 REC + 10 IF giving 0.59, whereas run-triage used effort.json 25/25/25 + 15 REC + 10 IF giving 60.0; both fully agree on correctness passed, determinism pinned, Step 2 method_shortcut (L148) sole held step, Steps 1 and 3 cracked (R197, R198), and route REDESIGN."
-    },
-    {
-      "date": "2026-12-13",
-      "architecture": 12,
-      "mode": "holistic",
-      "single_response": true,
-      "verdict": "failed",
-      "score": 2,
-      "failed_checks": [
-        "too easy: Run 1 scored 0.60 on the rubric (at or above the 0.50 bar; single usable run)"
-      ],
-      "rubric": {
-        "run1": 0.6,
-        "run2": null,
-        "mean": 0.6,
-        "stumped": false
-      },
-      "run1_score": 0.6,
-      "run2_score": null,
-      "correctness": "passed",
-      "determinism": "pinned",
-      "steps": {
-        "independent": 3,
-        "hard": 3,
-        "labels": "present",
-        "heaviest_share": 25,
-        "largest_item": 15
-      },
-      "independent_steps": "3 independent steps, 3 hard (R1 25%, R2 25%, R3 25%, REC 15%, Other+IF 10%)",
-      "first_break": {
-        "run1": "method_shortcut (Step 2 R2: fitted post-delivery-window As-Treated OLS with depot x year FE and weather/customer covariates standardized to kit=1 instead of staggered-lot 2SLS/IV, filing Alpine 11.52 and Valley 7.81 vs 13.51 and 8.86 hr and flipping July U to 84.49% < 85.0%, shifting first breach from July to November)",
-        "run2": null
-      },
-      "must_fix": [
-        "(blocking) Redesign or harden Step 1 and/or Step 3 so a strong model misses at least two independent steps and scores strictly below 0.50 (Step 1 46.7% ticket-to-SCADA gap made direct SCADA Poisson GLM immediate; Step 3 near-noiseless R^2 = 0.9963 plus explicit 2027-12 and 2028-11 roster-plan notes made lag-1 turnover drag straightforward).",
-        "(required, not blocking) Align Supplementary Questions with prompt.txt and resolve unasked Q4 cumulative turnover capacity drag basis (closing_fte 10,338.0 vs avg_fte 9,956.3 vs opening_fte 9,574.7; standalone causal savings 3.28 / 2.77).",
-        "(required, not blocking) Update the Alternatives box in submission.md to add Run 1's valid Step 1 uptime-scaled Poisson GLM and Step 3 3-tier turnover routes, plus Run 1's wrong Step 2 post-window As-Treated OLS route refuted by Wu-Hausman t = -21.14 / -18.83 and 2.5x ITT overshoot.",
-        "(required, not blocking) Confirm prompt.txt matches uploaded prompt (prompt_rewritten: false WARN in holistic.py --check)."
-      ],
-      "md5": {
-        "prompt.txt": "343c247db15f7be1c51b38bda4153f81",
-        "target.zip": "b13288ac0310b2397b4d327d299fe646",
-        "submission.md": "c9c5a69720bcd191c21dbec7f24d3708"
-      },
-      "report": "task22/runs/arch12_holistic_check_v6.md",
-      "disagreements_with_triage": "Rubric weighting granularity only: holistic used 25/25/25 + 2 Urban baseline + 8 IF + 15 REC giving 0.60, whereas run-triage used effort.json 28/27/20 + 10 IF + 15 REC giving 58.0; both fully agree on correctness passed, determinism pinned, Step 2 method_shortcut (L147) sole held step, Steps 1 and 3 cracked (R192, R193), and route REDESIGN."
-    },
-    {
-      "date": "2026-12-13",
-      "architecture": 11,
-      "mode": "holistic",
-      "single_response": true,
-      "verdict": "failed",
-      "score": 2,
-      "failed_checks": [
-        "too easy: Run 1 scored 0.66 on the frozen rubric (0.50 or above; single usable run, thin evidence)"
-      ],
-      "rubric": {
-        "run1": 0.66,
-        "run2": null,
-        "mean": 0.66,
-        "stumped": false
-      },
-      "run1_score": 0.66,
-      "run2_score": null,
-      "correctness": "passed",
-      "determinism": "pinned",
-      "steps": {
-        "independent": 4,
-        "hard": 4,
-        "labels": "present",
-        "heaviest_share": 19,
-        "largest_item": 19
-      },
-      "independent_steps": "4 independent steps, 4 hard (R1 19%, R2 19%, R3 19%, R4 19%, REC 15%, IF 9%)",
-      "first_break": {
-        "run1": "method_shortcut (Step 2 E2: paired only 62 BACKUP_RELAY_ALARM rows and checked voltage only at lag 0, missing 157 silent upstream voltage-precursor cascades at lags [t-4h, t-2h] and flipping award from Coimbra to Braga)",
-        "run2": null
-      },
-      "must_fix": [
-        "(blocking) Harden at least one or two of E1, E3, or E4 so a strong solver misses at least two hard steps and scores below 0.50 (break E1 cross-district 01..10 suffix-pooling Tobit bypass, break E3 direct nighttime-CLPU row division, break E4 pilot S1-S5 vs S6-S8 index collinearity).",
-        "(required, not blocking) Update Alternatives box (if pooled Tobit remains valid) and label 7.384 / 26.008 as 2026 72-95% contingency RMSEs in Step-by-Step 1.3.",
-        "(required, not blocking) Confirm prompt.txt matches uploaded prompt (prompt_rewritten: false) and collect two usable runs after redesign."
-      ],
-      "md5": {
-        "prompt.txt": "3f8388dd0d9cc0ee243b05a834c12f21",
-        "target.zip": "261af3f065f1711ee6c3cedb45a09427",
-        "submission.md": "33a863f2fada08f98908a30c016c5902"
-      },
-      "report": "task22/runs/arch11_holistic_check_v6.md",
-      "disagreements_with_triage": "Minor label & rubric granularity only: holistic used >=5/6 per-stream pass giving 0.66 (0.56 if Coimbra E4 split out) and tagged Run 1 first break as method_shortcut, whereas run-triage used strict 3-district grouped binary giving 57.0 (63.0 per-district / 66.0 corelib 1.5x) and tagged Step 2 first break as unfinished_or_dismissed; both fully agree on correctness passed, determinism pinned, 1/4 hard steps held (Step 2 L147 only; Steps 1, 3, 4 cracked as R184-R186), and route REDESIGN."
-    },
-    {
-      "date": "2026-12-12",
-      "architecture": 9,
-      "mode": "holistic",
-      "single_response": true,
-      "verdict": "failed",
-      "score": 2,
-      "run1_score": 0.75,
-      "run2_score": null,
-      "correctness": "passed",
-      "determinism": "pinned",
-      "independent_steps": "3 independent steps, 3 hard (R1 25%, R2 25%, R3 25%, REC 15%, IF 10%)",
-      "must_fix": [
-        "(blocking) Reduce single-pass solvability below 0.50: Run 1 scored 0.75 (REC 15/15, Step 1 25/25, Step 2 25/25, Step 3 0/25, IF 10/10), landing the exact call and cracking S1 (R170) and S2 (R171). Only S3 (L142) held cleanly and was confirmed pinned."
-      ],
-      "report": "task22/runs/arch9_holistic_check_v6.md",
-      "disagreements_with_triage": "None on verdict, call, correctness, determinism, or S3 refutation: holistic admitted Step 2 Area x profile CTMC (25/25 -> 0.75) matching triage counterfactual (75.0) vs triage strict band-edge score (65.0)."
-    },
-    {
-      "date": "2026-12-12",
-      "architecture": 8,
-      "mode": "holistic",
-      "single_response": true,
-      "verdict": "failed",
-      "score": 2,
-      "run1_score": 0.63,
-      "run2_score": null,
-      "correctness": "passed",
-      "determinism": "pinned",
-      "independent_steps": "3 independent steps, 3 hard (R1 25%, R2 25%, R3 25%, REC 15%, IF 10%)",
-      "must_fix": [
-        "(blocking) Reduce single-pass solvability below 0.50: Run 1 scored 0.63 (run-triage 0.80 per-period weighting), landing the exact call and cracking all 3 designed mechanisms (R160, R161, R162). Redesign core analytical difficulty."
-      ],
-      "report": "task22/runs/arch8_holistic_check_v6.md",
-      "disagreements_with_triage": "Rubric granularity only: holistic grouped-criterion scored Run 1 at 0.63 (Step 2 13/25, Step 3 0/25) vs run-triage per-period 5-pt weighting at 0.80 (Step 2 20/25, Step 3 10/25); both agree on REDESIGN, 0/3 designed stumps held, exact call landed, correctness passed, determinism pinned."
-    },
-    {
-      "date": "2026-12-11",
-      "architecture": 7,
-      "mode": "holistic",
-      "single_response": true,
-      "verdict": "passed",
-      "score": 5,
-      "run1_score": 0.35,
-      "run2_score": null,
-      "correctness": "passed",
-      "determinism": "pinned",
-      "independent_steps": "3 independent steps, 3 hard (R1 25%, R2 25%, R3 25%, REC 15%, Other+IF 10%; insight_type=none)",
-      "must_fix": [],
-      "report": "task22/runs/holistic_check_v6.md",
-      "note": "Holistic Audit v6 passed 5/5 (run1_score 0.35: Rec 0/15, Step 1 25/25, Step 2 0/25, Step 3 0/25, Other+IF 10/10; Run 2 omitted per No-output rule; 0/3,375 Cartesian flips; zero disagreement with run-triage SUBMIT verdict)"
-    }
-  ],
+  "architecture": 20,
+  "loops": 0,
   "runs": {
     "history": [
       {
@@ -947,7 +446,7 @@
     "verdict": "Rebuild",
     "reason": "a sixth distribution reliability capital budget task (the setting is in the dataset five times); keep the Waitaki-Canterbury data and the dynamic RE logit and two-stage g-computation steps; change the core to a bay maintenance policy (recondition or replace) or a 66 kV switching sequence decision"
   },
-  "resume": "/draw task22 (rebuild: new core on the review's direction; the old architecture is spent)",
+  "resume": "send-back-reviewer (design mode) on task22: prompt.txt and DESIGN_NOTE.md ## Solving path, ## Independent steps and the World and Files lines of ## Build brief. CLEAR: resume the stump-architect to code generator/core.py (the generator, golden, target.zip and submission.md on disk are architecture 19 and are replaced by the build). REVISE: the architect fixes each item and waits for one re-review. RETURN: redraw.",
   "submitted": null,
   "portal": {
     "task_id": "18327116-b08b-4cd9-a922-49bee882e26a",
@@ -962,31 +461,6 @@
     "decision": "Architecture 18 complete ground-up redesign into New Zealand South Island EDB reliability capital budget allocation (Waitaki-Canterbury Grid Lines Ltd, NZD, seed 22181, constrained_allocation_or_schedule / allocation_under_budget, json+pptx+xlsx) under strict Econometrician Blind-Read Gate (zero DAG/slope/method prose in PDF) with three brand-new virgin statistical identification theorems: Step 1 simultaneous_non_gaussian_cumulant_identification (11 kV feeders), Step 2 dynamic_heterogeneous_panel_ardl_inconsistency (33/11 kV zone substations), and Step 3 unconditional_vs_conditional_quantile_shift (66 kV/11 kV regional storm restoration P90).",
     "hard_step_test": "Every hard step defeats all textbook, panel, and ML standard routes across 5/5 consecutive seeds 22181..22185 (0/3,840 Cartesian flips across 16x15x16 valid combinations including FastICA, Raw MG, CCE-MG, and Linear/Quadratic FFL RIF-OLS): Step 1 TWFE/FD-OLS/Cubic/Het-Exog drop W1 to 0.449 DEFER (14.4x worth, LR=+532/+225); Step 2 Static TWFE/Static IWFE/Pooled Dyn TWFE/Pooled ARDL(2,2)/(4,4)/Pooled AB-GMM/Pooled DL-OLS(18) all drop W2 below 1.25 DEFER (0.385 to 1.062, homogeneity F=100.8/85.4, residual AR(1) 0.346 vs -0.017); Step 3 Koenker-Bassett CQR(0.90)/Quadratic CQR/Cutoff inflate W3 to 2.849-2.920 FULL EXPANSION while OLS Mean drops to 0.839 DEFER and Univariate QR flips sign to -2.517 (counterfactual CDF F*(CQR)=0.884 vs 0.900; linear/quadratic RIF-OLS stay 1.74-2.04 <= 2.25 across 5/5 seeds). Reflex, rigorous, generous, hedge, and cutoff routes all earn 10/100; any two hard steps lost earn 35/100."
   },
-  "gates": {
-    "date": "2026-12-15",
-    "architecture": 19,
-    "repair": "SF11_determinism",
-    "freeze_determinism": "PASS (0 frozen figures, 0 ask figures, 0 main-call items moved)",
-    "checks_py": "PASS (83,290 assertions, 0 failed)",
-    "verify_py": "PASS (13 target files, 124 LibreOffice-recalculated live formulas 0 errors, 4 native PPTX charts)",
-    "figures_check": "PASS (402 figures in graded blocks, 0 absent from generator/figures.json)",
-    "effort_check_note": "PASS (level 5, careful 10.0, 1-lost 60, 2-lost 35)",
-    "precut": "PASS (0 FAIL, 0 WARN)",
-    "steps_block_check": "PASS (3 independent steps and a Combine, 3 valid routes, 2 wrong approaches)",
-    "stump_block_check": "PASS (post-SF11 3-step How is each model stumped? block verified against runs/arch19_sf11_run1.md)",
-    "construction_tells": "PASS (0 tells)",
-    "audit_containers": "PASS (0 FAIL, 0 WARN)",
-    "voice_check": "PASS (31/31, 0 WARN, 548 chars)",
-    "template_check": "PASS (0 BLOCK, 0 WARN)",
-    "skeleton_check": "PASS (0 BLOCK, 0 WARN, severity none)",
-    "surface_check": "PASS (0 BLOCK, 0 WARN)",
-    "heart_check": "0 WARN, 0 controllable BLOCK (only author-slot ban.pairing on energy-systems-utilities/etl against ag_task14 v7)",
-    "byte_identical_rebuild": "PASS (target.zip 8a37976b1796..., golden.zip 6d0e1dcbdeb2...)",
-    "visual_audit": "PASS (Tab 3 Column F widened 62->80, Tab 6 Conformation Notes, Slide 3 PPTX visually verified at 150 DPI)",
-    "leak_reader": "CLEAN (13/13 files + prompt.txt, 0 LEAK, all 10 leak.py REVIEW lines harmless, task22/leak_check_report.md)",
-    "determinism_judge": "PASS / DETERMINISTIC / APPROVE (Pass 2 post-SF11: 68 figures checked, 0 mismatches, 0/18 unpinned forks, all 6 switching-log backdoors blocked, giveaways none, must_fix none; prompt 70a22241, target 279ad77d, golden 8ab2e205, submission 5d8890a6; task22/determinism_check_report_pass2.md)"
-  },
-  "v4_hardened": true,
   "history": [
     {
       "date": "2026-12-12",
@@ -1161,15 +635,558 @@
     {
       "date": "2026-12-16",
       "event": "Author reported client approval of task22 architecture 19 on 2026-12-16; added to corpus/approved.json and shipped-ledger.md."
+    },
+    {
+      "date": "2026-12-19",
+      "stage": 1,
+      "status": "DRAWING",
+      "architecture": 20,
+      "note": "Rebuild on the client review of 2026-12-19 (Duplicate failed: saturated reliability budget setting, closed recipe C1). New question: keep reconditioning every tripped 33/11 kV bay or install the seven replacement units, and at which bays. Three steps of three kinds (estimate, link, count), lessons as allocated across the rebuilds in flight. Solving path, independent steps and the World and Files lines written; draft prompt passes the prompt gate; no core.py for this draw yet; send-back review (design mode) due before any code."
     }
   ],
-  "template_check": {
-    "date": "2026-12-14",
-    "architecture": 19,
-    "verdict": "PASS",
-    "blocks": 0,
-    "warns": 0,
-    "nearest": "task13 v7 [READY] (2/6)"
+  "route": "REBUILD",
+  "call": "to be filled by generator/core.py: either keep reconditioning every tripped 33/11 kV bay through 2027/28, or stop and install the seven replacement units at seven named bays",
+  "chain": "draw of 2026-12-19 on the client review: step 1 estimate (repeat trips owed to the wait for the rig against the bay itself), step 2 link (load history to the right unit across reissued and renumbered SCADA point names, for settled peak against nameplate), step 3 count (supply lost per trip and per reconditioning shutdown under the filed interruption definition); no figure fixed before core.py",
+  "architecture_19": {
+    "note": "gate records, call and chain of architecture 19 as returned on 2026-12-19; nothing here describes the draw in progress",
+    "precut": {
+      "date": "2026-12-14",
+      "exit": 0,
+      "note": "PASS task22: 119 checks, 0 FAIL, 0 WARN; core.py CORE PASS level 5 across 5/5 consecutive seeds 22191..22195 (40.9-43.6s each) with 0/4,864 Cartesian flips (16x16x19 valid combinations) and strict positivity min>=6.34; voice-check.py 31/31 PASS (0 WARN, 548 chars); skeleton.py PASS (0 BLOCK, 0 WARN, severity none); template_check.py PASS (0 BLOCK, 0 WARN)"
+    },
+    "core": {
+      "file": "generator/core.py",
+      "architecture": 19,
+      "seed": 22191,
+      "exit": 0,
+      "corelib": "CORE PASS level 5  task22 architecture 19: Waitaki-Canterbury Grid Lines Ltd FY2028/29 Reliability Capital Allocation (seed 22191)",
+      "last_line": "CORE PASS level 5  task22 architecture 19: Waitaki-Canterbury Grid Lines Ltd FY2028/29 Reliability Capital Allocation (seed 22191)",
+      "profile": "each",
+      "steps": "3 all-hard independent zero-warning open steps at 25.0 / 25.0 / 25.0 + 15.0 REC + 10.0 IF = 100.0 exact",
+      "earns": "1 hard step lost 60/60/60; any 2 hard steps lost 35/35/35; reflex/rigorous/cutoff/generous/hedge 10; 0/4,864 Cartesian flips across 16x16x19 valid combinations; composite falsification 0.206 vs 6.17-7.36 (30.0x-35.7x); 5/5 consecutive seeds 22191..22195 CORE PASS level 5 in 40.9-43.6s with strict positivity min(all Y,X) >= 6.34"
+    },
+    "duplicate_check": {
+      "skeleton": "PASS (0 BLOCK, 0 WARN, severity none against every build on file, own lineage including v18, and client library; 0 shared lessons, mechanisms, or moves with any external build)",
+      "template_check": "PASS (0 BLOCK, 0 WARN; combo=constrained_allocation_or_schedule, form=allocation_under_budget, grain=allocation_under_budget, formats=csv+json+jsonl+pdf+sqlite+tsv+txt+xlsx+xml, deliv=json+pptx+xlsx, cleaning=custom_domain_hygiene; nearest task13 v7 2/6, approved task457 v1 0/6)",
+      "guard": "0 WARN; 0 controllable BLOCK; nearest non-self driver similarity 0.05; only client-assigned ban.pairing on energy-systems-utilities / etl"
+    },
+    "paper_pair": 10.0,
+    "effort": {
+      "rubric": "v6",
+      "quick": 10.0,
+      "careful": 10.0,
+      "thorough": 100.0,
+      "one_hard_step_lost": 60.0,
+      "two_hard_steps_lost": 35.0
+    },
+    "gates": {
+      "date": "2026-12-15",
+      "architecture": 19,
+      "repair": "SF11_determinism",
+      "freeze_determinism": "PASS (0 frozen figures, 0 ask figures, 0 main-call items moved)",
+      "checks_py": "PASS (83,290 assertions, 0 failed)",
+      "verify_py": "PASS (13 target files, 124 LibreOffice-recalculated live formulas 0 errors, 4 native PPTX charts)",
+      "figures_check": "PASS (402 figures in graded blocks, 0 absent from generator/figures.json)",
+      "effort_check_note": "PASS (level 5, careful 10.0, 1-lost 60, 2-lost 35)",
+      "precut": "PASS (0 FAIL, 0 WARN)",
+      "steps_block_check": "PASS (3 independent steps and a Combine, 3 valid routes, 2 wrong approaches)",
+      "stump_block_check": "PASS (post-SF11 3-step How is each model stumped? block verified against runs/arch19_sf11_run1.md)",
+      "construction_tells": "PASS (0 tells)",
+      "audit_containers": "PASS (0 FAIL, 0 WARN)",
+      "voice_check": "PASS (31/31, 0 WARN, 548 chars)",
+      "template_check": "PASS (0 BLOCK, 0 WARN)",
+      "skeleton_check": "PASS (0 BLOCK, 0 WARN, severity none)",
+      "surface_check": "PASS (0 BLOCK, 0 WARN)",
+      "heart_check": "0 WARN, 0 controllable BLOCK (only author-slot ban.pairing on energy-systems-utilities/etl against ag_task14 v7)",
+      "byte_identical_rebuild": "PASS (target.zip 8a37976b1796..., golden.zip 6d0e1dcbdeb2...)",
+      "visual_audit": "PASS (Tab 3 Column F widened 62->80, Tab 6 Conformation Notes, Slide 3 PPTX visually verified at 150 DPI)",
+      "leak_reader": "CLEAN (13/13 files + prompt.txt, 0 LEAK, all 10 leak.py REVIEW lines harmless, task22/leak_check_report.md)",
+      "determinism_judge": "PASS / DETERMINISTIC / APPROVE (Pass 2 post-SF11: 68 figures checked, 0 mismatches, 0/18 unpinned forks, all 6 switching-log backdoors blocked, giveaways none, must_fix none; prompt 70a22241, target 279ad77d, golden 8ab2e205, submission 5d8890a6; task22/determinism_check_report_pass2.md)"
+    },
+    "template_check": {
+      "date": "2026-12-14",
+      "architecture": 19,
+      "verdict": "PASS",
+      "blocks": 0,
+      "warns": 0,
+      "nearest": "task13 v7 [READY] (2/6)"
+    },
+    "md5": {
+      "prompt.txt": "70a222419c29df36faa97f881e8ffe70",
+      "target.zip": "279ad77d1d8c35df77ee3a6a3121fefa",
+      "golden.zip": "8ab2e20514675d206b2111c4a7afbaab",
+      "submission.md": "4d4e125d9b21bc12070a2b83d1f4f708"
+    },
+    "v4_hardened": true,
+    "level": 5,
+    "call": "Commit NZD 24.0M across three NZD 8.0M Base Tranches (W1_Feeder NZD 8.0M at BCR 1.818, W2_Substation NZD 8.0M at BCR 1.627, W3_Automation NZD 8.0M at BCR 1.757) and retain NZD 8.0M in Contingency Reserve under Waitaki-Canterbury Grid Lines Ltd's binding FY2028/29 NZD 32.0M reliability capital budget cap (zero Full Expansions, zero Deferrals).",
+    "chain": "R1 conformed FY2019/20-FY2025/26 Waitaki-Canterbury Grid Lines Ltd multi-format archives (1 April 2024 CanterGrid v2 to GridCore-NZ SCADA kWh/kW/seconds->MWh/MW/minutes cutover, SQLite legacy feeder & 6,000-bay crosswalk, append-only NDJSON max-revision_no peak bay loads, XML 160-circuit register, 28,000 unplanned chronological restoration tickets after 2,800 planned-maintenance exclusions; 10 pts IF); R2 Step 1 (hard, S1, 25.0): 11 kV feeder avoided unplanned outage energy via simultaneous non-Gaussian Student-t PML / 4th-order cumulant GMM / FastICA correcting contemporaneous bidirectional load-shedding simultaneity (Plains Rural 49.37, Coastal Mixed 41.52 MWh/yr, W1 BCR 1.818); R3 Step 2 (hard, S2, 25.0): 33/11 kV transformer-bay post-trip reconditioning avoided thermal outage energy via Heckman joint initial-conditions dynamic RE MLE / Wooldridge CMLE / Rabe-Hesketh-Skrondal / 2-component mixture / Heckman-Singer K=5 correcting initial-conditions inflation, switcher-weighted AB-GMM bias, and dynamic FE collapse (Industrial Baseload 41.71, Suburban Mixed 39.65 MWh/yr, W2 BCR 1.627); R4 Step 3 (hard, S3, 25.0): 66 kV/11 kV two-stage regional automation expected restoration-time savings via Robins longitudinal G-methods (Sequential ICE, Parametric G-Comp, SNMM G-Estimation, MSM-IPTW, Sequential DR-AIPW, Sequential TMLE) correcting Stage-1 collider bias and Stage-2 time-varying confounding (Canterbury Plains 36.72, Foothills and Coastal 35.70 min saved, W3 BCR 1.757); R5 FY2028/29 NZD 32.0M reliability capital budget allocation (8.0M / 8.0M / 8.0M / 8.0M Reserve; 15.0 pts REC)",
+    "holistic": [
+      {
+        "date": "2026-12-15",
+        "architecture": 19,
+        "pack_version": "post-SF11 (13 files)",
+        "mode": "holistic",
+        "single_response": true,
+        "verdict": "passed",
+        "score": 5,
+        "failed_checks": [],
+        "rubric": {
+          "run1": 0.1,
+          "run2": null,
+          "mean": 0.1,
+          "stumped": true
+        },
+        "run1_score": 0.1,
+        "run2_score": null,
+        "correctness": "passed",
+        "determinism": "pinned",
+        "steps": {
+          "independent": 3,
+          "hard": 3,
+          "labels": "present",
+          "heaviest_share": 25,
+          "largest_item": 15
+        },
+        "independent_steps": "3 independent steps, 3 hard (Step 1 25%, Step 2 25%, Step 3 25%, REC 15%, IF 10%)",
+        "first_break": {
+          "run1": "method_shortcut (Step 1 R2: dismissed operational feeder_control_switching_log_2021_2026.csv [11,765 rows, 10,376 unplanned curtailments at -3.38/-3.39 MW, 100.0% negative, t = -182.7/-181.8] and fitted textbook TWFE OLS filing 11.77/9.68 MWh/yr and W1 BCR 0.429 DEFER vs golden 49.37/41.52 and BCR 1.818 BASE; Step 2 R3: fitted Pooled Dynamic Logit forced_thermal_trip ~ prior_trip + MW with zero bay random effects and zero Y_0 initial-conditions modeling [LR +1,734.8/+1,676.7, distant-lag 0.162 vs 0.395/0.367], filing 162.09/153.34 MWh/yr and W2 BCR 6.309 FULL EXPANSION vs golden 41.71/39.65 and BCR 1.627 BASE; Step 3 R4: unfinished_or_dismissed / first_story, saw OLS+L2 collapse to 7.47/7.21 min, discarded post_isolation_backlog_idx L2 purely as a post-treatment mediator without testing L2 -> A2 Stage-2 confounding [t = -51.3/-51.4], filing 50.11/47.82 min and W3 BCR 2.376 FULL EXPANSION vs golden 36.72/35.70 min and BCR 1.757 BASE)",
+          "run2": null
+        },
+        "must_fix": [],
+        "routes": [],
+        "md5": {
+          "prompt.txt": "70a222419c29df36faa97f881e8ffe70",
+          "target.zip": "279ad77d1d8c35df77ee3a6a3121fefa",
+          "submission.md": "4d4e125d9b21bc12070a2b83d1f4f708"
+        },
+        "report": "task22/runs/arch19_sf11_holistic_check_v6.md",
+        "disagreements_with_triage": "None: both run-triage (SUBMIT, Run 1 10.0/100, counterfactual 10.0/100, 3/3 hard steps missed, 0 catches, 0 construction tells) and Holistic Audit v6 (passed, score 5/5, Run 1 0.10 < 0.50, correctness passed, determinism pinned, 3 independent hard steps, 0 failed checks, must_fix none) agree unanimously across every step, metric, precedent (L158 3-for-3, L160, L159 2-for-2), and route."
+      },
+      {
+        "date": "2026-12-15",
+        "architecture": 19,
+        "mode": "holistic",
+        "single_response": true,
+        "verdict": "passed",
+        "score": 5,
+        "failed_checks": [],
+        "rubric": {
+          "run1": 0.35,
+          "run2": null,
+          "mean": 0.35,
+          "stumped": true
+        },
+        "run1_score": 0.35,
+        "run2_score": null,
+        "correctness": "passed",
+        "determinism": "pinned",
+        "steps": {
+          "independent": 3,
+          "hard": 3,
+          "labels": "present",
+          "heaviest_share": 25,
+          "largest_item": 15
+        },
+        "independent_steps": "3 independent steps, 3 hard (Step 1 25%, Step 2 25%, Step 3 25%, REC 15%, IF 10%)",
+        "first_break": {
+          "run1": "method_shortcut (Step 1 R2: textbook TWFE OLS ignoring contemporaneous bidirectional sectionalizer load-shedding simultaneity [4th-order cross-cumulant 2.466/1.775 vs 0.118/0.210, LR +544.5/+503.7 vs homosk exog and +220.5/+242.7 vs het exog], filing 11.77/9.68 MWh/yr and W1 BCR 0.429 DEFER vs golden 49.37/41.52 and BCR 1.818 BASE); plus unfinished_or_dismissed (Step 3 R4: mislabeled chronological post_isolation_backlog_idx L2 purely as a post-treatment mediator without testing L2 -> A2 Stage-2 confounding [t = -51.3/-51.4], omitted L2 in single-stage OLS/IPW, inflating savings to 50.17/48.00 min and W3 BCR 2.382 FULL EXPANSION vs golden 36.72/35.70 min and BCR 1.757 BASE)",
+          "run2": null
+        },
+        "must_fix": [
+          "(required, not blocking; APPLIED) Add Stationary-Initial Dynamic Random-Intercept Logistic Regression (32-node Gauss-Hermite: 39.19/39.22 MWh/yr, W2 BCR 1.568 BASE TRANCHE) under Step 2 Valid routes in submission.md and widen W2 Industrial lower band from 39.54 to 39.10 MWh/yr.",
+          "(required, not blocking; APPLIED) Widen three sub-3% lower band bounds to meet the 3.0% modelled-figure floor: W2 Suburban 38.50 -> 38.46 MWh/yr, W3 Plains 36.07 -> 35.61 min, W3 Foothills 34.82 -> 34.62 min."
+        ],
+        "routes": [
+          "submission-writeup"
+        ],
+        "md5": {
+          "prompt.txt": "70a222419c29df36faa97f881e8ffe70",
+          "target.zip": "406c442efb15a25a0e49d3f0e9896aac",
+          "submission.md": "c5aab708aff6bd7715bd70cf29665a91"
+        },
+        "report": "task22/runs/arch19_holistic_check_v6.md",
+        "disagreements_with_triage": "None: both run-triage (SUBMIT, 35.0 fair counterfactual / 22.5 pre-widening strict band) and Holistic Audit v6 (passed, score 5/5, Run 1 0.35 < 0.50, correctness passed, determinism pinned, 3 independent hard steps, 0 failed checks) agree on Step 1 missed (L158 2-for-2 live win), Step 2 validly cracked via stationary-initial dynamic RE logit (R232), Step 3 missed (virgin Robins live win L159), Recommendation missed (OFF_CALL), and both non-blocking band/valid-route updates (now applied in submission.md and golden.zip without touching prompt.txt or target.zip)."
+      },
+      {
+        "date": "2026-12-14",
+        "architecture": 17,
+        "mode": "holistic",
+        "single_response": true,
+        "verdict": "failed",
+        "score": 2,
+        "failed_checks": [
+          "too easy: Run 1 scored 1.00 on the fair rubric (mean 1.00 against the strictly below 0.50 bar; gate rests on one usable run, thin evidence), solving all three independent steps and reaching HOLD_BASELINE."
+        ],
+        "rubric": {
+          "run1": 1.0,
+          "run2": null,
+          "mean": 1.0,
+          "stumped": false
+        },
+        "run1_score": 1.0,
+        "run2_score": null,
+        "correctness": "passed",
+        "determinism": "pinned",
+        "steps": {
+          "independent": 3,
+          "hard": 2,
+          "labels": "present",
+          "heaviest_share": 26,
+          "largest_item": 15
+        },
+        "independent_steps": "3 independent steps, 2 hard (R1 26%, R2 26%, R3 23% [downgraded hard=no due to Directive beta_i equation], REC 15%, Other 3% + IF 7%)",
+        "first_break": {
+          "run1": "none (0 lost points across all three independent steps and HOLD_BASELINE recommendation)",
+          "run2": null
+        },
+        "must_fix": [
+          "(blocking) Redesign or harden Step 3 (110 kV transmission corridors) so Directive BTO-REL-2028-09 Section 2 does not telegraph the exact corridor-indexed beta_i and sum_i (beta_i x Delta_P_i) formula, or replace Step 3 with a genuinely hard analytical mechanism whose remedy is not written in the governing formula.",
+          "(blocking) Close the 1-stage SVD-of-X bypass in Step 2 (primary-substation DER multipliers) or replace Step 2 with a stronger analytical stump where simple PCA/SVD purging of the regressor matrix alone does not recover the local slope inside the valid band.",
+          "(blocking) Harden or replace Step 1 (distribution backup-transfer burden) so the Q4 prior-outage feedback direction/timing is not explicitly telegraphed in Directive Section 2, ensuring at least two independent hard steps genuinely stump a frontier run and verifying via re-run a mean score strictly below 0.50."
+        ],
+        "routes": [
+          "stump-architect"
+        ],
+        "md5": {
+          "prompt.txt": "b471648bc94a8587e011cc7b40ad193e",
+          "target.zip": "3790cf636e03e8d132de4b3313ac076e",
+          "submission.md": "3d28354778ab3e5d97f9d8b03825c626"
+        },
+        "report": "task22/runs/arch17_holistic_check_v6.md",
+        "disagreements_with_triage": "None on score (1.00 / 100.0), correctness (passed), determinism (pinned), 0/3 steps stumped, or REDESIGN route; minor Step 3 rubric classification detail only (Holistic Audit v6 downgraded Step 3 to hard=no at 23% due to Directive beta_i formula while run-triage kept effort.json 25/25/25 pricing; both yield 100.0)."
+      },
+      {
+        "date": "2026-12-14",
+        "architecture": 16,
+        "mode": "holistic",
+        "single_response": true,
+        "verdict": "passed",
+        "score": 5,
+        "failed_checks": [],
+        "rubric": {
+          "run1": 0.47,
+          "run2": null,
+          "mean": 0.47,
+          "stumped": true
+        },
+        "run1_score": 0.47,
+        "run2_score": null,
+        "correctness": "passed",
+        "determinism": "pinned",
+        "steps": {
+          "independent": 3,
+          "hard": 3,
+          "labels": "present",
+          "heaviest_share": 25,
+          "largest_item": 15
+        },
+        "independent_steps": "3 independent steps, 3 hard (R1 25%, R2 25%, R3 25%, REC 15%, IF 10%)",
+        "first_break": {
+          "run1": "method_shortcut (Step 2 R2: additive PanelOLS TWFE ignoring rank-3 interactive factors SV1=229.2 vs 15.8 / Pesaran LM=1,410.6 / IC_p2(3)=-0.116, filing m_ring=2.6330 / m_hub=2.3586 and flipping HOLD_BASELINE to MANDATE_EXPANSION at 3,459.42; Step 1 R1 Coastal only: zero-padded DL(0..3) FE omitting lag-4 W_{i,2021} [b4=0.3926, t=4.57, p=4.76e-6], -7.0% plim bias -> Coastal 3,294.94 below 3,390, while Forest 2,395.52 passed)",
+          "run2": null
+        },
+        "must_fix": [
+          "(required, not blocking) Widen the Baltic Coastal carryover band lower bound in submission.md from 3,536.4 to 3,390.0 MWh/yr so consistent unbiased nonparametric weather-lag IRFs (Jorda long-difference LP 3,396.2, full-lag DL(0..4) 3,493.7, FD-ALL 3,516.8) sit inside band while still excluding truncated lag-3 DL-OLS (3,294.9).",
+          "(required, not blocking) Update Alternative Answers / Paths in submission.md to list unbiased nonparametric weather-lag IRFs under valid routes and add lag-3 truncated zero-padded DL(0..3) (3,294.9 / 2,395.5, plus complete-case T=2 2,877.5 / 2,110.5) with lag-4 refutation (b4=0.3926, t=4.57) under tempting wrong approaches."
+        ],
+        "routes": [
+          "submission-writeup",
+          "stump-architect"
+        ],
+        "md5": {
+          "prompt.txt": "b471648bc94a8587e011cc7b40ad193e",
+          "target.zip": "04ee898583e0b968d17738c387feb204",
+          "submission.md": "7483002ab4ea00cf6229e6a58d800817"
+        },
+        "report": "task22/runs/arch16_holistic_check_v6.md",
+        "disagreements_with_triage": "Holistic Audit v6 passed Run 1 narrowly at 0.47 (score 5, warning of high 0.47 near-bar and single-step-miss risk) by ruling lag-3 truncated ZP-TWFE(L=3) (3,294.94) empirically refuted (b4 t=4.57) below a widened 3,390.0 Coastal floor; run-triage routed REDESIGN (counterfactual 60.0, strict v6 47.0) after 100-seed MC showed 0.00%-bias ZP-TWFE(L=4) (3,493.72) beats AB2 on RMSE, 63.3% of seed 22161 Coastal's gap came from a +2.02 sigma AB2 draw above DGP truth (3,341.0), and Response 1's Step 1 never flips HOLD_BASELINE (100/100 seeds)."
+      },
+      {
+        "date": "2026-12-14",
+        "architecture": 15,
+        "mode": "holistic",
+        "single_response": true,
+        "verdict": "passed",
+        "score": 5,
+        "failed_checks": [],
+        "rubric": {
+          "run1": 0.35,
+          "run2": null,
+          "mean": 0.35,
+          "stumped": true
+        },
+        "run1_score": 0.35,
+        "run2_score": null,
+        "correctness": "passed",
+        "determinism": "pinned",
+        "steps": {
+          "independent": 3,
+          "hard": 3,
+          "labels": "present",
+          "heaviest_share": 25,
+          "largest_item": 15
+        },
+        "independent_steps": "3 independent steps, 3 hard (R1 25%, R2 25%, R3 25%, REC 15%, Other 2% + IF 8%)",
+        "first_break": {
+          "run1": "method_shortcut (Step 1 R2: static entity-FE + uncentered AR(1)+s25 covariance MLE omitting Y_{i,t-1} and year FE, violating Sargan-Hendry COMFAC z=19.58/18.16, filing 4,120.38/2,607.76 vs 3,105.4/2,285.1; Step 2 R3: separate-class TWFE OLS despite reading local-interconnection pin, missing rank-3 interactive factors SV1=228.0 vs 15.6 / Bai-Ng IC_p2(3)=-0.146 vs +2.099, filing 2.6353/2.3630 vs 1.393/1.250 and flipping HOLD_BASELINE to MANDATE_EXPANSION)",
+          "run2": null
+        },
+        "must_fix": [],
+        "routes": [],
+        "md5": {
+          "prompt.txt": "b471648bc94a8587e011cc7b40ad193e",
+          "target.zip": "ddd38f045cbd4c229882723d63f1a3d3",
+          "submission.md": "c1a609bcbbcd14e184af7d821cfa85ef"
+        },
+        "report": "task22/runs/arch15_holistic_check_v6.md",
+        "note": "Holistic Audit v6 passed 5/5 (0.35 < 0.50, correctness passed, determinism pinned across 2,340 valid-route combinations, must_fix none). Author reset platform results and requested upgrading Step 3 (which Run 1 cracked via SARAR/SAC MLE, R216) to a stronger, non-repeating virgin analytical stump in Architecture 16 while preserving undefeated Steps 1 and 2."
+      },
+      {
+        "date": "2026-12-13",
+        "architecture": 14,
+        "mode": "holistic",
+        "single_response": true,
+        "verdict": "passed",
+        "score": 5,
+        "failed_checks": [],
+        "rubric": {
+          "run1": 0.35,
+          "run2": null,
+          "mean": 0.35,
+          "stumped": true
+        },
+        "run1_score": 0.35,
+        "run2_score": null,
+        "correctness": "passed",
+        "determinism": "pinned",
+        "steps": {
+          "independent": 3,
+          "hard": 3,
+          "labels": "present",
+          "heaviest_share": 25,
+          "largest_item": 15
+        },
+        "independent_steps": "3 independent steps, 3 hard (R1 25%, R2 25%, R3 25%, REC 15%, Other 1% + IF 9%)",
+        "first_break": {
+          "run1": "method_shortcut (Step 1 R2: fitted asymmetric 2024-2025 TWFE distributed-lag OLS on noisy freezing_rain_hours omitting lagged winter_wind_icing_idx [F(3,1191)=33.23/29.31, p<1e-17], collapsing freezing_rain_hours to zero when wi lags are added [F(4,1191)=0.95/0.44], stranding 75% of the 2025 storm jump in year25_FE, and inverting 2026 vs 2025 decay 2.75x/2.41x [3,100.72/1,974.26 vs 3,431.3/2,457.5]; Step 2 R3: fitted additive TWFE OLS ignoring rank-2 county-demeaned interactive factors [SV1=232.3 vs 17.05, Pesaran LM=1,518], filing 2.3957/2.1633 vs 1.348/1.231 and flipping HOLD_BASELINE to MANDATE_EXPANSION)",
+          "run2": null
+        },
+        "must_fix": [
+          "(required, not blocking) Expand Alternative Answers / Paths in submission.md to document why Run 1's asymmetric 2024-2025 TWFE distributed-lag OLS on freezing_rain_hours (3,100.7 / 1,974.3) is empirically refuted on the shipped archives (F(3,1191)=33.23/29.31 omitted wi lags; F(4,1191)=0.95/0.44 zero partial freezing-rain effect; 2.75x/2.41x inverted decay; unconstrained wi_2021..2025 IRF convergence to 3,496.3/2,355.5) and add 2-way Bus+Snapshot FE SAR-MLE (2.984/702.95) and unconstrained wi IRF (3,496.3/2,355.5) under Valid routes.",
+          "(required, not blocking) Nudge upper band edges in submission.md to 738.9 MWh/yr for T_2028 (+3.01% strictly >= 3.00%) and 3,700.0 MWh/yr for C_coast (covering exact Kiviet LSDVC at 3,699.4 MWh/yr).",
+          "(required, not blocking) Confirm prompt.txt (md5 54e07729bc090ac165e56fccdbcc1f4b) matches the uploaded author-voice prompt and save run1_files/ on future pulls."
+        ],
+        "routes": [
+          "submission-writeup"
+        ],
+        "md5": {
+          "prompt.txt": "54e07729bc090ac165e56fccdbcc1f4b",
+          "target.zip": "e2fe046b00465ddb8c215c9236f27725",
+          "submission.md": "3ba6284eb8798d980559aded27fc599a"
+        },
+        "report": "task22/runs/arch14_holistic_check_v6.md",
+        "disagreements_with_triage": "None: both run-triage (SUBMIT, 35.0, counterfactual 35.0) and Holistic Audit v6 (passed, score 5, 0.35) agree on correctness passed, determinism pinned, Step 1 freezing-rain DL-OLS empirically refuted on target.zip, Step 2 additive TWFE missing rank-2 IFE, Step 3 cracked validly via 2-way FE SAR-MLE, and recommendation MANDATE_EXPANSION missed."
+      },
+      {
+        "date": "2026-12-13",
+        "architecture": 13,
+        "mode": "holistic",
+        "single_response": true,
+        "verdict": "failed",
+        "score": 2,
+        "failed_checks": [
+          "too easy: Run 1 scored 0.59 on the frozen rubric (at or above the 0.50 bar; single-response mode, Run 2 omitted)"
+        ],
+        "rubric": {
+          "run1": 0.59,
+          "run2": null,
+          "mean": 0.59,
+          "stumped": false
+        },
+        "run1_score": 0.59,
+        "run2_score": null,
+        "correctness": "passed",
+        "determinism": "pinned",
+        "steps": {
+          "independent": 3,
+          "hard": 2,
+          "labels": "present",
+          "heaviest_share": 26,
+          "largest_item": 15
+        },
+        "independent_steps": "3 independent steps, 2 hard (R1 26%, R2 26%, R3 23% [catch], REC 15%, IF 10%)",
+        "first_break": {
+          "run1": "method_shortcut (Step 2 R2: merged maintenance and XML permits, saw ~0.5 permit-to-hours correlation, and inserted permit_clearance_index directly into lag-0 TWFE OLS as a control variable instead of 3-quarter distributed-lag 2SLS/IV, misreading the +2.15 / +2.08 collider-bias partial slope as confounding and omitting lags t-1 and t-2; filed 339.5 Coastal and 307.1 Inland MWh/yr vs 160.6 / 114.4, flipping P2 from Hold +12.00 to Approve +56.585 DKK M/yr)",
+          "run2": null
+        },
+        "must_fix": [
+          "(blocking) Harden the task so strong solver runs miss at least two independent steps and average below 0.50 on the rubric: rebuild Step 3 into a genuine hard analytical estimation step without the noiseless 0.800000 delivered/gross flat-ratio construction tell or the 1 January 2026 closeout hint in JFEN-REL-2028-04 Section 1, and/or deepen Step 1 so a single-parameter 0.80 quadratic utilization hinge from one binned residual plot does not effortlessly land in band.",
+          "(required, not blocking) In submission.md Step-by-Step Independent step 1 item 2, correct the pooled sib_u high-load residual bias on L_joint >= 1.00 from 0.1733 (own-feeder baseline bias) to 0.1704, or attribute 0.1733 explicitly to the own-feeder baseline.",
+          "(required, not blocking) In submission.md Step-by-Step Independent step 2 items 2 and 3, state that F = 1142.3 / 1210.9, Wu-Hausman t = -42.81 / -44.12, and underground exclusion placebo t = 1.17 omit fixed-effect DoF adjustment, or update them to exact FE-adjusted values (F = 1066.3 / 1130.4 on 18 quarters [1181.6 / 1257.9 on 20 quarters], Wu-Hausman t = -41.30 / -42.56, 3-lag cumulative underground placebo t = 1.12 classical / 0.96 municipality-clustered).",
+          "(required, not blocking) In submission.md Alternatives box, clarify that 3-lag LIML and two-step GMM equal 2SLS algebraically when just-identified on permit_clearance_index (or cite over-identified 9-instrument figures: LIML 161.1 / 114.8, two-step municipality-clustered GMM 174.0 / 103.5), and add Run 1's lag-0 TWFE OLS with permit_clearance_index entered as a linear control (339.5 / 307.1 -> 646.5, P2 Approve +56.59) to tempting wrong approaches.",
+          "(required, not blocking) Confirm prompt.txt has completed the author's voice rewrite (pipeline.json flags prompt_rewritten: false)."
+        ],
+        "routes": [
+          "stump-architect",
+          "submission-writeup"
+        ],
+        "md5": {
+          "prompt.txt": "5cb5ce3882a49d8c8389e4410061ea4c",
+          "target.zip": "7c99177c868789d0b7a7a2ae5023f356",
+          "submission.md": "685f2126c1f56757e84aaecc6a10ac9b"
+        },
+        "report": "task22/runs/arch13_holistic_check_v6.md",
+        "disagreements_with_triage": "Minor rubric weighting and Step 3 classification only: holistic used 26/26/23 (downgrading Step 3 to catch due to the noiseless 0.800000 reach ratio and 1 January 2026 PDF note) + 15 REC + 10 IF giving 0.59, whereas run-triage used effort.json 25/25/25 + 15 REC + 10 IF giving 60.0; both fully agree on correctness passed, determinism pinned, Step 2 method_shortcut (L148) sole held step, Steps 1 and 3 cracked (R197, R198), and route REDESIGN."
+      },
+      {
+        "date": "2026-12-13",
+        "architecture": 12,
+        "mode": "holistic",
+        "single_response": true,
+        "verdict": "failed",
+        "score": 2,
+        "failed_checks": [
+          "too easy: Run 1 scored 0.60 on the rubric (at or above the 0.50 bar; single usable run)"
+        ],
+        "rubric": {
+          "run1": 0.6,
+          "run2": null,
+          "mean": 0.6,
+          "stumped": false
+        },
+        "run1_score": 0.6,
+        "run2_score": null,
+        "correctness": "passed",
+        "determinism": "pinned",
+        "steps": {
+          "independent": 3,
+          "hard": 3,
+          "labels": "present",
+          "heaviest_share": 25,
+          "largest_item": 15
+        },
+        "independent_steps": "3 independent steps, 3 hard (R1 25%, R2 25%, R3 25%, REC 15%, Other+IF 10%)",
+        "first_break": {
+          "run1": "method_shortcut (Step 2 R2: fitted post-delivery-window As-Treated OLS with depot x year FE and weather/customer covariates standardized to kit=1 instead of staggered-lot 2SLS/IV, filing Alpine 11.52 and Valley 7.81 vs 13.51 and 8.86 hr and flipping July U to 84.49% < 85.0%, shifting first breach from July to November)",
+          "run2": null
+        },
+        "must_fix": [
+          "(blocking) Redesign or harden Step 1 and/or Step 3 so a strong model misses at least two independent steps and scores strictly below 0.50 (Step 1 46.7% ticket-to-SCADA gap made direct SCADA Poisson GLM immediate; Step 3 near-noiseless R^2 = 0.9963 plus explicit 2027-12 and 2028-11 roster-plan notes made lag-1 turnover drag straightforward).",
+          "(required, not blocking) Align Supplementary Questions with prompt.txt and resolve unasked Q4 cumulative turnover capacity drag basis (closing_fte 10,338.0 vs avg_fte 9,956.3 vs opening_fte 9,574.7; standalone causal savings 3.28 / 2.77).",
+          "(required, not blocking) Update the Alternatives box in submission.md to add Run 1's valid Step 1 uptime-scaled Poisson GLM and Step 3 3-tier turnover routes, plus Run 1's wrong Step 2 post-window As-Treated OLS route refuted by Wu-Hausman t = -21.14 / -18.83 and 2.5x ITT overshoot.",
+          "(required, not blocking) Confirm prompt.txt matches uploaded prompt (prompt_rewritten: false WARN in holistic.py --check)."
+        ],
+        "md5": {
+          "prompt.txt": "343c247db15f7be1c51b38bda4153f81",
+          "target.zip": "b13288ac0310b2397b4d327d299fe646",
+          "submission.md": "c9c5a69720bcd191c21dbec7f24d3708"
+        },
+        "report": "task22/runs/arch12_holistic_check_v6.md",
+        "disagreements_with_triage": "Rubric weighting granularity only: holistic used 25/25/25 + 2 Urban baseline + 8 IF + 15 REC giving 0.60, whereas run-triage used effort.json 28/27/20 + 10 IF + 15 REC giving 58.0; both fully agree on correctness passed, determinism pinned, Step 2 method_shortcut (L147) sole held step, Steps 1 and 3 cracked (R192, R193), and route REDESIGN."
+      },
+      {
+        "date": "2026-12-13",
+        "architecture": 11,
+        "mode": "holistic",
+        "single_response": true,
+        "verdict": "failed",
+        "score": 2,
+        "failed_checks": [
+          "too easy: Run 1 scored 0.66 on the frozen rubric (0.50 or above; single usable run, thin evidence)"
+        ],
+        "rubric": {
+          "run1": 0.66,
+          "run2": null,
+          "mean": 0.66,
+          "stumped": false
+        },
+        "run1_score": 0.66,
+        "run2_score": null,
+        "correctness": "passed",
+        "determinism": "pinned",
+        "steps": {
+          "independent": 4,
+          "hard": 4,
+          "labels": "present",
+          "heaviest_share": 19,
+          "largest_item": 19
+        },
+        "independent_steps": "4 independent steps, 4 hard (R1 19%, R2 19%, R3 19%, R4 19%, REC 15%, IF 9%)",
+        "first_break": {
+          "run1": "method_shortcut (Step 2 E2: paired only 62 BACKUP_RELAY_ALARM rows and checked voltage only at lag 0, missing 157 silent upstream voltage-precursor cascades at lags [t-4h, t-2h] and flipping award from Coimbra to Braga)",
+          "run2": null
+        },
+        "must_fix": [
+          "(blocking) Harden at least one or two of E1, E3, or E4 so a strong solver misses at least two hard steps and scores below 0.50 (break E1 cross-district 01..10 suffix-pooling Tobit bypass, break E3 direct nighttime-CLPU row division, break E4 pilot S1-S5 vs S6-S8 index collinearity).",
+          "(required, not blocking) Update Alternatives box (if pooled Tobit remains valid) and label 7.384 / 26.008 as 2026 72-95% contingency RMSEs in Step-by-Step 1.3.",
+          "(required, not blocking) Confirm prompt.txt matches uploaded prompt (prompt_rewritten: false) and collect two usable runs after redesign."
+        ],
+        "md5": {
+          "prompt.txt": "3f8388dd0d9cc0ee243b05a834c12f21",
+          "target.zip": "261af3f065f1711ee6c3cedb45a09427",
+          "submission.md": "33a863f2fada08f98908a30c016c5902"
+        },
+        "report": "task22/runs/arch11_holistic_check_v6.md",
+        "disagreements_with_triage": "Minor label & rubric granularity only: holistic used >=5/6 per-stream pass giving 0.66 (0.56 if Coimbra E4 split out) and tagged Run 1 first break as method_shortcut, whereas run-triage used strict 3-district grouped binary giving 57.0 (63.0 per-district / 66.0 corelib 1.5x) and tagged Step 2 first break as unfinished_or_dismissed; both fully agree on correctness passed, determinism pinned, 1/4 hard steps held (Step 2 L147 only; Steps 1, 3, 4 cracked as R184-R186), and route REDESIGN."
+      },
+      {
+        "date": "2026-12-12",
+        "architecture": 9,
+        "mode": "holistic",
+        "single_response": true,
+        "verdict": "failed",
+        "score": 2,
+        "run1_score": 0.75,
+        "run2_score": null,
+        "correctness": "passed",
+        "determinism": "pinned",
+        "independent_steps": "3 independent steps, 3 hard (R1 25%, R2 25%, R3 25%, REC 15%, IF 10%)",
+        "must_fix": [
+          "(blocking) Reduce single-pass solvability below 0.50: Run 1 scored 0.75 (REC 15/15, Step 1 25/25, Step 2 25/25, Step 3 0/25, IF 10/10), landing the exact call and cracking S1 (R170) and S2 (R171). Only S3 (L142) held cleanly and was confirmed pinned."
+        ],
+        "report": "task22/runs/arch9_holistic_check_v6.md",
+        "disagreements_with_triage": "None on verdict, call, correctness, determinism, or S3 refutation: holistic admitted Step 2 Area x profile CTMC (25/25 -> 0.75) matching triage counterfactual (75.0) vs triage strict band-edge score (65.0)."
+      },
+      {
+        "date": "2026-12-12",
+        "architecture": 8,
+        "mode": "holistic",
+        "single_response": true,
+        "verdict": "failed",
+        "score": 2,
+        "run1_score": 0.63,
+        "run2_score": null,
+        "correctness": "passed",
+        "determinism": "pinned",
+        "independent_steps": "3 independent steps, 3 hard (R1 25%, R2 25%, R3 25%, REC 15%, IF 10%)",
+        "must_fix": [
+          "(blocking) Reduce single-pass solvability below 0.50: Run 1 scored 0.63 (run-triage 0.80 per-period weighting), landing the exact call and cracking all 3 designed mechanisms (R160, R161, R162). Redesign core analytical difficulty."
+        ],
+        "report": "task22/runs/arch8_holistic_check_v6.md",
+        "disagreements_with_triage": "Rubric granularity only: holistic grouped-criterion scored Run 1 at 0.63 (Step 2 13/25, Step 3 0/25) vs run-triage per-period 5-pt weighting at 0.80 (Step 2 20/25, Step 3 10/25); both agree on REDESIGN, 0/3 designed stumps held, exact call landed, correctness passed, determinism pinned."
+      },
+      {
+        "date": "2026-12-11",
+        "architecture": 7,
+        "mode": "holistic",
+        "single_response": true,
+        "verdict": "passed",
+        "score": 5,
+        "run1_score": 0.35,
+        "run2_score": null,
+        "correctness": "passed",
+        "determinism": "pinned",
+        "independent_steps": "3 independent steps, 3 hard (R1 25%, R2 25%, R3 25%, REC 15%, Other+IF 10%; insight_type=none)",
+        "must_fix": [],
+        "report": "task22/runs/holistic_check_v6.md",
+        "note": "Holistic Audit v6 passed 5/5 (run1_score 0.35: Rec 0/15, Step 1 25/25, Step 2 0/25, Step 3 0/25, Other+IF 10/10; Run 2 omitted per No-output rule; 0/3,375 Cartesian flips; zero disagreement with run-triage SUBMIT verdict)"
+      }
+    ]
   },
-  "route": "REBUILD"
+  "send_back_review": {
+    "mode": "design",
+    "requested": "2026-12-19",
+    "verdict": null
+  }
 }

@@ -405,6 +405,66 @@
         ]
       },
       "shell": "what | json+xlsx"
+    },
+    {
+      "architecture": "v8",
+      "drawn": "2026-12-14",
+      "status": "returned_duplicate_formal_warning",
+      "fate": "returned 2026-12-19, Duplicate: closed recipe C1, formal warning",
+      "reason": "Portal fac646a6 returned on 2026-12-19 with Stumped, Determinism and Solution passed and Duplicate failed: three estimates per region each won on fit by one specialised method on its own generator output and multiplied by the resolution's identity against the reserve tiers; step 1 repeated a module of task6 and step 3 the identification idea of task23. The review keeps the housing equalization question and the regional reserve tiers and asks for a core built on dwelling and census records (audits not drawn at random, dwellings that change use during the year, late filings).",
+      "domain": "survey-research-official-statistics",
+      "objective": "etl",
+      "gate_g": "method_or_model_selection",
+      "decision_type": "pick_one_of_n",
+      "gap": [
+        "population"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "driver": "Assigning Slovenia's binding CY 2027 parliamentary housing equalization reserve tiers for Zahodna Slovenija and Vzhodna Slovenija turns on three orthogonal official-statistics identifiability theorems: deconvolving rotated two-channel signs-of-life proxies under prior shift for PrimaryShare (%), correcting quadratic limited-mobility variance inflation in a sparse 2-year bipartite household-employer earnings panel with positive assortative matching via Kline-Saggio-Solvsten leave-out / Andrews trace AKM for Entitlement (EUR/hh), and unmixing non-orthogonal heavy-tailed building-envelope and heating-mix confounders from a lower-variance bimodal occupancy source in physical municipal utility meters via non-Gaussian ICA / JADE blind source separation for ActiveOcc (%).",
+      "stump": "A 2.5-hour frontier solver setting Slovenia's 2027 housing equalization reserve tiers who fits 2025 channel-interaction discriminative logistic regression (proven 3-for-3 platform failure) misses both treasuries' 2026 prior shifts by -5.9/+15.8 pp; fits plug-in two-way fixed effects (AKM OLS, inflating household variance 4.6x and flipping assortative matching negative), naive sigma_e^2/2 subtraction (omitting bipartite graph leverage), Ridge AKM, or Crossed Random Effects REML (imposing Cov=0 and dumping assortative matching into household variance) instead of KSS leave-out / Andrews exact-trace bias correction (missing both treasuries by EUR 185-345/hh in opposite directions); and fits GMM(K=2,3,4; full/diag/tied), KMeans, PCA, or 24-bin discrete LCA (exact v7 crack) to non-orthogonally mixed utility meters instead of non-Gaussian ICA / JADE blind source separation (collapsing occupancy by 24-76 pp), failing all three independent steps and both reserve tiers (10/100; 35/100 on any 2 missed).",
+      "skeleton": {
+        "decision_form": "pick_one_of_few_options",
+        "combination_structure": "entity_or_schema_conformance_audit",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "twoway_fe_limited_mobility_bias",
+          "non_gaussian_ica_blind_source_separation",
+          "proxy_link_differs_by_arm"
+        ],
+        "mechanisms": [
+          "sparse_bipartite_household_employer_kss_leaveout_limited_mobility_correction",
+          "non_orthogonal_three_utility_fastica_jade_bimodal_occupancy_unmixing",
+          "euprava_vs_desk_three_stream_signs_of_life_prior_shift_deconvolution"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "back_test_on_held_out_period",
+          "layout_or_physics",
+          "naive_ignores_what_it_should_depend_on"
+        ],
+        "moves": [
+          "kss_leaveout_or_andrews_trace_akm",
+          "ica_jade_blind_source_unmixing",
+          "prior_shift_reestimate_on_unlabelled",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "primary_record",
+          "panel_or_survey_sample",
+          "second_grain_source",
+          "reference_register",
+          "governing_standard",
+          "unused_distractor"
+        ]
+      },
+      "portal": {
+        "task_id": "fac646a6-d610-4695-9aa5-4263a35acb5f",
+        "status": "returned",
+        "date": "2026-12-19",
+        "verdict": "Rebuild (Duplicate failed)"
+      }
     }
   ],
   "lineage_shells": [
@@ -423,9 +483,14 @@
     {
       "question form": "which",
       "deliverable set": "pptx+xlsx"
+    },
+    {
+      "question form": "what",
+      "second-sentence opener": "what",
+      "deliverable set": "json+xlsx"
     }
   ],
-  "notes": "v8 Level 5 HLE drawn 2026-12-14 (3-step 25/25/25 register-conformance architecture: proxy_link_differs_by_arm + twoway_fe_limited_mobility_bias + non_gaussian_ica_blind_source_separation; 0 closed strategies, 0 approved/RUNS reuse, ANY 2 of 3 hard steps lost = 35/100 < 40%, all 3 lost = 10/100).",
+  "notes": "REBUILD in draw (2026-12-19): the v8 architecture is spent and sits in lineage with its fate ('returned 2026-12-19, Duplicate: closed recipe C1, formal warning'). The top-level fields below still describe v8 until the rebuild's core is proved and the new card is registered; nothing of v8 is carried into the rebuild except the housing equalization question and the regional reserve classes the review named. Prior note: v8 Level 5 HLE drawn 2026-12-14 (3-step 25/25/25 register-conformance architecture: proxy_link_differs_by_arm + twoway_fe_limited_mobility_bias + non_gaussian_ica_blind_source_separation; 0 closed strategies, 0 approved/RUNS reuse, ANY 2 of 3 hard steps lost = 35/100 < 40%, all 3 lost = 10/100).",
   "skeleton": {
     "decision_form": "pick_one_of_few_options",
     "combination_structure": "entity_or_schema_conformance_audit",
@@ -472,5 +537,6 @@
     "status": "returned",
     "date": "2026-12-19",
     "verdict": "Rebuild (Duplicate failed)"
-  }
+  },
+  "architecture_spent": true
 }

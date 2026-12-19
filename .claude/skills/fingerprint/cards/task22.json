@@ -144,6 +144,11 @@
       "question form": "whether",
       "second-sentence opener": "does",
       "deliverable set": "csv+xlsx"
+    },
+    {
+      "question form": "how-much",
+      "second-sentence opener": "capital",
+      "deliverable set": "xlsx"
     }
   ],
   "world": {
@@ -1630,6 +1635,89 @@
           "unused_distractor"
         ]
       }
+    },
+    {
+      "architecture": "v19",
+      "fate": "returned 2026-12-19, Duplicate: saturated setting and closed recipe C1",
+      "driver": "Allocating Waitaki-Canterbury Grid Lines Ltd's binding FY2028/29 NZD 32.0M reliability capital budget across three independent workstreams turns on three orthogonal, blind-read-clean statistical identification theorems across disjoint archives: isolating true prior-trip thermal state dependence from permanent unobserved transformer-bay fragility correlated with initial-year trip status (Heckman 1981 / Wooldridge 2005 / Honore-Kyriazidou 2000) in a short T=6 dynamic binary panel; resolving Robins (1986) time-varying collider-confounder feedback across chronological two-stage storm restoration automation (with zero direct backlog-to-duration mediation) via sequential ICE, parametric G-computation, SNMM G-estimation, MSM-IPTW, sequential DR-AIPW, or TMLE; and identifying bidirectional contemporaneous 11 kV feeder load-transfer simultaneity without external instruments via simultaneous non-Gaussian PML, fourth-order cross-cumulant GMM, or FastICA.",
+      "stump": "Careful solvers conform all FY2024 SCADA unit cutovers, SQLite crosswalks, NDJSON revisions, and XML 160-circuit attributes cleanly and run textbook models on all three archives: on Step 1 (live platform win L158), TWFE OLS (R^2 = 0.750/0.736, flat SVD(tw(X)) = 1.01/1.02) suffers -76% simultaneity bias and drops W1_Feeder to BCR 0.429 (DEFER, alongside FD-OLS and heteroskedastic exogenous Student-t MLE); on Step 2, standard Random-Effects Dynamic Logit GLMM (ignoring Heckman initial conditions Y_0, converging to interior sigma = 1.84/2.04 beating Pooled Logit by LR = +77/+188) still inflates W2_Substation to BCR 2.957 (FULL EXPANSION, alongside Pooled Dynamic Logit 6.309, Pooled+Y0+Xbar 4.750, and switcher-weighted Linear Arellano-Bond FD-2SLS 2.435), while Linear TWFE OLS (0.280) and Static Conditional FE Logit BUC (0.451) collapse to DEFER; and on Step 3, careful all-covariate OLS/Ridge/QuantReg(q=0.50) controlling for post-isolation backlog L2 achieves R^2 = 0.910 with strictly positive savings yet collider-biases Stage 1 and drops W3_Automation to BCR 0.356 (DEFER), while omitting L2 (2.376), single-stage IPW on Z (2.380), raw (0,0)-(1,1) (2.848), and summing marginal Stage 1 with conditional Stage 2 (2.281) inflate W3_Automation to FULL EXPANSION. The rigorous standard route, reflex route, and all four run routes earn 10/100 on the v6 rubric, and any two hard steps lost earn 35/100.",
+      "answer": "Commit NZD 24.0M across three Base Tranches (NZD 8.0M to W1_Feeder at BCR 1.818, NZD 8.0M to W2_Substation at BCR 1.627, and NZD 8.0M to W3_Automation at BCR 1.757) and retain NZD 8.0M in Contingency Reserve under the NZD 32.0M FY2028/29 capital budget cap (zero Full Expansions, zero Deferrals).",
+      "decision_type": "allocation_to_total",
+      "question_form": "how-much",
+      "answer_shape": "allocation-sensitivity",
+      "weight": "investigation",
+      "chain_signature": [
+        "assembly-reconciliation",
+        "causal-reasoning",
+        "modeling",
+        "validation",
+        "self-verification"
+      ],
+      "gap": [
+        "objective",
+        "time"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "gate_g": "binding_constraint",
+      "world": {
+        "organisation": "Waitaki-Canterbury Grid Lines Ltd",
+        "geography": "Canterbury and North Otago, South Island, New Zealand (240 11 kV distribution feeders, 6,000 33/11 kV zone-substation transformer bays, and 28,000 regional 66 kV/11 kV unplanned restoration events across 160 circuits in Canterbury Plains and Foothills-Coastal operating zones)",
+        "currency": "NZD",
+        "org_type": "New Zealand South Island regulated regional electricity distribution business (EDB)",
+        "as_of": "2026-06-30",
+        "invented_names": [
+          "Waitaki-Canterbury Grid Lines Ltd",
+          "WCGL-AMP-2028-04",
+          "GridCore-NZ SCADA"
+        ],
+        "people": [
+          "Bradley O'Brien",
+          "Justin Martin",
+          "Graham Waters",
+          "Jonathan Sullivan",
+          "Joanne Croad",
+          "Nicholas Smith"
+        ]
+      },
+      "skeleton": {
+        "combination_structure": "constrained_allocation_or_schedule",
+        "decision_form": "allocation_under_budget",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "dynamic_binary_panel_initial_conditions_state_dependence",
+          "time_varying_confounder_feedback_gformula",
+          "simultaneous_non_gaussian_cumulant_identification"
+        ],
+        "mechanisms": [
+          "33kv_transformer_bay_initial_conditions_thermal_trip_state_dependence",
+          "66kv_two_stage_isolation_backfeed_backlog_collider_confounder_feedback",
+          "11kv_feeder_sectionalizer_simultaneous_leptokurtic_feedback"
+        ],
+        "detection": [
+          "pre_period_divergence",
+          "record_time_against_event_time",
+          "naive_depends_on_what_it_should_not"
+        ],
+        "moves": [
+          "heckman_wooldridge_initial_conditions_dynamic_re_mle",
+          "robins_sequential_gformula_ice_iptw_aipw",
+          "simultaneous_nongaussian_pml_or_cumulant_gmm",
+          "variant_sweep_holds_call"
+        ],
+        "file_roles": [
+          "governing_standard",
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "crosswalk_or_migration_map",
+          "schedule_or_plan",
+          "exogenous_long_record",
+          "changeover_note",
+          "unused_distractor"
+        ]
+      }
     }
   ],
   "registered": "2026-12-14T23:05:00Z",
@@ -1643,5 +1731,6 @@
     "status": "returned",
     "date": "2026-12-19",
     "verdict": "Rebuild (Duplicate failed)"
-  }
+  },
+  "architecture_spent": true
 }

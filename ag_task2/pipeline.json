@@ -1,9 +1,9 @@
 {
   "task": "ag_task2",
-  "architecture": "v8",
+  "architecture": "v9",
   "doctrine": "independent-steps-2026-12-07",
-  "status": "RETURNED",
-  "stage": 7,
+  "status": "DRAWING",
+  "stage": 1,
   "portal": {
     "task_id": "fac646a6-d610-4695-9aa5-4263a35acb5f",
     "status": "RETURNED",
@@ -16,46 +16,56 @@
   "domain": "survey-research-official-statistics",
   "subdomain": "census-register-administrative-data-quality",
   "objective": "etl",
-  "world": "Statistical Office of Slovenia, Register Transition Directorate (SURS-RTD, Ljubljana, Slovenia, CY 2027)",
+  "world": "Ministry of Finance, Budget Directorate (Ljubljana): settlement of the 2027 housing equalization for Zahodna Slovenija and Vzhodna Slovenija on the register count of occupied dwellings at 1 January 2026",
   "core_level": 5,
-  "as_of": "2026-12-31",
-  "deliverables": [
-    "slovenia_2027_housing_equalization_model.xlsx",
-    "slovenia_2027_equalization_filing.json"
-  ],
-  "drawn_at": "2026-12-14T02:10:00Z",
-  "ready_at": "2026-12-16T06:16:00Z",
+  "as_of": "2026-12-11",
+  "deliverables": [],
+  "drawn_at": "2026-12-19T00:00:00Z",
   "returned": {
     "date": "2026-12-19",
     "architecture": "v8",
     "verdict": "Rebuild",
-    "reason": "the generated three-stream skeleton of task6 with its prior-shift module repeated and an ICA step repeating task23, formal warning; keep the housing equalization question and the regional reserve tiers; rebuild on public Slovenian dwelling and census releases (non-random audits, dwellings changing use during the year, late filings)"
+    "reason": "the generated three-stream skeleton of task6 with its prior-shift module repeated and an ICA step repeating task23, formal warning; keep the housing equalization question and the regional reserve tiers; rebuild on public Slovenian dwelling and census releases (non-random audits, dwellings changing use during the year, late filings)",
+    "previous": {
+      "architecture": "v8",
+      "world": "Statistical Office of Slovenia, Register Transition Directorate (SURS-RTD, Ljubljana, Slovenia, CY 2027)",
+      "as_of": "2026-12-31",
+      "core_level": 5,
+      "deliverables": [
+        "slovenia_2027_housing_equalization_model.xlsx",
+        "slovenia_2027_equalization_filing.json"
+      ],
+      "drawn_at": "2026-12-14T02:10:00Z",
+      "ready_at": "2026-12-16T06:16:00Z",
+      "checksums_md5": {
+        "prompt.txt": "f1c01ea25f326a8a1c9d1f7e9f9b2bab",
+        "target.zip": "54e2a973054e5e0ddb7c0d4a6775153d",
+        "golden.zip": "e0a210fbba645d89942ec58c9fa7032f",
+        "submission.md": "92bdbd6968e08f5fa3a3ca3f8b8b7bc6"
+      },
+      "checks": {
+        "leak_verdict": "CLEAR",
+        "determinism_verdict": "DETERMINISTIC",
+        "determinism_disposition": "APPROVE",
+        "determinism_report": "determinism_check_report_pass3.md",
+        "must_fix": [],
+        "precut": "PASS (102 checks, 0 FAIL, 0 WARN)",
+        "effort": "PASS (level 5, quick 10.0, careful 10.0, thorough 100.0, any 2 hard lost = 35.0)",
+        "surface_house_template_tells": "0/8",
+        "template_check": "PASS (0 BLOCK, 0 WARN)",
+        "containers": "PASS (0 FAIL, 0 WARN)",
+        "figures_check": "PASS (449 figures, 0 absent)",
+        "steps_block_check": "PASS (3 independent steps + Combine; 3 valid routes, 2 wrong approaches)",
+        "stump_block_check": "PASS (1852 words, Response 1 single-response mode, 3 hard steps with 3 parts, every quote found)",
+        "voice_check": "PASS (0/9 signals)",
+        "freeze_check": "PASS (11 of 13 target files bit-for-bit identical to 36abe4f; Steps 1-2 untouched)",
+        "byte_identical_rebuild": "PASS (target.zip SHA256=459807c41bdbb330)"
+      },
+      "prompt_rewritten": true,
+      "stage_name": "returned",
+      "resume": "/draw ag_task2 (rebuild: new core on the review's direction; the old architecture is spent)"
+    }
   },
-  "checksums_md5": {
-    "prompt.txt": "f1c01ea25f326a8a1c9d1f7e9f9b2bab",
-    "target.zip": "54e2a973054e5e0ddb7c0d4a6775153d",
-    "golden.zip": "e0a210fbba645d89942ec58c9fa7032f",
-    "submission.md": "92bdbd6968e08f5fa3a3ca3f8b8b7bc6"
-  },
-  "checks": {
-    "leak_verdict": "CLEAR",
-    "determinism_verdict": "DETERMINISTIC",
-    "determinism_disposition": "APPROVE",
-    "determinism_report": "determinism_check_report_pass3.md",
-    "must_fix": [],
-    "precut": "PASS (102 checks, 0 FAIL, 0 WARN)",
-    "effort": "PASS (level 5, quick 10.0, careful 10.0, thorough 100.0, any 2 hard lost = 35.0)",
-    "surface_house_template_tells": "0/8",
-    "template_check": "PASS (0 BLOCK, 0 WARN)",
-    "containers": "PASS (0 FAIL, 0 WARN)",
-    "figures_check": "PASS (449 figures, 0 absent)",
-    "steps_block_check": "PASS (3 independent steps + Combine; 3 valid routes, 2 wrong approaches)",
-    "stump_block_check": "PASS (1852 words, Response 1 single-response mode, 3 hard steps with 3 parts, every quote found)",
-    "voice_check": "PASS (0/9 signals)",
-    "freeze_check": "PASS (11 of 13 target files bit-for-bit identical to 36abe4f; Steps 1-2 untouched)",
-    "byte_identical_rebuild": "PASS (target.zip SHA256=459807c41bdbb330)"
-  },
-  "prompt_rewritten": true,
   "holistic": [
     {
       "date": "2026-12-14",
@@ -312,6 +322,16 @@
     ]
   },
   "updated": "2026-12-19",
-  "stage_name": "returned",
-  "resume": "/draw ag_task2 (rebuild: new core on the review's direction; the old architecture is spent)"
+  "stage_name": "draw",
+  "resume": "send-back-reviewer ag_task2 design, then resume the architect: CLEAR codes generator/core.py; REVISE fixes and waits for one re-review; RETURN redraws",
+  "draw": {
+    "date": "2026-12-19",
+    "state": "solving path written (DESIGN_NOTE.md: Solving path, Independent steps, Build brief World and Files); generator/core.py not coded; card lineage holds v8 with its fate",
+    "lessons": [
+      "compare: an inspection campaign whose dwellings were chosen for a reason, read as a sample of the register",
+      "link: the occupied total read from a register vintage that could not see postings made after it was taken",
+      "count: the dwelling stock taken from one source without closing the account from the opening stock"
+    ],
+    "send_back_review": "due (design mode); precut.py needs send_back_review.md with Verdict: CLEAR before the core is coded"
+  }
 }
