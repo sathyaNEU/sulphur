@@ -2,7 +2,7 @@
   "task": "dr_task2",
   "project": "sulfur",
   "architecture": "v7",
-  "architecture_spent": false,
+  "architecture_spent": true,
   "drawn": "2026-12-18",
   "slot_note": "Ise-Mikawa Coastal Airshed and Bay Integrity Bureau (IMCABIB, Aichi and Mie Prefectures, Japan) FY2027 sulfur-equivalent exceedance root-cause bridge and statutory action designation across three regulated source sectors (Maritime Port Auxiliary Operations across four commercial terminals, Off-Site Brine Recovery Network across three industrial clusters, and Thermal Smelter and Refinery Stack Plumes across three coastal complexes): ranked_causes_bridge via root_cause_reconciled_bridge combining closed-duct nonlinear-dispersion front-door estimation (sole estimator step), vessel-by-vessel chronological two-tank bunker reserve adequacy and fuel-switchover shortfall dispatch replay, and coupled facility-processor closed-loop secondary-reagent recycling reconciliation.",
   "domain": "physical-environmental-sciences",

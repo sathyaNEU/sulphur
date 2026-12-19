@@ -1,7 +1,7 @@
 {
   "task": "dr_task2",
-  "status": "READY",
-  "stage": 5,
+  "status": "RUNS",
+  "stage": 6,
   "doctrine": "throughout",
   "v4_hardened": true,
   "domain": "physical-environmental-sciences",
@@ -18,7 +18,7 @@
   "leak": "CLEAN (0 LEAK mechanical; 13/13 REVIEW lines verified harmless by isolated Arch 7b leak-reader; Overall: CLEAN)",
   "duplicate_check": "UNIQUE (cold duplicate-auditor pack mode 7/7 PASS, portfolio_audit --enforce PASS, template_check PASS, guard.py surface PASS max sim 0.091, heart 0 BLOCK, tells PASS)",
   "judge": "DETERMINISTIC (Pass 3 Holistic Audit v6 determinism mode: 144 figures checked, 0 deciding mismatches, 22-row coded fork table, 0 unpinned forks, 0 giveaways, Rules 8/9/10/11 ALL PASS; 2 non-deciding supporting-diagnostic wording FIX_NOW items resolved cleanly in submission.md and golden deliverables without touching prompt.txt or target.zip; report dr_task2/determinism_check_report_pass3.md)",
-  "holistic": null,
+  "holistic": "FAIL (v6 score 2, Run 1 1.00 / 100 admitting Step 1 unbiased exogenous-shutdown defensible_alternative, 75.0 / 100 raw; Part A passed, Part B pinned, 0/3 surviving hard stumps; R312-R314 logged; REDESIGN to Architecture 8; report dr_task2/runs/holistic_check_v6.md)",
   "containers": "PASS (0 FAIL, 0 WARN across PDF, XLSX, and DOCX containers)",
   "gates": "PASS (18/18 gates in gates.py --full: 0 FAIL, 2 WARN [leak REVIEW cleared CLEAN, heart docx+xlsx/chain advisory]; precut/effort/tells/voice/figures/stump/steps/containers/surface/template/portfolio/dup_audit/checks/verify/rebuild/cut all PASS)",
   "md5": {
@@ -29,9 +29,11 @@
   },
   "runs": {
     "single_response": true,
-    "files": [],
-    "score_1": null,
-    "verdict": null,
+    "files": [
+      "runs/run1.md"
+    ],
+    "score_1": 100,
+    "verdict": "REDESIGN",
     "history": [
       {
         "architecture": 1,
@@ -85,6 +87,14 @@
         "score_1": 60,
         "verdict": "REDESIGN",
         "summary": "PARTIAL STUMP / OFF_CALL (60/100 equal-weight v6; holistic 0.57 intended pinned / 0.72 provisional, verdict failed, determinism not_pinned). Breakthrough: Run 1 completely missed the 5-facility curtailment schedule (0% Cap everywhere vs golden 30/20/40/20/30%, 0/15 REC) and was destroyed on Step 2 (F_0_i proximal bridge: 2.99-4.56 vs 16.82-20.41 t/yr, -76% to -84%, 0/25; counterfactual OLS_WZ restoring silica still yields 9.30-11.91 t/yr and 0% Cap everywhere, 0/25). However, Run 1 cracked Step 1 (25/25, R38: dropped conductance/A254 a priori from column-name semantics and fit raw-flow OLS) and Step 3 (25/25, R39: recognized explicit stage_week 1..4 feedback and coded forward linear sequential g-computation to 6 dp). Holistic Audit v6 also flagged linear-Gaussian observational equivalence on Step 2 (just-identified Proximal SEM ties saturated OLS_WZ on 4x4 covariance to 5.68e-14 without multi-regime/over-identifying likelihood separation) and Section 1 silica scope ambiguity. Route: REDESIGN to Architecture 7 carrying forward non-observable latent-U causal identification with mathematically proven strictly higher observed-data likelihood (zero observational equivalence) across all 3 hard steps."
+      },
+      {
+        "architecture": 7,
+        "date": "2026-12-19",
+        "file": "runs/run1.md",
+        "score_1": 100,
+        "verdict": "REDESIGN",
+        "summary": "NOT STUMPED (v6 holistic score 1.00 / 100 admitting Step 1 unbiased exogenous-shutdown defensible_alternative, 75.0 / 100 raw; 0/3 surviving hard stumps; exact LANDED call Maritime Primary > Brine Mandatory > Thermal Mandatory). Run 1 cracked Step 2 to 6 sig figs (165.386045 vs 165.39 t, R312) using Jan 1 and Dec 31 Vessel_Tank_Soundings as a 1e-13 t deterministic end-state checksum oracle, cracked Step 3 inside golden bands (100.855619 vs [97.55, 101.01] t, R313) using hub zero-virgin conservation (3.83e-6 t) and Quarterly_Transfer_Summary reconciliation to trigger simultaneous 23x23 linear inversion A x = V, and bypassed Step 1 Pearl Front-Door / feedstock IV completely (67.257 vs 63.67 t, R314) via an unbiased exogenous-shutdown zero-treatment control (shutdown independent of U, 20-seed bias -0.134 t) that missed narrow Front-Door bands strictly on ~2x sampling variance. Architecture 7 retired to lineage; re-rooting to Architecture 8 with zero deterministic end-state/conservation checksum oracles, zero exogenous zero-treatment control loopholes, and zero inventory replays or linear steady-state network inversions."
       }
     ]
   },
@@ -92,5 +102,5 @@
   "prompt_rewritten": false,
   "approved": "2026-12-18",
   "submitted": false,
-  "resume": "Upload dr_task2/prompt.txt, dr_task2/target.zip, dr_task2/imcabib_exceedance_bridge_golden.zip, and dr_task2/submission.md to the platform; save platform response verbatim and run /triage-runs dr_task2"
+  "resume": "Re-root dr_task2 to Architecture 8: archive runs/run1.md, runs/triage.md, runs/holistic_check_v6.md as arch7_*, run portfolio_audit.py digest and brief dr_task2, invoke stump-architect for Architecture 8"
 }
