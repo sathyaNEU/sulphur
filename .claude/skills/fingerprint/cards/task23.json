@@ -228,6 +228,58 @@
         "verdict": "Rebuild (Duplicate failed)",
         "date": "2026-12-19"
       }
+    },
+    {
+      "architecture": "3",
+      "drawn": "2026-12-19",
+      "fate": "never_shipped_paused_2026-12-19 (drawn on paper only: no core coded, no pack, no send-back CLEAR; two architect passes found one hard step, the rating across a dated control change, with the comparison step settled by a closed card's fix and the coverage step bookkeeping once named)",
+      "driver": "Options are ranked on a quantity per unit of spend where each option's quantity rests on one of three separate judgments: a flow record carried across a dated change in the measuring control that is wrong by a different amount at each site and at each level of the measured variable, so one correction measured on routine checks misfires; a completed program measured against neighbours that had their own changes; and the units that actually feed each proposed structure after the network was re-cut, restricted to the area the adopted baseline covers.",
+      "gap": [
+        "population",
+        "time"
+      ],
+      "pattern": [
+        "none"
+      ],
+      "generators": [
+        "G3",
+        "G2",
+        "G7"
+      ],
+      "decision_type": "pick_one_of_n",
+      "shell": null,
+      "skeleton": {
+        "decision_form": "rank_n_name_one",
+        "answer_pattern": "shortcuts_land_on_distinct_wrong_answers",
+        "lessons": [
+          "measurement_basis_break",
+          "concurrent_change_in_comparison",
+          "frame_population_mismatch"
+        ],
+        "mechanisms": [
+          "flood_changed_gauging_control_archive_kept_old_rating",
+          "neighbour_catchments_drained_into_or_worked_on",
+          "drain_recut_severed_main_and_bunded_laterals"
+        ],
+        "detection": [
+          "second_source_at_other_grain",
+          "flow_step_at_dated_operation",
+          "layout_or_physics"
+        ],
+        "moves": [
+          "refit_comparison_on_unaffected",
+          "impute_by_model_at_own_drivers",
+          "link_records_by_parsed_key"
+        ],
+        "file_roles": [
+          "primary_record",
+          "second_grain_source",
+          "reference_register",
+          "governing_standard",
+          "shortlist_or_candidates",
+          "unused_distractor"
+        ]
+      }
     }
   ],
   "architecture_spent": true,
