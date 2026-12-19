@@ -1,17 +1,17 @@
 {
   "task": "task23",
-  "status": "PAUSED",
+  "status": "DRAWING",
   "domain": "physical-environmental-sciences",
   "subdomain": "pollution-source-attribution",
   "objective": "comparative-explanation",
   "stage": 1,
-  "stage_name": "paused",
+  "stage_name": "draw",
   "updated": "2026-12-19",
   "doctrine": "throughout",
   "call": "",
-  "architecture": 4,
+  "architecture": 5,
   "loops": 0,
-  "resume": "/draw task23 rebuild, on the author's ruling in paused.reopen_if",
+  "resume": "/draw task23: architecture 5 candidate B priced and written to the solving path; run the send-back reviewer in design mode on the note; core.py only after CLEAR",
   "runs": {
     "single_response": true,
     "files": [],
@@ -177,16 +177,49 @@
         "or a different world for the tender question, where the tenders are operating regimes with a recorded schedule"
       ],
       "ruling": "author, 2026-12-19: keep the tender question, change the world so the tenders are operating regimes with a recorded schedule (architecture 4)"
+    },
+    {
+      "architecture": 4,
+      "call": "",
+      "fate": "paused 2026-12-19 on paper, never coded: one hard step only (the rating across a recorded control change)",
+      "ruling": "author, 2026-12-19: the tender question is retired; a new question in the same domain and analysis type (architecture 5)"
     }
   ],
   "draw_finding": {
     "date": "2026-12-19",
-    "architecture": 4,
-    "level": 3,
-    "hard_steps": 1,
-    "finding": "the operating-regime world yields one hard step with the required property (an estimate: the rating at drain outfall stations whose controls the district's own desilting and weed works changed); every schedule test screened resolves into a carry-through of the water or the stock (the fix of the saturated card on a projection that holds an intermediate fixed), a state weighted by load instead of by time (killed in this note as storm routing, and it shares the rating step's insight), a filter on a level or on a second operator's calendar (complete once named), a bending response (a closed card and a lesson of this slot's first architecture), or a second physical model",
+    "architecture": 5,
+    "candidate": "B",
+    "gate": "(a) price before you write",
+    "result": "PASS on paper: careful run 30 of 100; awaiting design-mode review",
+    "question": "why the port's dredge units tested cleaner in 2025 than in 2019, and what that leaves for the 2027 dredge programme",
+    "steps": {
+      "1": "link, hard: each unlabelled lab work order's reporting basis settled against linked percent solids",
+      "2": "compare, hard: never-dredged bed in each deepened cut from the lowest bed on the dated survey record",
+      "3": "estimate, demanding: each unit's shoal to the October 2027 survey"
+    },
+    "prototype": [
+      "/tmp/claude-0/s/959097901376/scratchpad/t23a5/protoB.py",
+      "/tmp/claude-0/s/959097901376/scratchpad/t23a5/protoB2.py"
+    ],
+    "priced": {
+      "step1": "careful route M1 -43.5 per cent and M2 -57.4 per cent (blank read as dry); one-fact fallbacks M3 +119 per cent, or M1 or M3 wrong at every cut of the drop test; band 3 per cent",
+      "step2": "over 40 worlds: design grade +42, +444, +75 per cent; old pay line +6, +308, +31; last post-dredge surface (the one-fact fix) +15.5, +341, +42; golden within 2.5 to 3.1 per cent on average; programme wrong on every route but the golden's in 40 of 40",
+      "step3": "average rate carried +20 to +48 per cent by unit; last year's rise +6 to +41; past cycles' year-four level lands (light step)",
+      "careful_run_v6": "30 (10 if step 3 goes by the average rate); both hard steps and the programme lost",
+      "one_hard_step_cracked": "57.5, the level 4 exposure"
+    },
+    "little_room": [
+      "step 1's inference from limits misfiled 1 to 4 work orders in 100 on one analyte and one aliquot: the core must use several analytes and both aliquots and assert the margin",
+      "berth D1's old-pay-line route sits 6 per cent from truth: D1 is reported and not graded alone",
+      "step 3 is light and a history lookup lands it; swap for a pay-volume reconciliation if the review reads its shape as a closed card",
+      "prototype figures are metric; the core restates in feet and cubic yards"
+    ],
+    "level": 4,
+    "hard_steps": 2,
     "core_coded": false,
-    "send_back_review": "not requested: no level 4 candidate to review"
+    "send_back_review": "requested, design mode",
+    "proposed_subdomain": "environmental-monitoring-exceedance",
+    "note": "prompt.txt and the note's upper sections now carry candidate B; voice-check exit 0 on the draft"
   },
   "paused": {
     "date": "2026-12-19",
@@ -197,5 +230,29 @@
       "or a ruling that two physical-relation steps may stand together, against the one-estimate rule"
     ],
     "batch_allotment_2026_12_19": "task23's rebuild drops the lesson 'a history carried across a dated change in how the site is operated, where the effect depends on a condition and defeats a one-factor fix' (its old step 1 on the rating across the control change). task22 holds that lesson in this batch. task23's new question takes none of: the history across a dated change, the pooled rate over units that differ, the device that operated against the supply it cut off, the non-random audit, the record that could not see late postings, closing a stock account counting each unit once."
-  }
+  },
+  "draw_history": [
+    {
+      "date": "2026-12-19",
+      "architecture": 5,
+      "gate": "(a) price before you write",
+      "result": "FAIL: candidate A killed, nothing prices as a level 4 core",
+      "candidate": "A: a cement works' kiln stack, sulfur dioxide, 2024 to 2025 against the 2027 plan with a larger raw mill (link: mass on one basis; compare: the level with the raw mill running and stopped; decide: mill-stopped hours under the plan)",
+      "prototype": "/tmp/claude-0/s/959097901376/scratchpad/t23a5/proto.py (four seeds, half-hourly, two years, real magnitudes: 634 t in 2025, 133 t clinker per hour)",
+      "priced": {
+        "step1_careful_route": "+10.5 to +11.0 per cent on the 2025 mass",
+        "step1_one_fact_fix": "+2.3 to +2.4 per cent, inside a 3 per cent band: a catch",
+        "step2_careful_route": "-24.0 to -26.4 per cent on the mill-stopped level",
+        "step2_one_fact_fix": "-0.3 to +1.2 per cent (stops of six hours or more only): a catch; a cut at 600 mg/Nm3 lands -1.4 to -2.5 per cent",
+        "step3_routes": "nameplate +29 per cent, 2025 share carried -54 per cent (the golden's throughput factor was a placeholder, not modelled)",
+        "careful_run_call": "files the golden's option on both decision forms tried (required removal 45 to 46 per cent against 49): the call is reached",
+        "careful_run_score_v6": "25 of 100 on figures alone (steps lost, call kept), but zero hard steps survive the one-fact test, so the level is 2 to 3 and the bar (the call missed across two hard steps) is not met"
+      },
+      "hard_steps": 0,
+      "core_coded": false,
+      "send_back_review": "not requested: no candidate cleared pricing",
+      "next": "candidate B on the three lessons recorded in Tried and rejected (an unlabelled basis inferred against a second measurement with no shared key; group weights built from another record; a decision quantity that does not net opposite-signed errors)",
+      "note": "subdomain left as it stood; candidate A would have been emissions-inventory. The note's Build brief, Independent steps, Solving path and prompt.txt still hold the retired tender architecture and were not rewritten, because no candidate cleared pricing."
+    }
+  ]
 }

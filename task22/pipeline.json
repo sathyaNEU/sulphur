@@ -1,6 +1,6 @@
 {
   "task": "task22",
-  "status": "PAUSED",
+  "status": "DRAWING",
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
   "objective": "etl",
@@ -9,7 +9,7 @@
   "updated": "2026-12-19",
   "prompt_rewritten": false,
   "doctrine": "throughout",
-  "architecture": 20,
+  "architecture": 21,
   "loops": 0,
   "runs": {
     "history": [
@@ -446,7 +446,7 @@
     "verdict": "Rebuild",
     "reason": "a sixth distribution reliability capital budget task (the setting is in the dataset five times); keep the Waitaki-Canterbury data and the dynamic RE logit and two-stage g-computation steps; change the core to a bay maintenance policy (recondition or replace) or a 66 kV switching sequence decision"
   },
-  "resume": "PAUSED after three design-mode rounds on the asset-moves and relief-scheme redraws (2026-12-19): step 2 falls to the own-record-since-fitting route at 105 units; step 3 holds. Author's choice: (a) /draw task22, keeping the clause question, step 3 and a light step 1, with step 2 replaced by a second event-level reconstruction; or (b) the 273-bay fleet back against the calibration item; or retire the question.",
+  "resume": "DRAWING, architecture 21, stopped at the second gate (a) on 2026-12-19: the clause question is retired and the switching-order draw did not clear. The count step re-prices and holds; the operator-queue step's figure holds against the careful route and one of two fallbacks; the rural call is decided by the backfeed leg against the isolation time, which I chose and could not calibrate (gate_a2_arch21). No solving path, steps, brief or prompt written, no core coded. Next: the author settles the two job times from a real fault-response record, or the draw is rebuilt on members that do not sit at break-even, or the build is retired.",
   "submitted": null,
   "portal": {
     "task_id": "18327116-b08b-4cd9-a922-49bee882e26a",
@@ -1387,5 +1387,183 @@
       "step3_verdict": "holds against two of the three named gaps; the normalisation break is texture; after the field ties are read it is a rule on the log",
       "step1_pair_test": "with a bay fixed-effects stand-in the wait share moves 0.01 between one scheme term and richer terms; the stand-in sits at 0.21 against a process truth of 0.53, so step 1's own gate is unproven at this scale"
     }
+  },
+  "gate_a_arch21": {
+    "date": "2026-12-19",
+    "result": "STOPPED: three candidates through the screen, one priced in code, none cleared; nothing written past Tried and rejected",
+    "prototype": "/tmp/claude-0/s/959097901376/scratchpad/t22a21 (s_proto.py, s_var.py, s_routes.txt); scratch only, not the core",
+    "kept": [
+      "the clause question in MWh",
+      "the count step on supply lost per trip from incomer, bus-tie, feeder and field-tie events",
+      "the light wait-share estimate"
+    ],
+    "finding": "judged as worked, with each recorded summer equally likely, the shutdown side is the record itself and the only unrecorded quantity is the trips an unreconditioned bay would have had, a rate on a few dozen trips at 105 units",
+    "candidates": [
+      {
+        "name": "reduced-limit running replayed on the load path",
+        "kind": "decide",
+        "verdict": "killed on paper: a filed rule replayed, or the generator rule for room read back; replaces the kept trips"
+      },
+      {
+        "name": "summer shutdown net of the winter one it displaces",
+        "kind": "compare",
+        "verdict": "killed on paper: exists only by a pin, then a lookup through the count step"
+      },
+      {
+        "name": "load of unmetered feeder sections from the receiving feeder at tie closures",
+        "kind": "compare",
+        "verdict": "priced and killed: demanding, not hard",
+        "careful_route_error_pct": {
+          "hamlet heads": {
+            "kVA share": [
+              10.6,
+              6.6
+            ],
+            "maximum-demand share": [
+              12.2,
+              7.5
+            ],
+            "inside 8 per cent band, kVA share": [
+              0.14,
+              0.73
+            ]
+          },
+          "township heads": {
+            "kVA share": [
+              15.2,
+              10.2
+            ],
+            "maximum-demand share": [
+              17.1,
+              11.4
+            ],
+            "inside 8 per cent band, kVA share": [
+              0.0,
+              0.24
+            ]
+          },
+          "order": "single-transformer limb, sister-unit limb"
+        },
+        "measured_route_spread_pct_over_records": [
+          -7.6,
+          8.3
+        ],
+        "naive_one_fact_fix_pct": [
+          32.6,
+          20.1
+        ],
+        "v6_careful_run": {
+          "count step also missed": "32 to 42",
+          "count step landed": "60 to 70"
+        },
+        "why": "worth about twice its own spread, not three times; a 15 to 18 per cent shift cannot open a limb whose margin must clear twice the spread of the trip estimate, so the call is opened by the count step alone"
+      }
+    ],
+    "time": "about two hours against a box of ninety minutes"
+  },
+  "gate_a2_arch21": {
+    "date": "2026-12-19",
+    "question": "whether the control room changes its switching order so that a fault's own backfeed is closed before the next lockout is attended, for township and for rural 11 kV feeders",
+    "result": "STOPPED: one candidate priced in code, not cleared",
+    "prototype": "/tmp/claude-0/s/959097901376/scratchpad/t22a21 (sw2.py, sw_grid.py, sw_fix.py, sw2_routes.txt, sw_grid.txt, sw_fix.txt; first cut sw_world.py, sw_price.py, sw_desks.txt); scratch only, not the core",
+    "world": "about 370 feeders, eight depot areas with one duty operator each, about 700 lockouts a year, 60 per cent on area-days with more than one; two networks (22761, 30417)",
+    "count_step": {
+      "figure": "supply lost beyond the fault after isolation, MWh a year, township and rural",
+      "partial_rebuild_error_pct_township_rural": {
+        "operated device open to the close that holds": [
+          -100,
+          -100
+        ],
+        "ticket open to close": [
+          302,
+          101
+        ],
+        "source side staged, ties not read": [
+          229,
+          65
+        ],
+        "ties read, all the rest back at the tie": [
+          124,
+          66
+        ],
+        "return-to-normal break left out": [
+          -2.0,
+          -0.8
+        ]
+      },
+      "verdict": "holds: every partial rebuild 64 per cent or more out against a measured spread of 2"
+    },
+    "decide_step": {
+      "figure": "isolations put back under the rural rule, hours a year",
+      "replay": [
+        239.2,
+        192.7
+      ],
+      "each fault alone": [
+        0.0,
+        0.0
+      ],
+      "one_fact_fix_leg_to_next_isolation_pct": [
+        -79,
+        -75
+      ],
+      "one_fact_fix_leg_to_every_isolation_waiting_pct": [
+        -21,
+        -23
+      ],
+      "replay_forms_half_range_pct": {
+        "job times pinned as logged": 7.3,
+        "backfeed leg 15 per cent either way": 17.8
+      },
+      "verdict": "careful route and first fallback hold; second fallback is 3 to 4 times the spread only with job times pinned, under twice without"
+    },
+    "call": {
+      "rural_rule_net_MWh_a_year_by_backfeed_leg_minutes": {
+        "22": [
+          -6.1,
+          11.7
+        ],
+        "26": [
+          -46.4,
+          -21.5
+        ],
+        "32": [
+          -109.8,
+          -73.3
+        ],
+        "40": [
+          -194.7,
+          -142.8
+        ]
+      },
+      "rural_rule_each_fault_alone_net": [
+        410.9,
+        356.8
+      ],
+      "township_rule_net_by_leg_minutes": {
+        "6": [
+          16.2,
+          12.6
+        ],
+        "9": [
+          12.4,
+          10.0
+        ],
+        "14": [
+          5.9,
+          5.3
+        ],
+        "20": [
+          -1.8,
+          -0.5
+        ]
+      },
+      "verdict": "the rural sign turns on the backfeed leg against the isolation time (22 to 40 minutes plausible, break-even near 22); not calibrated, so the call is not shown robust at real magnitudes"
+    },
+    "v6_on_paper": "shares 20, 27.5, 27.5, 15, 10: the careful run misses both hard steps and files 30 while the rural call is wrong for it; if real job times put the rural rule in credit it files the right call and 45",
+    "not_done": [
+      "third step (load on pickup against time off) not prototyped",
+      "no solving path, steps, brief or prompt"
+    ]
   }
 }

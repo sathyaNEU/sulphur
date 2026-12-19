@@ -22,7 +22,7 @@ insufficient analyses careful runs ship) and its own data device, with no lesson
 twice, and puts the allotment and each sibling's exclusions in each brief. Each note writes `Insufficient analysis
 defeated:` per step in its `## Solving path`; `precut.py` fails a lesson shared with any build in flight. When all
 siblings have returned, one `send-back-reviewer` runs in siblings mode over all of them before any `core.py` is
-coded, and guard registration runs one sibling at a time. A solving path goes to review only with its scratch prototype's prices beside it: the realistic careful run at 45 or under and every hard step's strongest careful route outside its band at the calibrated scale; a path the prototype has not priced is not reviewed.
+coded, and guard registration runs one sibling at a time. An allotted lesson is checked against the client's 55 closed strategies (`overused-stumping-strategies-2026-12-11.md`) before it is handed out: a lesson that is a card (a mix shift is 29, 32 and 55; a restated basis is 38 and 39; a break in the history is 18 and 52) is never allotted, so allot record mechanisms the cards do not name (state rebuilt from device events, a queue or schedule replayed, a physical account that must close, a surface rebuilt from dated surveys). A solving path goes to review only with its scratch prototype's prices beside it: the realistic careful run at 45 or under and every hard step's strongest careful route outside its band at the calibrated scale; a path the prototype has not priced is not reviewed.
 
 - `taskNN <domain> <analysis type>` or `new ...`: stages 0 to 2 for a new build.
 - `taskNN from 1`: a re-root. Read the build's `## Tried and rejected`, its `runs/` and every review first;

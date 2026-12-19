@@ -1,77 +1,163 @@
-Verdict: REVISE
+Verdict: RETURN
 
-Mode: design, siblings (task22, task23, ag_task2), 2026-12-19, re-review
-Re-review: four items from the first review (2026-12-19) are closed.
-- Item 2: step 1 decides on the rating. The samplers' enable levels were reset after the flood, so the storms bottled do not follow the control (C4). The card's single correction factor files the Ebb Creek trap.
-- Item 3: step 3's work is now placement, and the prompt files the business meaning.
-- Item 4: the field is uneven, with nine tenders.
-- Item 5: the coordinator settled the collisions. task23 keeps "the clean comparison a register picks out" and gives up "count each unit once".
-
-Item 1 is not closed. Step 2 has moved from closed card 30 to closed card 32.
-Siblings: ag_task2 no longer shares a deciding lesson. task22 now does: step 3's drains, "renumbered and renamed" in 2023 after the applicant's 2017 plan, are the same device as task22's step 2 (point names reissued and renumbered at dated rebuilds). The coordinator gave task22 that device.
+Mode: design, siblings (task23, ag_task2, task22), 2026-12-19. Architecture 5, candidate B, read cold from
+`prompt.txt` and the note's `## Pricing`, `## Solving path`, `## Independent steps` and `## Build brief`. Replaces
+the stale review of the catchment draw.
 
 ## 1. The path in my words
 
-A Tasmanian basin authority ranks nine Round 4 tenders on its guideline's measure (assessed load cut times the filed lake response, over the grant).
-- **Three tenders** treat whole streams at natural-bed stations. A 2022 flood changed each control differently, and the archive kept the old ratings into 2026. The solver refits the rating by control period and stage from the gaugings and rebuilds three water years of load. One correction factor per station is wrong in a different way at each.
-- **Two tenders** rest on the Corra fencing program. The solver sets aside the before-and-after and the neighbours the registers show were drained or worked on. The untouched catchments that remain are larger, flatter and less steep in their storm response, and the post-completion years were dry. So the solver compares storm against storm of like size, calibrated on storms the creeks shared before the fencing.
-- **Two tenders** are drain wetlands. The solver places each structure on the current drainage layer from titles, chainages and permits, against a plan that predates a re-cut and a renaming, and keeps only the land inside the adopted baseline area.
-- **Two tenders** are assessed straight from filed figures.
-
-Each tender's figure is one step's result times schedule values over its grant, and the call is the top tender.
+A port has to file its 2027 dredge: which maintenance units go to the open-water site, which of three berths it
+deepens this year, and how much each unit will hold at the October 2027 survey. Step 1 opens the lab compilation,
+matches each chemistry sample to the percent-solids row the conventionals lab logged under its own number (on
+station, date and interval), notices that four 2025 work orders have no weight basis, works out which of them were
+reported wet by checking whether their detection limits move with percent solids, divides the wet ones by solids,
+and tests each unit's copper against 390 mg/kg. Step 2 lays the 2011 and 2015 point surveys and the gridded surveys
+from 2019 on over one grid, takes the deepest bed any survey ever recorded in each cell, and sums the volume between
+that and the 2027 template; the berths are then taken in the filed commercial order while their total fits a filed
+volume allowance. Step 3 fits a filling curve that slows as the pocket fills to the past cycles' condition tables and
+carries it to October 2027. The call is the routes (step 1 against the screening level) and the berths (step 2 against
+the allowance); step 3 feeds the tender quantity and, by the note's own routes table, moves nothing in the call.
 
 ## 2. The recipe test
 
-- **C1.** No step is won by a specialised estimator or on fit, no streams are multiplied, and each tender rests on one step or on none. The uneven field (three, two and two tenders on the steps, two on filed figures) removes the built-to-flip look. **Clear.**
-- **C2.** **Clear.**
-- **C3.** No rating-form comparison is shipped, and the rating forms are run as a family that must agree. **Clear.**
-- **C4.** The enable levels were reset to base stage after the flood, and unbottled storms happen for ordinary reasons at every station alike. The core must show the top tender moves on the archive flow whichever way the unbottled storms are filled. **Clear on paper.**
+- **C1** (closest: the returned task23 and ag_task13; approved baseline task39). Not matched as the reviewers wrote it:
+  there is no named estimator and no contest on fit, and nothing is multiplied across steps. But the shape is near
+  enough that a primed reviewer can write it in their words: "Three steps each work on a generated export; each hides
+  one thing the generator built in (a blank basis field on four work orders, an advance-maintenance overcut since
+  refilled, a pocket that fills more slowly as it fills), one move recovers it, and the results are put against the
+  screening level and a filed allowance to pick the routes and the berths." The only defence is that the moves are
+  not named methods. After a formal warning on this exact build, that is not enough margin.
+- **C2** (closest: task33, ag_task1). Not matched. The units are not scored on parallel channels and summed. Each one
+  rests on a different step. The call is still eleven coded units each tested against a line (copper against 390, a
+  berth list filled in order under a cap), which is the answer shape of task34, task38, task39 and ag_task5. See 7.
+- **C3**. Not matched. No document compares models.
+- **C4**. None of the five named spent lessons. But see 6: step 1 is decided by closed strategies 38 and 39, and the
+  author's own note concedes it sits beside 39.
 
 ## 3. The client's two questions
 
-1. *Did I generate the data the answer depends on, using a formula I chose?* **No**, in the client's sense, except for one dial, which matters to step 2. The World line lists "how much more steeply Corra's storm loads respond than the untouched catchments'" among the dials the core fixes. A difference in response that exists so the card's fix (drop the touched neighbours) misses is a constructed confounder, unless it comes out of the catchments' recorded physical traits (area, slope, soils, drainage density in the station register) through the same process every catchment runs.
-2. *Does the winning model come from a contest I set up?* **No.**
+1. **Did I generate the data the answer depends on, using a formula I chose?** Yes, on step 3, and the Data origin
+   line concedes it: "Between events every cell fills toward an equilibrium bed near 9.3 m at about a third of the
+   remaining depth a year", and the golden fits a pocket filling toward its equilibrium bed. That is the decay the
+   12-17 notice names ("a kink, a window, a decay"), written by the generator and fitted back while the straight line
+   loses. Calling it "the light step" does not change the answer to the question. Step 1 is borderline: the generator
+   writes each limit as aliquot, dilution and (on dry orders only) solids, and the golden classifies the orders by
+   recovering exactly that rule. That is lab arithmetic rather than an econometric form. It still means the deciding
+   fact is a relation the author coded so that it could be found.
+2. **Does any winning model come from a contest the author set up?** No. Nothing shipped scores a model.
 
 ## 4. Steps of different kinds
 
-| Step | The work it really is | Named method |
-|---|---|---|
-| 1 | estimate: a rating refitted by control period and stage at three stations whose errors differ by stage | none (the hydrographers' relation) |
-| 2 | compare: a completed project against untouched catchments that respond differently, through like-sized storms shared before and after | none named, though the golden is the field's paired-catchment calibration |
-| 3 | link: structures placed on a re-cut drain tree from titles, chainages and permits, then restricted to the adopted baseline area | none |
-
-Three kinds of work. Step 3 is now real linkage.
+- Step 1, labelled `link`: really a link (solids under the other lab's numbers, on station, date and interval) plus
+  one inference (a blank field resolved from how the limits move). The link is real record work. The step's decision
+  rests on the inference, and the inference is the reporting basis.
+- Step 2, labelled `compare`: nothing is compared or attributed. The work is a surface envelope and a volume
+  integral across survey layouts, which is `count` under a filed definition. The prompt states that definition
+  ("bed in the cut that no dredge has ever removed"), and it is also the method: the lowest bed on the record, cell by
+  cell. The insufficient routes the note prices (design grade, old pay line, last post-dredge surface) each break the
+  prompt's own words. What is left is gridding two point surveys and filling gaps under moored vessels. That is close
+  to rule application. **Step 2's ask hands over the quantity.**
+- Step 3, labelled `estimate`: an estimate whose form the generator wrote (see 3). It does not feed the call.
+- Named-method steps: none. Kinds: link, count, estimate on paper. But only two steps feed the call, one of them is
+  rule application, and the other is a closed lesson. **No clean hard step remains.**
 
 ## 5. The setting
 
-This is the client's kept frame. It must not go in the same batch as task11 or ag_task2, as the note records. **Clear.**
+A Puget Sound port's maintenance dredge, sediment suitability for open-water disposal, and berth deepening are new
+to the dataset and the portfolio, and not on the saturated table. The note's claim that "no build on file is set in a
+harbour" is loose: dr_task2 apportions Ise-Mikawa Bay loads across port terminals. That is a different question,
+though, so the setting is clear. Separately, the 12-19 review of 2b769a92 said "Keep the remediation tender question
+and the comparison of proposals on concentration drop per AUD million". This architecture drops both. If it goes back
+under 2b769a92, it reads as a resubmission that ignored direction (a).
 
 ## 6. The lesson
 
-- **Step 1** sits beside cards 38 and 36, and it has a proved-on-paper defence: the cards' standard fix files the Ebb Creek trap because the error lives at low stage. That holds.
-- **Step 2** does not hold. The card 30 fix (drop the touched neighbours) now files the wrong tender at about 23 per cent, but only because of a composition effect: the post-completion years hold a different mix of storm sizes, and the treated and control catchments respond differently to storm size. The golden is the composition fix (compare at like storm sizes). The architect declared card 32 rather than resolving it. As written, the step passes on a closed card, reached through a second closed card, with a dial set to beat the first card's fix. Under the bar a closed strategy cannot decide whether a step passes, and step 2 carries 27 points in a pairs profile (steps 1 and 2 lost earn 31). **This sinks the task as written.**
+- **Step 1 is closed strategies 38 and 39.** The question itself ("why did most of our dredge units test so much
+  cleaner in 2025 than in 2019") is answered by "part of the trend is the measurement; restate to one basis". That is
+  card 38's trap and fix and card 39's fix. The note argues that the deciding work is settling each blank order's
+  basis, not the restatement. The client's rule answers that directly: "Same mechanism and the same kind of fix
+  counts as the same lesson. Changing ... how the problem is detected does not make it new." Reading the basis from
+  the limits is how it is detected. The blank field also sits on exactly the units that decide (M1 over the line, M3
+  the over-correction), so the mess decides on its own.
+- **Step 2 is near card 45 and repeats a sibling.** The trap is the current surface read as the history ("the last
+  post-dredge surface"), and the fix is rebuilding the as-was envelope from the dated surveys. The note sets card 45's
+  fix as "the last dated survey", but that is card 45's trap, not its fix. The same insufficient analysis is ag_task2's
+  step 3 (see 8).
+- **The slides' story is card 32.** The note's explanation for D2 ("318 in 2019 and 196 in 2025 because nearly half
+  of what was sampled in 2019 was old bed") is the crude gap being composition. It is not graded, but the deck makes it
+  the headline. The reviewer will read the whole task as cards 38, 39 and 32 explaining a change.
+- **Step 3 is card 50** (a straight line through a bending response), as the note says. The proposed swap (each
+  dredge's pay volume against its before and after surveys) reads step 2's survey exports, so it is not its own
+  evidence, and it moves no route either.
 
 ## 7. Real data and our own resemblance (C5)
 
-- **Tenders on filed figures.** The township plant's licence-return upgrade and the per-farm effluent storage are ordinary items in a Tasmanian water-quality round and mislead nobody, so they are not decoys. They read as padding only if they sit far below every other tender, or if their places look tuned. A point-source upgrade usually ranks high per dollar.
-- **The rest of C5** is clear by brief: no public table ids, no future dates, exports of unequal lengths, a guideline with tenders instead of a charter.
+- **The filed line is not DMMP's rule.** Under the Dredged Material Management Program, a chemical over its
+  screening level triggers biological testing, and the maximum level is where unsuitability is presumed. "A unit's
+  material over [the SL] may not go to the open-water site" reads as invented to anyone who files DMMP
+  characterizations. The program also judges DMMUs, and its data go to Ecology's EIM. A Water Quality Portal result
+  profile is an odd shape for a DMMP compilation.
+- **The allowance and the berth order read as built for the step.** A capital program does not budget a round
+  16,500 m3 of "never-dredged bed" and then fill berths in a filed commercial order. The real constraints are
+  disposal cost by route, or confined-cell capacity. Using either would tie step 1's routes to step 2's volumes, and
+  the separate allowance looks like it exists to keep the steps independent. The quantity is a round figure in a
+  document (a realism_scan sign), and "fund in the filed order under a cap" is the decision form of ag_task10,
+  task34, task39 and the returned task22.
+- **The infill calibration contradicts itself.** "A third of the remaining depth a year" over a gap of about 2.25 m is
+  about 0.75 m a year, not "a few decimetres a year".
+- **Our own portfolio.** The prompt opens "Why did ... and what does that leave for ...", which is task15's opener
+  ("Why did the pilot stores' ... and should we move ..."). "A few slides should ..." is task14's sentence. Workbook
+  plus deck is the pair of task14, task15 and dr_task1. "The tasks resemble each other" is read off exactly this.
+- **What is clean, by brief.** No charter, no named-out-of-scope distractors, dates on or before the as-of day, real
+  eHydro survey type codes, readings in the publishers' units. Pace: a redraw on the day of its own return.
 
 ## 8. Siblings
 
-- **With ag_task2:** no deciding lesson is shared any longer. task23 keeps the register-picked comparison, and ag_task2's step 1 uses no subset.
-- **With task22:** new collision. Both rest a deciding step on identifiers renamed or renumbered at a dated change, where the naive join on the name attaches the wrong unit and a third record settles it. task22 keeps the device.
-- **Work kinds and answer shapes** differ across the three.
+Siblings: ag_task2 (in build), task22 (redrawing, nothing written).
+- **ag_task2, step 3 against task23, step 2.** Both defeat the snapshot taken for the account: the cadastre frame,
+  or the last post-dredge surface, read as the state, when it must be carried through dated events (the stock from
+  the opening count, the bed through four dredges). Both steps are hard and both decide the call. The client will
+  read the batch as one lesson twice.
+- **ag_task2, step 2 against task23, step 1.** Both are links with no shared key, resolved by another office's record
+  (a later counter record of the household; the solids row under the conventionals lab's number, on station, date and
+  interval). Different evidence, but the same device.
+- **Answer shape.** Both put units against a filed line (a reserve class per region; a route per unit against 390 and
+  berths under a cap).
+- **task22.** Nothing written yet. It must be allotted away from both: no snapshot-against-history step, no basis
+  restatement, no units against a filed line.
 
 ## What the author must change
 
-1. Stop step 2 resting on card 32. There are two ways.
-   - Show, with its figure, a short route a careful run takes after both cards' standard fixes (touched neighbours dropped, comparison made at like storm sizes) that still files the wrong tender, for a reason neither card names.
-   - Or make step 2 the light step (about 20, its short route still filing a wrong tender) and carry the call on steps 1 and 3 in a pairs profile: any two hard steps lost earn 45 or under. Step 3's share rises to match its placement work.
-
-   Either way, remove "how much more steeply Corra responds" as a dial. Any difference in storm response comes from the catchments' recorded physical traits through the same process every catchment runs.
-2. Give step 3 its difficulty from the 2022 re-cut that moved the upper main drain to the Northern Cut, and from the adopted baseline area. Drop the 2023 renumbering and renaming of drains, which is task22's deciding device.
-3. Place the two filed-figure tenders where the guideline's real values put them, untuned. Neither may sit between the golden and the runner-up within twice the spread, or the call rests on a lookup.
+1. Redraw the core, not the steps one by one. Step 1 is decided by closed strategies 38 and 39, and detecting the
+   basis from the limits is "how the problem is detected", which the client says does not make it new. Step 2's ask
+   ("bed in the cut that no dredge has ever removed") hands over the quantity and its envelope. Step 3 is a decay the
+   generator wrote and the golden fits back, and it moves no route. No hard step survives as drawn.
+2. Do not let the call depend on a blank field the generator left on the units that decide. If the basis survives,
+   it is texture or a supporting check, and the step is decided by something else.
+3. Pin the business meaning of any deepening quantity in a document, in DMMP's own terms (new-work against
+   maintenance material, or the characterization the program requires below the previously dredged depth). The
+   prompt must not name the envelope. Then show a careful route that reads the definition correctly and still goes
+   wrong, with its figure.
+4. Every step that is kept must move the call by itself, on its own records. The proposed pay-volume swap fails both
+   tests.
+5. Replace the round volume allowance and the filed commercial order with the constraint a port actually budgets
+   against (disposal cost by route, or confined-cell capacity), and re-argue independence honestly if that ties the
+   routes to the berths.
+6. File the site-use rule as DMMP writes it (SL triggers bioassays, ML presumes unsuitability) with the bioassay
+   records, or use a permit condition that exists, and shape the compilation on EIM.
+7. Settle with the coordinator whether this goes back as 2b769a92's rebuild, which the review asked to keep the
+   tender question and the AUD-per-concentration comparison, or as a new task.
+8. Rewrite the prompt off our own openers ("Why did ... and what does that leave", "A few slides should"), and choose
+   deliverables that are not the workbook-plus-deck pair.
+9. Keep every step clear of ag_task2's snapshot-against-history lesson and its no-key link device. Allot task22 away
+   from both before it is drawn.
 
 ## What is working
 
-Step 1 now decides on the rating at three stations with different errors, and the card's single correction is a wrong route with its own figure. The sampler no longer follows the control. Step 3 is real placement work, with the meaning filed in the prompt and not the method. The nine-tender field is uneven, and nothing ranks the tenders or compares rating forms on fit.
+The setting is fresh and real, and it is used, not borrowed: suitability for open-water disposal, new-work against
+maintenance material, and berth deepening are quantities this field measures. The solids-to-chemistry link across two
+labs' sample numbers is real record work. The eHydro survey types and layouts, the four dredge events with their own
+overdepth, and the DIS contract fields are the right records. No step needs a named estimator, nothing sets up a
+contest, nothing is multiplied across steps, and the units rest on different steps rather than summed channels. Keep
+the port, its records and the eleven-unit dredge program, and draw the deciding work from what those records make
+hard.
