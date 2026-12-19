@@ -1,11 +1,11 @@
 {
   "task": "task22",
-  "status": "DESIGN",
+  "status": "PAUSED",
   "domain": "energy-systems-utilities",
   "subdomain": "grid-reliability-outage-analysis",
   "objective": "etl",
-  "stage": 2,
-  "stage_name": "design",
+  "stage": 1,
+  "stage_name": "draw",
   "updated": "2026-12-19",
   "prompt_rewritten": false,
   "doctrine": "throughout",
@@ -446,7 +446,7 @@
     "verdict": "Rebuild",
     "reason": "a sixth distribution reliability capital budget task (the setting is in the dataset five times); keep the Waitaki-Canterbury data and the dynamic RE logit and two-stage g-computation steps; change the core to a bay maintenance policy (recondition or replace) or a 66 kV switching sequence decision"
   },
-  "resume": "HOLD for the coordinator's decision on step 2 (step2_hardening). If the core stands: /build task22 from 3: execute the note's ## Build brief around generator/core.py. On disk and still architecture 19, to be replaced by the build: generator/analysis.py, build.py, docs.py, goldens.py, pack.py, verify.py, world.py, writeup.py, metadata.json, target/, target.zip, golden/, the golden ZIP and submission.md. generator/checks.py, effort.json and figures.json of architecture 19 were removed at the draw and are written afresh at stage 3. Anything that touches the core goes back to the architect.",
+  "resume": "PAUSED after three design-mode rounds on the asset-moves and relief-scheme redraws (2026-12-19): step 2 falls to the own-record-since-fitting route at 105 units; step 3 holds. Author's choice: (a) /draw task22, keeping the clause question, step 3 and a light step 1, with step 2 replaced by a second event-level reconstruction; or (b) the 273-bay fleet back against the calibration item; or retire the question.",
   "submitted": null,
   "portal": {
     "task_id": "18327116-b08b-4cd9-a922-49bee882e26a",
@@ -656,6 +656,24 @@
       "status": "DESIGN",
       "architecture": 20,
       "note": "Rebuild on the review of 2026-12-19: the capital budget question is gone; the core is a review of the post-trip reconditioning clause plus the placing of seven replacement units. Send-back reviewer CLEAR (design mode) after one REVISE; generator/core.py CORE PASS; card registered; precut exit 0."
+    },
+    {
+      "date": "2026-12-19",
+      "stage": 1,
+      "status": "DRAWING",
+      "note": "Core of seed 22340 put on hold (strongest careful run 63: trip model right, load lines followed by level, only the count lost). Redrawn on the coordinator's direction: the asset moves, not the load. Solving path, steps, brief and prompt written for the send-back reviewer; core.py not yet recoded."
+    },
+    {
+      "date": "2026-12-19",
+      "stage": 1,
+      "status": "DRAWING",
+      "note": "Send-back review (design mode) REVISE on the asset-move redraw. Redrawn on paper on the coordinator's new allotment: step 1 light; step 2 a projection across the relief schemes fitted at dated jobs; step 3 the device that operated against the supply cut off; the call a finding on the clause's two limbs. Solving path, review answers, steps, brief and prompt rewritten; core.py not recoded."
+    },
+    {
+      "date": "2026-12-19",
+      "stage": 1,
+      "status": "DRAWING",
+      "note": "Second design-mode REVISE. Items 2, 5 and 7 answered on paper; items 3, 4 and 6 priced in a scratch prototype. Step 2 not shown hard against the own-record-since-fitting route; draw stopped at the coordinator's rule and handed back as a best candidate. core.py not recoded."
     }
   ],
   "route": "REBUILD",
@@ -1279,5 +1297,95 @@
     },
     "strongest_run_on_this_core": 63,
     "decision_needed": "ship at the known exposure, or redraw step 2 with step 1 and the reviewer (see the hand-back)"
+  },
+  "redraw_2026_12_19": {
+    "direction": "step 1 (estimate, light): the wait against the unit itself; step 2 (decide, hard): next summer's thermal trips with every bay restored, across the automatic relief schemes fitted bay by bay at jobs the setting sheets date; step 3 (count, hard): supply lost per trip and per shutdown, feeder by feeder, from incomer, bus-tie, feeder and field-tie breaker events; the call is the finding on the clause's two limbs (single-transformer substations, substations with a sister unit); the seven units are placed by the replacement clause",
+    "kept": [
+      "the clause judged in its own terms, supply prevented against supply its shutdowns interrupt, in MWh",
+      "step 1 graded on process truth",
+      "the SCADA cutover as texture",
+      "profile each"
+    ],
+    "gone": [
+      "step 2 as reissued point names",
+      "the capacity clause",
+      "the serial-traced unit record, the depot pool, the commissioning and oil laboratory files",
+      "the outage system energy headline as step 3 short route",
+      "the bay list ranked on a product of step results"
+    ],
+    "gate_a": "second REVISE 2026-12-19; items 3, 4 and 6 priced in a scratch prototype; step 2 not shown hard; draw stopped and handed back as a best candidate",
+    "first_attempt": {
+      "direction": "units are cascaded between bays through the depot pool; the bay keeps its point name, load and filed history; the unit's own record is traced by nameplate serial, commissioning test sheets and dated change-out orders",
+      "verdict": "REVISE (design mode): the serial-traced link was handed over by its pin and repeated a sibling lesson; step 3 had no careful wrong route; step 1 is the light step"
+    },
+    "second_review_prototype": {
+      "world": "scratch prototype outside the task folder: 105 bays (25 at single-transformer substations), seven recorded summers, half-hourly thermal race with relief by hand or by scheme, two networks, 24 recorded histories each; errors against the process replay of the recorded summers on today's schemes with every bay restored",
+      "step2_own_record_since_fitting_mean_error_pct_single_sister": {
+        "2026 bays as unfitted": [
+          [
+            2,
+            -16
+          ],
+          [
+            -8,
+            -1
+          ]
+        ],
+        "2025 ratio lent": [
+          [
+            -20,
+            -22
+          ],
+          [
+            -8,
+            -8
+          ]
+        ],
+        "early ratio lent": [
+          [
+            -37,
+            -33
+          ],
+          [
+            -8,
+            -16
+          ]
+        ],
+        "spread_over_histories_points": [
+          21,
+          59
+        ],
+        "hotter_calibration_2026_as_unfitted": [
+          -2,
+          -28
+        ]
+      },
+      "step2_2026_tranche_alone": "does not decide: hot-bay index moves 0 to 14 per cent with only those bays wrong",
+      "step2_verdict": "not shown hard: the best fallback is within 10 per cent in expectation on a limb in each network and the rest is the luck of one to seven restored-state trips a summer",
+      "step3_partial_rebuild_error_pct_single_sister": {
+        "backfed on open breaker counted dead": [
+          117,
+          58
+        ],
+        "ticket close for every feeder": [
+          78,
+          105
+        ],
+        "ticket close where no substation breaker shows it": [
+          78,
+          25
+        ],
+        "normalisation break left out": [
+          -0.8,
+          -0.4
+        ],
+        "feeder taken whole once its tie closes": [
+          -23,
+          -13
+        ]
+      },
+      "step3_verdict": "holds against two of the three named gaps; the normalisation break is texture; after the field ties are read it is a rule on the log",
+      "step1_pair_test": "with a bay fixed-effects stand-in the wait share moves 0.01 between one scheme term and richer terms; the stand-in sits at 0.21 against a process truth of 0.53, so step 1's own gate is unproven at this scale"
+    }
   }
 }
