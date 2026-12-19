@@ -1,7 +1,7 @@
 {
   "task": "ag_task1",
-  "status": "READY",
-  "stage": 5,
+  "status": "RUNS",
+  "stage": 6,
   "architecture": "v7.5",
   "doctrine": "independent-steps-2026-12-07",
   "domain": "quantitative-finance",
@@ -58,8 +58,12 @@
   },
   "runs": {
     "single_response": true,
-    "files": [],
-    "scores": [],
+    "files": [
+      "runs/run1.md"
+    ],
+    "scores": [
+      100.0
+    ],
     "void": [
       "runs/v2_response1.txt",
       "runs/v4_response1.txt",
@@ -133,10 +137,42 @@
         "reflex_added": null,
         "route": "REDESIGN_V7",
         "notes": "Held pre-upload after portfolio_audit.py flagged parallel READY collision with dr_task1 (sim=0.34, both quant-finance FY2027 AUM capacity-ceiling dial + xlsx+pptx) and Gen-2 3-estimator/sterile-grid tells. Archived to runs.void and redesigned completely in v7."
+      },
+      {
+        "at": "2026-12-19T12:00:00Z",
+        "architecture": "v7.5",
+        "single_response": true,
+        "run_file": "runs/run1.md",
+        "triage_report": "runs/triage.md",
+        "holistic_report": "runs/holistic_check_v6.md",
+        "triage_score_estimated": 100.0,
+        "holistic_score_substantive": 100.0,
+        "hard_steps_missed": "0 of 3 (all 3 steps made)",
+        "call_status": "LANDED (Q2_2027 sole clearing quarter; +148.35 / +228.05 / +154.23 / +178.52 bps)",
+        "reflex_added": [
+          "R315",
+          "R316",
+          "R317"
+        ],
+        "route": "REDESIGN",
+        "notes": "NOT STUMPED (100/100; Holistic v6 verdict failed: too easy, 0/3 hard steps, one insight rule application). Frontier solver cracked Step 1 via 60-month NAV half-cent checksum oracle (R315), Step 2 via deterministic date-interval replay over pre-tabulated FIFO/hedge/borrow sub-ledgers (R316), and Step 3 via direct 3-line sd(R @ w_q) replay of the ratified FY2027 target weights CSV (R317). Routing REDESIGN -> v8 with zero literal rulebook replays, zero NAV/accounting checksum oracles, zero pre-resolved compliance/weights tables, and 3 genuinely judgment-bearing analytical stumps."
       }
     ]
   },
-  "holistic": [],
+  "holistic": [
+    {
+      "at": "2026-12-19T12:00:00Z",
+      "architecture": "v7.5",
+      "score": 1.0,
+      "verdict": "failed",
+      "failed_checks": [
+        "too easy",
+        "too few independent steps",
+        "one insight: rule application"
+      ],
+      "route": "REDESIGN"
+    }
+  ],
   "history": [
     {
       "stage": "INTAKE",
@@ -192,6 +228,12 @@
       "stage": "READY",
       "at": "2026-12-18T21:55:00Z",
       "note": "v7.5 Bennelong Systematic Equities Pty Ltd (SEED=7136) built, visually QA'd, and cleared across all 18 gates and all 3 cold Stage 4 audits: duplicate-auditor UNIQUE (7/7 PASS, sim=0.148 max, 0.101 vs dr_task1, 0/3 estimation steps, 0 planted contests), determinism-judge-v2 Pass 6 DETERMINISTIC / APPROVE (0 must-fix, 0/75 crossings, all 5-yr NAV rounding & natural-prose pins verified), and leak-reader Pass 3 REVIEW (0 LEAK, Checks 1-4 CLEAR)."
+    },
+    {
+      "stage": "RUNS",
+      "at": "2026-12-19T12:00:00Z",
+      "note": "v7.5 Bennelong Systematic Equities Pty Ltd platform Response 1 scored 100/100 (Holistic v6 failed: 0/3 hard steps; cracked via R315 half-cent NAV checksum oracle, R316 clean FIFO/hedge sub-ledger replay, R317 direct ratified-weights sd replay). Logged R315-R317 and routed REDESIGN -> v8."
     }
-  ]
+  ],
+  "resume": "Redrawing ag_task1 Architecture v8 via stump-architect (quantitative-finance, forecasting): zero literal rulebooks/checksum oracles/pre-tabulated compliance sub-ledgers, max 1 estimator step, varied doc_frame & step_kinds & deliverables away from dr_task2/ag_task15."
 }
