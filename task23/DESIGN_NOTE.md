@@ -1,7 +1,11 @@
 # task23: which Round 4 tender gives Lake Tallowmere the largest compliance-zone phosphorus drop per AUD million
 
-Status of this note: stage 1 draw (architecture 3), revised once after the send-back review of 19 December 2026
-(REVISE) and waiting on its one re-review. No `generator/core.py` exists for this architecture yet, so every figure
+Architect's finding, 19 December 2026: no hard step 3 survives on paper (see the last lines of `## Tried and
+rejected`). As drawn, this architecture has one hard step (step 1), a light step 2 and a demanding step 3, which is
+level 3; it is not to be coded or sent for review as it stands, and a redraw is recommended.
+
+Status of this note: stage 1 draw (architecture 3), revised twice on the send-back reviews of 19 December 2026
+(REVISE, then REVISE on step 2 at re-review) and waiting on the check of those items. No `generator/core.py` exists for this architecture yet, so every figure
 below is a design target from hand arithmetic and is replaced by the core's printed figure once the review is CLEAR.
 `## Stump core`, `## Alternative paths`, `## Results chain`, `## Effort test`, `## Semantic fork table` and
 `## Pinning list` are written from the core after the review, as are the `Frozen`, `Never filed`, `Goldens` and
@@ -31,26 +35,31 @@ World: the Tallowmere Basin Authority, a statutory catchment authority in north-
   The Corra Creek riparian program (27.4 km of stream fenced by reach from November 2022 to December 2023 under a
   2022 funding deed with a design reduction of 2.9 t P/yr) changed the stock-access and bank sources on the fenced
   reaches. Next door, the Brackley Swamp drainage scheme was connected to Mossgiel Rivulet in November 2023, and
-  Selby Creek had gully works of its own in 2024-25; Tolman River and Tannery Creek had neither, but they are larger
-  and flatter than Corra, whose storm loads rise and fall more steeply with storm size, and the years since
-  completion include the 2024 dry. On the drained flats of lower Pennon Creek the Pennon Drainage Trust cut a new
-  outfall (the Northern Cut, commissioned in 2022) that took the upper part of the old main drain, and renumbered
-  and renamed its drains in 2023; the Authority's drainage layer (2025 revision) shows the drains as they now run,
-  with the sub-catchment code each unit carried when the baselines were adopted. The nine tenders are an uneven
+  Selby Creek had gully works of its own in 2024-25; Tolman River and Tannery Creek had neither. Every catchment
+  runs the one process, with its parameters taken from the traits the station register records (area, slope, soils,
+  drainage density), so any difference in how two creeks respond to a storm or to the 2024 dry comes out of those
+  traits and nothing is set to make one comparison miss. On the drained flats of lower Pennon Creek the Pennon
+  Drainage Trust cut a new outfall in 2022 (the Northern Cut), which severed the main drain part-way up, bunded the
+  laterals it crosses and took the upper main drain and the laterals' upper ends to the lake fringe; drain names
+  and numbers did not change. The Authority's drainage layer (2025 revision) shows the reaches as they now run,
+  with the sub-catchment code each unit carried when the baselines were adopted, and no baseline was ever adopted
+  for the lake fringe. The nine tenders are an uneven
   field. Three are whole-stream works at the natural-bed stations (a wetland on Marrow River at Kettle Bridge, a
   sedimentation basin on Stavely Creek at Sandy Flat, a sediment trap on Ebb Creek at Millers Ford), assessed on the
   load that passed the station. Two rest on the Corra program's measured performance (a 30.8 km replication on
   ungauged Wyelands Creek, and completion works on Corra itself assessed on the unrealised part of the deed's design
   reduction). Two are drain wetlands on lower Pennon assessed on the land whose runoff passes through them (a
-  landholder group's wetlands drawn on a 2017 drainage plan, and the Trust's single wetland at the Northern Cut
-  outfall). Two need no analysis beyond the guideline (the township treatment plant's phosphorus upgrade, assessed
-  on its licence returns, and effluent storage upgrades on dairy farms, assessed on the guideline's per-farm
-  values). Dials the core fixes (targets until then): the three control changes, so the archive understates the
+  landholder group's wetlands, sited and sized on a 2017 drainage plan that predates the cut, and the Trust's single
+  wetland at the Northern Cut outfall). Two need no analysis beyond the guideline and sit where its values put them,
+  untuned: the township treatment plant's phosphorus upgrade on its licence returns (about 0.42 ML/d at 7.4 mg/L
+  brought to a 1.0 mg/L limit, 0.98 t P/yr, for AUD 0.45 million of grant: about 2.0 ug/L per AUD million, mid-field
+  and below the runner-up by more than twice any step's spread), and effluent storage upgrades on 17 dairy farms at
+  the guideline's 38 kg P per farm (0.65 t P/yr for AUD 0.425 million: about 1.4). Dials the core fixes (targets until then): the three control changes, so the archive understates the
   2023-26 load at Kettle Bridge by about a fifth, overstates it at Sandy Flat by about a quarter and is within about
   6 per cent at Millers Ford; the fencing effect on Corra's sources, so the reduction since completion is about
   12.5 per cent of what Corra would otherwise have carried; the size of the Brackley connection and the Selby
-  works; how much more steeply Corra's storm loads respond than the untouched catchments'; the lower Pennon drain
-  tree before and after the Northern Cut and where each proposed wetland sits on it; each tender's grant sought.
+  works; the lower Pennon drain tree before and after the Northern Cut and where each proposed wetland sits on it;
+  each tender's grant sought. There is no dial on any catchment's storm response.
   Loads are calibrated to north-west Tasmanian dairy catchments (about 1.0 to 1.3 kg P/ha/yr), flows to a 1,100 to
   1,400 mm rainfall belt with the 2024 dry in it, and the lake to a compliance-zone total phosphorus in the thirties
   of ug/L, against which the guideline files a lake response per tonne of inflow load from the Authority's lake
@@ -69,11 +78,11 @@ Files: (1) hourly stage and archive discharge for the nine loads stations, one h
   accumulations; (8) the works and permits register (drainage permits, instream works approvals, fencing
   agreements, by title reference, waterway and locality, with issue and commissioning dates); (9) the funded
   projects register (deeds, milestones with dates and km complete by reach, design reductions, acquittals); (10)
-  the drainage layer's attribute table (unit, adopted sub-catchment code, area, the unit it drains to, drain asset
-  name and number, chainage span) and the cadastre parcel extract (property identifier, title reference, area, the
+  the drainage layer's attribute table (drain reaches with name, number, length and the junction each now runs
+  to; units with area, adopted sub-catchment code and the reach and chainage each drains into) and the cadastre parcel extract (property identifier, title reference, area, the
   units each parcel overlaps); (11) the nine tender responses as lodged (application forms; the two wetland
-  tenders' structure schedules as spreadsheets giving each structure's drain as the applicant names it, chainage,
-  property and title, and treated area as the applicant drew it; the Corra completion report attached to the
+  tenders' structure schedules as spreadsheets giving each structure's drain, its distance above the drain's junction as
+  the applicant's plan measures it, property and title, and treated area as the applicant drew it; the Corra completion report attached to the
   replication tender; a consultant's letter attached to the completion tender; the treatment plant's licence
   return summary); (12) the Round 4 grant guideline with its schedules (the measure, the basis of assessment for
   each type of works, adopted sub-catchment baselines with their areas and reference points, class efficiencies
@@ -81,8 +90,8 @@ Files: (1) hourly stage and archive discharge for the nine loads stations, one h
   (13) the Authority's published annual loads tables by station and water year with representivity ratings (the
   incumbent figures, computed from the archive); (14) the archive's quality-code and variable-code lookups; (15)
   two or more files no step uses and no document mentions (the lake's compliance-zone monitoring series, a
-  groundwater bore level extract). No file ranks the tenders, no document says which files matter, no table maps
-  the applicants' drain names to the layer's, no file compares one rating form's fit with another's, no column is
+  groundwater bore level extract). No file ranks the tenders, no document says which files matter, no file re-sites
+  the applicants' structures on the layer, no file compares one rating form's fit with another's, no column is
   written from a formula a step fits, and no record is dated after the as-of day. Station, permit, title and
   business numbers follow their real schemes and check digits without pointing at a real place. Formats follow
   what each system exports (archive CSV and rating printouts, a lab extract, workbooks for registers,
@@ -92,28 +101,30 @@ Files: (1) hourly stage and archive discharge for the nine loads stations, one h
 
 | Step | Kind | Stumps | Own result | Share |
 |---|---|---|---|---|
-| Independent step 1: the load that actually passed the three natural-bed stations in the baseline window | hard | S1 | mean annual total phosphorus load, 1 July 2023 to 30 June 2026, at Marrow River at Kettle Bridge (target about 10.4 t/yr), Stavely Creek at Sandy Flat (about 9.6) and Ebb Creek at Millers Ford (about 6.1), and the three whole-stream tenders' drop per AUD million | 27 |
-| Independent step 2: what the Corra Creek fencing program actually removed | hard | S2 | the share of its load the program has removed since practical completion (target about 12.5 per cent, 1.15 t P/yr on the adopted baseline), and the replication and completion tenders' drop per AUD million | 27 |
-| Independent step 3: the land whose runoff passes through the proposed drain wetlands | hard | S3 | hectares above each wetland tender's structures that lie in the adopted Pennon baseline area (targets about 1,420 ha for the landholder group's wetlands and 1,180 ha for the Northern Cut wetland), and those two tenders' drop per AUD million | 21 |
+| Independent step 1: the load that actually passed the three natural-bed stations in the baseline window | hard | S1 | mean annual total phosphorus load, 1 July 2023 to 30 June 2026, at Marrow River at Kettle Bridge (target about 10.4 t/yr), Stavely Creek at Sandy Flat (about 9.6) and Ebb Creek at Millers Ford (about 6.1), and the three whole-stream tenders' drop per AUD million | 27.5 |
+| Independent step 2: what the Corra Creek fencing program actually removed | demanding | none | the share of its load the program has removed since practical completion (target about 12.5 per cent, 1.15 t P/yr on the adopted baseline), and the replication and completion tenders' drop per AUD million | 20 |
+| Independent step 3: the land whose runoff passes through the proposed drain wetlands | hard | S3 | hectares now draining through each wetland tender's structures that lie in the adopted Pennon baseline area (targets about 1,420 ha for the landholder group's wetlands and 1,180 ha for the Northern Cut wetland), and those two tenders' drop per AUD million | 27.5 |
 
 Pair test: by design, to be printed by core.py. Step 1 works on the three natural-bed stations' stage, gaugings,
   rating tables, visit log and lab results; step 2 on the weir stations' storm loads and the two registers; step 3
-  on the structure schedules, the drainage layer, the parcel extract and the drainage permits. No step reads
+  on the structure schedules, the drainage layer, the parcel extract and the Northern Cut permit. No step reads
   another's result: the three whole-stream tenders move only with step 1, the replication and completion tenders
   only with step 2, the two wetland tenders only with step 3, and the two tenders on filed figures move with none.
-  A solver can rebuild the loads and still take a comparison of period totals, or get the comparison right and
-  still take the applicants' treated areas. Each step's short route changes the ranking on its own (targets: step 1
-  lost drops the Marrow wetland from first and files the Stavely basin; step 2 lost files the Wyelands replication;
-  step 3 lost files the landholder group's wetlands), and each over-correction files a wrong tender too (the Ebb
-  Creek trap, the Corra completion works, the Northern Cut wetland).
+  A solver can rebuild the loads and still take the applicants' treated areas, or site the wetlands and still take
+  the archive flow. The call is carried by the two hard steps under the `each` profile: step 1 lost drops the
+  Marrow wetland from first and files the Stavely basin, step 3 lost files the landholder group's wetlands, and
+  each over-correction files a wrong tender too (the Ebb Creek trap, the Northern Cut wetland). No tender rests on
+  two steps, so no pairs profile is used. Step 2 is the light step; its short route still files a wrong tender (the
+  Wyelands replication on the report's figures, the Corra completion works on the letter's), with its figures.
 Combine: the nine tenders are ranked on the guideline's measure (assessed load reduction times the filed lake
   response, over the grant sought); the call is the top tender, targeted as the Marrow River wetland at Kettle
-  Bridge at about 2.6 ug/L per AUD million against 2.3 for the runner-up. Each tender's assessed reduction rests on
-  one step or on none, so no figure needs two steps and the ranking itself is not graded.
-Points shape: recommendation 15; steps 27, 27 and 21 (75); instruction following and small asks 10; no item at 20
-  or more inside a step. Step 1 or step 2 lost with the call 58, step 3 lost with the call 64, steps 1 and 2 lost
-  31, either with step 3 lost 37, all three 10. Step 3 is the lightest (its difficulty is the placement) and
-  carries the smallest share for that reason.
+  Bridge at about 2.6 ug/L per AUD million against about 2.25 for the runner-up (the Stavely basin), with the
+  treatment plant upgrade mid-field at about 2.0. Each tender's assessed reduction rests on one step or on none,
+  so no figure needs two steps and the ranking itself is not graded.
+Points shape: recommendation 15; steps 27.5, 20 and 27.5 (75); instruction following and small asks 10; no item at
+  20 or more inside a step. Level 4: two hard steps and one demanding. Either hard step lost with the call 57.5;
+  both hard steps lost 30; a hard step and the light step lost 37.5; the light step alone lost with the call 65;
+  all three 10.
 
 ## Solving path
 
@@ -127,29 +138,30 @@ Reviewer paragraph: A basin authority has nine tenders for cutting phosphorus re
   and by stage and rebuilds the loads; one correction factor per station from the gaugings is wrong in a different
   way at each. Two tenders lean on a finished fencing program on Corra Creek, one to copy it and one to complete it:
   the applicant's before-and-after and both applicants' neighbour comparisons are spoiled by works the registers
-  record, and the untouched catchments that are left do not move one-for-one with Corra in a dry spell, so the
-  solver has to compare storm against storm of like size since the fencing was finished. Two tenders are drain
-  wetlands credited on the land draining through them: the forms give drain names, chainages and treated areas from
-  a plan that predates a re-cut and renaming of the drains, so the solver has to work out from titles, chainages and
-  permits where each wetland sits on the authority's current drainage layer and how much of the land above it lies
-  in the area the adopted baseline covers. Two more tenders are assessed straight from filed figures. Each tender's
+  record, so the solver sets those neighbours aside and measures against the untouched catchments since the fencing
+  was finished; this is the light step, and the standard move settles it. Two tenders are drain wetlands credited on
+  the land draining through them: one applicant sited and sized its wetlands on a plan that predates a 2022 re-cut
+  which severed the main drain and bunded the laterals, so the solver has to work out from the permit, the plan's
+  distances and the titles where each wetland sits on the drains as they now run, what land still reaches it, and
+  how much of that land lies in the area the adopted baseline covers (the lake fringe has no baseline). Two more tenders are assessed straight from filed figures. Each tender's
   figure is one result multiplied by filed schedule values and divided by its grant, and the call is the top tender.
-  The three pieces of work are of different kinds and none is won by a specialised estimator, but two of them sit
-  beside well-worn lessons (an instrument that changed, a compromised control), the field is still arranged so that
-  each step's short route changes the top tender, and step 3 is only as hard as the placement.
+  The three pieces of work are of different kinds and none is won by a specialised estimator. The weak points: the
+  rating step sits beside a well-worn lesson (an instrument that changed), the comparison step is settled by a
+  well-worn one (drop the compromised controls) and is carried only as the light step, and the wetland step is
+  careful network bookkeeping after a re-cut, hard only if siting the structures is.
 
 | Step | Work kind | Its own records | Insufficient analysis and its figure | Named method needed |
 |---|---|---|---|---|
 | Independent step 1 | estimate | hourly stage and archive flow at Kettle Bridge, Sandy Flat and Millers Ford, the gauging register, the rating tables, the station visit log, those stations' lab results and sampler log, daily rain | the archive flow and the published loads carried across the control change: about 8.3 against 10.4 t/yr at Kettle Bridge, 11.9 against 9.6 at Sandy Flat and 5.7 against 6.1 at Millers Ford, which drops the Marrow wetland from first and files the Stavely basin, however the unbottled storms are filled; one correction factor per station from the mean gauging deviation gives about 12.5, 6.5 and 10.6 and files the Ebb Creek trap | the stage-discharge rating refitted by control period from the gaugings, the hydrographers' own relation |
-| Independent step 2 | compare | the Corra completion report and the consultant's letter, storm and routine loads at Corra and the other weir stations, the works and permits register, the funded projects register, the catchment-area history in the station register | the report's before-and-after (41 per cent) or its comparison with Mossgiel (about 29 per cent) against about 12.5 per cent; and, with the touched neighbours dropped, period totals against Tolman and Tannery (about 23 per cent): all three file the Wyelands replication; the letter's comparison with Selby (about 2 per cent) files the Corra completion works | none |
-| Independent step 3 | link | the two structure schedules, the drainage layer's attribute table, the cadastre parcel extract, the drainage permits, the guideline's adopted baseline areas | the applicants' own treated areas (about 2,650 ha for the landholder group against 1,420 ha, and 310 ha for the Northern Cut wetland against 1,180 ha), which files the landholder group's wetlands; every hectare above the Northern Cut outfall whatever baseline area it belongs to (about 1,650 ha) files the Northern Cut wetland | none |
+| Independent step 2 | compare | the Corra completion report and the consultant's letter, storm and routine loads at Corra and the other weir stations, the works and permits register, the funded projects register, the catchment-area history in the station register | the report's before-and-after (41 per cent) or its comparison with Mossgiel (about 29 per cent) against about 12.5 per cent, both filing the Wyelands replication; the letter's comparison with Selby (about 3 per cent) files the Corra completion works | none |
+| Independent step 3 | link | the two structure schedules, the drainage layer's reaches and units, the cadastre parcel extract, the Northern Cut permit, the guideline's adopted baseline areas | the applicants' own treated areas (about 2,650 ha for the landholder group against 1,420 ha, and 310 ha for the Northern Cut wetland against 1,180 ha), which files the landholder group's wetlands; the structures left where the 2017 plan's distances put them, without the cut, gives about 2,300 ha and files the same tender; every hectare above the Northern Cut outfall whether or not a baseline covers it (about 1,650 ha) files the Northern Cut wetland | none |
 
 Work kinds are `link`, `count`, `compare`, `estimate`, `decide` (stumping section 1): three distinct here, one
 `estimate`.
 
 - Step 1. Insufficient analysis defeated: the published flow and load history carried forward across a change in the gauge's control that the gauging register and the visit log date, or mended with one correction factor when the error depends on the stage and differs at each station.
-- Step 2. Insufficient analysis defeated: a before-and-after on the treated creek; a comparison with a neighbour that was itself drained into or worked on; and, once those neighbours are set aside, period totals against untouched catchments that do not rise and fall with the weather the way the treated creek does.
-- Step 3. Insufficient analysis defeated: a proposal's capture taken from its own treated-area figures and the drain names on its forms, when the drains were re-cut and renamed after the applicant's plan and the adopted baseline covers only the land inside its own area.
+- Step 2. Insufficient analysis defeated: a before-and-after on the treated creek, or a comparison with a neighbour that was itself drained into or worked on while the comparison ran.
+- Step 3. Insufficient analysis defeated: a proposal's capture taken from its own treated-area figures, drawn on a plan that predates the 2022 re-cut of the drains, and credited over land the adopted baseline does not cover.
 
 Data origin: generated locally, nothing downloaded and nothing real. Modelled on the Tasmanian Department of Natural
   Resources and Environment's Water Information System exports (hydrometric archive time series with variable and
@@ -198,21 +210,20 @@ Setting: the remediation tender ranked on lake concentration drop per AUD millio
   submitted in a batch with it or with the build returned beside it on 19 December; clear.
 
 Overused strategies: adjacency declared, because the review's own direction (a gauge moved or rerated, a past
-  project against a comparison site) sits beside cards on the client's list of 55. On each of steps 1 and 2 the
-  card's own fix is a wrong route with a figure, so neither step passes on a card. Step 1 is beside "the instrument
+  project against a comparison site) sits beside cards on the client's list of 55. Step 1 is beside "the instrument
   changed" (38) and "the source reads systematically high or low" (36): the records date the change themselves, and
-  the listed fix (one correction measured on the checked gaugings and applied to every reading) files the Ebb
-  Creek trap, because the error is large at the low stages where the gaugings sit and small or absent in the storms
-  that carry the load. Step 2 is beside "controls were partly treated" (30): the listed fix (drop the touched
-  comparisons and compare against the rest) gives about 23 per cent and still files the replication, because the
-  untouched catchments are larger and flatter than Corra and the years since completion were dry; what decides the
-  step is the comparison made through the storms Corra and the untouched catchments shared before the fencing, at
-  the storm sizes that have occurred since. That last judgment is closest to the composition card (32), and the
-  re-review should weigh it. Step 3 touches none of the 55; a rule crediting only works not already in service was
-  designed out because it is card 51, and rebuilding the drains as they ran when the baseline was adopted was
-  designed out because it is card 45 (the layer carries each unit's adopted sub-catchment code).
-Send-back reviewer: REVISE, 19 December 2026 (design mode, siblings task22 and ag_task2). All five items answered
-  in this revision; one re-review pending, and the core is not coded until it is CLEAR.
+  the listed fix (one correction measured on the checked gaugings and applied to every reading) files the Ebb Creek
+  trap, because the error is large at the low stages where the gaugings sit and small or absent in the storms that
+  carry the load; the step does not pass on a card. Step 2 is settled by the listed fix of "controls were partly
+  treated" (30), setting the touched comparisons aside, which is why it is carried as the light step at 20 and the
+  call rests on steps 1 and 3 (the re-review's second option). The earlier attempt to make it hard by comparing
+  storm against storm of like size was the composition card (32) reached through a response dial; both are removed.
+  Step 3 touches none of the 55: no rule credits only works not already in service (card 51), and the layer carries
+  each unit's adopted sub-catchment code, so nothing is rebuilt as it stood at an earlier date (card 45).
+Send-back reviewer: REVISE, 19 December 2026 (design mode, siblings task22 and ag_task2); REVISE again at re-review
+  on step 2. This revision takes the second option (step 2 light, the call on steps 1 and 3), removes the response
+  dial and the 2023 drain renaming, and sets the two filed tenders at the guideline's values; the check of those
+  items is pending, and the core is not coded until it is CLEAR.
 
 ## Tried and rejected
 
@@ -241,4 +252,10 @@ Send-back reviewer: REVISE, 19 December 2026 (design mode, siblings task22 and a
 - A sampler whose stage trigger followed the shifted control, so the bottled storms changed with it: killed by the review as state-dependent observation intensity (C4). The enable levels are reset after the flood and unbottled storms are ordinary texture that cannot swing step 1.
 - The prompt asking for "the contributing area and its share of the sub-catchment": dropped, it handed over the area basis in the solver's words; the prompt now asks for the land whose runoff passes through the structures.
 - Rebuilding the drain routing as it stood when the baseline was adopted, as part of step 3: dropped, it is the client's closed card on today's register read as the past.
-- Tenders on filed figures: an earlier line dropped a treatment plant tender as a decoy; the review asked for an uneven field with tenders that need no hard step, so two are lodged (the treatment plant upgrade on its licence returns and the dairy effluent upgrades on per-farm values) and ranked like the rest.
+- Tenders on filed figures: an earlier line dropped a treatment plant tender as a decoy; the review asked for an uneven field with tenders that need no hard step, so two are lodged (the treatment plant upgrade on its licence returns and the dairy effluent upgrades on per-farm values) and ranked like the rest, at the guideline's values and untuned.
+- Step 2 made hard by comparing storm against storm of like size, with Corra set to respond more steeply than the untouched catchments: killed at re-review on 2026-12-19. The golden was the closed composition card's fix, reached through a response dial that existed to make the other card's fix miss (a constructed confounder). The dial is removed; catchment response comes only from recorded traits through the one process.
+- A further judgment for step 2 beyond both cards' fixes (the re-review's first option): none found that is not a card or step 3's own pattern. Tried on paper: a point source closing on Corra (co-occurring change, card 43), fenced reaches below the station (what lies above a point on a network, step 3's pattern), a sampling upgrade funded with the program (the survey changed), flood-stripped banks (a baseline that had moved), crediting at the lower bound of a clustered record (clustered intervals). Step 2 is therefore the light step at 20 and the call rests on steps 1 and 3.
+- The 2023 renaming and renumbering of the Pennon drains in step 3: dropped, identifiers reissued at a dated change is a device another build in flight keeps. Step 3's difficulty now comes from the 2022 re-cut (where each wetland sits relative to the severance and the bunds, and what land still reaches it) and from the adopted baseline area.
+- Step 3 hardened by storm routing (the coordinator's direction, tested 2026-12-19): the bunds overtop and the cut's gates close in the storms that carry the load, so the drainage layer is a dry-weather picture and credited hectares are weighted by what gate and overflow records show. Killed on three counts. First, it is two closed cards stacked: rebuilding the routing state hour by hour from operating data is the fix of "today's register read as the past" (45), and weighting that state by load instead of by time is the fix of "things assumed independent move together" (53); the second fix is the golden, so the step would pass on a card exactly as step 2 did. Second, its one insight is step 1's (the annual load is a storm quantity, so judge a record by what it does in storms): one sentence helps both steps and the pair test fails. Third, it brings back a share of load passing through a structure multiplied into the area, needs a storm-load timing estimate of step 1's kind, and needs three filed conventions (credit by load share, routing while a bund overtops, whose record times the load), each a fork.
+- Other step 3 hardenings tested the same day and killed: closing a water balance on outfall pump volumes to size the land served (the layer is a planning source corrected on measured cases, card 36); apportioning the adopted baseline to the land above a structure by land-use source rates closed to the baseline (a stated procedure if the guideline files it, an unpinned fork if it does not); bunds breached or never built per inspection and works records (the register against the actual state, card 45); a datum difference between the plan and the layer (a planted defect); siting by title and parcel (a join, a recorded reflex and a sibling's lesson).
+- Architecture 3 as allocated (rating, comparison site, coverage denominator): one step survives the review as hard (step 1, because the card's own fix files a wrong tender for a recorded physical reason). Step 2 is settled by a card's fix and step 3 is bookkeeping once the re-cut is read. One hard step is level 3. Not coded; redraw recommended.
