@@ -1,136 +1,105 @@
-# Duplicate & Anti-Template Audit Report — `ag_task4` (Architecture `v6`)
+# Cold Fellow-Portfolio Duplicate & Gen-N Recipe Audit Report
 
-- **Verdict: UNIQUE**
-- **Mode:** `design` (Stage 2, pre-pack generation)
-- **Date:** `2026-12-18` (UTC `2026-12-19T00:39Z`)
-- **Task:** `ag_task4` (`urban-regional-science` / `accessibility-agglomeration-location-analysis` / `opportunity-sizing-decision`)
-- **World:** Nordwestschweizer Verkehrs- und Raumplanungsdirektion (NVRD), Basel & Nordwestschweiz, Switzerland (`CHF`)
-- **Architecture:** `v6`
+- **Verdict:** `Verdict: UNIQUE`
+- **Mode:** `pack` (Stage-4 Pass-3 cold audit on cut bundle)
+- **Date:** `2026-12-19`
 - **Fellow ID:** `d1b48eec-a3bc-463b-8b68-12075d238b7f`
-- **Mechanical Gate Exit Codes (all run live):**
-  - `portfolio_audit.py digest`: exit `0` (31 full task skeletons refreshed in `.claude/skills/fingerprint/corpus/portfolio_skeletons.md`)
-  - `portfolio_audit.py check ag_task4 --enforce`: exit `0` (`PASS`; max sim `0.16` vs `ag_task1 v7`)
-  - `template_check.py ag_task4`: exit `0` (`PASS`; nearest match `1/7` `unit_grain` only)
-  - `skeleton.py check ag_task4`: exit `0` (`PASS`; severity `none` across all cards and client library)
-  - `guard.py heart ag_task4`: exit `0` (`PASS`; max driver sim `0.04`)
-  - `voice-check.py ag_task4`: exit `0` (`PASS`; 31/31 checks, 553 chars, 0/9 anti-templating signals, `where | summary | html+xlsx`)
-  - `precut.py ag_task4`: exit `0` (`PASS`; 125 checks, 0 FAIL, 2 expected pre-Stage-3 WARNs for `checks.py` and `effort.json`)
-  - `ag_task4/generator/core.py`: exit `0` (`CORE PASS level 5`; 12/12 binding knapsack flips, 0/1,728 Cartesian flips, 96.3% Phase-1 cap utilization)
+- **Task:** `ag_task4` (Basel-Nordwestschweiz Corridor Mobility Hub Capital Phasing)
+- **Architecture:** `v6` (Pass-3)
+- **Mechanical `portfolio_audit.py check ag_task4 --enforce` exit code:** `0` (`PASS`, max similarity `0.18` vs `ag_task1 v7 [READY]`)
+- **Mechanical `template_check.py ag_task4` exit code:** `0` (`PASS`)
+- **Supplemental mechanical audits:** `guard.py check` exit `0` (max driver cosine `0.04`), `skeleton.py check` exit `0` (`severity: none`), `construction_tells.py` exit `0` (`0` tells), `audit_containers.py` exit `0` (`0 FAIL, 0 WARN`)
 
-## Stamped Artifact MD5s
+## Stamped Pass-3 MD5 Hashes (Verified Directly on Disk)
 
 - `prompt.txt md5: 07b54f51dcc01f24171d7c5b31beb2b7`
-- `DESIGN_NOTE.md md5: 4e70ce928506f52a5f3a25555912274c`
-- `generator/core.py md5: 3096309cff86a834025cf87b69ae1722`
-- `cards/ag_task4.json md5: 020e77c5f7c61e2534147e08d601266d`
-- `pipeline.json md5: 35659562e435e8b5052f4e0e9841e3b2`
-- `target.zip md5: none (Stage 2 design)`
-- `submission.md md5: none (Stage 2 design)`
+- `target.zip md5: 77916a01a68bb3d57a5b45389021fe79`
+- `golden.zip md5: aaa3ed2128771d12cff9ae03608d896e`
+- `submission.md md5: afbc89d56fef23e6218747468c1025e3`
+- `DESIGN_NOTE.md md5: 0b8a0a77820803ae24ce723256e8d5c6`
+- `.claude/skills/fingerprint/cards/ag_task4.json md5: 32071fb91396522a426af01f9d17b2b1`
 
----
+## Reconstructed 5-Line Domain-Free Solving Path (All Nouns Stripped)
 
-## Reconstructed 5-Line Domain-Free Solving Path
-
-1. **Data design & business realism:** One unified synthetic regional process-mirror archive (`build_basel_universe`) spanning six radial infrastructure corridors, twelve origin sub-zones, six destination districts, six physical crossing-count screenlines observed over 214 operating weekdays (`>46k` count rows + `>42k` timetable trip rows), 36 catchment neighborhoods on a directed physical-barrier pedestrian edge graph with 180 baseline journey-time field audits, and organic non-round cadastral inventories (`4,092` historical and `2,416` candidate parcels across 10 overlapping station zones) linked to a JSON multi-tier corporate ownership tree, plus two unlabelled regional distractors.
-2. **Governing document role:** Authentic operational/appropriation artifacts — regional council appropriation minutes (PDF) pinning statutory valuation/discounting/levy definitions, the `BCR >= 1.35` viability floor, and binding Phase-1/Phase-2 net public capital ceilings (`CHF 432.0M` each), paired with a corridor engineering scope dossier (DOCX) and inter-cantonal correspondence (EML) — with zero Gen-2 parameter workbook, zero numbered "3 required forecast targets" checklist, and zero analytical method or model-selection rules filed.
-3. **Actual Step 1, Step 2, Step 3 work:**
-   - *Step 1:* Zero-parameter convex 3-way matrix balancing (KL-IPF / chi-square GLS / Hellinger) reconciling a 2020 prior origin-destination matrix to complete 2026 origin and destination totals plus six interior physical crossing-count constraints (`0.000%` screenline MAPE vs `20.92%` under standard 2-way IPF).
-   - *Step 2:* Zero-parameter, zero-queue deterministic time-expanded multimodal shortest-path routing over published clock-face timetables and a directed physical-barrier pedestrian edge graph (evaluating whether corridor upgrades + hub underpasses cross discrete clock-face transfer pulses, verified against 180 baseline field timings at `0.304 min` vs `11.748 min` RMSE under `IVT + H/2` + Euclidean walk).
-   - *Step 3:* Corporate subsidiary-to-ultimate-parent graph traversal over JSON ownership trees coupled with a parametric parcel-redevelopment binary choice model capturing small-lot contiguous city-block anti-commons holdout (`K_ult` interacting with buildable lot footprint across 12 convergent functional forms) integrated over eligible unused floor area.
-4. **Combine & decision mechanics:** Non-additive appraisal ratio (`PV_Net_c = 17.41315 * ((N_c * dT_c * 500 * 36 / 60e6) - O_c)`, `K_net_c = K_gross_c - F_c`, `BCR_c = PV_Net_c / K_net_c`) screening out corridors below `BCR >= 1.35` (`Ergolz`, `Leimental`), followed by an exact two-phase 0-1 integer capital knapsack maximizing `sum_{P1} NPV_c + 0.9426 * sum_{P2} NPV_c` under a genuinely binding Phase-1 cap (`CHF 432.0M` ceiling vs `CHF 707.3M` across four viable corridors, allocating `Birstal` + `Rheinfelden` to Phase 1 at `CHF 416.2M = 96.3%` utilization and `Laufental` + `Wiesental` to Phase 2 at `CHF 291.1M`).
-5. **Deliverables:** Interactive HTML spatial phasing dashboard (`basel_corridor_phasing_dashboard.html`) and linked multi-tab Excel appraisal workbook (`basel_corridor_appraisal_schedule.xlsx`), requested by type in a crisp 553-character `Where` prompt (`0/9` templating signals).
-
----
+1. **Line 1 — Data design & business realism:** One unified, multi-format operational dataset (15 files across 8 formats: `.pdf`, `.docx`, `.eml`, `.csv`, `.tsv`, `.sqlite`, `.xlsx`, `.json`) built on one coupled 6-corridor metropolitan universe (12 origin zones, 6 destination districts, 6 physical cordon counters across an organic 214-weekday operating calendar, 36 spatial neighborhood catchments on a directed street/barrier graph, 194 field journey-time runs with 5 aborted tickets, 7,018 raw / 6,508 eligible cadastral land parcels linked to a 6,902-entity shuffled-UID 3-tier corporate ownership DAG, and 2 unlabelled regional distractors). Non-round organic counts (`45,877` and `42,922` rows in the two large messy CSVs, `194` field runs, `4,396`/`2,622` parcels, `6,902` entities) and process-native hygiene (umlaut/ASCII normalization, UID punctuation/whitespace normalization, calendar filtering, APC status/retry cleanup, aborted run exclusion, heritage and >=60% built-out parcel screening). Zero disjoint `simulate_world1/2/3` panels, zero sterile balanced round grids, zero textbook `N(0,1)` latent risk indices.
+2. **Line 2 — Governing document role:** A 2-page inter-cantonal appropriation resolution PDF, an engineering feasibility DOCX dossier, and a 2-message operational data-close email chain. Documents define ONLY statutory appraisal WHAT estimands, appraisal constants, accounting-cycle horizon (Section 2.3), viability hurdle, binding phase budget ceilings, and engineering package parameters. Zero numbered estimator targets, zero Provisional-vs-Ratified Excel parameter workbook, zero model-selection contest.
+3. **Line 3 — Step 1, Step 2, Step 3 actual work:**
+   - *Step 1:* Clean operational cordon logs, harmonize zone labels, and solve a **0-parameter convex 3-way matrix-balancing problem** (KL-IPF / non-negative weighted GLS QP / minimum Hellinger distance) reconciling an outdated 12x6 origin-destination baseline to updated origin totals, destination totals, and 6 physical screenline cordon totals simultaneously.
+   - *Step 2:* Build a directed pedestrian-barrier network from SQLite edges (`EXISTING_2026` vs `POST_UPGRADE_NEW`), join core-weekday clock-face timetables (`WEEKDAY_CORE`), validate baseline scheduled door-to-door timings against 189 complete pre-upgrade field timings, and evaluate exact **0-parameter, 0-queue** time-expanded scheduled door-to-door travel-time savings across morning-peak departure ticks.
+   - *Step 3:* Filter eligible non-heritage under-utilized parcels (`<60%` built-out), normalize corporate IDs and recursively traverse a 3-tier corporate ownership DAG (`6,902` entities) to compute distinct ultimate-parent owner counts (`K_ult`) per contiguous city block, verify the historical small-lot single-parent vs fragmented redevelopment gap, and fit a footprint-gated block-assembly binary regression (sole parametric model in the task) to project full-cycle co-financing across candidate blocks.
+4. **Line 4 — Combine & decision mechanics:** Compute each corridor's non-additive ratio (`PV_Net / (K_gross - F_c)`) against a single viability hurdle (`1.35`), then solve an **exact 0-1 integer two-phase capital knapsack** maximizing discounted Program NPV (`sum_{P1} NPV + 0.94260 * sum_{P2} NPV`) under a genuinely binding Phase-1 net public capital ceiling (`CHF 432.0M` where 4 viable corridors total `CHF 707.3M`; optimal Phase 1 uses `CHF 416.2M` = `96.3%` capacity).
+5. **Line 5 — Deliverables:** One self-contained interactive HTML spatial phasing dashboard (`basel_corridor_phasing_dashboard.html`) and one live formula-driven 5-tab Excel appraisal workbook (`basel_corridor_appraisal_schedule.xlsx`).
 
 ## Step-by-Step Honesty Table
 
-| Step | Declared `skeleton.step_kinds` | Actual work class observed in `core.py` / `DESIGN_NOTE.md` | Honest? | Underlying concept family |
+| Step | Declared `step_kind` | Actual work class observed in `core.py` / `pack.py` / `submission.md` | Honest? | Concept family |
 |---|---|---|---|---|
-| **Step 1** | `reconciliation_or_entity_linkage` | **0-parameter cross-source conservation reconciliation:** 3-way Bregman/Furness KL-IPF (or chi-square GLS / Hellinger) balancing 2020 OD prior against complete 2026 `(O_i, D_j)` margins and 6 physical Rhine/Birs screenline totals (`evaluate_step1_od`, lines 535-680; 0 fitted parameters, 0 regression). | **YES** | Constrained 3-way biproportional OD matrix balancing (`screenline_constrained_biproportional_od_reconciliation`) — **VIRGIN** |
-| **Step 2** | `definition_or_measurement_judgment` | **0-parameter, 0-queue spatial-temporal accessibility measurement:** stateless deterministic time-expanded Swiss *Taktfahrplan* multimodal shortest-path routing over directed rail/river pedestrian-barrier edges (`evaluate_step2_taktfahrplan`, lines 687-820; 0 fitted parameters, 0 queues, 0 capacity carry-forward, 0 `OS-49`). | **YES** | Clock-face timetable synchronization + physical pedestrian-barrier network accessibility (`taktfahrplan_timetable_pulse_and_barrier_walkshed_routing`) — **VIRGIN** |
-| **Step 3** | `model_or_estimator_choice` | **SOLE parametric modeling step (1/3):** Swiss *Handelsregister* SPV corporate tree consolidation to distinct ultimate parents per city block (`K_ult`) feeding a footprint-gated block-fragmentation redevelopment choice model (`evaluate_step3_cofin`, lines 827-1022; 12 diverse functional forms converge). | **YES** | Brooks-Lutz anti-commons contiguous city-block lot-assembly holdout + corporate SPV beneficial-ownership consolidation (`contiguous_block_assembly_spv_holdout_fragmentation`) — **VIRGIN** |
+| Step 1 | `reconciliation_or_entity_linkage` | 0-parameter convex 3-way `(O, D, S)` matrix balancing (`_ipf_3way_kl` / `_reconcile_chi2_gls` / `_reconcile_hellinger`) after APC log and umlaut/ASCII cleanup (`Est#=0`) | **Yes** | `screenline_biproportional_od_reconciliation` (virgin) |
+| Step 2 | `definition_or_measurement_judgment` | 0-parameter, 0-queue exact time-expanded clock-face timetable & directed pedestrian-barrier Dijkstra measurement (`_door_to_door_transfer_time`) validated against 189 complete baseline field audits (`Est#=0`) | **Yes** | `time_expanded_clockface_barrier_routing` (virgin) |
+| Step 3 | `model_or_estimator_choice` | Sole parametric step: Swiss `CHE` UID corporate SPV DAG ultimate-parent resolution (`6,902` entities) + footprint-gated contiguous city-block lot-assembly binary regression (`_fit_joint_sigmoid_mle`, with step-logit, probit, cloglog, hinge, HHI, and spline variants; `Est#=1`). *(Note: mechanical `portfolio_audit.py` tagged Step 3 as `rule_definition_judgment` due to RPG Art. 5 statutory wording; human audit confirms the author's card honestly declares Step 3 as the sole `model_or_estimator_choice` step.)* | **Yes** | `contiguous_block_spv_assembly_holdout` (virgin) |
 
-**Estimator-factory check:** Exactly **1** of 3 steps (`Step 3`) fits statistical parameters (`<= 1` limit strictly honored). Both Step 1 (0-parameter convex conservation balancing) and Step 2 (0-parameter deterministic network shortest-path measurement) require zero regression, zero MLE, and zero GMM.
+## Pass-3 Specific Pack & Golden Deliverable Verification
 
----
+1. **`nvrd_council_appropriation_minutes_2026_11.pdf` Section 2.3 accounting pin:** Inspected in full from `target.zip`. Section 2.3 pins strictly a statutory accounting-horizon WHAT rule: crediting the full post-rezoning buildout redevelopment cycle (matching the 8-year 2016-2024 historical buildout window without pro-rata 4-year cash-receipt truncation) as an upfront credit against gross capital outlay (`K_net_c = K_gross_c - F_c`). It contains **zero** model-selection contest cues (no RMSE/MAPE/Brier/BIC/CV prescription), **zero** method hints, and **zero** Gen-2 template signature (no numbered estimator forecast table, no provisional-vs-ratified parameter sheet, no discrete tier-lookup table).
+2. **`basel_handelsregister_holdings.json` integrity and realism:** Inspected directly from `target.zip`. Contains exactly **`6,902` unique authentic Swiss corporate entities** (`6,902` unique UIDs, `6,902` unique realistic German/Swiss real-estate company names, `0` placeholder tokens such as `SPV_1` or `Entity 123`), forming a 3-tier corporate ownership DAG (`3,305` depth-0 ultimate holding roots, `2,740` depth-1 subsidiaries, `857` depth-2 SPVs). UIDs are uniformly shuffled across the 9-digit range `CHE-101.003.825` to `CHE-497.949.762`: all 10 historical/candidate zones span `~101M..497M` (zone medians `276M..315M`) and `Child UID < Parent UID` occurs `1,816` times vs `Child UID > Parent UID` `1,781` times (`50.5% / 49.5%`), proving zero block-order or hierarchy-order numeric leakage.
+3. **Pass-3 golden deliverables (`golden.zip` — `html+xlsx`):** Both deliverables inspected in full.
+   - `basel_corridor_appraisal_schedule.xlsx`: 5 executive tabs (`Executive Phasing`, `Corridor Demand Base`, `Taktfahrplan Time Savings`, `Station-Area Co-Financing`, `Appraisal Inputs`), live cross-sheet Excel formulas linking demand, time savings, co-financing, statutory constants, Public BCR, and binding two-phase capital/NPV totals (`CHF 416.2M / CHF 432.0M = 96.3%`, discounted Program NPV `CHF 698.4M`), passing `audit_containers.py` with `0 FAIL, 0 WARN`.
+   - `basel_corridor_phasing_dashboard.html`: 12,567-byte self-contained interactive executive spatial phasing dashboard displaying phase summary KPIs, BCR vs ARE floor comparison, binding capital envelope gauges, interactive corridor filter table, and three concise domain appraisal takeaways.
+   - **Zero** retired template closeout devices (`F1`/`F2`/`F3` closed-archive tables, drop-one lattices, Cartesian `0/N` method grids) appear in either deliverable.
 
-## Verification of Prior `DUPLICATE_BLOCK` Remediations
+## Holistic Human-Reviewer Duplicate Tests (1 to 7)
 
-| Prior Defect / Watch-Item | Current `v6` Evidence (`core.py` & `DESIGN_NOTE.md`) | Status |
-|---|---|---|
-| `OS-49` queue/wait carry-forward in Step 2 | Completely removed. `evaluate_step2_taktfahrplan` (lines 687-820) has zero passenger queues, zero vehicle load/crowding feedback, and zero dependence on Step 1 ridership `N_c`. | **ELIMINATED** |
-| Emergent Gen-3 `{reconciliation + chronological queue-replay + model}` triad | Completely removed. Zero stateful chronological replay across epochs or days; Step 2 is stateless deterministic timetable + pedestrian-graph shortest-path routing. | **ELIMINATED** |
-| Western Norway geographic saturation (`task26 v4`, `task33 v11`, `ag_task6 v2`) | Completely removed. Re-rooted from Bergen/Vestland (`NOK`) to Basel & Nordwestschweiz (`CHF`). Active Switzerland count is only 2 (`dr_task1 v1` Zurich equity quant finance + `ag_task4 v6` Basel regional transit; legacy `ag_task7 v2` from 2026-12-11 is multi-canton hospital risk adjustment). | **ELIMINATED** |
-| Non-binding capex caps hiding a flat 3-band threshold lookup | Completely fixed. Live `core.py` confirms 4 corridors clear `BCR >= 1.35` (`CHF 707.3M >> CHF 432.0M` cap); Phase 1 selects `['Birstal', 'Rheinfelden']` at `CHF 416.2M / 432.0M = 96.3%` utilization; dropping S3 alone breaches the cap (`244M + 258M = 502M > 432M`) and evicts `Rheinfelden` to Phase 2; `12/12` drop/OFS/route flips and `0/1,728` Cartesian flips (`0` non-binding cases). | **ELIMINATED** |
-| Step 1 hidden OLS/FE regression | Completely removed. Step 1 (`evaluate_step1_od`) is pure 0-parameter 3-way convex matrix balancing (KL-IPF, chi-square GLS, Hellinger). | **ELIMINATED** |
-| Urban & Regional Science Domains Fit + prompt cleanliness | Canonical Basel urban/regional-science spatial-network and land-economics problem; `prompt.txt` passes `voice-check.py` 31/31 (`553` chars, `0/9` anti-templating signals, `where | summary | html+xlsx`). | **VERIFIED** |
-
----
-
-## Seven Holistic Human-Reviewer Duplicate Tests
-
-### Test 1 — Noun-Swap / Full-Skeleton Test: **PASS**
-Comparing the 5-line domain-free solving path cold against EVERY returned, approved, `RUNS`, and active `READY` build in `portfolio_skeletons.md`:
-- **All 6 Returned Builds (`eb2d6d23`, `c6f70dbb`, `f8e700dc` / `task4 v19`, `2d026b3c` / `ag_task13 v5`, `5f7affd1` / `ag_task4 v5`, `e10c0e38` / `ag_task15 v2`):** Zero structural, doc-frame, step-kind, or methodological overlap. Specifically vs prior `ag_task4 v5` (`5f7affd1`, Prague/CZK water-surcharge Gen-2 charter PDF + param JSON + 3 disjoint GMM panels + 8 statutory tiers): complete clean re-root on geography, subdomain, doc frame, step kinds, algorithms, combine mechanics, question form (`where` vs `how-much`), and deliverables (`html+xlsx` vs `csv+xlsx`).
-- **All Approved Builds (`ag_task10 v4`, `task34 v5`, `task38 v5`, `task39 v1`, `task22 v19`, `task26 v4`, `task2 v6`, `task6 v22`, `task9 v6`, `ag_task5 v5`, `task23 v2`, `task20 v6`, `ag_task2 v8`, `task14 v3`, `task457 v1`):** Swapping nouns into `task22 v19` (3 disjoint econometric ID theorems allocated across grid workstreams) or `task26 v4` (Norwegian substation 15-min peak/MVAr/GIS phase timing schedule) transfers zero steps, zero lessons, and zero knapsack optimization mechanics.
-- **All Active `RUNS` & Parallel `READY` Builds (`ag_task15 v3`, `dr_task2 v7`, `dr_task3 v4`, `task33 v11`, `ag_task6 v2`, `ag_task1 v7`, `dr_task1 v1`, `ag_task13 v6`, `ag_task14 v15`, `task40 v2`, `task27 v2`, `task13 v7`, `ag_task7 v2`, `task3 v3 [PAUSED]`):** Zero noun-swap collision. Even against the only other `urban-regional-science` card (`task3 v3`, `PAUSED`, Canadian bus door-counter miss & fare-inspection recording effects), zero solving-path or concept overlap exists.
+### Test 1 — Noun-Swap / Full-Skeleton Test (All Scenarios + Parallel Sessions): **PASS**
+- **vs Returned Gen-1 & Gen-2 Builds (`eb2d6d23`, `c6f70dbb`, `f8e700dc` / `task4 v19`, `2d026b3c` / `ag_task13 v5`, `5f7affd1` / `ag_task4 v5`, `e10c0e38` / `ag_task15 v2`):** Complete structural departure. Every returned Gen-2 build (including retired `ag_task4 v5` / `5f7affd1` in Prague/CZK) used a policy PDF + parameter file + 3 disjoint simulated econometric panels (`estimator_recovery x 3`) substituted into a discrete tier table or GO/HOLD/STOP gates (`csv/json+xlsx`). `ag_task4 v6` replaces every element: unified Basel multi-modal pack, 0-param 3-way OD matrix balancing + 0-param time-expanded directed-graph timetable routing + 1 corporate-DAG lot-assembly model -> binding 2-phase 0-1 integer capital knapsack -> `html+xlsx`.
+- **vs Approved Builds (`ag_task10 v4`, `task34 v5`, `task38 v5`, `task39 v1`, `task22 v19`, `task26 v4`, `task2 v6`, `task6 v22`, `task9 v6`, `ag_task5 v5`, `task23 v2`, `task20 v6`, `ag_task2 v8`, `task14 v3`, `task457 v1`):** No approved build combines 3-way screenline KL-IPF, clock-face *Taktfahrplan* pedestrian-barrier routing, corporate SPV block-assembly holdout, or a binding two-phase discounted-NPV 0-1 knapsack. Capital-allocation approved builds (`ag_task10 v4`, `task34 v5`, `task22 v19`, `task26 v4`) operate on completely different mechanisms (chain-ladder/competing risks, credit PD states, 3 econometric identification estimators, substation load/MVAr/phase shares).
+- **vs Parallel `READY`/`RUNS` Builds (`ag_task1 v7`, `ag_task13 v6`, `ag_task15 v3`, `dr_task1 v1`, `dr_task2 v7`, `dr_task3 v4`, `task33 v11`, `task40 v4`, `ag_task14 v15`):** Maximum mechanical portfolio similarity across all 50 active/committed peers is `0.18` (`ag_task1 v7`), and `guard.py` max driver cosine is `0.04`. Although `dr_task1 v1` shares Switzerland/CHF geography (Zurich financial endowment), its domain (`quantitative-finance`), mechanisms (omnibus execution fills, peer-flow cross-impact tensor, VRP dispersion), combine (`max_tier_clearing_floor`), and deliverables (`pptx+xlsx`) share zero solving path with `ag_task4 v6`. Swapping industry nouns into any portfolio task fails completely.
 
 ### Test 2 — Step-Kind Honesty & Anti-Estimator-Factory Test: **PASS**
-Code inspection of `ag_task4/generator/core.py` proves genuine step-kind heterogeneity:
-- Step 1 (`evaluate_step1_od`) is pure 0-parameter convex matrix reconciliation (`reconciliation_or_entity_linkage`).
-- Step 2 (`evaluate_step2_taktfahrplan`) is pure 0-parameter, 0-queue deterministic multimodal timetable & pedestrian-barrier shortest-path measurement (`definition_or_measurement_judgment`).
-- Step 3 (`evaluate_step3_cofin`) is the **sole** parametric estimation step (`model_or_estimator_choice`), combining *Handelsregister* SPV corporate tree linkage with a footprint-gated block-assembly redevelopment model.
-No step disguises a second econometric parameter-recovery trick under a non-modeling label.
+- Direct code inspection of `ag_task4/generator/core.py` confirms strictly **1** parametric statistical estimation step (Step 3: `_fit_joint_sigmoid_mle` / block-assembly binary regression) alongside **2** genuinely 0-parameter spatial/operational steps: Step 1 (3-way constrained convex OD balancing `_ipf_3way_kl`) and Step 2 (deterministic time-expanded clock-face timetable & directed pedestrian-barrier shortest-path routing `_door_to_door_transfer_time`).
+- All three declared `skeleton.step_kinds` (`reconciliation_or_entity_linkage`, `definition_or_measurement_judgment`, `model_or_estimator_choice`) are 100% honest and distinct. Zero disguised estimator-recovery factory.
 
-### Test 3 — Business Realism vs Disjoint Planted-Puzzle Design Test: **PASS** (with Stage-3 Watch-Items)
-- **Unified operational universe:** All three steps operate on one Basel metropolitan geography sharing the six corridors (`Birstal`, `Rheinfelden`, `Laufental`, `Wiesental`, `Ergolz`, `Leimental`), physical rail hubs (`Muttenz_SBB`, `Pratteln_SBB`, `Dornach_Arlesheim`, `Basel_Bad_Bf`, `Liestal_Muttenz`, `Basel_SBB_West`), and overlapping station/employment districts (`Dreispitz`, `St_Johann`, `Muttenz`, `Pratteln`).
-- **Non-sterile counts & non-reverse-engineered methods:** Organic 214 operating weekdays (`S_daily` with realistic seasonality and ~2.8% daily variance), non-round cadastral counts (`4,092` historical and `2,416` candidate parcels across blocks of `5-10` lots), zero textbook `N(0,1)` latent indices, and zero reliance on reverse-engineering one author-chosen formula (Step 1: KL-IPF, chi-square GLS, Hellinger all converge; Step 2: deterministic network routing across 12 grid/window/walk-speed/buffer variants converges; Step 3: sigmoid, binary step logit/probit/cloglog, hinge ramp, HHI, and area-spline models all converge with `0/1,728` knapsack flips).
-- **Stage-3 Build Watch-Items (non-blocking at Stage 2; MUST be audited strictly in Stage-4 `pack` mode):**
-  1. Replace the uniform `6 x 6 x 5 = 180` baseline mystery-rider audit layout (`core.py` lines 344 & 369) with organic per-corridor neighborhood/run counts and ~2-3% realistic incomplete/aborted field audit records in Stage-3 `generate.py`.
-  2. Ensure `rhine_birs_screenline_counts_2026.csv` and `timetable_trips_2026.csv` have non-round organic row counts (with authentic weekday/snow/holiday gaps and Swiss Layer-1 mess) and explicit shared relational keys (`service_date`, `corridor_id`, `hub_id`, `line_id`, `screenline_id`, `zone_id`, `block_id`).
-  3. Keep `nvrd_council_appropriation_minutes_2026_11.pdf` and `basel_corridor_engineering_dossier.docx` authentic Swiss council minutes / engineering briefs — never a numbered Gen-2 "Three Required Forecast Streams" checklist.
+### Test 3 — Business Realism vs Disjoint Planted-Puzzle Design Test: **PASS**
+- All 15 files across 8 formats (`pdf`, `docx`, `eml`, `csv`, `tsv`, `sqlite`, `xlsx`, `json`) are cut from ONE coupled Basel-Nordwestschweiz urban universe (`build_basel_universe`) with realistic Swiss benchmarks (*VSS SN 641 820*, *SN 640 070*, *ARE*, *RPG Art. 5*, *LV95* coordinates, authentic Basel/BL/AG/SO/DE place names and corporate legal forms).
+- Non-round organic counts (`45,877` APC rows across `214` Basel holidays-excluded weekdays, `42,922` timetable rows across 3 calendars, `194` uneven mystery-rider runs with `5` aborted field tickets, `4,396`/`2,622` cadastral parcels with `102`/`69` heritage and `202`/`137` built-out exclusions, `6,902` shuffled-UID corporate entities) and zero sterile round grids or `N(0,1)` latent risk indices.
+- Minor observation (non-blocking): `rhine_birs_screenline_counts_2026.csv` includes `TEST_RUN`/`CALIBRATION_FAULT` rows and `400` retry duplicate `vehicle_run_id`s, but date formats are uniformly ISO (zero `DD/MM/YYYY` boilerplate), there is no Provisional-vs-Ratified Excel sheet or dated unit cutover, and Layer-1 hygiene is dominated by domain-authentic Swiss cadastre/umlaut/calendar/UID/audit-status realism (`construction_tells.py`: `0` tells; `template_check.py`: `PASS`).
 
-### Test 4 — Concept / Method Family Closure Test (Fellow ID + `OS-01..OS-55` + `BP-01..BP-20`): **PASS**
-- **All 20 Closed Concept Families (`BP-01..BP-20`):** Zero matches. Specifically verified that Step 1 (0-parameter deterministic 3-way KL-IPF/GLS updating a 2020 OD prior to mean 2026 margins and screenline totals) is wholly distinct from `BP-08` (`task23 v2` Cao variance-mean power-law network tomography on stochastic fluctuations) and `BP-13` (blind source unmixing: ICA/SOBI/SISAL/deconvolution).
-- **All 55 Closed Overused Strategies (`OS-01..OS-55`):** Zero deciding overlaps. Specifically verified:
-  - *Step 1 vs `OS-37` / `OS-45`:* `O_2026` and `D_2026` are 100% complete (`O_2026 = T_true.sum(axis=1)` includes cross-border *Grenzganger*, zero differential under-coverage `OS-37`; not current-frame-applied-to-past `OS-45`).
-  - *Step 2 vs `OS-49` / `OS-50`:* Zero queues or endogenous ridership congestion (`0% OS-49`); relies jointly on published clock-face timetable synchronization AND physical rail/river pedestrian-barrier graph geometry (not Jensen's inequality on random forecast shocks `OS-50` — even exact nonlinear time-expanded *Taktfahrplan* routing with Euclidean walks earns 0% of Step 2).
-  - *Step 3 vs `OS-29` / `OS-32`:* A rich 10-feature parcel-level classifier controlling for every parcel covariate still fails completely because it omits city-block anti-commons lot-assembly holdout (`Brooks & Lutz 2016`) and *Handelsregister* SPV corporate tree consolidation; also distinct from `task40 v2` Step 1 (B2B SaaS billing seat-pool/credit accounting closure vs urban land-assembly anti-commons negotiating-counterparty fragmentation).
+### Test 4 — Concept / Method Family Closure Test (Across Fellow ID + OS-01..55 + BP-01..20): **PASS**
+- Checked all three steps against all 20 banned concept families (`BP-01`..`BP-20`), all 12 Fellow-ID retired lessons, all approved/runs concepts, and all 55 client Overused Stumping Strategies (`OS-01`..`OS-55`):
+  - **Step 1 (3-way screenline KL-IPF OD balancing):** Zero overlap with `BP-01..20` or `OS-01..55` (complete 2026 origin totals including *Grenzganger* border gates -> not `OS-37`; physical conservation balancing -> not `OS-36`, `OS-42`, `OS-45`).
+  - **Step 2 (0-queue time-expanded *Taktfahrplan* + directed pedestrian-barrier routing):** Zero overlap with `BP-01..20` or `OS-01..55` (explicitly zero queues, zero vehicle loads, zero endogenous capacity feedback -> `0% OS-49`; not `OS-20` or `OS-50`).
+  - **Step 3 (Brooks-Lutz contiguous city-block lot-assembly holdout + recursive *Handelsregister* SPV tree):** Zero overlap with `BP-01..20` or `OS-01..55` (anti-commons multi-owner holdout over corporate ownership DAG -> distinct from `OS-01..14`, `OS-29..35`, `OS-53`, and `BP-18..20`).
+- Mechanical `portfolio_audit.py` reports `concept_families: []` and `skeleton.py` reports `severity: none`.
 
 ### Test 5 — Proactive Emergent Gen-N Portfolio Cap: **PASS**
-Audited all 50 active/committed (`APPROVED`, `SUBMITTED`, `RUNS`, `READY`) builds plus `ag_task4 v6`:
-- **Full solving-skeleton triple `(doc_frame, declared_step_kinds, combine_archetype)`:** `('contract_and_operational_memos', {reconciliation, definition/measurement, model}, 'budget_allocation_or_schedule')` occurs **1x (UNIQUE)** across the entire portfolio.
-- **Deliverable shell (`where | summary | html+xlsx`):** `0` prior occurrences across the entire portfolio (`ag_task15 v3` uses `what | product | csv+html+xlsx`).
-- **Portfolio-level diversification note (non-blocking):** The pair `(doc_frame='contract_and_operational_memos', declared_step_kinds={reconciliation, definition/measurement, model})` also appears on `ag_task13 v6 [RUNS]` and `task40 v2 [READY]`. However, a human reviewer inspecting all three side-by-side sees three completely different solving paths, combines, and deliverable families:
-  - `ag_task13 v6`: Indiana electric utility billing calendarization + NEM grandfathering forfeiture + 69 kV AC Newton-Raphson loop flow -> `go_hold_stop_on_figure` (`csv+py+xlsx`).
-  - `task40 v2`: UK SaaS ARR parent-subsidiary seat-pool closure + contract milestone/ratchet recognition + mixture-cure NRR MLE -> first-quarter covenant crossing forecast (`docx+xlsx`).
-  - `ag_task4 v6`: Basel 3-way screenline KL-IPF OD balancing + time-expanded *Taktfahrplan* pedestrian-barrier routing + *Grundbuch* SPV block-assembly holdout -> binding 2-phase 0-1 integer capital knapsack (`html+xlsx`).
-  This is NOT a 3rd copy of an emerging template. (Future draws after `ag_task4` should rotate away from `contract_and_operational_memos` + `{reconciliation, definition, model}` toward `operational_records_only` and `attribution_or_causal_analysis` / `decision_or_tradeoff_analysis`.)
+- Audited across all 50 `APPROVED`, `SUBMITTED`, `RUNS`, and `READY` builds in `portfolio_skeletons.md`:
+  - Exact `(doc_frame, step_work_multiset, combine_archetype)` tuple: **0 peer matches** across all 50 builds.
+  - Exact deliverable archetype (`html+xlsx`): **0 peer matches** across all 50 builds.
+  - `(doc_frame, combine_archetype)` (`contract_and_operational_memos` + `multi_period_forecast`): only **1 peer match** (`dr_task3 v4`, a lab technician staffing forecast using signed-graph clustering + ISO 2859-1 OC curve + Fork-Join queue replay + `py+xlsx`).
+  - Importantly, `ag_task4 v6` breaks explicitly away from the recent post-2026-12-17 chronological-replay cluster (`ag_task13 v6`, `ag_task15 v3`, `dr_task2 v7`, `dr_task3 v4`, `task33 v11`, `task40 v4`): `ag_task4 v6` uses **zero chronological event/queue/wallet/DAG replay** and introduces a genuinely unique **binding two-phase 0-1 integer capital knapsack** combine structure.
+  - Although mechanical `portfolio_audit.py` lists 3 peers (`ag_task1 v7`, `ag_task13 v6`, `ag_task15 v3`) on `(doc_frame, step_work_multiset)` because its heuristic mis-tagged Step 3 as `rule_definition_judgment`, human audit confirms `ag_task4 v6` has `Est#=1` (vs `Est#=0` on all three peers), a completely different combine structure, zero chronological replay, and unique `html+xlsx` deliverables — not a 3rd copy of any emerging pattern.
 
 ### Test 6 — Planted Model-Selection Contest Check: **PASS**
-Neither `prompt.txt`, `DESIGN_NOTE.md`, nor any planned governing file in `target/` prescribes a holdout RMSE/MAPE/Brier, BIC, CV, or diagnostic-test contest (`Never filed` explicitly bans any RMSE/BIC/CV selection rule in `target/`). Step 1 enforces physical conservation identities with 0 parameters, Step 2 measures deterministic clock-face timetable + pedestrian-network travel times with 0 parameters (refuting `H/2 + Euclidean` empirically against baseline 2026 field timings), and Step 3's naive rigorous rival actually wins parcel-level 5-fold CV while 12 diverse block-assembly specifications converge without any contest rule.
+- Inspected `nvrd_council_appropriation_minutes_2026_11.pdf` (including Pass-3 Section 2.3), `basel_corridor_engineering_dossier.docx`, `nvrd_planning_correspondence.eml`, `DESIGN_NOTE.md`, `submission.md`, and both deliverables in `golden.zip`.
+- Zero governing documents or memos prescribe an RMSE, MAPE, Brier, BIC, AIC, CV, or diagnostic-test contest to pick an author's planted formula.
+- All three verification diagnostics are grounded empirical/physical checks (Step 1 exact screenline conservation identity, Step 2 pre-upgrade baseline field-audit timing validation of published timetables & pedestrian paths, Step 3 empirical historical multi-SPV single-parent vs fragmented redevelopment gap), and 12 diverse defensible specifications per step (1,728 Cartesian triples) all file the identical binding knapsack schedule with 0 flips. `template_check.py` exits `0`.
 
 ### Test 7 — Client 19 Accepted Examples Reskin Check: **PASS**
-Compared against all 17 handbook examples (`handbook:1..17`), both Dec-7 review guide examples (`guide:fx-hedges`, `guide:retail-media`), and all `html:*` / `review:*` entries in `client_skeletons.json` (specifically checking transit-domain `handbook:5` Bus Service Recovery Fund and `handbook:3` Nominate Band 5). `skeleton.py check ag_task4` passes with `severity: none`, and manual inspection confirms zero reskin of any deciding lesson, resolving move, or decision frame.
-
----
+- Compared against all 19 accepted client examples in `client_skeletons.json` (`handbook:1`..`handbook:17`, `guide:fx-hedges`, `guide:retail-media`) plus all `html:*` and `review:*` entries.
+- None of the 19 client examples use 3-way screenline-constrained OD balancing, time-expanded clock-face transit pulse + pedestrian-barrier routing, corporate SPV tree ultimate-parent lot-assembly holdout, or a binding two-phase 0-1 integer capital knapsack. Superficial thematic neighbors (`handbook:5` bus elasticity IV, `handbook:13` two-winter bed sizing via closure diversion) share zero deciding lessons, resolving moves, or decision frames (`skeleton.py` `severity: none`).
 
 ## Nearest 3 Portfolio Neighbors
 
-1. **`ag_task1 v7 [READY]`** (`quantitative-finance` / `forecasting`, Sydney `AUD`, `portfolio_audit sim=0.16`, `jacc=0.32, cos=0.06`):
-   - *Shared coarse tags:* `contract_and_operational_memos`, `budget_allocation_or_schedule` coarse combine bucket.
-   - *Why genuinely different:* `ag_task1` forecasts 4 quarterly volatility-targeted ASX market-neutral fund returns (reconciled AUD trading alpha + dividend/franking carry + forward active volatility) against a +195 bps performance-fee hurdle (`csv+py+xlsx`), sharing zero spatial-network, matrix-balancing, timetable, land-economics, or 0-1 integer knapsack structure with `ag_task4`.
-2. **`dr_task1 v1 [READY]`** (`quantitative-finance` / `opportunity-sizing-decision`, Zurich `CHF`, `portfolio_audit sim=0.15`, `jacc=0.32, cos=0.05`):
-   - *Shared coarse tags:* Switzerland/`CHF`, `constrained_allocation_or_schedule` card tag.
-   - *Why genuinely different:* `dr_task1` sizes a single institutional equity mandate across 5 discrete AUM tiers clearing a 95% LCB floor via prime-broker omnibus fill stripping, exogenous peer-flow cross-impact tensors, and asymmetric VRP dispersion (`operational_records_only`, `pptx+xlsx`). Zero step, doc-frame, combine, or deliverable overlap with Basel corridor mobility-hub phasing.
-3. **`task26 v4 [APPROVED]`** (`energy-systems-utilities` / `etl`, Western Norway `NOK`, `portfolio_audit sim=0.14`, `jacc=0.29, cos=0.07`):
-   - *Shared coarse tags:* `budget_allocation_or_schedule` coarse combine bucket (multi-unit infrastructure capital timing).
-   - *Why genuinely different:* `task26` schedules Norwegian distribution substation firm-capacity relief by threshold-exceedance year from 15-min coincident peak MW, switched-capacitor MVAr, and drifted GIS phase imbalance (`policy_pdf_plus_param_file`, `csv+xlsx`), whereas `ag_task4` solves a binding 2-phase 0-1 integer capital knapsack in Basel driven by 3-way screenline KL-IPF, clock-face *Taktfahrplan*/pedestrian-barrier routing, and *Grundbuch* SPV block-assembly holdout (`html+xlsx`).
-
----
+1. **`ag_task1 v7 [READY]`** (mechanical `sim=0.18`, `jacc=0.37`, `cos=0.07`; `quantitative-finance` / `forecasting`):
+   - *Why mechanically nearest:* Shares `contract_and_operational_memos` document style and a multi-period appraisal horizon, plus 2/7 coarse template tags (`combination_structure`, `unit_grain`).
+   - *Why genuinely different:* Single Australian ASX market-neutral equity fund reconciling trading alpha, franking-credit dividend carry, and active volatility against a quarterly +195 bps fee hurdle (`csv+py+xlsx`), vs Basel regional urban corridor OD matrix balancing, clock-face timetable/pedestrian-barrier routing, corporate SPV land-assembly MLE, and a binding two-phase 0-1 integer capital knapsack (`html+xlsx`). Zero overlapping steps, data structures, or combine mechanics.
+2. **`task31 v3 [READY]`** (mechanical `sim=0.13`, `jacc=0.25`, `cos=0.06`; `supply-chain-logistics`):
+   - *Why mechanically nearest:* Shares `contract_and_operational_memos` document style and coupled operational records.
+   - *Why genuinely different:* Supply-chain logistics tier/dial substitution packaged as `tabular_plus_xlsx`; zero overlap in spatial OD reconciliation, clock-face transit pulse routing, corporate SPV lot-assembly holdout, or two-phase integer knapsack capital sequencing.
+3. **`task33 v11 [RUNS]`** (mechanical `sim=0.13`, `jacc=0.23`, `cos=0.07`; `physical-environmental-sciences` / `data-quality-monitoring`):
+   - *Why mechanically nearest:* Shares `contract_and_operational_memos` and one reconciliation step.
+   - *Why genuinely different:* Norwegian air-quality telemetry accreditation across 10 conformance gates (`docx+csv+xlsx`) using span-gas cylinder decay, watchdog depot queue replay, and AR(1) block cumulant deconvolution — completely orthogonal to Basel corridor phasing (`html+xlsx`) with zero queues and zero cumulant deconvolution.
+- *(Note on geography & `doc+combine` peers: `dr_task3 v4 [RUNS]` at `sim=0.12` is a US laboratory staffing forecast with Fork-Join queue replay and `py+xlsx`; `dr_task1 v1 [READY]` shares Switzerland/CHF geography in Zurich quantitative finance but differs completely in domain, all 3 mechanisms, combine structure, and `pptx+xlsx` deliverables.)*
 
 ## Required Changes
 
-None required at Stage 2 (`Verdict: UNIQUE`). Observe the three non-blocking Stage-3 build watch-items listed under Test 3 above (organic non-uniform baseline mystery-rider audit counts, non-round messy large CSVs with shared relational keys, and authentic non-Gen-2 council minutes prose), and run `duplicate-auditor` again in **`pack` mode** at Stage 4 on the cut `target.zip` and `submission.md` before `READY`/upload.
-
-**Verdict: UNIQUE**
+None. All 7 holistic human-reviewer duplicate, anti-template, Gen-N, OS-01..55, BP-01..20, and planted-contest tests **PASS**, and all mechanical gates exit `0`. Approved for Stage-4 sign-off as `Verdict: UNIQUE`.

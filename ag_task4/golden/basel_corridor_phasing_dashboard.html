@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NVRD Basel-Nordwestschweiz -- 2027-2030 Corridor Mobility Hub Phasing Dashboard</title>
+<style>
+  :root { --navy:#1b365d; --slate:#2f5597; --bg:#f4f6fa; --card:#ffffff; --p1:#1b7a43; --p2:#b5760c; --df:#b83b2e; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin:0; background:var(--bg); color:#1f2937; }
+  header { background:linear-gradient(120deg, var(--navy), var(--slate)); color:#fff; padding:26px 34px; }
+  header h1 { margin:0 0 6px 0; font-size:22px; }
+  header p { margin:0; opacity:0.9; font-size:13.5px; }
+  main { max-width:1120px; margin:22px auto; padding:0 20px 40px 20px; }
+  .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:14px; margin-bottom:20px; }
+  .kpi { background:var(--card); border-radius:10px; padding:16px 18px; box-shadow:0 1px 4px rgba(0,0,0,0.06); border-top:4px solid var(--navy); }
+  .kpi.p1 { border-top-color:var(--p1); } .kpi.p2 { border-top-color:var(--p2); } .kpi.df { border-top-color:var(--df); }
+  .kpi-label { font-size:11.5px; text-transform:uppercase; letter-spacing:0.04em; color:#6b7280; }
+  .kpi-val { font-size:22px; font-weight:700; color:var(--navy); margin:6px 0 4px 0; }
+  .kpi-sub { font-size:12.5px; color:#4b5563; }
+  .card { background:var(--card); border-radius:10px; padding:20px 22px; box-shadow:0 1px 4px rgba(0,0,0,0.06); margin-bottom:20px; }
+  .card h2 { margin:0 0 12px 0; font-size:16.5px; color:var(--navy); }
+  .filters { margin-bottom:12px; display:flex; gap:8px; flex-wrap:wrap; }
+  .filters button { border:1px solid #cbd5e1; background:#fff; padding:6px 12px; border-radius:6px; cursor:pointer; font-size:12.5px; font-weight:600; color:var(--navy); }
+  .filters button.active { background:var(--navy); color:#fff; border-color:var(--navy); }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { padding:9px 10px; border-bottom:1px solid #e5e7eb; text-align:left; }
+  th { background:#eef2f7; color:var(--navy); font-weight:700; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .badge { display:inline-block; padding:3px 9px; border-radius:999px; font-size:11.5px; font-weight:700; color:#fff; }
+  .badge.p1 { background:var(--p1); } .badge.p2 { background:var(--p2); } .badge.df { background:var(--df); }
+  .muted { font-size:11.5px; color:#6b7280; }
+  .bar-track { height:14px; background:#e5e7eb; border-radius:7px; overflow:hidden; margin:6px 0; }
+  .bar-fill { height:100%; background:var(--p1); }
+  .bar-fill.p2 { background:var(--p2); }
+  .pillars { display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:14px; }
+  .pillar { background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:14px 16px; font-size:13px; line-height:1.45; }
+  .pillar h3 { margin:0 0 6px 0; font-size:14px; color:var(--navy); }
+  footer { text-align:center; font-size:12px; color:#6b7280; margin-top:24px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Nordwestschweizer Agglomerationsprogramm -- 2027-2030 Corridor Mobility Hub Phasing</h1>
+  <p>Executive Spatial Phasing Dashboard | NVRD Resolution NVRD-RES-2026-11 | Real 2026 CHF as of 30 November 2026</p>
+</header>
+<main>
+  <section class="kpi-grid">
+    <div class="kpi p1">
+      <div class="kpi-label">Phase 1 Build (2027-2028)</div>
+      <div class="kpi-val">Birstal &amp; Rheinfelden</div>
+      <div class="kpi-sub">Net Capex CHF 416.2M / CHF 432M (96.3% binding cap)</div>
+    </div>
+    <div class="kpi p2">
+      <div class="kpi-label">Phase 2 Build (2029-2030)</div>
+      <div class="kpi-val">Laufental &amp; Wiesental</div>
+      <div class="kpi-sub">Net Capex CHF 291.1M / CHF 432M (67.4% cap)</div>
+    </div>
+    <div class="kpi df">
+      <div class="kpi-label">Deferred Past 2030</div>
+      <div class="kpi-val">Ergolz &amp; Leimental</div>
+      <div class="kpi-sub">Below 1.35 ARE floor (BCR 0.167 and 0.180)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Total Discounted Program NPV</div>
+      <div class="kpi-val">CHF 698.4M</div>
+      <div class="kpi-sub">Optimal 2-phase allocation across 4 viable corridors (total net capex CHF 707.3M &gt; CHF 432M Phase-1 cap)</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Corridor Public Benefit-Cost Ratios vs. Federal ARE Viability Floor (1.35)</h2>
+    <svg viewBox="0 0 820 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Corridor BCR Comparison"><rect x="0" y="0" width="820" height="300" fill="#fafbfd" rx="8" /><line x1="394.0" y1="18" x2="394.0" y2="278" stroke="#8b0000" stroke-width="2" stroke-dasharray="5,4" /><text x="400.0" y="26" font-size="11" font-weight="700" fill="#8b0000">Federal ARE Viability Floor (BCR &gt;= 1.35)</text><text x="195" y="50" text-anchor="end" font-size="12" font-weight="600" fill="#1b365d">Birstal (Muttenz_SBB)</text><rect x="205" y="36" width="372.6" height="22" rx="4" fill="#1b7a43" /><text x="585.6" y="51" font-size="11.5" fill="#222">BCR 2.661 | Net Capex CHF 202.8M</text><text x="195" y="92" text-anchor="end" font-size="12" font-weight="600" fill="#1b365d">Rheinfelden (Pratteln_SBB)</text><rect x="205" y="78" width="273.4" height="22" rx="4" fill="#1b7a43" /><text x="486.4" y="93" font-size="11.5" fill="#222">BCR 1.953 | Net Capex CHF 213.4M</text><text x="195" y="134" text-anchor="end" font-size="12" font-weight="600" fill="#1b365d">Laufental (Dornach_Arlesheim)</text><rect x="205" y="120" width="229.3" height="22" rx="4" fill="#c78512" /><text x="442.3" y="135" font-size="11.5" fill="#222">BCR 1.638 | Net Capex CHF 150.7M</text><text x="195" y="176" text-anchor="end" font-size="12" font-weight="600" fill="#1b365d">Wiesental (Basel_Bad_Bf)</text><rect x="205" y="162" width="211.4" height="22" rx="4" fill="#c78512" /><text x="424.4" y="177" font-size="11.5" fill="#222">BCR 1.510 | Net Capex CHF 140.3M</text><text x="195" y="218" text-anchor="end" font-size="12" font-weight="600" fill="#1b365d">Ergolz (Liestal_Muttenz)</text><rect x="205" y="204" width="23.3" height="22" rx="4" fill="#b83b2e" /><text x="236.3" y="219" font-size="11.5" fill="#222">BCR 0.167 | Net Capex CHF 99.3M</text><text x="195" y="260" text-anchor="end" font-size="12" font-weight="600" fill="#1b365d">Leimental (Basel_SBB_West)</text><rect x="205" y="246" width="25.2" height="22" rx="4" fill="#b83b2e" /><text x="238.2" y="261" font-size="11.5" fill="#222">BCR 0.180 | Net Capex CHF 104.1M</text></svg>
+  </section>
+
+  <section class="card">
+    <h2>Binding Net Public Capital Envelope Utilization</h2>
+    <div><strong>Phase 1 (2027-2028):</strong> Birstal (CHF 202.8M) + Rheinfelden (CHF 213.4M) = <strong>CHF 416.2M</strong> of CHF 432.0M ceiling (96.3% utilized; adding Laufental or Wiesental would breach the ceiling at CHF 556.5M+)</div>
+    <div class="bar-track"><div class="bar-fill" style="width:96.3%"></div></div>
+    <div style="margin-top:12px;"><strong>Phase 2 (2029-2030):</strong> Laufental (CHF 150.7M) + Wiesental (CHF 140.3M) = <strong>CHF 291.1M</strong> of CHF 432.0M ceiling (67.4% utilized)</div>
+    <div class="bar-track"><div class="bar-fill p2" style="width:67.4%"></div></div>
+  </section>
+
+  <section class="card">
+    <h2>Corridor Appraisal &amp; Phasing Detail</h2>
+    <div class="filters">
+      <button class="active" onclick="filterPhase('all', this)">All Corridors (6)</button>
+      <button onclick="filterPhase('1', this)">Phase 1 (2)</button>
+      <button onclick="filterPhase('2', this)">Phase 2 (2)</button>
+      <button onclick="filterPhase('0', this)">Defer (2)</button>
+    </div>
+    <table id="corridorTable">
+      <thead>
+        <tr>
+          <th>Corridor / Hub</th><th>Assigned Phase</th>
+          <th class="num">Core Trips/Day</th><th class="num">dT (min/trip)</th>
+          <th class="num">Co-Financing (MCHF)</th><th class="num">Net Capex (MCHF)</th>
+          <th class="num">PV Benefits (MCHF)</th><th class="num">Public BCR</th><th class="num">NPV (MCHF)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr data-phase="1"><td><strong>Birstal</strong><br/><span class="muted">Muttenz_SBB</span></td><td><span class="badge p1">Phase 1 (2027-2028)</span></td><td class="num">9,422</td><td class="num">13.62</td><td class="num">147.2</td><td class="num">202.8</td><td class="num">539.8</td><td class="num"><strong>2.661</strong></td><td class="num">+336.9</td></tr><tr data-phase="1"><td><strong>Rheinfelden</strong><br/><span class="muted">Pratteln_SBB</span></td><td><span class="badge p1">Phase 1 (2027-2028)</span></td><td class="num">9,441</td><td class="num">13.32</td><td class="num">158.6</td><td class="num">213.4</td><td class="num">416.8</td><td class="num"><strong>1.953</strong></td><td class="num">+203.4</td></tr><tr data-phase="2"><td><strong>Laufental</strong><br/><span class="muted">Dornach_Arlesheim</span></td><td><span class="badge p2">Phase 2 (2029-2030)</span></td><td class="num">5,310</td><td class="num">10.66</td><td class="num">165.3</td><td class="num">150.7</td><td class="num">246.9</td><td class="num"><strong>1.638</strong></td><td class="num">+96.2</td></tr><tr data-phase="2"><td><strong>Wiesental</strong><br/><span class="muted">Basel_Bad_Bf</span></td><td><span class="badge p2">Phase 2 (2029-2030)</span></td><td class="num">4,592</td><td class="num">10.43</td><td class="num">91.7</td><td class="num">140.3</td><td class="num">211.9</td><td class="num"><strong>1.510</strong></td><td class="num">+71.6</td></tr><tr data-phase="0"><td><strong>Ergolz</strong><br/><span class="muted">Liestal_Muttenz</span></td><td><span class="badge df">Defer (Post-2030)</span></td><td class="num">4,029</td><td class="num">1.94</td><td class="num">62.7</td><td class="num">99.3</td><td class="num">16.5</td><td class="num"><strong>0.167</strong></td><td class="num">-82.7</td></tr><tr data-phase="0"><td><strong>Leimental</strong><br/><span class="muted">Basel_SBB_West</span></td><td><span class="badge df">Defer (Post-2030)</span></td><td class="num">4,295</td><td class="num">1.77</td><td class="num">51.9</td><td class="num">104.1</td><td class="num">18.8</td><td class="num"><strong>0.180</strong></td><td class="num">-85.4</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Three Commercial &amp; Spatial Appraisal Drivers</h2>
+    <div class="pillars">
+      <div class="pillar">
+        <h3>1. Rhine/Birs Screenline Commuter Circulation</h3>
+        Reconciling 2020 BFS origins against 2026 cantonal worker/job registers AND all six physical Rhine/Birs transit screenlines (0.000% MAPE vs 20.91% under margin-only balancing) reveals strong Basel Core commuting growth on Rheinfelden (9,441 trips/day) and Birstal (9,422), while Ergolz (4,029) and Leimental (4,295) shifted heavily toward outer-ring Dreispitz and Pratteln employment zones.
+      </div>
+      <div class="pillar">
+        <h3>2. Taktfahrplan Pulses &amp; Pedestrian Barriers</h3>
+        Evaluating exact scheduled morning-peak connections over Basel's physical river-bridge and rail-underpass pedestrian network (0.309 min baseline mystery-rider audit RMSE vs 11.729 min under frequency averages) shows station underpasses unlock full 15-minute pulse catches on Birstal (13.62 min/trip) and Rheinfelden (13.32), while Ergolz (1.94) and Leimental (1.77) remain trapped behind unchanged rail barriers.
+      </div>
+      <div class="pillar">
+        <h3>3. Grundbuch Block Assembly &amp; SPV Consolidation</h3>
+        Consolidating Swiss Handelsregister SPV subsidiaries into ultimate parent groups per city block shows strong co-financing in consolidated rail-adjacent hubs -- Laufental (CHF 165.3M), Rheinfelden (CHF 158.6M), and Birstal (CHF 147.2M) -- cutting Birstal + Rheinfelden combined net public outlay to CHF 416.2M inside the binding CHF 432.0M Phase-1 cap, while fragmented Ergolz (CHF 62.7M) and Leimental (CHF 51.9M) lag sharply.
+      </div>
+    </div>
+  </section>
+  <footer>Nordwestschweizer Verkehrs- und Raumplanungsdirektion (NVRD) | Prepared by Spatial Planning Appraisal, Basel | 30 November 2026</footer>
+</main>
+<script>
+function filterPhase(p, btn) {
+  document.querySelectorAll('.filters button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('#corridorTable tbody tr').forEach(tr => {
+    tr.style.display = (p === 'all' || tr.dataset.phase === p) ? '' : 'none';
+  });
+}
+</script>
+</body>
+</html>

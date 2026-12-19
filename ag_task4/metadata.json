@@ -1,0 +1,152 @@
+{
+  "task": "ag_task4",
+  "architecture": "v6",
+  "organisation": "Nordwestschweizer Verkehrs- und Raumplanungsdirektion (NVRD)",
+  "geography": "Switzerland (Basel and Nordwestschweiz: BS, BL, AG, SO)",
+  "currency": "CHF",
+  "as_of": "2026-11-30",
+  "decision": "Sequence Basel's six metropolitan commuter corridors into Phase 1 (2027-2028), Phase 2 (2029-2030), or post-2030 Deferral under the statutory net public capital ceiling and federal ARE BCR viability floor.",
+  "deliverables": [
+    "basel_corridor_phasing_dashboard.html",
+    "basel_corridor_appraisal_schedule.xlsx"
+  ],
+  "distractor_files": [
+    "basel_rhine_hydrology_2024_2026.csv",
+    "basel_municipal_cycling_counters_2025.xlsx"
+  ],
+  "stated_inputs": [
+    "432.0",
+    "1.35",
+    "0.94260",
+    "500",
+    "250",
+    "36.00",
+    "36",
+    "3.0",
+    "25",
+    "17.41315",
+    "320",
+    "60",
+    "800",
+    "4.5",
+    "75.0"
+  ],
+  "field_terms": [
+    "NVRD",
+    "Agglomerationsprogramm",
+    "Taktfahrplan",
+    "Grundbuch",
+    "Handelsregister",
+    "Mehrwertabgabe",
+    "Verdichtungszone",
+    "Grenzganger",
+    "VSS",
+    "ARE",
+    "RPG",
+    "BCR",
+    "BGF",
+    "CHE"
+  ],
+  "provenance": {
+    "route": "Route B (real-world-mirroring unified Basel-Nordwestschweiz operational mobility & cadastre universe)",
+    "calibration_references": [
+      "Swiss VSS SN 641 820 commuter Value of Travel Time and SN 640 070 pedestrian speed benchmarks",
+      "Swiss Federal Office for Spatial Development (ARE) Agglomerationsprogramm appraisal guidelines (3% real discount rate)",
+      "Swiss Federal Spatial Planning Act (RPG Art. 5) cantonal Mehrwertabgabe and SBB/TNW Basel clock-face Taktfahrplan structure"
+    ],
+    "pull_date": "2026-11-30",
+    "license": "CC-BY-4.0 (original process-mirroring operational records generated for evaluation)",
+    "files": {
+      "nvrd_council_appropriation_minutes_2026_11.pdf": {
+        "category": "document",
+        "source": "NVRD Inter-Cantonal Appropriation Committee minutes",
+        "pull_date": "2026-11-19",
+        "license": "CC-BY-4.0"
+      },
+      "basel_corridor_engineering_dossier.docx": {
+        "category": "document",
+        "source": "NVRD Transit Infrastructure & Civil Works dossier",
+        "pull_date": "2026-11-12",
+        "license": "CC-BY-4.0"
+      },
+      "nvrd_planning_correspondence.eml": {
+        "category": "text",
+        "source": "NVRD inter-cantonal data close correspondence",
+        "pull_date": "2026-11-27",
+        "license": "CC-BY-4.0"
+      },
+      "rhine_birs_screenline_counts_2026.csv": {
+        "category": "spreadsheet",
+        "source": "TNW/SBB weekday morning-peak APC screenline crossing archive (214 operating weekdays)",
+        "pull_date": "2026-11-23",
+        "license": "CC-BY-4.0"
+      },
+      "timetable_trips_2026.csv": {
+        "category": "spreadsheet",
+        "source": "Published 2026 SBB/TNW Taktfahrplan morning-peak schedule export",
+        "pull_date": "2026-11-20",
+        "license": "CC-BY-4.0"
+      },
+      "federal_commuter_od_2020.csv": {
+        "category": "spreadsheet",
+        "source": "2020 Swiss BFS commuter origin-destination baseline",
+        "pull_date": "2026-10-14",
+        "license": "CC-BY-4.0"
+      },
+      "zone_resident_workers_2026.csv": {
+        "category": "spreadsheet",
+        "source": "2026 cantonal resident commuter & cross-border gate totals",
+        "pull_date": "2026-11-06",
+        "license": "CC-BY-4.0"
+      },
+      "zone_workplace_jobs_2026.csv": {
+        "category": "spreadsheet",
+        "source": "2026 Basel metropolitan workplace employment register",
+        "pull_date": "2026-11-09",
+        "license": "CC-BY-4.0"
+      },
+      "screenline_corridor_incidence.tsv": {
+        "category": "spreadsheet",
+        "source": "Physical Rhine/Birs/SBB corridor screenline incidence table",
+        "pull_date": "2026-11-10",
+        "license": "CC-BY-4.0"
+      },
+      "basel_pedestrian_network.sqlite": {
+        "category": "database",
+        "source": "Basel LV95 pedestrian street, bridge, and rail-underpass routing database",
+        "pull_date": "2026-11-17",
+        "license": "CC-BY-4.0"
+      },
+      "journey_time_audit_2026.csv": {
+        "category": "spreadsheet",
+        "source": "2026 mystery-rider baseline door-to-door morning commute timing audit",
+        "pull_date": "2026-11-24",
+        "license": "CC-BY-4.0"
+      },
+      "basel_grundbuch_and_permits_2016_2026.xlsx": {
+        "category": "spreadsheet",
+        "source": "Basel Grundbuch 800m station-area cadastral inventory and 2016-2024 redevelopment permits",
+        "pull_date": "2026-11-23",
+        "license": "CC-BY-4.0"
+      },
+      "basel_handelsregister_holdings.json": {
+        "category": "database",
+        "source": "Swiss Handelsregister Nordwestschweiz corporate SPV ownership graph",
+        "pull_date": "2026-11-25",
+        "license": "CC-BY-4.0"
+      },
+      "basel_rhine_hydrology_2024_2026.csv": {
+        "category": "spreadsheet",
+        "source": "Basel-Rheinhalle daily Rhine discharge and water level series (out of scope)",
+        "pull_date": "2026-11-30",
+        "license": "CC-BY-4.0"
+      },
+      "basel_municipal_cycling_counters_2025.xlsx": {
+        "category": "spreadsheet",
+        "source": "Basel-Stadt bridge bicycle counter summary 2025 (out of scope)",
+        "pull_date": "2026-01-22",
+        "license": "CC-BY-4.0"
+      }
+    }
+  }
+}

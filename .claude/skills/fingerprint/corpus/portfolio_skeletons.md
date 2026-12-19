@@ -341,3 +341,13 @@ Covers EVERY Approved, Submitted, Returned, RUNS, and active READY build so NO r
   - **Step 2** (`declared=attribution_or_causal_analysis`, `actual=other_analytical`): Independent step 2: Causal FY2027 scale-up execution and cross-stock market impact drag
   - **Step 3** (`declared=model_or_estimator_choice`, `actual=other_analytical`): Independent step 3: Forward FY2027 physical cross-sectional dispersion and 95% active-return half-width
 
+### ag_task4 v6 [READY] — `urban-regional-science` / `opportunity-sizing-decision`
+- **Decision & Combine:** form=`phased_corridor_build_schedule` | combo=`multi_period_trajectory_or_timing` | actual_combine=`multi_period_forecast` | deliv=`basel_corridor_phasing_dashboard.html, basel_corridor_appraisal_schedule.xlsx`
+- **Question:** Where across the Basel metropolitan corridors should the Nordwestschweizer Agglomerationsprogramm place Phase 1 (2027-2028) and Phase 2 (2029-2030) of its corridor mobility hub program, and which corridors should wait pa
+- **Abstract driver:** Solving a binding two-phase 0-1 integer capital knapsack over six Basel metropolitan mobility-hub corridors under a statutory federal viability floor and binding CHF 432M Phase-1 net public capex ceiling requires resolving three genuinely distinct urban-system
+- **Pack & Hygiene:** doc=`contract_and_operational_memos` | data=`production_mirror_coupled` | roles=`decision_minute, primary_record, second_grain_source, reference_register, crosswalk_or_migration_map, schedule_or_plan, unused_distractor, notes_file_or_email` | layer1=swiss_german_umlaut_and_ascii_municipality_zone_harmonizatio; handelsregister_che_uid_punctuation_and_spv_parent_resolutio; rhine_birs_screenline_public_holiday_and_snow_day_calendar_a
+- **Skeleton lessons / moves / detection:** lessons=`screenline_constrained_biproportional_od_reconciliation, taktfahrplan_timetable_pulse_and_barrier_walkshed_routing, contiguous_block_assembly_spv_holdout_fragmentation` | moves=`three_way_screenline_kl_ipf_balancing, time_expanded_taktfahrplan_barrier_shortest_path, ultimate_parent_block_assembly_mle, variant_sweep_holds_call` | det=`control_total_gap, layout_or_physics, second_source_at_other_grain`
+  - **Step 1** (`declared=reconciliation_or_entity_linkage`, `actual=reconciliation_linkage`): Independent step 1: 3-Way Screenline-Constrained Commuter OD Reconciliation
+  - **Step 2** (`declared=definition_or_measurement_judgment`, `actual=other_analytical`): Independent step 2: Time-Expanded Taktfahrplan Pulse and Pedestrian-Barrier Walkshed Routing
+  - **Step 3** (`declared=model_or_estimator_choice`, `actual=rule_definition_judgment`): Independent step 3: Basel Grundbuch Contiguous Block Assembly and Handelsregister SPV Holdout
+

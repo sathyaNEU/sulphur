@@ -1,0 +1,447 @@
+{
+  "rubric": "v6",
+  "steps": {
+    "Step1": {
+      "title": "3-way screenline-constrained biproportional commuter OD reconciliation",
+      "hard": true,
+      "share": 25.0
+    },
+    "Step2": {
+      "title": "Time-expanded Swiss Taktfahrplan pulse and pedestrian-barrier walkshed routing",
+      "hard": true,
+      "share": 25.0
+    },
+    "Step3": {
+      "title": "Basel Grundbuch contiguous city-block assembly and Handelsregister SPV holdout model",
+      "hard": true,
+      "share": 25.0
+    }
+  },
+  "results": [
+    {
+      "id": "R1",
+      "name": "Harmonized unified Basel-Nordwestschweiz archives",
+      "graded_as": "Instruction Following",
+      "figure": "n_weekdays_2026",
+      "depends": [],
+      "independent": "raw operational exports",
+      "golden": 214,
+      "band": [
+        214,
+        214
+      ],
+      "passes": {
+        "quick": {
+          "value": 214,
+          "grade": "partly",
+          "why": "Loads files but skips Swiss UID normalization and screenline deduplication"
+        },
+        "careful": {
+          "value": 214,
+          "grade": "right",
+          "why": "Cleans duplicates, umlaut zone labels, and Swiss CHE UIDs cleanly"
+        },
+        "thorough": 214
+      }
+    },
+    {
+      "id": "R2",
+      "name": "Step 1 3-way screenline-reconciled Core commuter volumes (F1a-c)",
+      "graded_as": "Step 1 result",
+      "step": "Step1",
+      "figure": "step1_bundle",
+      "depends": [
+        "R1"
+      ],
+      "independent": "federal_commuter_od_2020.csv, zone_resident_workers_2026.csv, zone_workplace_jobs_2026.csv, rhine_birs_screenline_counts_2026.csv",
+      "golden": {
+        "F1a_Rheinfelden_trips": 9441,
+        "F1b_Ergolz_trips": 4029,
+        "F1c_Leimental_trips": 4295
+      },
+      "bands": {
+        "F1a_Rheinfelden_trips": [
+          9100,
+          9724
+        ],
+        "F1b_Ergolz_trips": [
+          3639,
+          4414
+        ],
+        "F1c_Leimental_trips": [
+          4167,
+          4492
+        ]
+      },
+      "precedent": [
+        "L144",
+        "N30"
+      ],
+      "passes": {
+        "quick": {
+          "F1a_Rheinfelden_trips": 6415,
+          "F1b_Ergolz_trips": 7717,
+          "F1c_Leimental_trips": 7468
+        },
+        "careful": {
+          "F1a_Rheinfelden_trips": 5924,
+          "F1b_Ergolz_trips": 7266,
+          "F1c_Leimental_trips": 7084
+        },
+        "thorough": {
+          "F1a_Rheinfelden_trips": 9441,
+          "F1b_Ergolz_trips": 4029,
+          "F1c_Leimental_trips": 4295
+        }
+      }
+    },
+    {
+      "id": "R3",
+      "name": "Step 2 Taktfahrplan + barrier-walkshed time savings (F2a-c)",
+      "graded_as": "Step 2 result",
+      "step": "Step2",
+      "figure": "step2_bundle",
+      "depends": [],
+      "independent": "timetable_trips_2026.csv, basel_pedestrian_network.sqlite, journey_time_audit_2026.csv",
+      "golden": {
+        "F2a_Birstal_dT": 13.62,
+        "F2b_Rheinfelden_dT": 13.32,
+        "F2c_Ergolz_dT": 1.94
+      },
+      "bands": {
+        "F2a_Birstal_dT": [
+          13.21,
+          14.71
+        ],
+        "F2b_Rheinfelden_dT": [
+          12.92,
+          13.73
+        ],
+        "F2c_Ergolz_dT": [
+          1.88,
+          2.01
+        ]
+      },
+      "precedent": [
+        "L146",
+        "N24"
+      ],
+      "passes": {
+        "quick": {
+          "F2a_Birstal_dT": 4.5,
+          "F2b_Rheinfelden_dT": 4.2,
+          "F2c_Ergolz_dT": 5.4
+        },
+        "careful": {
+          "F2a_Birstal_dT": 4.5,
+          "F2b_Rheinfelden_dT": 4.2,
+          "F2c_Ergolz_dT": 5.4
+        },
+        "thorough": {
+          "F2a_Birstal_dT": 13.62,
+          "F2b_Rheinfelden_dT": 13.32,
+          "F2c_Ergolz_dT": 1.94
+        }
+      }
+    },
+    {
+      "id": "R4",
+      "name": "Step 3 Mehrwertabgabe station-area co-financing (F3a-c)",
+      "graded_as": "Step 3 result",
+      "step": "Step3",
+      "figure": "step3_bundle",
+      "depends": [],
+      "independent": "basel_grundbuch_and_permits_2016_2026.xlsx, basel_handelsregister_holdings.json",
+      "golden": {
+        "F3a_Laufental_cofin": 165.3,
+        "F3b_Ergolz_cofin": 62.7,
+        "F3c_Birstal_cofin": 147.2
+      },
+      "bands": {
+        "F3a_Laufental_cofin": [
+          155.4,
+          172.0
+        ],
+        "F3b_Ergolz_cofin": [
+          54.0,
+          68.6
+        ],
+        "F3c_Birstal_cofin": [
+          139.1,
+          153.0
+        ]
+      },
+      "precedent": [
+        "L136",
+        "L28"
+      ],
+      "passes": {
+        "quick": {
+          "F3a_Laufental_cofin": 112.1,
+          "F3b_Ergolz_cofin": 107.8,
+          "F3c_Birstal_cofin": 105.8
+        },
+        "careful": {
+          "F3a_Laufental_cofin": 101.8,
+          "F3b_Ergolz_cofin": 100.3,
+          "F3c_Birstal_cofin": 102.0
+        },
+        "thorough": {
+          "F3a_Laufental_cofin": 165.3,
+          "F3b_Ergolz_cofin": 62.7,
+          "F3c_Birstal_cofin": 147.2
+        }
+      }
+    },
+    {
+      "id": "R5",
+      "name": "Non-target baseline operational verification checks",
+      "graded_as": "Step-by-Step",
+      "figure": "diag_bundle",
+      "depends": [],
+      "independent": "rhine_birs_screenline_counts_2026.csv, journey_time_audit_2026.csv, basel_grundbuch_and_permits_2016_2026.xlsx",
+      "golden": {
+        "screenline_mape_pct": 0.0,
+        "audit_rmse_min": 0.309,
+        "spv_gap_err": 0.0148
+      },
+      "bands": {
+        "screenline_mape_pct": [
+          0.0,
+          0.5
+        ],
+        "audit_rmse_min": [
+          0.0,
+          0.6
+        ],
+        "spv_gap_err": [
+          0.0,
+          0.05
+        ]
+      },
+      "precedent": [
+        "L01"
+      ],
+      "passes": {
+        "quick": {
+          "value": {
+            "screenline_mape_pct": 0.0,
+            "audit_rmse_min": 0.309,
+            "spv_gap_err": 0.0148
+          },
+          "grade": "missed",
+          "why": "Skips baseline screenline, journey-time audit, and SPV checks"
+        },
+        "careful": {
+          "value": {
+            "screenline_mape_pct": 0.0,
+            "audit_rmse_min": 0.309,
+            "spv_gap_err": 0.0148
+          },
+          "grade": "partly",
+          "why": "Checks margin totals and parcel CV AUC but waves past screenline MAPE and baseline audit RMSE"
+        },
+        "thorough": {
+          "screenline_mape_pct": 0.0,
+          "audit_rmse_min": 0.309,
+          "spv_gap_err": 0.0148
+        }
+      }
+    },
+    {
+      "id": "R6",
+      "name": "Binding 2027-2030 Two-Phase Corridor Build Schedule",
+      "graded_as": "Recommendation",
+      "figure": "recommended_schedule",
+      "depends": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "independent": "",
+      "golden": "Phase 1: Birstal, Rheinfelden; Phase 2: Laufental, Wiesental; Defer: Ergolz, Leimental",
+      "precedent": [
+        "L26",
+        "L137"
+      ],
+      "passes": {
+        "quick": "Phase 1: Ergolz, Leimental; Phase 2: None; Defer: Birstal, Laufental, Rheinfelden, Wiesental",
+        "careful": "Phase 1: Ergolz, Leimental; Phase 2: None; Defer: Birstal, Laufental, Rheinfelden, Wiesental",
+        "thorough": "Phase 1: Birstal, Rheinfelden; Phase 2: Laufental, Wiesental; Defer: Ergolz, Leimental"
+      }
+    }
+  ],
+  "hints": [
+    {
+      "sentence": "Enforce 3-way screenline conservation on the 2026 commuter OD matrix",
+      "rescues": [
+        "R2"
+      ]
+    },
+    {
+      "sentence": "Route peak transfers over exact Taktfahrplan pulses and directed pedestrian barrier edges",
+      "rescues": [
+        "R3"
+      ]
+    },
+    {
+      "sentence": "Consolidate Swiss Handelsregister SPV trees per city block for small-lot assembly holdout",
+      "rescues": [
+        "R4"
+      ]
+    }
+  ],
+  "forcing": {
+    "kind": "set",
+    "golden_family": [
+      {
+        "name": "3-way KL-IPF + Taktfahrplan 1m + Joint Sigmoid SPV MLE",
+        "answer": "Phase 1: Birstal, Rheinfelden; Phase 2: Laufental, Wiesental; Defer: Ergolz, Leimental"
+      },
+      {
+        "name": "3-way Chi2-GLS + Taktfahrplan 0.5m + Step-Threshold Logit",
+        "answer": "Phase 1: Birstal, Rheinfelden; Phase 2: Laufental, Wiesental; Defer: Ergolz, Leimental"
+      },
+      {
+        "name": "3-way Hellinger + Taktfahrplan 0.2m Buffer + Step-Threshold Probit",
+        "answer": "Phase 1: Birstal, Rheinfelden; Phase 2: Laufental, Wiesental; Defer: Ergolz, Leimental"
+      },
+      {
+        "name": "3-way Damped KL-IPF + Walk Speed 0.96x + Piecewise Hinge Ramp",
+        "answer": "Phase 1: Birstal, Rheinfelden; Phase 2: Laufental, Wiesental; Defer: Ergolz, Leimental"
+      }
+    ],
+    "shortcuts": [
+      {
+        "name": "Rigorous 2-way IPF + Freq H/2 + Parcel-Only Logit",
+        "answer": "Phase 1: Ergolz, Leimental; Phase 2: None; Defer: Birstal, Laufental, Rheinfelden, Wiesental"
+      },
+      {
+        "name": "S1-Dropped (2-way IPF + Taktfahrplan + SPV)",
+        "answer": "Phase 1: Birstal, Wiesental; Phase 2: None; Defer: Ergolz, Laufental, Leimental, Rheinfelden"
+      },
+      {
+        "name": "S3-Dropped (3-way IPF + Taktfahrplan + Parcel-Only)",
+        "answer": "Phase 1: Birstal; Phase 2: Rheinfelden; Defer: Ergolz, Laufental, Leimental, Wiesental"
+      }
+    ],
+    "perturbations": [
+      {
+        "input": "Step 1 H1-only screenline mean",
+        "answer": "Phase 1: Birstal, Rheinfelden; Phase 2: Laufental, Wiesental; Defer: Ergolz, Leimental"
+      },
+      {
+        "input": "Step 2 walk speed +4% / 0.40m transfer buffer",
+        "answer": "Phase 1: Birstal, Rheinfelden; Phase 2: Laufental, Wiesental; Defer: Ergolz, Leimental"
+      },
+      {
+        "input": "Step 3 block-HHI + 5-fold block CV holdout",
+        "answer": "Phase 1: Birstal, Rheinfelden; Phase 2: Laufental, Wiesental; Defer: Ergolz, Leimental"
+      }
+    ]
+  },
+  "factorial": {
+    "golden_answer": "Phase 1: Birstal, Rheinfelden; Phase 2: Laufental, Wiesental; Defer: Ergolz, Leimental",
+    "reflex_route": {
+      "answer": "Phase 1: Ergolz, Leimental; Phase 2: None; Defer: Birstal, Laufental, Rheinfelden, Wiesental"
+    },
+    "judgments": [
+      {
+        "id": "S1",
+        "name": "3-way screenline-constrained biproportional commuter OD reconciliation",
+        "kind": "stump",
+        "step": "Step1",
+        "precedent": [
+          "L144",
+          "N30"
+        ],
+        "dropped": {
+          "answer": "Phase 1: Birstal, Wiesental; Phase 2: None; Defer: Ergolz, Laufental, Leimental, Rheinfelden",
+          "results_moved": [
+            "R2",
+            "R6"
+          ]
+        },
+        "alone": {
+          "answer": "Phase 1: Ergolz, Leimental; Phase 2: None; Defer: Birstal, Laufental, Rheinfelden, Wiesental",
+          "results_rescued": [
+            "R2"
+          ]
+        }
+      },
+      {
+        "id": "S2",
+        "name": "Time-expanded Swiss Taktfahrplan pulse and pedestrian-barrier walkshed routing",
+        "kind": "stump",
+        "step": "Step2",
+        "precedent": [
+          "L146",
+          "N24"
+        ],
+        "dropped": {
+          "answer": "Phase 1: None; Phase 2: None; Defer: Birstal, Ergolz, Laufental, Leimental, Rheinfelden, Wiesental",
+          "results_moved": [
+            "R3",
+            "R6"
+          ]
+        },
+        "alone": {
+          "answer": "Phase 1: Birstal, Wiesental; Phase 2: None; Defer: Ergolz, Laufental, Leimental, Rheinfelden",
+          "results_rescued": [
+            "R3"
+          ]
+        }
+      },
+      {
+        "id": "S3",
+        "name": "Basel Grundbuch contiguous city-block assembly and Handelsregister SPV holdout",
+        "kind": "stump",
+        "step": "Step3",
+        "precedent": [
+          "L136",
+          "L28"
+        ],
+        "dropped": {
+          "answer": "Phase 1: Birstal; Phase 2: Rheinfelden; Defer: Ergolz, Laufental, Leimental, Wiesental",
+          "results_moved": [
+            "R4",
+            "R6"
+          ]
+        },
+        "alone": {
+          "answer": "Phase 1: Ergolz, Leimental; Phase 2: None; Defer: Birstal, Laufental, Rheinfelden, Wiesental",
+          "results_rescued": [
+            "R4"
+          ]
+        }
+      },
+      {
+        "id": "L1",
+        "name": "Swiss umlaut, CHE UID, and 214-weekday operational hygiene",
+        "kind": "reflex",
+        "precedent": [
+          "R11"
+        ]
+      }
+    ]
+  },
+  "routes": [
+    {
+      "name": "Golden 3-way KL-IPF + Taktfahrplan Barrier Routing + SPV Block-Assembly MLE",
+      "answer": "Phase 1: Birstal, Rheinfelden; Phase 2: Laufental, Wiesental; Defer: Ergolz, Leimental",
+      "golden": true
+    },
+    {
+      "name": "Rigorous Standard (2-way IPF + Freq H/2 Euclidean + Parcel-Only Logit)",
+      "answer": "Phase 1: Ergolz, Leimental; Phase 2: None; Defer: Birstal, Laufental, Rheinfelden, Wiesental"
+    },
+    {
+      "name": "S1-Dropped (2-way IPF + Taktfahrplan + SPV)",
+      "answer": "Phase 1: Birstal, Wiesental; Phase 2: None; Defer: Ergolz, Laufental, Leimental, Rheinfelden"
+    },
+    {
+      "name": "S3-Dropped (3-way IPF + Taktfahrplan + Parcel-Only)",
+      "answer": "Phase 1: Birstal; Phase 2: Rheinfelden; Defer: Ergolz, Laufental, Leimental, Wiesental"
+    }
+  ]
+}

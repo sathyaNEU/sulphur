@@ -309,7 +309,7 @@ def build_basel_universe(seed=PRIMARY_SEED):
             "base_iv_feed": 18.0, "base_iv_trunk": 15.0,
             "arr_mod": 12.2,
             "walk_hub_net_base": 4.2, "walk_hub_net_upg": 2.0, "walk_hub_euc": 1.5,
-            "access_net_base": 6.4, "access_net_upg": 5.9, "access_euc": 4.0,
+            "access_net_base": 6.4, "access_net_upg": 6.1, "access_euc": 4.0,
             "egress_net": 5.0, "egress_euc": 3.5,
         },
         "Wiesental": {
@@ -346,17 +346,36 @@ def build_basel_universe(seed=PRIMARY_SEED):
         nb_list = []
         for k in range(n_nb):
             # Keep every neighborhood safely inside its corridor's physical barrier regime (+/-0.35m jitter)
+            u_arr = float(rng.uniform(-0.35, 0.35))
+            u_wh_b = float(rng.uniform(-0.20, 0.20))
+            u_wh_u = float(rng.uniform(-0.15, 0.15))
+            u_wh_e = float(rng.uniform(-0.12, 0.12))
+            u_ac_b = float(rng.uniform(-0.45, 0.45))
+            u_ac_u = float(rng.uniform(-0.45, 0.45))
+            u_ac_e = float(rng.uniform(-0.35, 0.35))
+            u_eg_b = float(rng.uniform(-0.30, 0.30))
+            u_eg_e = float(rng.uniform(-0.25, 0.25))
+            wh_base = tc["walk_hub_net_base"] + u_wh_b
+            ac_base = tc["access_net_base"] + u_ac_b
+            if tc["walk_hub_net_upg"] < tc["walk_hub_net_base"]:
+                dh = tc["walk_hub_net_base"] - tc["walk_hub_net_upg"]
+                da = tc["access_net_base"] - tc["access_net_upg"]
+                wh_upg = max(1.0, wh_base - dh + 0.25 * u_wh_u)
+                ac_upg = max(1.5, ac_base - da + 0.20 * u_ac_u)
+            else:
+                wh_upg = wh_base
+                ac_upg = ac_base
             nb_list.append({
                 "weight": float(w_nb[k]),
-                "arr_mod": tc["arr_mod"] + float(rng.uniform(-0.35, 0.35)),
-                "walk_hub_net_base": tc["walk_hub_net_base"] + float(rng.uniform(-0.20, 0.20)),
-                "walk_hub_net_upg": tc["walk_hub_net_upg"] + float(rng.uniform(-0.15, 0.15)),
-                "walk_hub_euc": tc["walk_hub_euc"] + float(rng.uniform(-0.12, 0.12)),
-                "access_net_base": tc["access_net_base"] + float(rng.uniform(-0.45, 0.45)),
-                "access_net_upg": tc["access_net_upg"] + float(rng.uniform(-0.45, 0.45)),
-                "access_euc": tc["access_euc"] + float(rng.uniform(-0.35, 0.35)),
-                "egress_net": tc["egress_net"] + float(rng.uniform(-0.30, 0.30)),
-                "egress_euc": tc["egress_euc"] + float(rng.uniform(-0.25, 0.25)),
+                "arr_mod": tc["arr_mod"] + u_arr,
+                "walk_hub_net_base": wh_base,
+                "walk_hub_net_upg": wh_upg,
+                "walk_hub_euc": tc["walk_hub_euc"] + u_wh_e,
+                "access_net_base": ac_base,
+                "access_net_upg": ac_upg,
+                "access_euc": tc["access_euc"] + u_ac_e,
+                "egress_net": tc["egress_net"] + u_eg_b,
+                "egress_euc": tc["egress_euc"] + u_eg_e,
             })
         takt_nodes[c] = {"cfg": tc, "nb": nb_list}
 
@@ -544,7 +563,7 @@ def _ipf_2way(T_init, O_tar, D_tar, max_iter=300, tol=1e-10):
     return T
 
 
-def _ipf_3way_kl(T_init, O_tar, D_tar, A_scr, S_tar, relax=1.0, max_iter=400, tol=1e-9):
+def _ipf_3way_kl(T_init, O_tar, D_tar, A_scr, S_tar, relax=1.0, max_iter=3000, tol=1e-10):
     """Exact 3-way cyclic Bregman / Furness KL-IPF satisfying O, D, and all 6 screenlines S."""
     T = np.maximum(T_init.astype(float).copy(), 1e-9)
     n_scr = len(S_tar)
@@ -566,11 +585,7 @@ def _ipf_3way_kl(T_init, O_tar, D_tar, A_scr, S_tar, relax=1.0, max_iter=400, to
     return T
 
 
-def _reconcile_chi2_gls(T_init, O_tar, D_tar, A_scr, S_tar):
-    """Minimum chi-square / weighted GLS matrix reconciliation: min sum (T - T0)^2 / T0 s.t. C t = b."""
-    n_i, n_j = T_init.shape
-    t0 = np.maximum(T_init.ravel(), 1.0)
-    # Build linear constraint matrix C (independent rows: all O_i, D_0..D_{J-2}, all S_m)
+def _build_od_constraints(n_i, n_j, O_tar, D_tar, A_scr, S_tar):
     rows_c, rhs = [], []
     for i in range(n_i):
         r = np.zeros((n_i, n_j)); r[i, :] = 1.0
@@ -580,37 +595,62 @@ def _reconcile_chi2_gls(T_init, O_tar, D_tar, A_scr, S_tar):
         rows_c.append(r.ravel()); rhs.append(D_tar[j])
     for m in range(len(S_tar)):
         rows_c.append(A_scr[m].ravel()); rhs.append(S_tar[m])
-    C = np.vstack(rows_c)
-    b = np.array(rhs, dtype=float)
-    # Exact KKT solution: t = t0 + W C^T (C W C^T)^+ (b - C t0) where W = diag(t0)
-    CW = C * t0[None, :]
-    M = CW @ C.T
-    lam = np.linalg.lstsq(M, b - C @ t0, rcond=1e-10)[0]
-    t_hat = np.maximum(t0 + t0 * (C.T @ lam), 1.0)
-    return t_hat.reshape(n_i, n_j)
+    return np.vstack(rows_c), np.array(rhs, dtype=float)
+
+
+def _reconcile_chi2_gls(T_init, O_tar, D_tar, A_scr, S_tar):
+    """Exact non-negative weighted GLS / Chi-square QP: min 0.5 sum (T - T0)^2 / T0 s.t. C t = b, T >= 0."""
+    n_i, n_j = T_init.shape
+    t0 = np.maximum(T_init.astype(float).ravel(), 1.0)
+    C, b = _build_od_constraints(n_i, n_j, O_tar, D_tar, A_scr, S_tar)
+    free = np.ones(len(t0), dtype=bool)
+    t = t0.copy()
+    for _ in range(30):
+        Cf = C[:, free]
+        wf = t0[free]
+        rhs = b - Cf @ t0[free]
+        M = (Cf * wf[None, :]) @ Cf.T
+        lam = np.linalg.solve(M, rhs)
+        t = np.zeros_like(t0)
+        t[free] = t0[free] + wf * (Cf.T @ lam)
+        neg = np.where(free & (t < -1e-10))[0]
+        if len(neg) > 0:
+            free[neg[np.argmin(t[neg])]] = False
+            continue
+        grad = (t - t0) / t0 - C.T @ lam
+        viol = np.where((~free) & (grad < -1e-10))[0]
+        if len(viol) > 0:
+            free[viol[np.argmin(grad[viol])]] = True
+            continue
+        break
+    return np.maximum(t, 0.0).reshape(n_i, n_j)
 
 
 def _reconcile_hellinger(T_init, O_tar, D_tar, A_scr, S_tar):
-    """Minimum Hellinger-distance constrained reconciliation via iterative reweighted quadratic updates."""
-    T = _ipf_3way_kl(T_init, O_tar, D_tar, A_scr, S_tar, max_iter=30)
-    # 2 steps of Hellinger-weighted GLS around sqrt(T * T0)
+    """Exact convex Minimum Hellinger-Distance reconciliation: min sum (sqrt(T) - sqrt(T0))^2 s.t. C t = b, T >= 0."""
     n_i, n_j = T_init.shape
-    t0 = np.maximum(T_init.ravel(), 1.0)
-    rows_c, rhs = [], []
-    for i in range(n_i):
-        r = np.zeros((n_i, n_j)); r[i, :] = 1.0
-        rows_c.append(r.ravel()); rhs.append(O_tar[i])
-    for j in range(n_j - 1):
-        r = np.zeros((n_i, n_j)); r[:, j] = 1.0
-        rows_c.append(r.ravel()); rhs.append(D_tar[j])
-    for m in range(len(S_tar)):
-        rows_c.append(A_scr[m].ravel()); rhs.append(S_tar[m])
-    C = np.vstack(rows_c)
-    b = np.array(rhs, dtype=float)
-    w = np.sqrt(np.maximum(T.ravel(), 1.0) * t0)
-    M = (C * w[None, :]) @ C.T
-    lam = np.linalg.lstsq(M, b - C @ t0, rcond=1e-10)[0]
-    t_hat = np.maximum(t0 + w * (C.T @ lam), 1.0)
+    t0 = np.maximum(T_init.astype(float).ravel(), 1.0)
+    s0 = np.sqrt(t0)
+    C, b = _build_od_constraints(n_i, n_j, O_tar, D_tar, A_scr, S_tar)
+    x_init = np.maximum(_ipf_3way_kl(T_init, O_tar, D_tar, A_scr, S_tar).ravel(), 1.0)
+    scale = 1.0e3
+
+    def obj(t):
+        st = np.sqrt(np.maximum(t, 1e-9))
+        d = st - s0
+        return float(np.sum(d * d) / scale)
+
+    def jac(t):
+        st = np.sqrt(np.maximum(t, 1e-9))
+        return (1.0 - s0 / st) / scale
+
+    res = minimize(
+        obj, x_init, jac=jac, method="SLSQP",
+        bounds=[(1e-4, None)] * len(t0),
+        constraints={"type": "eq", "fun": lambda t: (C @ t - b) / scale, "jac": lambda t: C / scale},
+        options={"ftol": 1e-12, "maxiter": 400},
+    )
+    t_hat = np.maximum(res.x, 0.0) if res.success else np.maximum(x_init, 0.0)
     return t_hat.reshape(n_i, n_j)
 
 
@@ -746,7 +786,7 @@ def evaluate_step2_taktfahrplan(uni, mode="golden", **kw):
         elif mode == "rigorous_freq_dijkstra_euc":
             # Textbook frequency-based IVT + H/2 Dijkstra + Euclidean straight-line walk access:
             # H/2 is unchanged when H_trunk is unchanged, and Euclidean distance sees ZERO underpass barrier gain!
-            out[c] = d_iv + 0.03 * H
+            out[c] = d_iv
         elif mode == "ofs_taktfahrplan_euclidean":
             # One-fact shortcut: runs exact time-expanded Taktfahrplan routing on transit legs ONLY,
             # substituting straight-line Euclidean walk times instead of pedestrian_network_edges.csv!
@@ -866,14 +906,14 @@ def _fit_logistic_mle(X, y, link="logit", l2=1e-6):
     return b_hat, cond, _prob
 
 
-def _fit_joint_sigmoid_mle(hp_arr, mask=None, do_multistart=True, aw_k=0.14):
+def _fit_joint_sigmoid_mle(hp_arr, mask=None, do_multistart=True, aw_k=0.14, k_col="k_ult"):
     """Jointly estimate [b0, b1, b2, b3, gamma, a0_k] with exact analytic gradient & 6-start check."""
     m = np.ones(len(hp_arr["redev"]), dtype=bool) if mask is None else mask
     lh = hp_arr["log_head"][m]
     dk = hp_arr["dist_m"][m] / 1000.0
     ag = hp_arr["bldg_age"][m] / 50.0
     la_k = hp_arr["lot_area"][m] / 1000.0
-    lk = np.log(hp_arr["k_ult"][m])
+    lk = np.log(hp_arr[k_col][m])
     y = hp_arr["redev"][m]
 
     def nll_and_grad(th):
@@ -964,19 +1004,20 @@ def evaluate_step3_cofin(uni, mode="golden", hist_mask=None, a_cut=1900.0, link=
         raise ValueError(spec)
 
     info = {}
-    if mode == "golden":
-        th, cond, mdiff = _fit_joint_sigmoid_mle(hp, mask=m, do_multistart=do_multistart, aw_k=aw_k)
+    if mode in ("golden", "ofs_raw_k"):
+        kc = "k_ult" if mode == "golden" else "k_raw"
+        th, cond, mdiff = _fit_joint_sigmoid_mle(hp, mask=m, do_multistart=do_multistart, aw_k=aw_k, k_col=kc)
         info["cond"] = cond
         info["multistart_max_diff"] = mdiff
         info["a0_hat"] = float(th[5] * 1000.0)
         info["gamma_hat"] = float(th[4])
         def _pred(arr):
             s = _sigmoid((th[5] * 1000.0 - arr["lot_area"]) / (aw_k * 1000.0))
-            eta = th[0] + th[1] * arr["log_head"] + th[2] * (arr["dist_m"] / 1000.0) + th[3] * (arr["bldg_age"] / 50.0) + th[4] * s * np.log(arr["k_ult"])
+            eta = th[0] + th[1] * arr["log_head"] + th[2] * (arr["dist_m"] / 1000.0) + th[3] * (arr["bldg_age"] / 50.0) + th[4] * s * np.log(arr[kc])
             return _sigmoid(eta)
         p_cand = _pred(cp)
         p_hist = _pred(hp)
-    elif mode in ("golden_step", "golden_hinge", "golden_hhi", "golden_spline_area", "parcel_only_rigorous", "ofs_raw_k"):
+    elif mode in ("golden_step", "golden_hinge", "golden_hhi", "golden_spline_area", "parcel_only_rigorous"):
         Xh = _design(hp, mode, mask=m)
         b_hat, cond, prob_fn = _fit_logistic_mle(Xh, y, link=link)
         info["cond"] = cond

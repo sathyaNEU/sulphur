@@ -1,0 +1,315 @@
+{
+  "n_weekdays_2026": 214,
+  "recommended_schedule": "Phase 1: Birstal, Rheinfelden; Phase 2: Laufental, Wiesental; Defer: Ergolz, Leimental",
+  "step1_bundle": {
+    "F1a_Rheinfelden_trips": 9441,
+    "F1b_Ergolz_trips": 4029,
+    "F1c_Leimental_trips": 4295
+  },
+  "step2_bundle": {
+    "F2a_Birstal_dT": 13.62,
+    "F2b_Rheinfelden_dT": 13.32,
+    "F2c_Ergolz_dT": 1.94
+  },
+  "step3_bundle": {
+    "F3a_Laufental_cofin": 165.3,
+    "F3b_Ergolz_cofin": 62.7,
+    "F3c_Birstal_cofin": 147.2
+  },
+  "diag_bundle": {
+    "screenline_mape_pct": 0.0,
+    "audit_rmse_min": 0.309,
+    "spv_gap_err": 0.0148
+  },
+  "graded": {
+    "F1a_Rheinfelden_trips": 9441,
+    "F1b_Ergolz_trips": 4029,
+    "F1c_Leimental_trips": 4295,
+    "F2a_Birstal_dT": 13.62,
+    "F2b_Rheinfelden_dT": 13.32,
+    "F2c_Ergolz_dT": 1.94,
+    "F3a_Laufental_cofin": 165.3,
+    "F3b_Ergolz_cofin": 62.7,
+    "F3c_Birstal_cofin": 147.2
+  },
+  "bands": {
+    "F1a": [
+      9100,
+      9724
+    ],
+    "F1b": [
+      3639,
+      4414
+    ],
+    "F1c": [
+      4167,
+      4492
+    ],
+    "F2a": [
+      13.21,
+      14.71
+    ],
+    "F2b": [
+      12.92,
+      13.73
+    ],
+    "F2c": [
+      1.88,
+      2.01
+    ],
+    "F3a": [
+      155.4,
+      172.0
+    ],
+    "F3b": [
+      54.0,
+      68.6
+    ],
+    "F3c": [
+      139.1,
+      153.0
+    ]
+  },
+  "all_corridors_trips": {
+    "Birstal": 9422,
+    "Rheinfelden": 9441,
+    "Laufental": 5310,
+    "Wiesental": 4592,
+    "Ergolz": 4029,
+    "Leimental": 4295
+  },
+  "all_corridors_dt": {
+    "Birstal": 13.62,
+    "Rheinfelden": 13.32,
+    "Laufental": 10.66,
+    "Wiesental": 10.43,
+    "Ergolz": 1.94,
+    "Leimental": 1.77
+  },
+  "all_corridors_cofin": {
+    "Birstal": 147.2,
+    "Rheinfelden": 158.6,
+    "Laufental": 165.3,
+    "Wiesental": 91.7,
+    "Ergolz": 62.7,
+    "Leimental": 51.9
+  },
+  "all_corridors_bcr": {
+    "Birstal": 2.661,
+    "Rheinfelden": 1.953,
+    "Laufental": 1.638,
+    "Wiesental": 1.51,
+    "Ergolz": 0.167,
+    "Leimental": 0.18
+  },
+  "all_corridors_knet": {
+    "Birstal": 202.8,
+    "Rheinfelden": 213.4,
+    "Laufental": 150.7,
+    "Wiesental": 140.3,
+    "Ergolz": 99.3,
+    "Leimental": 104.1
+  },
+  "all_corridors_pvnet": {
+    "Birstal": 539.8,
+    "Rheinfelden": 416.8,
+    "Laufental": 246.9,
+    "Wiesental": 211.9,
+    "Ergolz": 16.5,
+    "Leimental": 18.8
+  },
+  "all_corridors_npv": {
+    "Birstal": 336.9,
+    "Rheinfelden": 203.4,
+    "Laufental": 96.2,
+    "Wiesental": 71.6,
+    "Ergolz": -82.7,
+    "Leimental": -85.4
+  },
+  "all_corridors_kgross": {
+    "Birstal": 350.0,
+    "Rheinfelden": 372.0,
+    "Laufental": 316.0,
+    "Wiesental": 232.0,
+    "Ergolz": 162.0,
+    "Leimental": 156.0
+  },
+  "all_corridors_om": {
+    "Birstal": 7.5,
+    "Rheinfelden": 13.8,
+    "Laufental": 2.8,
+    "Wiesental": 2.2,
+    "Ergolz": 1.4,
+    "Leimental": 1.2
+  },
+  "all_corridors_ann_ben": {
+    "Birstal": 38.5,
+    "Rheinfelden": 37.7,
+    "Laufental": 17.0,
+    "Wiesental": 14.4,
+    "Ergolz": 2.3,
+    "Leimental": 2.3
+  },
+  "program_totals": {
+    "p1_cap_mchf": 416.2,
+    "p2_cap_mchf": 291.1,
+    "elig_cap_mchf": 707.3,
+    "p1_util_pct": 96.3,
+    "p2_util_pct": 67.4,
+    "p1_npv_mchf": 540.3,
+    "p2_npv_mchf": 167.8,
+    "p2_disc_npv_mchf": 158.1,
+    "total_disc_npv_mchf": 698.4,
+    "p1_plus_wiesental_mchf": 556.5,
+    "p1_headroom_mchf": 15.8
+  },
+  "pinned_constants": {
+    "peak_legs_yr": 500,
+    "workdays_yr": 250,
+    "daily_legs": 2,
+    "vot_chf_hr": 36.0,
+    "discount_rate_pct": 3.0,
+    "horizon_yr": 25,
+    "af_25_3pct": 17.41315,
+    "phase2_deferral": 0.9426,
+    "mehrwertabgabe_chf_sqm": 320,
+    "bcr_floor": 1.35,
+    "phase1_cap_mchf": 432.0,
+    "phase2_cap_mchf": 432.0,
+    "eligible_far_pct": 60,
+    "eligible_far_ratio": 0.6,
+    "bgf_offset_200": 200,
+    "dist_scale_1000": 1000,
+    "age_scale_50": 50,
+    "sigmoid_width_140": 140,
+    "zone_radius_m": 800,
+    "walk_speed_kmh": 4.5,
+    "walk_speed_m_min": 75.0,
+    "headway_15": 15,
+    "headway_10": 10,
+    "step_05_min": 0.5,
+    "step_10_min": 1.0,
+    "safety_020_min": 0.2,
+    "window_90_min": 90,
+    "n_corridors": 6,
+    "n_origin_zones": 12,
+    "n_dest_districts": 6,
+    "n_core_dests": 3,
+    "n_screenlines": 6,
+    "n_neighborhoods": 36,
+    "n_weekdays_2026": 214,
+    "n_hist_eligible": 4092,
+    "n_cand_eligible": 2416,
+    "n_hist_zones": 4,
+    "small_lot_1600": 1600,
+    "k_raw_3": 3,
+    "k_ult_1": 1,
+    "k_ult_5": 5,
+    "art_5": 5,
+    "sn_641": 641,
+    "sn_820": 820,
+    "sn_640": 640,
+    "sn_070": 70,
+    "multistart_6": 6,
+    "zero_val": 0.0,
+    "one_val": 1,
+    "two_val": 2,
+    "four_val": 4,
+    "seven_val": 7,
+    "year_2020": 2020,
+    "year_2026": 2026,
+    "year_2027": 2027,
+    "year_2028": 2028,
+    "year_2029": 2029,
+    "year_2030": 2030,
+    "year_2016": 2016,
+    "year_2024": 2024
+  },
+  "diagnostics": {
+    "s1_scr_mape_gold_pct": 0.0,
+    "s1_scr_mape_rig_pct": 20.91,
+    "s2_audit_rmse_gold": 0.309,
+    "s2_audit_rmse_rig": 11.729,
+    "s2_audit_rmse_ofs": 16.134,
+    "s3_a0_hat": 1870.6,
+    "s3_gamma_hat": -1.747,
+    "s3_cond_h": 139.4,
+    "spv_obs_single_pct": 57.5,
+    "spv_obs_frag_pct": 5.1,
+    "spv_obs_gap": 0.523,
+    "spv_pred_gap": 0.508,
+    "spv_err_gold": 0.0148,
+    "spv_err_rig": 0.505,
+    "spv_err_ofs": 0.504,
+    "row_counts": {
+      "rhine_birs_screenline_counts_2026.csv": 45877,
+      "screenline_duplicates": 400,
+      "screenline_faults": 537,
+      "timetable_trips_2026.csv": 42922,
+      "journey_time_audit_2026.csv": 194,
+      "journey_time_audit_complete": 189,
+      "federal_commuter_od_2020.csv": 72,
+      "zone_resident_workers_2026.csv": 12,
+      "zone_workplace_jobs_2026.csv": 6,
+      "basel_grundbuch_hist_rows": 4396,
+      "basel_grundbuch_cand_rows": 2622,
+      "basel_handelsregister_entities": 6902,
+      "basel_rhine_hydrology_2024_2026.csv": 1064,
+      "basel_municipal_cycling_counters_2025.xlsx": 72
+    }
+  },
+  "valid_routes": {
+    "v1_chi2_gls": {
+      "Rheinfelden": 9196,
+      "Ergolz": 4130,
+      "Leimental": 4439
+    },
+    "v1_hellinger": {
+      "Rheinfelden": 9583,
+      "Ergolz": 3957,
+      "Leimental": 4225
+    },
+    "v2_step05": {
+      "Birstal": 13.71,
+      "Rheinfelden": 13.33,
+      "Ergolz": 1.94
+    },
+    "v2_buf02": {
+      "Birstal": 13.62,
+      "Rheinfelden": 13.32,
+      "Ergolz": 1.94
+    },
+    "v3_step_logit": {
+      "Laufental": 158.3,
+      "Ergolz": 65.7,
+      "Birstal": 141.9
+    },
+    "v3_step_probit": {
+      "Laufental": 157.9,
+      "Ergolz": 64.3,
+      "Birstal": 141.9
+    }
+  },
+  "shortcuts": {
+    "rig_s1_Rheinfelden": 5924,
+    "rig_s1_Ergolz": 7266,
+    "rig_s1_Leimental": 7084,
+    "rig_s2_Birstal": 4.5,
+    "rig_s2_Rheinfelden": 4.2,
+    "rig_s2_Ergolz": 5.4,
+    "rig_s3_Laufental": 101.8,
+    "rig_s3_Ergolz": 100.3,
+    "rig_s3_Birstal": 102.0,
+    "rig_p1_cap_mchf": 123.9,
+    "ofs_s1_Rheinfelden": 6349,
+    "ofs_s1_Ergolz": 6791,
+    "ofs_s1_Leimental": 5814,
+    "ofs_s2_Birstal": 1.08,
+    "ofs_s2_Rheinfelden": 1.09,
+    "ofs_s2_Ergolz": 11.54,
+    "ofs_s3_Laufental": 86.5,
+    "ofs_s3_Ergolz": 90.0,
+    "ofs_s3_Birstal": 92.6,
+    "s3_drop_birstal_rheinfelden_cap": 527.8
+  }
+}

@@ -26,6 +26,7 @@ Quick index of all portfolio builds. For complete end-to-end solving skeletons, 
 | ag_task15 v3 | READY | product-analytics | `contract_and_operational_memos` | `other_analytical+reconciliation_linkage+rule_definition_judgment` | 0 | `option_comparison` | `csv+html+xlsx` | - |
 | ag_task2 v8 | APPROVED | survey-research-official-s | `operational_records_only` | `estimator_recovery+estimator_recovery+reconciliation_linkage` | 2 | `tier_or_dial_substitution` | `tabular_plus_xlsx` | blind_source_unmixing_or_deconvolution, twoway_fe_limited_mobility_akm |
 | ag_task3 v2 | READY | epidemiology-public-health | `policy_pdf_only` | `estimator_recovery+reconciliation_linkage+reconciliation_linkage` | 1 | `monitoring_rule_with_alerts` | `deck_pack` | - |
+| ag_task4 v6 | READY | urban-regional-science | `contract_and_operational_memos` | `other_analytical+reconciliation_linkage+rule_definition_judgment` | 0 | `multi_period_forecast` | `html+xlsx` | - |
 | ag_task5 v5 | APPROVED | human-factors-ergonomics | `policy_pdf_plus_param_file` | `reconciliation_linkage+reconciliation_linkage+reconciliation_linkage` | 0 | `conformed_audit_or_diagnosis` | `xlsx` | - |
 | ag_task6 v2 | READY | economics-econometrics | `policy_pdf_only` | `causal_attribution_empirical+reconciliation_linkage+reconciliation_linkage` | 0 | `gate_band_go_hold_stop` | `xlsx` | - |
 | ag_task9 v3 | READY | physical-environmental-sci | `policy_pdf_only` | `other_analytical+other_analytical+reconciliation_linkage` | 0 | `set_over_threshold` | `tabular_plus_xlsx` | - |

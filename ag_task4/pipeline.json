@@ -2,12 +2,13 @@
   "task": "ag_task4",
   "architecture": "v6",
   "doctrine": "throughout",
-  "status": "DRAWN",
-  "stage": 2,
-  "stage_name": "design",
+  "status": "READY",
+  "stage": 5,
+  "stage_name": "ready",
   "drawn": "2026-12-18",
   "drawn_at": "2026-12-18",
-  "updated": "2026-12-18",
+  "updated": "2026-12-19",
+  "ready_at": "2026-12-19",
   "prompt_rewritten": false,
   "domain": "urban-regional-science",
   "subdomain": "accessibility-agglomeration-location-analysis",
@@ -15,21 +16,43 @@
   "world": "Nordwestschweizer Verkehrs- und Raumplanungsdirektion / NVRD (Basel and Nordwestschweiz, Switzerland, CHF)",
   "core_level": 5,
   "call": "Phase 1 (2027-2028, binding CHF 432M cap): Birstal and Rheinfelden (CHF 416.2M); Phase 2 (2029-2030): Laufental and Wiesental (CHF 291.1M); Defer (post-2030): Ergolz and Leimental",
-  "recommendation": "Place Birstal (BCR 2.67, CHF 202.8M) and Rheinfelden (BCR 1.94, CHF 213.4M) in Phase 1 (2027-2028, combined CHF 416.2M <= CHF 432.0M binding cap = 96.3% utilization), place Laufental (BCR 1.67, CHF 150.7M) and Wiesental (BCR 1.54, CHF 140.3M) in Phase 2 (2029-2030, combined CHF 291.1M), and defer Ergolz (BCR 0.20) and Leimental (BCR 0.16) past 2030.",
+  "recommendation": "Place Birstal (BCR 2.661, CHF 202.8M) and Rheinfelden (BCR 1.953, CHF 213.4M) in Phase 1 (2027-2028, combined CHF 416.2M <= CHF 432.0M binding cap = 96.3% utilization), place Laufental (BCR 1.638, CHF 150.7M) and Wiesental (BCR 1.510, CHF 140.3M) in Phase 2 (2029-2030, combined CHF 291.1M), and defer Ergolz (BCR 0.167) and Leimental (BCR 0.180) past 2030 (discounted Program NPV CHF 698.4M).",
   "deliverables": [
     "basel_corridor_phasing_dashboard.html",
     "basel_corridor_appraisal_schedule.xlsx"
   ],
   "v4_hardened": true,
+  "md5s": {
+    "prompt.txt": "07b54f51dcc01f24171d7c5b31beb2b7",
+    "target.zip": "77916a01a68bb3d57a5b45389021fe79",
+    "golden.zip": "aaa3ed2128771d12cff9ae03608d896e",
+    "submission.md": "afbc89d56fef23e6218747468c1025e3",
+    "DESIGN_NOTE.md": "0b8a0a77820803ae24ce723256e8d5c6",
+    "card": "32071fb91396522a426af01f9d17b2b1"
+  },
   "gates": {
-    "corelib": "CORE PASS level 5 (v6 Basel CHF: 5/5 stability seeds PASS, 12/12 binding knapsack flips, 0/1,728 Cartesian knapsack flips, 96.3% Phase-1 cap utilization CHF 416.2M/432.0M across 4 viable corridors CHF 707.3M, reflex=10, rigorous=10, cutoff=10, generous=10, hedge=18, single-drop=60, 2-drop=35, single-fix=35, all 3 OFS=0%)",
+    "corelib": "CORE PASS level 5 (v6 Basel CHF: 5/5 stability seeds PASS, 12/12 binding knapsack flips, 0/1,728 Cartesian knapsack flips, worth-to-spread S1 12.5x / S2 16.5x / S3 4.6x, 96.3% Phase-1 cap utilization CHF 416.2M/432.0M across 4 viable corridors CHF 707.3M, reflex=10, rigorous=10, cutoff=10, generous=10, hedge=27, single-drop=60, 2-drop=35, single-fix=35, all 3 OFS=0%)",
     "precut": "PASS (0 FAIL)",
+    "effort": "PASS (pair estimate 10.0, 0 WARN)",
+    "tells": "PASS (0 construction tells)",
     "voice": "PASS (31/31 PASS, 0 FAIL, 0 WARN, 0/9 templating signals)",
-    "guard_validate": "PASS (59 cards, 0 invalid)",
-    "guard_heart": "PASS (0 BLOCK, 0 WARN, max driver sim 0.04)",
-    "skeleton": "PASS (severity none across all 59 cards and client library)",
-    "portfolio_audit": "PASS (0 BLOCK)",
-    "template_check": "PASS (0 BLOCK)"
+    "leak_mechanical": "0 LEAK, 1 harmless REVIEW (cleared by cold leak-reader)",
+    "leak_reader": "Verdict: CLEAR (Pass-3 isolated scratch audit: 0 answer/method/ranking/date leaks, all Pass-3 realism polishes verified)",
+    "figures": "PASS (100% figures verified)",
+    "stump": "PASS",
+    "steps": "PASS",
+    "containers": "PASS (0 FAIL, 0 WARN)",
+    "heart": "PASS (0 BLOCK, 0 WARN, max driver sim 0.04)",
+    "surface": "PASS",
+    "template_check": "PASS (0 BLOCK)",
+    "portfolio_audit": "PASS (0 BLOCK, max sim 0.18)",
+    "duplicate_auditor_design": "Verdict: UNIQUE (7/7 tests PASS)",
+    "duplicate_auditor_pack": "Verdict: UNIQUE (Pass-3: 7/7 tests PASS, dup-gate exit 0, all 6 fresh MD5s verified)",
+    "determinism_judge": "Verdict: DETERMINISTIC / Disposition: APPROVE (Pass-3: 120/120 figures checked, 0 mismatches, 0 unpinned forks, 0/300 Cartesian flips, giveaways: none, Rules 8/9/10 PASS; report: determinism_check_report_pass3.md)",
+    "checks": "PASS (2,187/2,187 assertions)",
+    "verify": "PASS (zero-shared-code independent recomputation verified)",
+    "rebuild": "PASS (byte-identical target.zip and golden.zip)",
+    "cut": "PASS"
   },
   "returned": [
     {
@@ -153,5 +176,5 @@
     }
   ],
   "portal_id": "5f7affd1-e483-4af5-b47c-1263d3a6f585",
-  "resume": "Stage 2 DRAWN (v6 Basel/Nordwestschweiz CHF revision): all 4 Stage-2 duplicate-auditor findings resolved and all 8 Stage-2 mechanical gates PASS (0 BLOCK, 0 FAIL); ready for cold duplicate-auditor (design mode) re-audit."
+  "resume": "Stage 5 READY (v6 Basel/Nordwestschweiz CHF): 18/18 mechanical gates PASS (0 FAIL), cold leak-reader CLEAR, cold duplicate-auditor UNIQUE (7/7 PASS, dup-gate exit 0), cold determinism-judge DETERMINISTIC / APPROVE (120/120 figures, 0 mismatches, 0 unpinned forks, 0/300 Cartesian flips). Ready for platform upload."
 }
