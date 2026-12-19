@@ -26,13 +26,12 @@ Quick index of all portfolio builds. For complete end-to-end solving skeletons, 
 | ag_task15 v3 | READY | product-analytics | `contract_and_operational_memos` | `other_analytical+reconciliation_linkage+rule_definition_judgment` | 0 | `option_comparison` | `csv+html+xlsx` | - |
 | ag_task2 v8 | APPROVED | survey-research-official-s | `operational_records_only` | `estimator_recovery+estimator_recovery+reconciliation_linkage` | 2 | `tier_or_dial_substitution` | `tabular_plus_xlsx` | blind_source_unmixing_or_deconvolution, twoway_fe_limited_mobility_akm |
 | ag_task3 v2 | READY | epidemiology-public-health | `policy_pdf_only` | `estimator_recovery+reconciliation_linkage+reconciliation_linkage` | 1 | `monitoring_rule_with_alerts` | `deck_pack` | - |
-| ag_task4 v5 | RETURNED | urban-regional-science | `policy_pdf_plus_param_file` | `estimator_recovery+estimator_recovery+estimator_recovery` | 3 | `tier_or_dial_substitution` | `tabular_plus_xlsx` | dynamic_panel_predetermined_gmm, proximal_negative_control_bridge, rational_expectations_storage_euler |
 | ag_task5 v5 | APPROVED | human-factors-ergonomics | `policy_pdf_plus_param_file` | `reconciliation_linkage+reconciliation_linkage+reconciliation_linkage` | 0 | `conformed_audit_or_diagnosis` | `xlsx` | - |
 | ag_task6 v2 | READY | economics-econometrics | `policy_pdf_only` | `causal_attribution_empirical+reconciliation_linkage+reconciliation_linkage` | 0 | `gate_band_go_hold_stop` | `xlsx` | - |
 | ag_task9 v3 | READY | physical-environmental-sci | `policy_pdf_only` | `other_analytical+other_analytical+reconciliation_linkage` | 0 | `set_over_threshold` | `tabular_plus_xlsx` | - |
 | dr_task1 v1 | READY | quantitative-finance | `operational_records_only` | `other_analytical+other_analytical+reconciliation_linkage` | 0 | `tier_or_dial_substitution` | `deck_pack` | - |
 | dr_task2 v7 | READY | physical-environmental-sci | `contract_and_operational_memos` | `estimator_recovery+operational_tradeoff+reconciliation_linkage` | 1 | `reconciled_bridge_or_audit` | `written_brief_pack` | - |
-| dr_task3 v4 | READY | general-statistics-data-sc | `contract_and_operational_memos` | `other_analytical+other_analytical+reconciliation_linkage` | 0 | `multi_period_forecast` | `py+xlsx` | - |
+| dr_task3 v4 | RUNS | general-statistics-data-sc | `contract_and_operational_memos` | `other_analytical+other_analytical+reconciliation_linkage` | 0 | `multi_period_forecast` | `py+xlsx` | - |
 | task1 v8 | READY | product-analytics | `operational_records_only` | `other_analytical+other_analytical+other_analytical` | 0 | `gate_band_go_hold_stop` | `tabular_plus_xlsx` | supply_endogeneity_2sls_iv |
 | task11 v1 | READY | physical-environmental-sci | `operational_records_only` | `other_analytical+other_analytical+reconciliation_linkage` | 0 | `ranked_shortlist_score` | `written_brief_pack` | - |
 | task12 v1 | READY | marketing-consumer-researc | `operational_records_only` | `other_analytical+other_analytical+other_analytical` | 0 | `tier_or_dial_substitution` | `written_brief_pack` | - |
@@ -54,14 +53,14 @@ Quick index of all portfolio builds. For complete end-to-end solving skeletons, 
 | task30 v3 | READY | business-operations-analyt | `contract_and_operational_memos` | `other_analytical` | 0 | `set_over_threshold` | `deck_pack` | - |
 | task31 v3 | READY | supply-chain-logistics | `contract_and_operational_memos` | `other_analytical+other_analytical+other_analytical` | 0 | `tier_or_dial_substitution` | `tabular_plus_xlsx` | - |
 | task32 v2 | READY | human-factors-ergonomics | `policy_pdf_only` | `other_analytical+other_analytical+other_analytical` | 0 | `ranked_shortlist_score` | `deck_pack` | - |
-| task33 v11 | READY | physical-environmental-sci | `contract_and_operational_memos` | `other_analytical+reconciliation_linkage+reconciliation_linkage` | 0 | `conformed_audit_or_diagnosis` | `written_brief_pack` | - |
+| task33 v11 | RUNS | physical-environmental-sci | `contract_and_operational_memos` | `other_analytical+reconciliation_linkage+reconciliation_linkage` | 0 | `conformed_audit_or_diagnosis` | `written_brief_pack` | - |
 | task34 v5 | APPROVED | banking-credit-financial-r | `policy_pdf_plus_param_file` | `reconciliation_linkage+reconciliation_linkage+reconciliation_linkage` | 0 | `ranked_shortlist_score` | `deck_pack` | - |
 | task35 v1 | READY | accounting-audit-forensic | `policy_pdf_only` | `other_analytical+other_analytical+reconciliation_linkage` | 0 | `set_over_threshold` | `tabular_plus_xlsx` | - |
 | task36 v1 | READY | business-operations-analyt | `operational_records_only` | `other_analytical+other_analytical+reconciliation_linkage` | 0 | `set_over_threshold` | `tabular_plus_xlsx` | - |
 | task37 v1 | READY | criminology-justice | `policy_pdf_only` | `other_analytical+other_analytical+other_analytical` | 0 | `set_over_threshold` | `tabular_plus_xlsx` | - |
 | task38 v5 | APPROVED | banking-credit-financial-r | `policy_pdf_plus_param_file` | `other_analytical+other_analytical+other_analytical` | 0 | `set_over_threshold` | `written_brief_pack` | - |
 | task39 v1 | APPROVED | banking-credit-financial-r | `policy_pdf_plus_param_file` | `reconciliation_linkage+reconciliation_linkage+reconciliation_linkage` | 0 | `count_to_standard` | `deck_pack` | - |
-| task40 v2 | READY | product-analytics | `contract_and_operational_memos` | `other_analytical+reconciliation_linkage+rule_definition_judgment` | 0 | `multi_period_forecast` | `written_brief_pack` | - |
+| task40 v4 | READY | product-analytics | `operational_records_only` | `other_analytical+reconciliation_linkage+rule_definition_judgment` | 0 | `budget_allocation_or_schedule` | `written_brief_pack` | - |
 | task457 v1 | APPROVED | survey-research-official-s | `operational_records_only` | `other_analytical+other_analytical+other_analytical` | 0 | `ranked_shortlist_score` | `written_brief_pack` | - |
 | task5 v5 | READY | survey-research-official-s | `operational_records_only` | `other_analytical+other_analytical+reconciliation_linkage` | 0 | `count_to_standard` | `tabular_plus_xlsx` | - |
 | task6 v22 | APPROVED | general-statistics-data-sc | `policy_pdf_plus_param_file` | `estimator_recovery+estimator_recovery+estimator_recovery` | 3 | `uncertainty_interval_certification` | `tabular_plus_xlsx` | icp_anticausal_ood, latent_regime_prior_shift_em, shared_volatility_tail_copula |

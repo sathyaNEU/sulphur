@@ -211,6 +211,16 @@ Covers EVERY Approved, Submitted, Returned, RUNS, and active READY build so NO r
   - **Step 2** (`declared=attribution_or_causal_analysis`, `actual=other_analytical`): Independent step 2: Sustained-scarcity industrial curtailment reconstitution and 31-year NOAA native peak demand
   - **Step 3** (`declared=decision_or_tradeoff_analysis`, `actual=other_analytical`): Independent step 3: Dry-winter Waikato 8-station cascade hydraulic conservation dispatch
 
+### dr_task3 v4 [RUNS] — `general-statistics-data-science` / `forecasting`
+- **Decision & Combine:** form=`forecast_figure_with_range` | combo=`multi_period_trajectory_or_timing` | actual_combine=`multi_period_forecast` | deliv=`redrock_fy2028_forecast.py, redrock_fy2028_workload_plan.xlsx`
+- **Question:** How many supplemental certified technician blocks should Redrock Accredited Testing and Metrology Cooperative pre-commit across FY2028 to keep quarterly complete-campaign turnaround within the five-business-day 90th-perc
+- **Abstract driver:** Forecasting Redrock FY2028 Q1-Q4 supplemental certified technician blocks requires three independent statistical and operational judgments on one coupled four-hub laboratory universe: (1) signed-graph correlation clustering against physical chain-of-custody ca
+- **Pack & Hygiene:** doc=`contract_and_operational_memos` | data=`production_mirror_coupled` | roles=`decision_minute, primary_record, frame_or_roster, event_timeline, calendar_or_closures, schedule_or_plan, unused_distractor` | layer1=four regional hub client registries (DEN, SLC, ABQ, BOI) plu; chain_of_custody_manifests.tsv mixes mobile field-crew GPS d; qa_lot_inspections.csv spans 16 historical quarters (FY2024 
+- **Skeleton lessons / moves / detection:** lessons=`signed_graph_conflict_entity_resolution, iso2859_oc_streak_inspection_escalation, fork_join_priority_inversion_blackout_throughput` | moves=`correlation_clustering_cannot_link_bridge_cut, hierarchical_beta_binomial_oc_switching_quadrature, coupled_fork_join_priority_blackout_replay` | det=`conflict_marker_in_linked_pairs, conservation_residual_sign, layout_or_physics`
+  - **Step 1** (`declared=reconciliation_or_entity_linkage`, `actual=reconciliation_linkage`): Independent step 1: Reconciled active physical facility roster and FY2028 quarterly campaign intake
+  - **Step 2** (`declared=model_or_estimator_choice`, `actual=other_analytical`): Independent step 2: ISO 2859-1 OC-curve switching trajectory and FY2028 direct bench-hours per campaign
+  - **Step 3** (`declared=decision_or_tradeoff_analysis`, `actual=other_analytical`): Independent step 3: Coupled four-bench Fork-Join SLA capacity and FY28-Q3 turnaround benchmark
+
 ### task16 v4 [RUNS] — `general-statistics-data-science` / `etl`
 - **Decision & Combine:** form=`pick_one_of_few_options` | combo=`None` | actual_combine=`option_comparison` | deliv=`one_chart_autolink_rule_evaluation.xlsx, one_chart_autolink_recommendation.pdf`
 - **Question:** Can One Chart link patient records automatically when the Calder Bay and Rosario indexes convert on 5 April 2027, and under which of the conversion plan's candidate rules, given that the patient identity policy allows on
@@ -220,6 +230,16 @@ Covers EVERY Approved, Submitted, Returned, RUNS, and active READY build so NO r
   - **Step 1** (`declared=None`, `actual=other_analytical`): task16: whether One Chart may link patient records automatically at Port Calder's April 2027 conversion, and under which rule
   - **Step 2** (`declared=None`, `actual=other_analytical`): e patient identity policy caps automatic false merges at one per 2,000
   - **Step 3** (`declared=None`, `actual=other_analytical`): the reviewer's own account of what the runs did (they reproduced
+
+### task33 v11 [RUNS] — `physical-environmental-sciences` / `data-quality-monitoring`
+- **Decision & Combine:** form=`reconciled_record_or_table` | combo=`entity_or_schema_conformance_audit` | actual_combine=`conformed_audit_or_diagnosis` | deliv=`vmamc_auto_qa_determination_2027.docx, vmamc_conformed_network_qa_2026.csv, vmamc_qa_conformance_audit_2026.xlsx`
+- **Question:** What are Vest-Midt Airshed Monitoring Cooperative's calibrated 2026 NO2 exceedance hours and valid capture, modeled 2027 ozone watchdog depot costs, and estimated daily 24-hour PM2.5 exceedance rates across its Norwegian
+- **Abstract driver:** Certifying VMAMC FY2027 automated telemetry accreditation across 10 independent non-additive regional conformance gates turns on three distinct operational mechanisms: (1) cross-system NO2 span-gas cylinder custody lineage, unpassivated batch decay reconciliat
+- **Pack & Hygiene:** doc=`contract_and_operational_memos` | data=`production_mirror_coupled` | roles=`primary_record, event_timeline, reference_register, second_grain_source, notes_file_or_email, unused_distractor` | layer1=organic station lifecycle across 26 station IDs (2 retired m; authentic 2.2-3.5% operational cellular/power outages in hou; lagged SCADA logger cached reported_cylinder_serial fields i
+- **Skeleton lessons / moves / detection:** lessons=`span_cylinder_batch_decay_dual_firmware_reconciliation, watchdog_baseline_lockin_and_depot_queue_replay, persistent_composite_block_cumulant_exceedance_inversion` | moves=`custody_lineage_batch_decay_and_firmware_reconciliation, recursive_baseline_exclusion_and_depot_queue_replay, ar1_composite_block_cumulant_deconvolution, variant_sweep_holds_call` | det=`control_total_gap, second_source_at_other_grain, record_time_against_event_time, residual_by_subgroup`
+  - **Step 1** (`declared=reconciliation_or_entity_linkage`, `actual=reconciliation_linkage`): Independent step 1: Reconciled 2026 nitrogen dioxide statutory exceedances and valid calendar capture
+  - **Step 2** (`declared=decision_or_tradeoff_analysis`, `actual=reconciliation_linkage`): Independent step 2: Replayed 2027 ozone watchdog regional depot operating costs
+  - **Step 3** (`declared=model_or_estimator_choice`, `actual=other_analytical`): Independent step 3: Deconvolved daily 24-hour particulate matter exceedance days
 
 ### ag_task12 v9 [READY] — `banking-credit-financial-risk` / `opportunity-sizing-decision`
 - **Decision & Combine:** form=`set_over_threshold` | combo=`None` | actual_combine=`set_over_threshold` | deliv=`Coralhaven_Nordbrandt_SME_Bid_FY2028.xlsx`
@@ -251,16 +271,6 @@ Covers EVERY Approved, Submitted, Returned, RUNS, and active READY build so NO r
   - **Step 2** (`declared=None`, `actual=reconciliation_linkage`): Independent step 2: 36-month washout incident episode excess (A2)
   - **Step 3** (`declared=None`, `actual=estimator_recovery`): Independent step 3: Environmental-sentinel excess incidence (A3)
 
-### dr_task3 v4 [READY] — `general-statistics-data-science` / `forecasting`
-- **Decision & Combine:** form=`forecast_figure_with_range` | combo=`multi_period_trajectory_or_timing` | actual_combine=`multi_period_forecast` | deliv=`redrock_fy2028_forecast.py, redrock_fy2028_workload_plan.xlsx`
-- **Question:** How many supplemental certified technician blocks should Redrock Accredited Testing and Metrology Cooperative pre-commit across FY2028 to keep quarterly complete-campaign turnaround within the five-business-day 90th-perc
-- **Abstract driver:** Forecasting Redrock FY2028 Q1-Q4 supplemental certified technician blocks requires three independent statistical and operational judgments on one coupled four-hub laboratory universe: (1) signed-graph correlation clustering against physical chain-of-custody ca
-- **Pack & Hygiene:** doc=`contract_and_operational_memos` | data=`production_mirror_coupled` | roles=`decision_minute, primary_record, frame_or_roster, event_timeline, calendar_or_closures, schedule_or_plan, unused_distractor` | layer1=four regional hub client registries (DEN, SLC, ABQ, BOI) plu; chain_of_custody_manifests.tsv mixes mobile field-crew GPS d; qa_lot_inspections.csv spans 16 historical quarters (FY2024 
-- **Skeleton lessons / moves / detection:** lessons=`signed_graph_conflict_entity_resolution, iso2859_oc_streak_inspection_escalation, fork_join_priority_inversion_blackout_throughput` | moves=`correlation_clustering_cannot_link_bridge_cut, hierarchical_beta_binomial_oc_switching_quadrature, coupled_fork_join_priority_blackout_replay` | det=`conflict_marker_in_linked_pairs, conservation_residual_sign, layout_or_physics`
-  - **Step 1** (`declared=reconciliation_or_entity_linkage`, `actual=reconciliation_linkage`): Independent step 1: Reconciled active physical facility roster and FY2028 quarterly campaign intake
-  - **Step 2** (`declared=model_or_estimator_choice`, `actual=other_analytical`): Independent step 2: ISO 2859-1 OC-curve switching trajectory and FY2028 direct bench-hours per campaign
-  - **Step 3** (`declared=decision_or_tradeoff_analysis`, `actual=other_analytical`): Independent step 3: Coupled four-bench Fork-Join SLA capacity and FY28-Q3 turnaround benchmark
-
 ### ag_task11 v3 [READY] — `marketing-consumer-research` / `experiment-causal`
 - **Decision & Combine:** form=`go_hold_stop_on_figure` | combo=`None` | actual_combine=`additive_channel_threshold` | deliv=`solterra_2027_campaign_eval_model.xlsx, solterra_2027_brand_board_deck.pptx`
 - **Question:** Should Solterra Iberica de Bebidas authorize or hold the 2027 regional brand campaign rollout for each active Spanish commercial region against the EUR 180 thousand net incremental contribution threshold? The executive t
@@ -291,16 +301,6 @@ Covers EVERY Approved, Submitted, Returned, RUNS, and active READY build so NO r
   - **Step 2** (`declared=decision_or_tradeoff_analysis`, `actual=operational_tradeoff`): Independent step 2: Maritime port auxiliary chronological two-tank bunker reserve adequacy and fuel-switchover shortfall dispatch 
   - **Step 3** (`declared=reconciliation_or_entity_linkage`, `actual=reconciliation_linkage`): Independent step 3: Off-site brine recovery network closed-loop multi-ledger mass balance reconciliation
 
-### task33 v11 [READY] — `physical-environmental-sciences` / `data-quality-monitoring`
-- **Decision & Combine:** form=`reconciled_record_or_table` | combo=`entity_or_schema_conformance_audit` | actual_combine=`conformed_audit_or_diagnosis` | deliv=`vmamc_auto_qa_determination_2027.docx, vmamc_conformed_network_qa_2026.csv, vmamc_qa_conformance_audit_2026.xlsx`
-- **Question:** What are Vest-Midt Airshed Monitoring Cooperative's calibrated 2026 NO2 exceedance hours and valid capture, modeled 2027 ozone watchdog depot costs, and estimated daily 24-hour PM2.5 exceedance rates across its Norwegian
-- **Abstract driver:** Certifying VMAMC FY2027 automated telemetry accreditation across 10 independent non-additive regional conformance gates turns on three distinct operational mechanisms: (1) cross-system NO2 span-gas cylinder custody lineage, unpassivated batch decay reconciliat
-- **Pack & Hygiene:** doc=`contract_and_operational_memos` | data=`production_mirror_coupled` | roles=`primary_record, event_timeline, reference_register, second_grain_source, notes_file_or_email, unused_distractor` | layer1=organic station lifecycle across 26 station IDs (2 retired m; authentic 2.2-3.5% operational cellular/power outages in hou; lagged SCADA logger cached reported_cylinder_serial fields i
-- **Skeleton lessons / moves / detection:** lessons=`span_cylinder_batch_decay_dual_firmware_reconciliation, watchdog_baseline_lockin_and_depot_queue_replay, persistent_composite_block_cumulant_exceedance_inversion` | moves=`custody_lineage_batch_decay_and_firmware_reconciliation, recursive_baseline_exclusion_and_depot_queue_replay, ar1_composite_block_cumulant_deconvolution, variant_sweep_holds_call` | det=`control_total_gap, second_source_at_other_grain, record_time_against_event_time, residual_by_subgroup`
-  - **Step 1** (`declared=reconciliation_or_entity_linkage`, `actual=reconciliation_linkage`): Independent step 1: Reconciled 2026 nitrogen dioxide statutory exceedances and valid calendar capture
-  - **Step 2** (`declared=decision_or_tradeoff_analysis`, `actual=reconciliation_linkage`): Independent step 2: Replayed 2027 ozone watchdog regional depot operating costs
-  - **Step 3** (`declared=model_or_estimator_choice`, `actual=other_analytical`): Independent step 3: Deconvolved daily 24-hour particulate matter exceedance days
-
 ### ag_task15 v3 [READY] — `product-analytics` / `opportunity-sizing-decision`
 - **Decision & Combine:** form=`pick_one_of_few_options` | combo=`constrained_option_contribution_comparison` | actual_combine=`option_comparison` | deliv=`klangwerk_fy2027_roadmap_brief.html, klangwerk_fy2027_option_sizing.xlsx, klangwerk_fy2027_unit_economics.csv`
 - **Question:** What FY2027 product option should Klangwerk Audio fund to maximize 12-month net incremental contribution within its upfront cash cap and gross margin floor? Product planning needs an Excel workbook sizing every candidate
@@ -311,15 +311,15 @@ Covers EVERY Approved, Submitted, Returned, RUNS, and active READY build so NO r
   - **Step 2** (`declared=attribution_or_causal_analysis`, `actual=other_analytical`): Independent step 2: Cascading Home-Shelf examination and top-slot stopping attribution
   - **Step 3** (`declared=decision_or_tradeoff_analysis`, `actual=reconciliation_linkage`): Independent step 3: Stateful bursty FIFO credit-wallet rollover inventory trade-off
 
-### task40 v2 [READY] — `product-analytics` / `forecasting`
-- **Decision & Combine:** form=`forecast_figure_with_range` | combo=`multiplicative_or_ratio_composition` | actual_combine=`multi_period_forecast` | deliv=`alderbrook_fy2027_arr_forecast_memo.docx, alderbrook_fy2027_arr_model.xlsx`
-- **Question:** When in FY2027 will Alderbrook Systems first reach GBP 42.00 million in recognized contracted net ARR across its RelayOps subscription book as of December 31, 2026? Our lender covenant filing needs a short written memo o
-- **Abstract driver:** Pinpointing the first forward fiscal quarter in which recognized contracted net recurring revenue crosses a binding lender covenant line multiplies a reconciled year-end opening recurring base by a forecast cumulative installed-base net dollar retention path a
-- **Pack & Hygiene:** doc=`contract_and_operational_memos` | data=`production_mirror_coupled` | roles=`primary_record, second_grain_source, reference_register, crosswalk_or_migration_map, changeover_note, event_timeline, notes_file_or_email, unused_distractor` | layer1=post-migration billing ledger mixing legacy v1 quarterly sea; partial 32 percent automated billing migration crosswalk pai; CRM order-form CSV linked to side-letter enterprise amendmen
-- **Skeleton lessons / moves / detection:** lessons=`parent_subsidiary_seat_pool_and_credit_closure, contractual_milestone_and_ratchet_recognition_boundary, mixture_cure_embeddedness_renewal_gate_forecast` | moves=`multi_ledger_remittance_and_seat_pool_closure, contract_amendment_provisioning_and_ratchet_replay, joint_mixture_cure_renewal_gate_expansion_mle` | det=`control_total_gap, document_defines_estimand, residual_by_subgroup`
-  - **Step 1** (`declared=reconciliation_or_entity_linkage`, `actual=reconciliation_linkage`): Independent step 1: Reconciled 31 December 2026 Installed-Base Opening Base ARR (B0)
-  - **Step 2** (`declared=definition_or_measurement_judgment`, `actual=rule_definition_judgment`): Independent step 2: FY2027 Contractually Recognized New-Logo, Ramp, and API Ratchet Additions (N_contracted)
-  - **Step 3** (`declared=model_or_estimator_choice`, `actual=other_analytical`): Independent step 3: FY2027 Cumulative Installed-Base Net Dollar Retention Path (R_net)
+### task40 v4 [READY] — `product-analytics` / `forecasting`
+- **Decision & Combine:** form=`timing_or_schedule_choice` | combo=`constrained_allocation_or_schedule` | actual_combine=`budget_allocation_or_schedule` | deliv=`isarwerk_fy2027_coedit_forecast.md, isarwerk_fy2027_coedit_model.xlsx`
+- **Question:** How many Dedicated CRDT Sync-Cluster shards must Isarwerk Software commission for Q4 2027 across KantenCAD Cloud verticals reaching the 60.0% human licensed-seat Live-CoEdit migration standard? Forecast each vertical's 3
+- **Abstract driver:** Sizing how many Dedicated CRDT Sync-Cluster shards to commission for Q4 2027 across enterprise verticals reaching a 60.0% collaborative feature adoption standard combines transitive multi-hop SSO and headless OAuth bot seat reconciliation, deterministic PLM de
+- **Pack & Hygiene:** doc=`operational_records_only` | data=`production_mirror_coupled` | roles=`primary_record, reference_register, crosswalk_or_migration_map, changeover_note, calendar_or_closures, event_timeline, unused_distractor` | layer1=3,427 enterprise orgs (69,273 canonical human licensed edito; deterministic enterprise rollout prerequisite graph across o; exact 24-month historical unlocked org-level Live-CoEdit ado
+- **Skeleton lessons / moves / detection:** lessons=`transitive_sso_alias_and_headless_bot_closure, enterprise_plm_dependency_dag_freeze_replay, collaboration_graph_critical_mass_contagion` | moves=`transitive_sso_union_find_and_oauth_bot_closure, plm_dependency_dag_and_it_freeze_calendar_replay, clustering_threshold_contagion_phase_plane_forecast` | det=`conflict_marker_in_linked_pairs, flow_step_at_dated_operation, residual_by_subgroup`
+  - **Step 1** (`declared=reconciliation_or_entity_linkage`, `actual=reconciliation_linkage`): Independent step 1: Canonical Human Seat and Identity Closure
+  - **Step 2** (`declared=definition_or_measurement_judgment`, `actual=rule_definition_judgment`): Independent step 2: FY2027 Operational Prerequisite DAG and Change-Freeze Replay
+  - **Step 3** (`declared=model_or_estimator_choice`, `actual=other_analytical`): Independent step 3: Collaboration-Graph Critical-Mass Contagion Diffusion
 
 ### ag_task1 v7 [READY] — `quantitative-finance` / `forecasting`
 - **Decision & Combine:** form=`timing_or_schedule_choice` | combo=`multi_period_trajectory_or_timing` | actual_combine=`budget_allocation_or_schedule` | deliv=`fy2027_quarterly_net_return_forecast.csv, bennelong_fy2027_backtest_forecast.py, bennelong_fy2027_strategy_forecast.xlsx`
@@ -340,15 +340,4 @@ Covers EVERY Approved, Submitted, Returned, RUNS, and active READY build so NO r
   - **Step 1** (`declared=reconciliation_or_entity_linkage`, `actual=reconciliation_linkage`): Independent step 1: Standalone pilot gross active return and stripped omnibus cross-subsidy
   - **Step 2** (`declared=attribution_or_causal_analysis`, `actual=other_analytical`): Independent step 2: Causal FY2027 scale-up execution and cross-stock market impact drag
   - **Step 3** (`declared=model_or_estimator_choice`, `actual=other_analytical`): Independent step 3: Forward FY2027 physical cross-sectional dispersion and 95% active-return half-width
-
-### ag_task4 v5 [RETURNED] — `urban-regional-science` / `opportunity-sizing-decision`
-- **Decision & Combine:** form=`pick_one_of_few_options` | combo=`multiplicative_or_ratio_composition` | actual_combine=`tier_or_dial_substitution` | deliv=`vltava_tariff_schedule.csv, vltava_resilience_appraisal.xlsx`
-- **Question:** How much volumetric water-security surcharge in CZK per cubic meter should the Vltava-Labe metropolitan committee set for 2027-2031? Prepare a tariff schedule CSV for the billing system and an appraisal workbook for the 
-- **Abstract driver:** Setting an optimal municipal volumetric water-security surcharge across eight discrete statutory tariff tiers via a concave public-economics welfare formula turns on three independent asymptotic identification distortions across disjoint archives: adaptive yea
-- **Pack & Hygiene:** doc=`policy_pdf_plus_param_file` | data=`synthetic_disjoint_streams` | roles=`governing_standard, primary_record, second_grain_source, reference_register, exogenous_long_record, schedule_or_plan, unused_distractor` | layer1=czech_semicolon_comma_decimal_billing_panel; multi_register_cadastral_parcel_id_whitespace_prefix_alignme; czk_per_thousand_m3_vs_czk_per_m3_tariff_unit_harmonization
-- **Skeleton lessons / moves / detection:** lessons=`predetermined_regressor_feedback_strict_exogeneity_bias, proximal_negative_control_bridge_confounding, rational_expectations_storage_euler` | moves=`sequential_exogeneity_fod_or_predet_gmm, proximal_negative_control_2sls_bridge, rational_expectations_euler_gmm_inversion, variant_sweep_holds_call` | det=`naive_depends_on_what_it_should_not, second_source_at_other_grain, layout_or_physics`
-  - **Step 1** (`declared=None`, `actual=estimator_recovery`): Independent step 1: Metropolitan volumetric water demand curtailment response
-  - **Step 2** (`declared=None`, `actual=estimator_recovery`): Independent step 2: Causal avoided urban storm-flood damage from green-infrastructure retrofits
-  - **Step 3** (`declared=None`, `actual=estimator_recovery`): Independent step 3: Permanent bulk-water supply equilibrium scarcity-price relief
-- **Concept families:** `dynamic_panel_predetermined_gmm`, `proximal_negative_control_bridge`, `rational_expectations_storage_euler`
 
