@@ -1556,6 +1556,56 @@ def recipe_rows(task_dir, secs):
         ("send_back_review.md Verdict: %s" % (verdict or "none")) + ("" if v else "; note line missing"))
     return rows
 
+SIBLING_STATUS = {"DRAWING", "DESIGN", "BUILD", "READY", "RUNS", "SUBMITTED", "PAUSED", "RETURNED"}
+LESSON_STOP = STOP | {"analysis", "insufficient", "defeated", "step", "steps", "records", "record", "which", "their",
+                      "there", "where", "when", "each", "every", "would", "while", "reads", "read", "takes", "gives"}
+
+
+def lesson_lines(note_text):
+    """The insufficient analyses a note's solving path says each step defeats: the table column and the
+    'Insufficient analysis defeated:' lines."""
+    secs = sections(note_text)
+    sp = section(secs, "Solving path") or ""
+    out = [m.group(1).strip() for m in re.finditer(r"Insufficient analysis defeated:\s*(.+)", sp)]
+    t = find_table(sp, "work kind") or find_table(sp, "kind") or []
+    if t:
+        i = col(t[0], "insufficient", "short", "hurried")
+        if i is not None:
+            out += [r[i].strip() for r in t[1:] if r and i < len(r) and r[i].strip()]
+    return out
+
+
+def lesson_words(line):
+    return {w[:6] for w in re.findall(r"[a-z]+", line.lower()) if len(w) >= 4 and w not in LESSON_STOP}
+
+
+def sibling_rows(task_dir, note_text):
+    """Builds drawn side by side cannot see each other: a lesson one sibling spends, another must not spend
+    again. Compares this note's insufficient analyses with every other build in flight; prints only the
+    sibling's name and the shared words, never its text."""
+    mine = [(l, lesson_words(l)) for l in lesson_lines(note_text)]
+    me = os.path.basename(os.path.abspath(task_dir))
+    hits = []
+    for note in sorted(glob.glob(os.path.join(REPO, "*task*", "DESIGN_NOTE.md"))):
+        other = os.path.basename(os.path.dirname(note))
+        if other == me:
+            continue
+        try:
+            st = str(json.load(open(os.path.join(os.path.dirname(note), "pipeline.json"))).get("status") or "")
+        except Exception:
+            st = ""
+        if st.upper() not in SIBLING_STATUS:
+            continue
+        for ol in lesson_lines(open(note, encoding="utf-8").read()):
+            ow = lesson_words(ol)
+            for ml, mw in mine:
+                both = mw & ow
+                if len(both) >= 4 and len(both) / max(1, len(mw | ow)) >= 0.4:
+                    hits.append("%s shares '%s'" % (other, " ".join(sorted(both))[:60]))
+    return [("no lesson shared with a build in flight", "FAIL" if hits else "PASS",
+             "; ".join(sorted(set(hits)))[:300] or "%d lesson line(s), none shared" % len(mine))]
+
+
 def screen_level(task_dir):
     """True when the card was registered from SCREEN_FROM on, or no card is registered yet."""
     try:
@@ -1638,6 +1688,7 @@ def frontier_rows(task_dir, secs):
     if v6_binds(task_dir):
         rows.extend(v6_rows(task_dir, secs))
         rows.extend(recipe_rows(task_dir, secs))
+        rows.extend(sibling_rows(task_dir, open(os.path.join(task_dir, "DESIGN_NOTE.md"), encoding="utf-8").read()))
     else:
         rows.append(("frontier check: %s" % DECISIVE_LABEL, "PASS" if ok else ("FAIL" if dl else "WARN"),
                      (v or "missing (stumping §4: each stump's own figure as its critical component, the "

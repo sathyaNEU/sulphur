@@ -25,7 +25,9 @@ then returns costs the author a formal warning and, on repeat, removal from the 
    and `.claude/skills/stumping/references/closed-recipes.md` (the closed recipes C1 to C4 and the saturated
    settings).
 3. `.claude/skills/stumping/references/shipped-ledger.md`: the approved builds, the dataset's baseline.
-4. The portfolio as the client sees it: `python3 .claude/skills/fingerprint/portfolio_digest.py --skip <task>`.
+4. The portfolio as the client sees it: `python3 .claude/skills/fingerprint/portfolio_digest.py --skip <task>`. Its
+   `in flight, defeats:` lines are the lessons of builds drawn beside this one and not yet submitted: the client
+   will see them in the same batch, so a lesson a sibling spends is spent for the candidate too.
 5. The candidate: `prompt.txt`, and from `DESIGN_NOTE.md` only `## Solving path`, `## Independent steps` and the
    `World:` and `Files:` lines of `## Build brief`. In pack mode add `generator/core.py`, the file list and row counts
    of `target/`, and `python3 .claude/skills/dataset-generation/realism_scan.py <task>`.
@@ -65,16 +67,21 @@ Write, before any verdict:
    mixed row by row, invented authors, blank golden metadata, a charter that declares the distractors out of scope, the
    same document genre and layout as our recent builds, and any version label or harness name in a shipped file.
    The comparison that matters most is our own portfolio: "The tasks resemble each other."
+8. **Siblings.** In siblings mode (several candidates drawn in parallel, named together), read each one's inputs
+   as above and compare them with each other: the insufficient analysis each step defeats, the sequence of work
+   kinds, the data devices (a rerating, a renumbering, a late vintage, an audit), the document genres and the answer
+   shapes. Two candidates that share any one of these on a step the call turns on are the batch the client reads as
+   templated. Write one `send_back_review.md` per candidate, each with its own verdict and a `Siblings:` line.
 
 ## The verdict
 
 `<task>/send_back_review.md`, headed with `Verdict: CLEAR`, `Verdict: REVISE` or `Verdict: RETURN` on its own line,
-then the mode and date, then the seven sections above, then **What the author must change** (numbered, specific, in the
+then the mode and date, then the seven sections above (eight in siblings mode), then **What the author must change** (numbered, specific, in the
 reviewers' style), and **What is working**.
 - **RETURN**: any closed recipe matched (C1 to C5), either client question answered yes, two or more named-method steps, or a
   saturated setting. A RETURN means the core is redrawn, not patched.
 - **REVISE**: no recipe matched, but a step is data semantics or rule application, a step repeats a deciding lesson on
-  file, the kinds collapse to one, or the data would read as generated. Each item gets its fix.
+  file or a sibling's, the kinds collapse to one, or the data would read as generated. Each item gets its fix.
 - **CLEAR**: only when you would sign the review yourself and send the task on.
 
 Return the verdict line and the numbered changes in under fifteen lines. You fix nothing, solve nothing and spawn no

@@ -16,6 +16,14 @@ the `send-back-reviewer` in design mode (this command licenses it): only a CLEAR
 redraws the core, a REVISE fixes its items and is reviewed once more. Take the first core that clears level 4 with its
 margin designed in, and keep to the two-hour box.
 
+**Drawing in parallel.** Siblings cannot see each other's designs, so the spawning thread owns their difference:
+before any architect starts, it allots every step of every sibling its own insufficient analysis (CLAUDE.md, the
+insufficient analyses careful runs ship) and its own data device, with no lesson, device or document genre given
+twice, and puts the allotment and each sibling's exclusions in each brief. Each note writes `Insufficient analysis
+defeated:` per step in its `## Solving path`; `precut.py` fails a lesson shared with any build in flight. When all
+siblings have returned, one `send-back-reviewer` runs in siblings mode over all of them before any `core.py` is
+coded, and guard registration runs one sibling at a time.
+
 - `taskNN <domain> <analysis type>` or `new ...`: stages 0 to 2 for a new build.
 - `taskNN from 1`: a re-root. Read the build's `## Tried and rejected`, its `runs/` and every review first;
   `architecture` goes up by one; a landed scaffold is never re-pointed (`stumping`, re-root rules).

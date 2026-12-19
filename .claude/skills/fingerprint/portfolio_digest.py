@@ -6,7 +6,12 @@ vocabulary.
 
     python3 .claude/skills/fingerprint/portfolio_digest.py              # every build but the candidate
     python3 .claude/skills/fingerprint/portfolio_digest.py --skip task23 # leave the candidate out
+
+Builds in flight (drawn side by side, not yet submitted) also print the insufficient analyses their solving
+paths say each step defeats, so the reviewer can see a lesson two siblings spend. Only the reviewer reads this;
+an architect never reads another build's design.
 """
+import importlib.util
 import glob
 import json
 import os
@@ -38,7 +43,16 @@ def steps(sub):
     return out
 
 
+def _precut():
+    spec = importlib.util.spec_from_file_location(
+        "precut", os.path.join(REPO, ".claude", "skills", "stumping", "precut.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def main(argv):
+    pc = _precut()
     skip = set(argv[argv.index("--skip") + 1].split(",")) if "--skip" in argv else set()
     ok = approved()
     dirs = sorted(d for d in glob.glob(os.path.join(REPO, "*task*")) if os.path.isdir(d))
@@ -63,6 +77,10 @@ def main(argv):
         print("Prompt: %s" % (prompt[:700] or "(none)"))
         for title, first in st:
             print("- %s :: %s" % (title[:160], first))
+        note = os.path.join(d, "DESIGN_NOTE.md")
+        if status.upper() in pc.SIBLING_STATUS and os.path.exists(note):
+            for line in pc.lesson_lines(open(note, encoding="utf-8").read()):
+                print("  in flight, defeats: %s" % line[:220])
         print()
 
 

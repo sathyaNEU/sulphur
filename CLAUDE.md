@@ -258,6 +258,9 @@ on Opus at medium, the send-back reviewer on Opus at high. No isolated thread ru
   `## Independent steps`, `## Alternative paths`, `## Results chain`, `## Effort test`, `## Semantic fork table`,
   `## Pinning list` and `## Tried and rejected` (append-only: one line when an approach dies). Every other section is
   optional (`precut.py` prints it as OPT). No backups or versioned design docs in a task folder.
+- **Parallel draws:** siblings cannot see each other, so the spawning thread allots each step its own insufficient
+  analysis, data device and document genre across the batch before they start (`draw` skill); `precut.py` fails a
+  lesson shared with any build in flight, and one send-back review in siblings mode reads the batch before any core.
 - **The fingerprint guard is mandatory and free:** the card is registered the moment the draw is fixed (`guard.py
   check`, `register`; personas from `guard.py names`), and `skeleton.py check` refuses a near copy, a templated build or
   a variant of anything on file or anything the client has shown. The approved builds in
