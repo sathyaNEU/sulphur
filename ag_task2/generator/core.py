@@ -6,13 +6,17 @@ files, the three offices' late postings with the households they move, and three
 four registers record them. Every figure below is a count over simulated dwellings, households and events; nothing is
 fitted and no column is written from a form an analysis recovers. The policy values of the settlement circular (the
 share of the provisional count the advances were paid on, the amount per dwelling, the step of the reserve classes)
-are typed here as the circular files them, and they are the only place a margin is designed.
+are typed here as the circular files them, and they are the only place a margin is designed. The inspection campaign
+is drawn on a stream of its own, order by order (the reason on file, the day of the call, the day the household left),
+and a finding is the dwelling's state on the day of the call; its waiting times are set so that the findings split
+where this world was first drawn, which is where the policy values were fixed.
 
 The file prints the calibration table, the world, each step's figures on every route, the variant battery with the
 test that admits or refuses each rebuild, the three conditions set at the design review (the ownership route on step
 2, step 1's short route against the classes, the recount of the unplaced households), the setting grids of the
 shortcuts, and ends on the checker.
 """
+import datetime
 import os
 import sys
 
@@ -50,7 +54,13 @@ CAL = [
     ("whole-dwelling establishments deregistered back to housing, a year", "310", "no published figure held; assumed; flagged"),
     ("cadastre posting lag and eventual coverage by kind of event", "see EVENT_KINDS", "assumed from the cadastre's practice (use codes seldom updated, self-built houses posted late); flagged"),
     ("campaign: dwellings visited, Zahodna / Vzhodna", "about 24,600 / 23,400", "assumed; no published campaign; flagged"),
-    ("campaign: share found without a registered resident", "0.240 / 0.205", "assumed; flagged"),
+    ("campaign: orders issued on referral, share of a region's orders", "0.28 / 0.24 (the rest on an area proposal)", "assumed; flagged"),
+    ("campaign: referral orders on returned official mail / on an owner's or landlord's notice", "0.58 / 0.42", "assumed; flagged"),
+    ("campaign: the household had left when the mail came back / when the owner gave notice", "0.58 / 0.80", "assumed; flagged"),
+    ("campaign: households of a proposed area that left with no deregistration between July 2024 and the cut-off", "0.090 / 0.075", "assumed; flagged"),
+    ("campaign: days from a referral's lodging to the call that recorded the finding", "12 and a gamma of shape 2, scale 53 / 65", "assumed, set so that the findings split as this world was first drawn; flagged"),
+    ("campaign: decision states the date / owner's notice names the day / another dated fact in the case", "0.35 / 0.80 / 0.30", "assumed (the evidence mix this world was first drawn on: 0.35, 0.42, 0.23); flagged"),
+    ("campaign: share found without a registered resident (an outcome of the rows above)", "about 0.24 / 0.21", "outcome; was assumed outright at 0.240 / 0.205"),
     ("late-posted arrivals through the foreigners' office (households, event on or before 1 January)", "about 3,300", "assumed from immigration of the order of 25 to 30 thousand persons a year; flagged"),
     ("late-posted arrivals at counters and by e-filing (households)", "about 4,000", "assumed; flagged"),
     ("late-posted departures of whole households and deaths of last members", "about 2,250", "assumed; flagged"),
@@ -90,23 +100,126 @@ def municipalities(rng):
     return out
 
 
+def workdays():
+    """The offices' working days by day number: Monday to Friday less the public holidays."""
+    base = datetime.date(2023, 1, 1)
+    free = set()
+    for year, easter_monday in ((2023, (4, 10)), (2024, (4, 1)), (2025, (4, 21)), (2026, (4, 6))):
+        for m, d in ((1, 1), (1, 2), (2, 8), easter_monday, (4, 27), (5, 1), (5, 2), (6, 25), (8, 15), (10, 31),
+                     (11, 1), (12, 25), (12, 26)):
+            free.add((datetime.date(year, m, d) - base).days)
+    day = np.arange((datetime.date(2026, 12, 31) - base).days + 1)
+    return ((day + 6) % 7 < 5) & ~np.isin(day, sorted(free))     # day 0 is a Sunday
+
+
+WORK = workdays()
+LAST_WORK = np.maximum.accumulate(np.where(WORK, np.arange(WORK.size), 0))   # the last working day up to each day
+
+# The inspection campaign (every value assumed, no published campaign held; flagged in the calibration table).
+# An order is issued on a referral (official mail came back, or an owner or landlord gave notice) or on an area
+# proposal, under which every dwelling of the proposed area is visited.
+D_CAMPAIGN = (1135, 1400)       # the calls that record a finding fall on working days from 9 February to 30 October 2026
+D_REFERRALS_FROM = 912          # the campaign took up referrals lodged since 1 July 2025
+CAMPAIGN = {
+    "units": (20, 39),                    # administrative units with orders
+    "referral_share": (0.28, 0.24),       # of a region's orders, those issued on referral
+    "areas_per_unit": 1.6,                # areas a unit proposed (Poisson; a unit with none has referral orders only)
+    "returned_mail": 0.58,                # of referral orders, those on returned mail (the rest an owner's notice)
+    "cause_holds": (0.58, 0.80),          # the household had left when the mail came back / when the owner gave
+                                          # notice; where it had not (the mail came back for another reason, owner
+                                          # and tenant are in dispute) it lives there on the day of the visit
+    "left_unnoticed": (0.090, 0.075),     # of the households in a proposed area, those that left with no
+                                          # deregistration between July 2024 and the cut-off (the day spread evenly)
+    "wait": (12, 2.0, (53.0, 65.0)),      # days from the lodging of a referral to the finding call: floor, gamma
+                                          # shape and scale (four months in the west, nearer five in the east); set so
+                                          # that the findings split as this world was first drawn
+    "lag_mail": (5, 1.4, 55.0),           # days from the departure to the returned mail: floor, gamma
+    "lag_notice": (3, 1.2, 35.0),         # days from the departure to the owner's notice: floor, gamma
+    "decision_dates": 0.35,               # the decision states the date from which the person did not live there
+    "notice_names_day": 0.80,             # the owner's notice names the day the person left
+    "other_dated_fact": 0.30,             # a neighbour's or manager's statement, or other occupants' moving-in day
+    "struck_before": 0.17,                # where the referral's item, or in a proposed area the departure, lies two
+                                          # months or more before the reference date: the persons a procedure had
+                                          # already struck before the provisional reading
+}
+
+
 def step1_world(rng, r):
-    """The campaign's dwellings found without a registered resident, with what each case file records."""
+    """The inspection campaign, one row per order: the reason on file, the day of the call that recorded the finding,
+    and the dwelling's real state on that day, from which the finding follows. Then, for the dwellings found without
+    a registered resident, what each case file records."""
+    C = CAMPAIGN
     visited = int(rng.poisson((24600, 23400)[r]))
-    n = int(rng.binomial(visited, (0.240, 0.205)[r]))
-    npers = rng.choice([1, 2, 3, 4], n, p=[0.62, 0.22, 0.10, 0.06])
+    # The campaign runs on a stream of its own, so that the other offices' records do not depend on what the
+    # campaign draws. The main stream is moved on by the draws the findings took from it when they were one draw a
+    # region, and every other record stays as it was drawn.
+    spent = int(rng.binomial(visited, (0.240, 0.205)[r]))
+    spent_p = int(rng.choice([1, 2, 3, 4], spent, p=[0.62, 0.22, 0.10, 0.06]).sum())
+    rng.choice(4, spent, p=[0.83, 0.06, 0.04, 0.07]), rng.random(spent), rng.choice(3, spent, p=[0.35, 0.42, 0.23])
+    rng.random(spent_p), rng.random(spent_p), rng.choice(3, spent_p, p=[0.35, 0.42, 0.23]), rng.random(spent_p)
+    c = np.random.default_rng([SEED, 1, r])
+
+    # ---- the orders: which unit, on what reason, and the day of the call that recorded the finding ----
+    U = C["units"][r]
+    size = c.lognormal(0.0, 1.0, U)
+    size[0] *= (9.0, 4.0)[r]                                   # the unit of the capital, and of the second city
+    size = np.sort(size)[::-1]                                 # unit 0 is the region's largest, and so on down
+    w_ref = size * np.exp(c.normal(0.0, 0.35, U))              # referrals follow the unit's population
+    w_area = size * np.array([c.lognormal(0.0, 0.8, k).sum() for k in c.poisson(C["areas_per_unit"], U)])
+    cell = c.choice(2 * U, visited, p=np.r_[C["referral_share"][r] * w_ref / w_ref.sum(),
+                                            (1 - C["referral_share"][r]) * w_area / w_area.sum()])
+    unit, on_ref = cell % U, cell < U
+    basis = np.where(on_ref, np.where(c.random(visited) < C["returned_mail"], 1, 2), 0)   # 0 area, 1 mail, 2 notice
+    day = c.choice(np.flatnonzero(WORK[D_CAMPAIGN[0]:D_CAMPAIGN[1] + 1]) + D_CAMPAIGN[0], visited)
+    # ---- a referral's history: lodged, the item it rests on, and the departure where the cause holds ----
+    lodged = day - C["wait"][0] - c.gamma(C["wait"][1], C["wait"][2][r], visited)
+    lodged = LAST_WORK[np.where(lodged < D_REFERRALS_FROM, c.uniform(D_REFERRALS_FROM, day - C["wait"][0], visited),
+                                lodged).astype(int)]
+    item = LAST_WORK[lodged - c.integers(2, 31, visited)]
+    lag = np.where(basis == 1, C["lag_mail"][0] + c.gamma(C["lag_mail"][1], C["lag_mail"][2], visited),
+                   C["lag_notice"][0] + c.gamma(C["lag_notice"][1], C["lag_notice"][2], visited))
+    holds = on_ref & (c.random(visited) < np.where(basis == 1, C["cause_holds"][0], C["cause_holds"][1]))
+    # ---- the dwelling's real state: the day the registered household left, if it has ----
+    unnoticed = ~on_ref & (c.random(visited) < C["left_unnoticed"][r])
+    left = np.floor(np.where(holds, item - lag, np.where(unnoticed, c.uniform(D_2025 - 180, D_CUT, visited), np.inf)))
+    found = left < day                                         # nobody registered there lives there on that day
+    lodged, item = np.where(on_ref, lodged, -1), np.where(on_ref, item, -1)
+
+    # ---- the case files of the dwellings found without a registered resident ----
+    row = np.flatnonzero(found)
+    n = row.size
+    f_basis, f_item, f_left, f_day, f_unit = basis[row], item[row], left[row], day[row], unit[row]
+    npers = c.choice([1, 2, 3, 4], n, p=[0.62, 0.22, 0.10, 0.06])
+    hh_before = f_left < D_REF                                 # the household was gone before the reference date
     # 0 nothing in the way, 1 persons struck before the provisional reading, 2 the same dwelling under a second
     # order, 3 the person appeared or an appeal succeeded
-    flag = rng.choice(4, n, p=[0.83, 0.06, 0.04, 0.07])
-    hh_before = rng.random(n) < (0.62, 0.65)[r]         # the household was gone on or before the reference date
-    case_ev = rng.choice(3, n, p=[0.35, 0.42, 0.23])    # 0 the decision states the date, 1 dated facts, 2 the visit only
+    early = np.where(f_basis > 0, f_item, f_left) < D_REF - 60
+    flag = np.where(early & (c.random(n) < C["struck_before"]), 1,
+                    c.choice([0, 2, 3], n, p=[0.83 / 0.94, 0.04 / 0.94, 0.07 / 0.94]))
+    first_of = np.full(n, -1)                                  # a second order is on a dwelling of the same unit
+    for i in np.flatnonzero(flag == 2):                        # that another order also found empty, its household
+        seen = f_item[i] if f_basis[i] > 0 else f_day[i]       # gone before this order's own item or call
+        pool = np.flatnonzero((flag == 0) & (f_unit == f_unit[i]) & (f_left < seen) & ~np.isin(np.arange(n), first_of))
+        if pool.size:
+            first_of[i] = int(pool[c.integers(pool.size)])
+        else:
+            flag[i] = 0
+    # what dates the departure in the case: 0 the decision states the date, 1 dated facts elsewhere in the case,
+    # 2 nothing dates it but the visit. The referral's own item is a dated fact where it is dated before the
+    # reference date (it could not have come about had the person still lived there), and so is an owner's notice
+    # that names the day the person left.
+    names_day = (f_basis == 2) & (c.random(n) < C["notice_names_day"])
+    item_dates = ((f_basis > 0) & (f_item < D_REF)) | names_day
+    case_ev = np.where(c.random(n) < C["decision_dates"], 0,
+                       np.where(item_dates | (c.random(n) < C["other_dated_fact"]), 1, 2))
     idx = np.repeat(np.arange(n), npers)
     first = np.r_[True, idx[1:] != idx[:-1]]
-    stag = (~first) & (rng.random(idx.size) < 0.15)     # a later member whose date falls on the other side
+    stag = (~first) & (c.random(idx.size) < 0.15)       # a later member whose date falls on the other side
     p_before = np.where(stag, ~hh_before[idx], hh_before[idx])
-    drift = rng.random(idx.size) < 0.10
-    p_ev = np.where(drift, rng.choice(3, idx.size, p=[0.35, 0.42, 0.23]), case_ev[idx])
-    conflict = (p_ev == 1) & (rng.random(idx.size) < 0.07)   # the dated facts disagree across the reference date
+    # the referral names the first-listed person; another member's records may differ from the case's
+    drift = (c.random(idx.size) < 0.10) & ~(first & (f_basis[idx] > 0))
+    p_ev = np.where(drift, c.choice(3, idx.size, p=[0.35, 0.42, 0.23]), case_ev[idx])
+    conflict = (p_ev == 1) & (c.random(idx.size) < 0.07)   # the dated facts disagree across the reference date
 
     def every(mask):
         return np.bincount(idx, weights=mask.astype(float), minlength=n) == npers
@@ -120,12 +233,32 @@ def step1_world(rng, r):
     # the same count where a case that also holds a disagreeing record for another person is still read as a later
     # departure (a defensible form of the figure; the circular's test is failed either way)
     after_wide = clean & some((p_ev < 2) & ~p_before & ~conflict)
+    # the short reading of a referral's item: one dated on or after the reference date (mail that came back then, a
+    # notice given then that names no day) taken to show that the person left on or after it
+    after_item = after | (clean & ~off & ~some(conflict) & (f_basis > 0) & (f_item >= D_REF))
+    by_basis = [(int((basis == k).sum()), int((found & (basis == k)).sum())) for k in (0, 1, 2)]
+    share_u = np.array([on_ref[unit == u].mean() for u in range(U) if (unit == u).any()])
+    rate_u = [(found[(unit == u) & on_ref].mean(), found[(unit == u) & ~on_ref].mean()) for u in range(U)
+              if min(((unit == u) & on_ref).sum(), ((unit == u) & ~on_ref).sum()) >= 100]
     return {"visited": visited, "found": n, "off": int(off.sum()), "stated_only": int(stated_only.sum()),
             "after": int(after.sum()), "after_wide": int(after_wide.sum()),
             "visit_only": int((clean & some(p_ev == 2) & ~off & ~after & ~some(conflict)).sum()),
             "disagree": int((clean & some(conflict)).sum()),
             "flags": [int((flag == k).sum()) for k in (1, 2, 3)],
-            "stated_cases": int((clean & every(p_ev == 0)).sum())}
+            "stated_cases": int((clean & every(p_ev == 0)).sum()),
+            "by_basis": by_basis, "before": int(hh_before.sum()), "after_item": int(after_item.sum()),
+            "item_only": int((clean & (f_basis > 0) & every(p_ev == 2)).sum()),
+            "off_by_basis": [int((off & (f_basis == k)).sum()) for k in (0, 1, 2)],
+            "unit_referral_share": (float(share_u.min()), float(np.median(share_u)), float(share_u.max())),
+            "units_referral_only": int((share_u == 1.0).sum()), "units_compared": len(rate_u),
+            "units_referral_higher": int(sum(a > b for a, b in rate_u)),
+            # the state the build writes its records around: one row per order, then one per finding and per person
+            "orders": {"unit": unit, "basis": basis, "day": day, "lodged": lodged, "item": item, "left": left,
+                       "found": found},
+            "findings": {"order": row, "npers": npers, "flag": flag, "first_of": first_of, "names_day": names_day,
+                         "case_ev": case_ev, "off": off, "after": after, "after_wide": after_wide,
+                         "stated_only": stated_only},
+            "persons": {"finding": idx, "p_before": p_before, "p_ev": p_ev, "conflict": conflict}}
 
 
 def step2_world(rng, r):
@@ -412,6 +545,20 @@ def main():
         w = w1[r]
         print("  %s: provisional count %d; campaign visited %d dwellings, found %d without a registered resident"
               % (REGIONS[r], prov[r], w["visited"], w["found"]))
+        b = w["by_basis"]
+        print("    step 1  orders on an area proposal %d, of them found without a registered resident %d (%.1f%%); on "
+              "returned mail %d, found %d (%.1f%%); on an owner's notice %d, found %d (%.1f%%); on referral together "
+              "%.1f%% of the orders and %.1f%% of the findings" % (
+                  b[0][0], b[0][1], 100.0 * b[0][1] / b[0][0], b[1][0], b[1][1], 100.0 * b[1][1] / b[1][0],
+                  b[2][0], b[2][1], 100.0 * b[2][1] / b[2][0], 100.0 * (b[1][0] + b[2][0]) / w["visited"],
+                  100.0 * (b[1][1] + b[2][1]) / w["found"]))
+        print("            share of a unit's orders issued on referral from %.0f%% to %.0f%% across the %d units "
+              "(median %.0f%%, %d units with referral orders only); in %d of the %d units with 100 orders or more of "
+              "each kind the referral orders find nobody more often; households gone before the reference date %d of "
+              "the %d found; come off by reason of the order: area %d, returned mail %d, owner's notice %d" % (
+                  100 * w["unit_referral_share"][0], 100 * w["unit_referral_share"][2], CAMPAIGN["units"][r],
+                  100 * w["unit_referral_share"][1], w["units_referral_only"], w["units_referral_higher"],
+                  w["units_compared"], w["before"], w["found"], *w["off_by_basis"]))
         print("    step 1  come off %d | shown gone after the reference date %d | the visit only %d | records "
               "disagree %d | struck before the reading %d | second order %d | appeared or appeal %d | decisions with "
               "a stated date only %d" % (w["off"], w["after"], w["visit_only"], w["disagree"], w["flags"][0],
@@ -532,9 +679,12 @@ def main():
              stated1[Z][0], stated1[V][0]))
     print("  step 1 left on or after the reference date: golden %d / %d | keeping cases that also hold a disagreeing "
           "record %d / %d (a defensible form, inside the graded interval) | with the persons who appeared or won an "
-          "appeal added %d / %d (not a departure; outside)" % (
+          "appeal added %d / %d (not a departure; outside) | with every referral item dated on or after the reference "
+          "date read as a later departure %d / %d (it shows the day it was made; outside); findings on referral with "
+          "nothing dated but such an item and the visit %d / %d" % (
               G1[Z][1], G1[V][1], w1[Z]["after_wide"], w1[V]["after_wide"],
-              G1[Z][1] + w1[Z]["flags"][2], G1[V][1] + w1[V]["flags"][2]))
+              G1[Z][1] + w1[Z]["flags"][2], G1[V][1] + w1[V]["flags"][2], w1[Z]["after_item"], w1[V]["after_item"],
+              w1[Z]["item_only"], w1[V]["item_only"]))
     for name, key, i, rows in (
             ("step 2 newly occupied", "F2a", 0, (("golden", G2), ("posting read alone", short2), ("handed an empty dwelling", over2),
                                                  ("owner's only part alone", own2), ("owner's first empty part", own2b),
@@ -598,6 +748,43 @@ def main():
           "it %s a class by itself, so no missed call may be credited to step 1" % (
               klass(b1[Z]), klass(b1[V]), gcall[0], gcall[1],
               "MOVES" if (klass(b1[Z]), klass(b1[V])) != gcall else "does not move"))
+    if klass(b1[Z]) == gcall[0] or klass(b1[V]) == gcall[1]:
+        print("OWN CHECK FAIL: step 1's short route leaves a region in its class")
+        own_ok = False
+
+    # ---------------- the campaign: a finding follows from the reason of the order ----------------
+    print("\nTHE CAMPAIGN'S ORDERS (a finding is the dwelling's state on the day of the call; the reason on file for "
+          "the order decides how often that state is empty)")
+    for r in (Z, V):
+        w = w1[r]
+        (na, fa), (nm, fm), (no, fo) = w["by_basis"]
+        ref_rate, area_rate = (fm + fo) / (nm + no), fa / na
+        ok = ref_rate > 5 * area_rate and w["units_referral_higher"] == w["units_compared"] >= 5 \
+            and w["unit_referral_share"][2] - w["unit_referral_share"][0] > 0.5
+        print("  %s: nobody registered found living there at %.1f%% of the orders on referral and %.1f%% of the orders "
+              "on an area proposal (%.1f times); in %d of %d units compared; a unit's share of orders on referral runs "
+              "from %.0f%% to %.0f%%: %s" % (
+                  REGIONS[r], 100 * ref_rate, 100 * area_rate, ref_rate / area_rate, w["units_referral_higher"],
+                  w["units_compared"], 100 * w["unit_referral_share"][0], 100 * w["unit_referral_share"][2],
+                  "holds" if ok else "FAILS"))
+        own_ok &= ok
+    # the waiting time of a referral is assumed, and step 1's counts move with it: what the settings about the filed
+    # one would file, on this draw (the other steps' figures do not depend on it)
+    filed = CAMPAIGN["wait"]
+    print("  the days from a referral's lodging to the call are assumed (12 and a gamma of shape 2, scale %.0f / %.0f); "
+          "dwellings that come off, classes and dwellings to the nearest limit at the settings about it:" % filed[2])
+    for step in (-3, -2, -1, 0, 1, 2, 3):
+        CAMPAIGN["wait"] = (filed[0], filed[1], (filed[2][Z] + step, filed[2][V] + step))
+        again = np.random.default_rng(SEED)
+        municipalities(again)
+        t = [step1_world(again, r) for r in (Z, V)]
+        am = [amount(r, (t[r]["off"], t[r]["after"]), G2[r], G3[r]) for r in (Z, V)]
+        am_yo = [amount(r, (t[r]["off"], t[r]["after"]), G2[r], yo[r]) for r in (Z, V)]
+        print("      scale %2.0f / %2.0f: come off %d / %d, classes %d / %d, nearest limit %.0f / %.0f dwellings away; "
+              "step 3's account with last year's outstanding items forgotten files %d / %d%s" % (
+                  filed[2][Z] + step, filed[2][V] + step, t[Z]["off"], t[V]["off"], klass(am[Z]), klass(am[V]),
+                  room(am[Z]), room(am[V]), klass(am_yo[Z]), klass(am_yo[V]), "  (filed)" if step == 0 else ""))
+    CAMPAIGN["wait"] = filed
 
     # ---------------- condition (c): the recount of the unplaced households ----------------
     print("\nCONDITION (c): households the registers narrow to a consenting owner's several parts and no further")

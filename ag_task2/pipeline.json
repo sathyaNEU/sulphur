@@ -330,7 +330,7 @@
   "draw": {
     "date": "2026-12-19",
     "state": "design complete: send-back review CLEAR (design mode), generator/core.py at CORE PASS level 4, card registered (no BLOCK), DESIGN_NOTE.md at precut exit 0, prompt.txt through the voice gate; the build writes its generator around core.py and replaces the dead architecture's files under generator/, golden/, the zips and submission.md",
-    "call": "Zahodna Slovenija reserve class 36 (amount due EUR 9,045,243); Vzhodna Slovenija reserve class 39 (EUR 9,910,593)",
+    "call": "Zahodna Slovenija reserve class 36 (amount due EUR 9,037,143); Vzhodna Slovenija reserve class 39 (EUR 9,910,143)",
     "policy_values": "advances on 94 per cent of the provisional count; EUR 450 per occupied dwelling; reserve classes in steps of EUR 250,000",
     "lessons": [
       "demanding: every dwelling the inspection campaign found struck, when the circular takes a dwelling off only where the case shows every registered person gone before the reference date",
@@ -338,7 +338,7 @@
       "count (hard): the dwelling stock taken from one source without carrying it from the opening settled stock, every physical event once"
     ],
     "send_back_review": "CLEAR on 2026-12-19 (design mode); conditions (a) to (c) are printed by core.py; the pack-mode review is owed at stage 4",
-    "reviewer_condition_step1": "step 1's short route alone moves a class (29 / 34 against 36 / 39), so no missed call may be credited to step 1 in the Valid Stump answer",
+    "reviewer_condition_step1": "step 1's short route alone moves a class (29 / 33 against 36 / 39), so no missed call may be credited to step 1 in the Valid Stump answer",
     "batch_note": "not to be submitted on the same day or in one batch with task23, task19 or task5",
     "profile": "each",
     "steps": {
@@ -379,6 +379,21 @@
     "warns": [
       "generator/checks.py not written yet (the fork rows owe assertions at stage 3)",
       "generator/effort.json not written yet (the effort test is paper until stage 3)"
-    ]
+    ],
+    "after_core_repair": {
+      "date": "2026-12-19",
+      "repair": "pack review item 7: the campaign's findings follow from the reason of the order and the dwelling's state on the day of the call (generator/core.py step1_world on its own stream; the main stream and every other array unchanged)",
+      "step1": "come off 2,096 / 1,778 (was 2,078 / 1,777); shown left on or after the reference date 1,627 / 1,194 (was 1,552 / 1,201); found 6,046 / 4,938 (was 5,979 / 4,882)",
+      "margins": "Zahodna 83 dwellings to its nearest limit, 2.1 times the family spread (was 101, 2.5); Vzhodna 200, 14.3 times (was 199, 14.2)",
+      "exit": 1,
+      "last_line": "FAIL  ag_task2: 116 checks, 1 FAIL, 0 WARN",
+      "fails": [
+        "send-back reviewer CLEAR: send_back_review.md carries the pack-mode Verdict REVISE; every other row passes (116 checks, 0 FAIL, 0 WARN with the design-mode review in place)"
+      ],
+      "owed_by_the_build": [
+        "generator/world.py, build.py, checks.py, verify.py and docs.py around core.step1_world's returned orders, findings and persons",
+        "the circular's sentence on what a record made after the reference date shows, and the SF1 assertion extended to it"
+      ]
+    }
   }
 }
